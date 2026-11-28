@@ -975,6 +975,9 @@ export function QuestEditorDialog({
   // The When pill says it all at a glance (When 2): "Within a week", "By Fri · Thu 3pm", "Due today" (red).
   const dueFace = editorWhenFace({ dueDate, dueTime, planDays }, shownSlot, nowForFace);
   const dueChipWords = [dueFace.words === "When" ? null : dueFace.words, !shownSlot && timeWindow && rangeWords(minutesOf(timeWindow.from), minutesOf(timeWindow.to))].filter(Boolean).join(" · ") || "When";
+  // Fixed (a due date) draws a solid gold edge, Flexible (plan within) a dashed one (WH-2A).
+  const whenFlexible = !dueDate && planDays !== null;
+  const whenFixed = !!dueDate;
   /** The sub-quests drawer: out of the "+ Sub-quests" pill, with a caret pointing up at it. */
   const subPillRef = useRef<HTMLButtonElement>(null);
   const cardLook = useCalCardLook(task?.id);
@@ -1542,7 +1545,7 @@ export function QuestEditorDialog({
                     ))}
                     {/* When it's due, right on the surface; and once it has a date, an optional bonus for finishing early. */}
                     {!doingNow && !isCompleted && (
-                      <button type="button" onClick={() => setFactOpen((o) => (o === "due" ? null : "due"))} aria-expanded={factOpen === "due"} className="qe-fact flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-semibold" data-open={factOpen === "due" ? "true" : undefined} data-tour="fact-due">
+                      <button type="button" onClick={() => setFactOpen((o) => (o === "due" ? null : "due"))} aria-expanded={factOpen === "due"} className="qe-fact flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-semibold" style={whenFixed ? { border: "1px solid rgba(139,112,64,.75)" } : whenFlexible ? { border: "1px dashed rgba(139,112,64,.75)" } : undefined} data-open={factOpen === "due" ? "true" : undefined} data-tour="fact-due">
                         {/* eslint-disable-next-line @next/next/no-img-element -- card glyph */}
                         <img src="/design/ui-calendar.png" alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />
                         <span className="max-w-[210px] truncate" style={dueFace.late ? { color: "#a8321e" } : undefined}>{dueChipWords}</span>
