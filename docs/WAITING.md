@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Nov 28, ~20:30 UTC):** `main` and `review/when-panel` unchanged since the progress-3 note below; what's left there (WH-4C/4S migration 0101 plus XP math, WH-7A, WH-8A window chips, FL-2A slider) is a multi-hour build on a design branch, so nothing started this run. Next run with time for a full UI check: start with WH-7A and the WH-8A chips (no migration), then the migration items.
+
 - **Run B When panel progress 3 (Nov 28, ~19:50 UTC, Sonnet):** on `review/when-panel` (pushed): WH-4 chips Automatic · None · Lump sum · Each day early in `EarlyBonusFields` (uses the existing xp/coins/perDay fields, no migration; Lump sum = XP+coins once, Each day early = XP per full day early). UI check `create`, `questextras` phone, morning and evening: 0 errors. **Left, needs a migration (next free is 0101) and an XP-math change, so not done unattended:** WH-4C "at least N days early or by a chosen date" fields, WH-4S Automatic's numbers in Settings (start 50% for 2+ days), WH-7A line under the panel, WH-8A window chips + FL-2A slider; then merge to `main`, then `review/mini-calendar` and the calendar header. Not claimed right now.
 
 - **Run B When panel progress 2 (Nov 28, ~18:50 UTC, Sonnet):** on `review/when-panel` (pushed): WH-3A (early bonus opens from its pill, no pencils) and WH-8A (one Time pill: Any time · A window · Exact time; the window uses the existing TimeRangePick, exact uses the existing WhenPicker until the small calendar lands). UI check `create`, `questextras` phone and tablet, morning and evening: 0 errors; the `create`/`questextras` flows only reach the Time pill optionally, so the pill itself is not yet seen in a screenshot (flow updated in `editor: time pill` steps; confirm in the next run). **Left:** WH-4 chips + WH-4C/D/S (needs new early-bonus fields: a migration, Settings numbers), WH-8A's window chips + FL-2A slider, then merge `review/when-panel` to `main`; then `review/mini-calendar` (stale, merge `main` first) and the calendar header CH-*. Not claimed right now.
@@ -26,7 +28,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Run B scheduled run note (Nov 28, ~06:30 UTC):** no new notes (only 72002f7e, on `review/sleep-faces-in-card`); `main` code unchanged. Nothing built.
 
-- **Dev loop 2 runs 202–214 note (Nov 28, ~04:56 to ~16:56 UTC, hourly):** no new notes (2220252c and 72002f7e are on review branches); `main` code unchanged since run 198's check fixes; BUILD-PLAN has nothing unclaimed that ships straight. Nothing built.
+- **Dev loop 2 runs 202–218 note (Nov 28, ~04:56 to ~20:56 UTC, hourly; run 215 had the UI check):** no new notes (2220252c and 72002f7e are on review branches); `main` code unchanged since run 198's check fixes; BUILD-PLAN has nothing unclaimed that ships straight. Nothing built.
 
 - **Dev loop 2 run 201 note (Nov 28, 03:56 UTC):** no new notes (2220252c and 72002f7e are on review branches); run 198's full UI check just finished clean on `main`; BUILD-PLAN has nothing unclaimed that ships straight. Nothing built.
 
