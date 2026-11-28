@@ -66,6 +66,8 @@ import { PlacePanel, PlacePill } from "./editor/EditorPlaceLook";
 import { AutoGrowText } from "./editor/AutoGrowText";
 import { EditorTime } from "./editor/EditorTime";
 import { EditorShowsIn } from "./editor/EditorShowsIn";
+import { PrepEditorPart } from "@/components/prep/PrepEditorPart";
+import { BackpackIcon } from "@/components/settings/BackpackIcon";
 import { EditorMatrix } from "./editor/EditorMatrix";
 import { EditorSequence } from "./editor/EditorSequence";
 import { EditorHeader } from "./editor/EditorHeader";
@@ -105,6 +107,7 @@ const MORE_NAMES: Partial<Record<EditorPart, string>> = {
   board: "board",
   sequence: "sequence",
   steps: "sub-quests",
+  prep: "prep list",
 };
 /**
  * One compact dialog for creating and editing quests, laid out like a quest
@@ -1151,6 +1154,8 @@ export function QuestEditorDialog({
               {task && !review && title.trim() && <EditorSaveTemplate build={buildTemplate} onSaved={setTemplates} />}
       </>
     ),
+    // The packing list tied to this quest (owner, Nov 28: prep lists), picked in place under More.
+    prep: <PrepEditorPart kind="quest" id={task?.id ?? null} title={title} flat />,
   };
   // The board's own settings (stands for, also on) sit in the board tray; Private is a lock in the footer.
   partNodes.board = (
@@ -1217,6 +1222,7 @@ export function QuestEditorDialog({
     private: !doingNow,
     // Templates are out of the editor (owner, Nov 3); the + sheet still has them.
     template: false,
+    prep: !doingNow && !review,
   };
   const foldedParts = layout.order.filter((k) => layout.folded.includes(k) && partShown[k]);
   // No "More" fold (owner, Nov 3): the extra parts are small pills in a row, each opening its own panel in place.
@@ -1887,8 +1893,11 @@ const PILL_ICONS: Record<string, string> = {
   file: "M20 11l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7",
   // Color: the card's own colour, filled (drawn below).
   color: "",
+  // Prep list: drawn as the backpack (below).
+  prep: "",
 };
 function PillIconBase({ k, color }: { k: string; color?: string | null }) {
+  if (k === "prep") return <BackpackIcon size={14} />;
   if (k === "color")
     return <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-full" style={{ border: "1.4px solid #8a6116", background: color ?? "linear-gradient(180deg, #fbf3dc, #e6cf98)" }} />;
   return (

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { QuestComplete } from "./QuestComplete";
 import { ProgressCelebration, type ProgressCelebrationDetail } from "./ProgressCelebration";
 import { xpToNextLevel } from "@/lib/levels";
+import { clearPrepTicks } from "@/lib/prep-store";
 import { RewardCelebration, type RewardCelebrationDetail } from "./RewardCelebration";
 
 export type QuestCelebration = {
@@ -22,6 +23,8 @@ export type QuestCelebration = {
 
 /** Play the quest-complete celebration (works even after the card unmounts). */
 export function celebrateQuest(detail: QuestCelebration) {
+  // Done: its prep list's ticks clear, ready for next time. Undo on this screen puts them back (owner, Nov 28).
+  void clearPrepTicks("quest", detail.taskId);
   window.dispatchEvent(new CustomEvent("quest-complete", { detail }));
 }
 

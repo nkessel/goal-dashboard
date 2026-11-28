@@ -3,6 +3,7 @@
 import { PillTrays } from "@/components/ui/PillTrays";
 import { TimeRangePick } from "@/components/ui/TimeRangePick";
 import { useState, useTransition } from "react";
+import { PrepEditorPart } from "@/components/prep/PrepEditorPart";
 import { nextOccurrence, repeatLabel, type Repeat } from "@/lib/habit-repeat";
 import { createPortal } from "react-dom";
 import { createRiteAction, removeRiteAction, setRiteStepsAction, updateRiteAction } from "@/app/actions";
@@ -563,6 +564,9 @@ export function RiteEditorDialog({
           </span>
         </label>
         )}
+
+        {/* The packing list tied to this habit (owner, Nov 28: prep lists), opened in place. */}
+        {isHabit && <PrepEditorPart kind="habit" id={rite?.id ?? null} title={title} />}
 
         {error && (
           <p className="relative z-[1] text-sm" style={{ color: "var(--t-warn)", order: 98 }}>

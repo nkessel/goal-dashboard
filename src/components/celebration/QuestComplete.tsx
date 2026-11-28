@@ -6,6 +6,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { saveOrQueue, settleCompletion } from "@/lib/offline";
+import { restorePrepTicks } from "@/lib/prep-store";
 import { createPortal } from "react-dom";
 import type { Reward } from "@/lib/data/types";
 import { claimRewardAction, getQuestForEditAction, listAvailableRewardsAction } from "@/app/actions";
@@ -504,6 +505,8 @@ export function QuestComplete(props: QuestCompleteProps) {
                   // "Undo quest completion is broken"; Nov 13: "it still showed checked for a few seconds"). The scene
                   // is forgotten first, so a redraw never brings it back (Nov 6: "puts me back into the celebration screen").
                   markReopenedNow(taskId);
+                  // Its prep list's ticks come back (they were cleared when it was completed).
+                  void restorePrepTicks("quest", taskId);
                   try {
                     sessionStorage.removeItem("quest-celebration");
                   } catch {

@@ -2,6 +2,7 @@
 
 import { stepsComplete } from "@/lib/habit-steps";
 import { celebrateProgress } from "@/components/celebration/QuestCelebrationHost";
+import { clearPrepTicks, restorePrepTicks } from "@/lib/prep-store";
 import { stopKeysButSave } from "@/lib/stop-keys";
 import { progressWords } from "@/lib/progress-words";
 import { useCallback, useEffect, useState, useSyncExternalStore, useTransition } from "react";
@@ -255,6 +256,8 @@ export function EveningRites({
     const next = !doneTonight(r.id);
     setError(null);
     setOptimistic((o) => ({ ...o, [r.id]: next }));
+    // Done clears its prep list's ticks; taking it back puts them back (owner, Nov 28).
+    void (next ? clearPrepTicks("habit", r.id) : restorePrepTicks("habit", r.id));
     const earned = Math.round((r.xp_value * pct) / 100);
     if (next && earned > 0) {
       setPop({ id: r.id, xp: earned });

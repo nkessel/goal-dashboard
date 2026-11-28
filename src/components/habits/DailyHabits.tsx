@@ -28,6 +28,9 @@ import { setHabitManyAction, setHabitXpNowAction, tickHabitAgainAction, undoHabi
 import { SwipeReveal } from "@/components/ui/SwipeReveal";
 import { xpGained } from "@/lib/xp-live";
 import { Fold } from "@/components/ui/Fold";
+import { PrepChip } from "@/components/prep/PrepChip";
+import { PrepChipsSwitch } from "@/components/prep/PrepChipsSwitch";
+import { clearPrepTicks, restorePrepTicks } from "@/lib/prep-store";
 
 /**
  * Daily habits: small repeating quests on the day side (stored like evening
@@ -420,6 +423,8 @@ export function DailyHabits({
     if (next && isMany(h.id)) celebrateTick(h, h.xp_value, h.coin_value ?? coinsForXp(h.xp_value), 1);
     setError(null);
     setOptimistic((o) => ({ ...o, [h.id]: next }));
+    // Done clears its prep list's ticks; taking it back puts them back (owner, Nov 28).
+    void (next ? clearPrepTicks("habit", h.id) : restorePrepTicks("habit", h.id));
     // The XP on screen moves now, not when the page's refresh lands (owner's note 2983ab5d).
     xpGained(next ? h.xp_value : -h.xp_value);
     if (next && h.xp_value > 0 && !isMany(h.id)) {
@@ -463,6 +468,7 @@ export function DailyHabits({
     const habitXp = all === wasDone ? 0 : all ? h.xp_value : -h.xp_value;
     xpGained(stepXp + habitXp, habitXp);
     if (all !== wasDone) {
+      void (all ? clearPrepTicks("habit", h.id) : restorePrepTicks("habit", h.id));
       setOptimistic((o) => ({ ...o, [h.id]: all }));
       if (all && h.xp_value > 0) {
         setPop({ id: h.id, xp: h.xp_value });
@@ -587,6 +593,9 @@ export function DailyHabits({
             />
             A + before the title, to add a habit
           </label>
+          <div className="relative z-[1] px-1.5 pb-1">
+            <PrepChipsSwitch />
+          </div>
           <p className="relative z-[1] m-0 px-1.5 pb-0.5 text-[12px] font-semibold uppercase tracking-wide" style={{ color: "var(--t-ink-soft)" }}>
             Header style
           </p>
@@ -1016,6 +1025,8 @@ export function DailyHabits({
                       })}
                     </ul>
                   )}
+                  {/* Its prep list (owner, Nov 28): "2 to pack", opening the list under the card. */}
+                  <PrepChip kind="habit" id={h.id} title={h.title} className="pl-12" />
                 </div>
                 </SwipeReveal>
                 {cleaning && day && h.id === cleanId && <CleaningCheckIn key={day} initial={cleaning} day={day} habitDone={d} isAdventure={isAdventure} open={cleanOpen} />}

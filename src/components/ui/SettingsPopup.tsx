@@ -21,6 +21,7 @@ const NotificationPrefs = dynamic(() => import("@/components/settings/Notificati
 const PlanningSettings = dynamic(() => import("@/components/settings/PlanningSettings").then((m) => m.PlanningSettings));
 const QuestMenuSettings = dynamic(() => import("@/components/settings/QuestMenuSettings").then((m) => m.QuestMenuSettings));
 const MenusSettings = dynamic(() => import("@/components/settings/MenuLayoutSettings").then((m) => m.MenusSettings));
+const PrepChipsSwitch = dynamic(() => import("@/components/prep/PrepChipsSwitch").then((m) => m.PrepChipsSwitch));
 const QuestEditorLayoutSettings = dynamic(() => import("@/components/settings/QuestEditorLayoutSettings").then((m) => m.QuestEditorLayoutSettings));
 
 const TITLES: Record<SettingsSpot, string> = {
@@ -109,6 +110,7 @@ export function SettingsPopup({ spot, onClose, beforeLeave }: { spot: SettingsSp
           The ⋯ on a quest, or right-click it. Drag items into your order (hold on a phone); the check on the right shows or hides each one.
         </p>
         <QuestMenuSettings />
+        <PrepChipsSwitch isAdventure={isAdventure} />
       </>
     ),
     menus: () => <MenusSettings isAdventure={isAdventure} />,

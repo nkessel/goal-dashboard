@@ -23,6 +23,8 @@ export type EditorPart =
   | "alsoOn"
   | "private"
   | "template"
+  /** The prep list tied to this quest (things to get ready), under More. */
+  | "prep"
   /** "Plot on the Priority Matrix", with "Not actionable yet". */
   | "matrix";
 
@@ -42,6 +44,7 @@ export const EDITOR_PARTS: { key: EditorPart; label: string }[] = [
   { key: "energy", label: "Energy boost" },
   { key: "matrix", label: "Plot on the Priority Matrix" },
   { key: "template", label: "Save as a template" },
+  { key: "prep", label: "Prep list (things to get ready)" },
   // Last under More (owner, Oct 30).
   { key: "tags", label: "Tags" },
 ];
@@ -51,8 +54,8 @@ export type EditorLayout = { order: EditorPart[]; folded: EditorPart[]; v?: numb
 
 export const DEFAULT_EDITOR_LAYOUT: EditorLayout = {
   order: EDITOR_PARTS.map((p) => p.key),
-  folded: ["stats", "progress", "importance", "urgency", "difficulty", "energy", "matrix", "template", "tags"],
-  v: 4,
+  folded: ["stats", "progress", "importance", "urgency", "difficulty", "energy", "matrix", "template", "prep", "tags"],
+  v: 5,
 };
 
 const KEY = "quest-editor-layout";
@@ -80,7 +83,9 @@ function clean(raw: unknown): EditorLayout {
     if (at >= 0 && xpAt >= 0 && at < xpAt) order.splice(order.indexOf("xp") + 1, 0, ...order.splice(at, 1));
     folded = folded.filter((k) => k !== "sequence");
   }
-  return { order: [...new Set(order)], folded: [...new Set(folded)], v: 4 };
+  // Before v5: the prep list part (owner, Nov 28) sits under More.
+  if ((r.v ?? 1) < 5) folded = [...folded.filter((k) => k !== "prep"), "prep"];
+  return { order: [...new Set(order)], folded: [...new Set(folded)], v: 5 };
 }
 
 let cache: { raw: string | null; value: EditorLayout } | null = null;

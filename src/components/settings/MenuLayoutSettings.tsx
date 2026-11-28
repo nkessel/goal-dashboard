@@ -5,6 +5,7 @@ import { MENUS, defaultLayout, layoutFor, menuLayoutCss, readMenuLayouts, saveMe
 import { QuestMenuSettings } from "./QuestMenuSettings";
 import { QuestEditorLayoutSettings } from "./QuestEditorLayoutSettings";
 import { DragList } from "./DragList";
+import { PrepChipsSwitch } from "@/components/prep/PrepChipsSwitch";
 
 /** Puts every context menu's items in your order and hides the ones you've hidden (mounted once, app-wide). */
 export function MenuLayoutStyles() {
@@ -45,6 +46,7 @@ export function MenusSettings({ isAdventure, openGroup }: { isAdventure: boolean
           The ⋯ on a quest, or right-click it.
         </p>
         <QuestMenuSettings />
+        <PrepChipsSwitch isAdventure={isAdventure} className="mt-2" />
       </details>
       {MENUS.filter((m) => !m.id.endsWith("-editor")).map((m) => (
         <details key={m.id} className="rounded-xl px-3 py-2" style={{ border: "1px solid rgba(139,112,64,.3)" }}>
