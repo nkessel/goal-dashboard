@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Meditation timer thread claim (Nov 28, ~22:20 UTC, Sonnet build):** building the decided meditation timer (review https://claude.ai/artifact/3ncJUFzieGMnSUG3Qx8EDG, all codes decided, owner said go Nov 28 22:12 UTC) on `review/meditation-timer`. Then the Today calendar header (CH-1A..CH-6I, below) on `review/calendar-header`, unless Run B claims it first. Leave both to this claim; WIP is pushed to the branches inside 2 hours.
+
 - **Run B scheduled run note (Nov 28, ~21:30 UTC):** merged current `main` into `review/when-panel` (pushed, tsc clean). WH-7A is already in that branch (`data-when-lands` line under the panel), so it is done. Still left there: WH-4C/4S (migration 0101 + XP math), WH-8A window chips + FL-2A slider, then merge to `main`, `review/mini-calendar`, calendar header. Nothing claimed.
 
 - **Run B scheduled run note (Nov 28, ~20:30 UTC):** `main` and `review/when-panel` unchanged since the progress-3 note below; what's left there (WH-4C/4S migration 0101 plus XP math, WH-7A, WH-8A window chips, FL-2A slider) is a multi-hour build on a design branch, so nothing started this run. Next run with time for a full UI check: start with WH-7A and the WH-8A chips (no migration), then the migration items.
