@@ -25,6 +25,13 @@ For a design change:
 
 For a bug fix: UI check if it touches a screen, push to `main`, log it in `docs/SHIPPED.md`, and tell the owner in a line what was fixed.
 
+# Use the app's own design language (owner, Nov 28: "The view button is in the wrong design language. Why is it not a settings cog like all other view settings in the app? What do I need to do to get you to use a consistent design language throughout the app?")
+
+New UI, and every mockup on a review page, reuses the app's existing components and patterns. Nothing gets invented when the app already has a way to do it.
+- **View and display settings always sit behind the settings gear:** `SettingsGear` (`src/components/ui/SettingsGear.tsx`), which opens `SettingsPopup` with that section's controls, "All settings ›" and Done. Never a "View" button, an eye, or a menu of our own.
+- **Before you draw or build a control,** look for it in `src/components/ui/` and HANDOFF section 5 (gear, switches like the Guild Hall view's gold `role="switch"`, `LevelScales`, `DateField`, `TimeRangePick`, drawers, `card-pop-in`, `Icons.tsx` line icons). Use it, or say on the review page why it can't fit.
+- **Before a review page goes to the owner,** check every control on it against the live app: same icon, same component, same look. A mockup that brings in a new pattern says so, with a code, as its own decision.
+
 # Before every push to main: run the UI check
 
 The owner should never be the one who finds a layout bug. Before you push anything that changes what's on screen:
