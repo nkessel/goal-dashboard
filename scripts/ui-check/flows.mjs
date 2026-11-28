@@ -366,14 +366,16 @@ export const FLOWS = [
             await cal.locator("button", { hasText: /^20$/ }).first().click();
             await h.settle(300);
           }
-          // Time of day (owner, Nov 16): a range any quest can have, for the auto-scheduler; a quiet link until set.
-          await h.tap((p) => p.locator("[data-quest-window] button", { hasText: /^Time of day$/ }).first(), "editor: time of day", { optional: true, expectMove: true });
-          if (await h.tap((p) => p.locator("[data-quest-window] button", { hasText: /^Before$/ }).first(), "editor: time of day, before", { optional: true, expectMove: true })) {
+          // WH-8A: one Time pill: Any time · A window · Exact time (the window is a range for the auto-scheduler).
+          await h.tap((p) => p.locator("[data-when-time] button[aria-expanded]").first(), "editor: time pill", { optional: true, expectMove: true });
+          await h.tap((p) => p.locator("[data-when-time] [role=group] button", { hasText: /^A window$/ }).first(), "editor: time, a window", { optional: true, expectMove: true });
+          if (await h.tap((p) => p.locator("[data-when-time] button", { hasText: /^Before$/ }).first(), "editor: time, before", { optional: true, expectMove: true })) {
             await h.check("quest editor: sometime before");
-            await h.tap((p) => p.locator("[data-quest-window] button", { hasText: /^Any time$/ }).first(), "editor: time of day, any", { optional: true, expectMove: true });
+            await h.tap((p) => p.locator("[data-when-time] [role=group] button", { hasText: /^Any time$/ }).first(), "editor: time, any", { optional: true, expectMove: true });
           }
-          // The day drawn in place to pick a time (no popup).
-          if (await h.tap((p) => p.locator("[data-when-slot] button", { hasText: /^(Pick a time|Change)$/ }).first(), "editor: pick a time", { optional: true, expectMove: true })) await h.check("quest editor: pick a time");
+          // Exact time: the day drawn in place to pick a time (no popup).
+          await h.tap((p) => p.locator("[data-when-time] [role=group] button", { hasText: /^Exact time$/ }).first(), "editor: time, exact", { optional: true, expectMove: true });
+          if (await h.tap((p) => p.locator("[data-when-slot] button", { hasText: /^Change$/ }).first(), "editor: change the time", { optional: true, expectMove: true })) await h.check("quest editor: pick a time");
         }
         await h.typeIn((p) => p.locator("[role=dialog] input, [role=dialog] textarea").first(), "quest editor title");
         // The portrait picker with the keyboard up: it sits above the keyboard (owner's recording, Nov 3).

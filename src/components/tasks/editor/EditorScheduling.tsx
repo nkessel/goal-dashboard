@@ -31,15 +31,6 @@ function earlyWords(e: Early): string {
   return [e.xp ? `${e.xp} XP` : "", e.coins ? `${e.coins} coin${e.coins === 1 ? "" : "s"}` : "", e.perDay ? `+${e.perDay} a day` : ""].filter(Boolean).join(" · ");
 }
 
-/** The soft gold pencil (24px, no border), as everywhere else (UI-STANDARDS). */
-function Pencil({ open, onClick, label }: { open: boolean; onClick: () => void; label: string }) {
-  return (
-    <button type="button" onClick={onClick} aria-expanded={open} aria-label={label} title={label} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px]" style={{ color: "#a88a3f", background: open ? "rgba(217,180,95,.25)" : "transparent" }}>
-      ✎
-    </button>
-  );
-}
-
 /**
  * The quest's When pill's panel (When 2, layout 5c, owner Nov 18): one "Complete by" question. Each date
  * is Flexible (a goal the auto-scheduler aims for; it never reads late) or Fixed (it has to be done by then).
@@ -81,7 +72,8 @@ export function EditorScheduling({ task, doingNow, isAdventure, labelCls, fieldS
   const [picking, setPicking] = useState(!set);
   const [other, setOther] = useState(false);
   const [earlyOpen, setEarlyOpen] = useState(false);
-  const [rangeOpen, setRangeOpen] = useState(false);
+  const [timeOpen, setTimeOpen] = useState(false);
+  const [wantMode, setWantMode] = useState<"any" | "window" | "exact" | null>(null);
   // The clock is read once, when the panel opens (and again on each tap), never on every draw.
   const [now] = useState(() => new Date());
   const today = ymd(now);
@@ -172,13 +164,16 @@ export function EditorScheduling({ task, doingNow, isAdventure, labelCls, fieldS
           </button>
         </div>
       </Fold>
-      {/* WH-4: the early bonus, Fixed only, as one quiet line that opens in place. */}
+      {/* WH-4 / WH-3A: the early bonus, Fixed only: one pill that opens in place (tap to change, no pencil). */}
       {fixed && (
         <div className="flex flex-col gap-1.5" data-when-early>
-          <span className="flex min-h-6 items-center gap-1 text-[13px]" style={{ color: "var(--t-ink)" }}>
-            <span className="font-semibold">Early bonus:</span>
-            <span style={{ color: SOFT }}>{earlyWords(early)}</span>
-            <Pencil open={earlyOpen} onClick={() => setEarlyOpen((v) => !v)} label="Change the early bonus" />
+          <span className="flex min-h-8 flex-wrap items-center gap-1.5 text-[13px]">
+            <span className="font-semibold" style={{ color: "var(--t-ink)" }}>
+              Early bonus
+            </span>
+            <button type="button" onClick={() => setEarlyOpen((v) => !v)} aria-expanded={earlyOpen} aria-label={`Early bonus: ${earlyWords(early)}. Change it`} className="qe-fact flex h-8 items-center rounded-full px-3 text-[13px] font-semibold" data-open={lit(earlyOpen)}>
+              {earlyWords(early)}
+            </button>
           </span>
           <Fold open={earlyOpen}>
             <div className="pb-1">
@@ -193,57 +188,73 @@ export function EditorScheduling({ task, doingNow, isAdventure, labelCls, fieldS
   if (doingNow) return completeBy;
 
   const rangeSet = !!(timeWindow?.from || timeWindow?.to);
+  const timeMode: "any" | "window" | "exact" = shownSlot ? "exact" : rangeSet && wantMode !== "exact" ? "window" : (wantMode ?? "any");
+  const timeFace = shownSlot ? slotWords(shownSlot) : rangeSet ? rangeWords(minutesOf(timeWindow?.from), minutesOf(timeWindow?.to)) : timeMode === "window" ? "A window" : timeMode === "exact" ? "Exact time" : "Any time";
+  const chooseTime = (k: "any" | "window" | "exact") => {
+    setWantMode(k);
+    if (k !== "exact" && shownSlot) takeOffCalendar();
+    if (k !== "window" && rangeSet && task) void saveQuestWindow(task.id, null);
+    if (k === "exact" && !shownSlot) setWhenOpen("move");
+    if (k !== "exact" && whenOpen === "move") setWhenOpen(null);
+    if (k === "any") setTimeOpen(false);
+  };
   return (
     <>
       {completeBy}
       <div className="flex flex-col gap-2 border-t pt-2" style={rule}>
-        {/* WH-5: the time of day, one quiet line once set ("Before 12 pm ✎"), else a quiet link. */}
-        {task && !fixedSchedule && (
-          <div data-quest-window className="flex flex-col gap-1.5">
-            {rangeSet ? (
-              <span className="flex min-h-6 items-center gap-1 text-[13px]" style={{ color: "var(--t-ink)" }}>
-                {rangeWords(minutesOf(timeWindow?.from), minutesOf(timeWindow?.to))}
-                <Pencil open={rangeOpen} onClick={() => setRangeOpen((v) => !v)} label="Change the time of day" />
+        {/* WH-8A: one "Time" pill replaces Time of day and Pick a time: Any time · A window · Exact time. */}
+        {!fixedSchedule && (
+          <div className="flex flex-col gap-1.5" data-when-time>
+            <span className="flex min-h-8 flex-wrap items-center gap-1.5 text-[13px]">
+              <span className="font-semibold" style={{ color: "var(--t-ink)" }}>
+                Time
               </span>
-            ) : (
-              <button type="button" onClick={() => setRangeOpen((v) => !v)} aria-expanded={rangeOpen} className={`${linkCls} self-start`} style={{ color: SOFT }}>
-                Time of day
+              <button type="button" onClick={() => setTimeOpen((v) => !v)} aria-expanded={timeOpen} aria-label={`Time: ${timeFace}. Change it`} className="qe-fact flex h-8 items-center rounded-full px-3 text-[13px] font-semibold tabular-nums" data-open={lit(timeOpen || timeMode !== "any")}>
+                {timeFace}
               </button>
-            )}
-            <Fold open={rangeOpen}>
-              <TimeRangePick small value={{ from: timeWindow?.from ?? "", to: timeWindow?.to ?? "" }} onChange={(v) => void saveQuestWindow(task.id, v.from || v.to ? { ...(v.from ? { from: v.from } : {}), ...(v.to ? { to: v.to } : {}) } : null)} startWord="After" />
+              {timeMode !== "any" && (
+                <button type="button" onClick={() => chooseTime("any")} aria-label="Any time" title="Any time" className="flex h-8 w-6 items-center justify-center" style={{ color: SOFT }}>
+                  <CloseIcon size={10} />
+                </button>
+              )}
+            </span>
+            <Fold open={timeOpen}>
+              <div className="flex flex-col gap-2 pb-1">
+                <span className="inline-flex h-8 w-fit overflow-hidden rounded-full text-[12.5px] font-semibold" style={{ border: "1px solid rgba(139,112,64,.55)" }} role="group" aria-label="Time">
+                  {([["any", "Any time"], ["window", "A window"], ["exact", "Exact time"]] as const).map(([k, label]) => (
+                    <button key={k} type="button" aria-pressed={timeMode === k} onClick={() => chooseTime(k)} className="px-3" style={{ background: timeMode === k ? "rgba(217,180,95,.55)" : "transparent", color: timeMode === k ? "var(--t-ink)" : SOFT }}>
+                      {label}
+                    </button>
+                  ))}
+                </span>
+                {task && timeMode === "window" && (
+                  <TimeRangePick small value={{ from: timeWindow?.from ?? "", to: timeWindow?.to ?? "" }} onChange={(v) => void saveQuestWindow(task.id, v.from || v.to ? { ...(v.from ? { from: v.from } : {}), ...(v.to ? { to: v.to } : {}) } : null)} startWord="After" />
+                )}
+                {timeMode === "exact" && !shownSlot && <span className="text-[12px]" style={{ color: SOFT }}>Pick the spot below.</span>}
+              </div>
             </Fold>
           </div>
         )}
-        {/* WH-6: a time on the calendar: "On your calendar Thu 3–3:30pm · Change · ×", or the "Pick a time" link. */}
+        {/* An exact time on the calendar: change it, undo, or take it off (the pill's ×). */}
         <div className="flex min-h-8 flex-wrap items-center gap-x-2 gap-y-1" data-when-slot>
-          {shownSlot ? (
+          {shownSlot && !fixedSchedule && (
             <>
-              <span className="text-[13px] tabular-nums" style={{ color: "var(--t-ink)" }}>
-                On your calendar {slotWords(shownSlot)}
-              </span>
-              {!fixedSchedule && (
-                <>
-                  <button type="button" onClick={() => setWhenOpen((o) => (o === "move" ? null : "move"))} aria-expanded={whenOpen === "move"} className={linkCls} style={{ color: SOFT }}>
-                    Change
-                  </button>
-                  {slot && slot !== initialSlot && (
-                    <button type="button" onClick={() => (setSlot(initialSlot), setWhenOpen(null))} className={linkCls} style={{ color: SOFT }}>
-                      Undo
-                    </button>
-                  )}
-                  <button type="button" onClick={takeOffCalendar} aria-label="Take it off the calendar" title="Take it off the calendar" className="flex h-8 w-6 items-center justify-center" style={{ color: SOFT }}>
-                    <CloseIcon size={10} />
-                  </button>
-                </>
+              <button type="button" onClick={() => setWhenOpen((o) => (o === "move" ? null : "move"))} aria-expanded={whenOpen === "move"} className={linkCls} style={{ color: SOFT }}>
+                Change
+              </button>
+              {slot && slot !== initialSlot && (
+                <button type="button" onClick={() => (setSlot(initialSlot), setWhenOpen(null))} className={linkCls} style={{ color: SOFT }}>
+                  Undo
+                </button>
               )}
             </>
-          ) : (
-            <button type="button" onClick={() => setWhenOpen((o) => (o === "move" ? null : "move"))} aria-expanded={whenOpen === "move"} className={`${linkCls} self-start`} style={{ color: SOFT }}>
-              Pick a time
-            </button>
           )}
-          {/* A quest already on the calendar can get another session (it ran long; more of it tomorrow). */}
+          {shownSlot && fixedSchedule && (
+            <span className="text-[13px] tabular-nums" style={{ color: "var(--t-ink)" }}>
+              On your calendar {slotWords(shownSlot)}
+            </span>
+          )}
+        {/* A quest already on the calendar can get another session (it ran long; more of it tomorrow). */}
           {task && initialSlot && slot === initialSlot && !fixedSchedule && (
             <button type="button" onClick={() => setWhenOpen((o) => (o === "more" ? null : "more"))} aria-expanded={whenOpen === "more"} className="qe-fact flex h-8 items-center rounded-full px-3 text-[12.5px] font-semibold" data-open={lit(whenOpen === "more")}>
               ＋ Another session
