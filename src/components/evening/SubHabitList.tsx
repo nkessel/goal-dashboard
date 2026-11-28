@@ -27,6 +27,7 @@ export function SubHabitList({
   coins = true,
   done,
   onTick,
+  anyOne = false,
 }: {
   list: SubHabit[];
   onChange: (next: SubHabit[]) => void;
@@ -38,6 +39,8 @@ export function SubHabitList({
   done?: (id: string) => boolean;
   /** Tapping the round check ticks it, as on the card (saved rows only). */
   onTick?: (id: string) => void;
+  /** The habit is done after any one (owner, Nov 28): "Required to finish" and "optional" don't apply, so they hide. */
+  anyOne?: boolean;
 }) {
   const [draft, setDraft] = useState("");
   const [menu, setMenu] = useState<string | null>(null);
@@ -85,6 +88,7 @@ export function SubHabitList({
               sub={s}
               noun={noun}
               coins={coins}
+              anyOne={anyOne}
               ticked={done?.(s.id) ?? false}
               onTick={onTick ? () => onTick(s.id) : undefined}
               menuOpen={menu === s.id}
@@ -121,7 +125,7 @@ export function SubHabitList({
   );
 }
 
-function Row({ sub, noun, coins, ticked, onTick, menuOpen, onMenu, closeMenu, onChange, onRemove }: { sub: SubHabit; noun: string; coins: boolean; ticked: boolean; onTick?: () => void; menuOpen: boolean; onMenu: () => void; closeMenu: () => void; onChange: (patch: Partial<SubHabit>) => void; onRemove: () => void }) {
+function Row({ sub, noun, coins, ticked, onTick, menuOpen, onMenu, closeMenu, onChange, onRemove, anyOne = false }: { sub: SubHabit; noun: string; coins: boolean; anyOne?: boolean; ticked: boolean; onTick?: () => void; menuOpen: boolean; onMenu: () => void; closeMenu: () => void; onChange: (patch: Partial<SubHabit>) => void; onRemove: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: sub.id });
   const whole = noun === "sub-habit" ? "the habit" : "the rite";
   const hold = (e: React.SyntheticEvent) => e.stopPropagation();
@@ -156,10 +160,10 @@ function Row({ sub, noun, coins, ticked, onTick, menuOpen, onMenu, closeMenu, on
             onTouchStart={hold}
             className="-m-2 flex shrink-0 items-center justify-center p-2"
           >
-            <SubCheck ticked={ticked} optional={!!sub.optional} />
+            <SubCheck ticked={ticked} optional={!anyOne && !!sub.optional} />
           </button>
         ) : (
-          <SubCheck ticked={ticked} optional={!!sub.optional} />
+          <SubCheck ticked={ticked} optional={!anyOne && !!sub.optional} />
         )}
         <input
           value={sub.title}
@@ -176,7 +180,7 @@ function Row({ sub, noun, coins, ticked, onTick, menuOpen, onMenu, closeMenu, on
           className="bare-input h-8 min-w-0 flex-1 cursor-text border-0 bg-transparent px-1 text-[16px] sm:text-[15px]"
           style={{ color: "var(--t-ink)" }}
         />
-        {sub.optional && (
+        {sub.optional && !anyOne && (
           <span className="shrink-0 text-[12px] italic" style={{ color: "var(--t-ink-soft)" }} title={`Not needed to finish ${whole}`}>
             optional
           </span>
@@ -225,6 +229,7 @@ function Row({ sub, noun, coins, ticked, onTick, menuOpen, onMenu, closeMenu, on
               }}
               onPointerDown={hold} onMouseDown={hold} onTouchStart={hold} className="card-pop-in parchment absolute right-0 top-9 z-30 flex w-[228px] flex-col overflow-hidden py-1" style={{ borderRadius: 12, boxShadow: "0 10px 24px rgba(0,0,0,.3)" }}>
               {/* Needed to finish the habit, or not (owner, Nov 14): some habits are done with one sub-habit, or none. */}
+              {!anyOne && (
               <button
                 type="button"
                 role="menuitemcheckbox"
@@ -242,6 +247,7 @@ function Row({ sub, noun, coins, ticked, onTick, menuOpen, onMenu, closeMenu, on
                 </span>
                 Required to finish {whole}
               </button>
+              )}
               {items.map(([k, icon, label]) => (
                 <button
                   key={k}

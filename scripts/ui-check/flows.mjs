@@ -394,6 +394,13 @@ export const FLOWS = [
           await h.check("habit editor: ticked sub-habit shown");
           const ok = await h.page.getByRole("dialog").getByRole("checkbox", { name: /^untick b12/i }).count().catch(() => 0);
           if (!ok) h.record({ kind: "sub-habit-tick", severity: "error", target: "habit editor", detail: "B12 ticked on its card but not in the habit editor" });
+          // "Done after any one" (owner, Nov 28): the gold switch under Sub-habits; on hides "optional", off again leaves nothing to save.
+          if (await h.tap((p) => p.getByRole("dialog").getByRole("switch", { name: /done after any one/i }).first(), "habit editor: done after any one on", { optional: true })) {
+            await h.settle(300);
+            await h.check("habit editor: done after any one on");
+            await h.tap((p) => p.getByRole("dialog").getByRole("switch", { name: /done after any one/i }).first(), "habit editor: done after any one off", { optional: true });
+            await h.settle(300);
+          } else h.record({ kind: "steps-any", severity: "error", target: "habit editor", detail: "No \"Done after any one\" switch for a habit with three sub-habits" });
           await h.tap((p) => p.getByRole("dialog").getByRole("button", { name: /^close$/i }).last(), "close habit editor", { optional: true, expectMove: true });
           await h.settle(400);
           // A real click to fold the card again, so its shrinking counts as an answer to input.

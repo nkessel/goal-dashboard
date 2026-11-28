@@ -63,6 +63,8 @@ export function RiteEditorDialog({
   const [minutes, setMinutes] = useState<number | null>(rite?.estimate_minutes ?? null);
   // Sub-habits: a checklist ticked off each day.
   const [subs, setSubs] = useState<SubHabit[]>(rite?.steps ?? []);
+  // Done after any one sub-habit, each still paying its own XP (owner, Nov 28, Chester Care).
+  const [stepsAny, setStepsAny] = useState(!!rite?.steps_any);
   const focusSub = !!startWithSub;
   const [repeatsOpen, setRepeatsOpen] = useState(true);
   // Or on an interval: every N days, weeks, months or years, from a start date.
@@ -89,6 +91,7 @@ export function RiteEditorDialog({
     (icon?.url ?? null) !== (rite.icon_source ? rite.icon_key : null) ||
     coinValue !== (rite.coin_value ?? null) ||
     minutes !== (rite.estimate_minutes ?? null) ||
+    stepsAny !== !!rite.steps_any ||
     JSON.stringify(repeat) !== JSON.stringify(rite.repeat ?? null);
   // "Certain days" shows the weekday picker; "Daily" is every day with nothing to pick.
   const [certainDays, setCertainDays] = useState(!rite?.repeat && (rite?.days?.length ?? 7) < 7);
@@ -121,7 +124,7 @@ export function RiteEditorDialog({
         if (isHabit && !repeat && days.length === 0) throw new Error("Pick at least one day.");
         if (rite && !dirty) return close();
         const picture = { iconKey: icon?.url ?? null, iconSource: icon?.source ?? null };
-        const schedule = isHabit ? { days: repeat ? null : days.length === 7 ? null : days, repeat, dueTime: dueTime || null, windowTo: windowTo || null, ...picture, coinValue, estimateMinutes: minutes } : picture;
+        const schedule = isHabit ? { days: repeat ? null : days.length === 7 ? null : days, repeat, dueTime: dueTime || null, windowTo: windowTo || null, ...picture, coinValue, estimateMinutes: minutes, stepsAny: stepsAny && subs.length > 0 } : picture;
         const pending = subs;
         if (rite) {
           await updateRiteAction(rite.id, { title, description, isCore: isHabit ? true : isCore, xpValue: xp, ...schedule });
@@ -259,7 +262,32 @@ export function RiteEditorDialog({
               noun={isHabit ? "sub-habit" : "subtask"}
               done={stepDone && rite ? (id) => (rite.steps ?? []).some((st) => st.id === id) && stepDone(id) : undefined}
               onTick={onTickStep && rite ? (id) => (rite.steps ?? []).some((st) => st.id === id) && onTickStep(id) : undefined}
+              anyOne={isHabit && stepsAny}
             />
+            {/* "Checking any one of those checks off the habit" (owner, Nov 28): the app's gold switch, as in the Guild Hall view settings. */}
+            {isHabit && subs.length > 1 && (
+              <div className="mt-1 flex min-h-11 items-center justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold" style={{ color: "var(--t-ink)" }}>
+                    Done after any one
+                  </span>
+                  <span className="block text-xs" style={{ color: "var(--t-ink-soft)" }}>
+                    Each one ticked still earns its own XP
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={stepsAny}
+                  aria-label="Done after any one"
+                  onClick={() => setStepsAny((v) => !v)}
+                  className="relative block h-7 w-12 shrink-0 rounded-full p-0"
+                  style={{ background: stepsAny ? "var(--t-gold)" : "rgba(0,0,0,.18)", border: "1px solid var(--t-panel-border)" }}
+                >
+                  <span className="absolute left-[2px] top-1/2 h-[22px] w-[22px] rounded-full bg-white shadow transition-transform duration-200" style={{ transform: `translate(${stepsAny ? 20 : 0}px, -50%)` }} />
+                </button>
+              </div>
+            )}
           </div>
         )}
 
