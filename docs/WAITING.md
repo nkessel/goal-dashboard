@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 215 (Nov 28, ~18:00 UTC):** claimed: UI check `today`, `habiteditor`, `evening` on `main` after 92aeb12 (steps_any), then the same on `review/steps-any-switch` (the item under "Open for the next Dev loop 2 run").
+
 - **Run B When panel progress (Nov 28, ~18:00 UTC, Sonnet):** `review/when-panel` is now reconciled: the older When 2 build (d696430) merged with current `main` (no conflicts) plus WH-2A (solid gold edge Fixed, dashed Flexible; the older build's `editorWhenFace` words kept, so WH-1A is covered). tsc and eslint clean for the touched files; UI check `create`, `questextras` phone morning and evening: 0 errors. Pushed (7cc7a77); `review/when-panel-pill` is now redundant. **Next run:** on `review/when-panel`, check which of WH-3A, WH-7A, WH-4 chips (and WH-4C/D/S), WH-8A the old build already has (it has the one "Complete by" question, early bonus, time of day), add the rest, UI check phone and tablet, merge to `main`; then `review/mini-calendar` (also stale, needs the same merge of `main`) and the calendar header. Not claimed right now.
 
 - **Run B scheduled run note (Nov 28, ~15:30 UTC, later):** no new notes (only 72002f7e, on `review/sleep-faces-in-card`); `main` code unchanged. Nothing built.
