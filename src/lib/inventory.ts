@@ -26,7 +26,13 @@ export type BringList = { place: string; items: BringItem[] };
  */
 export type PackItem = { id: string; name: string; done: boolean; subs: BringItem[]; /** How many (shown as ×N when more than one). */ qty?: number; /** A short note (which charger, whose…). */ note?: string };
 export type PackSection = { id: string; name: string; items: PackItem[] };
-export type PackingList = { id: string; name: string; sections: PackSection[] };
+/**
+ * A prep list is a packing list tied to a quest or a habit (owner, Nov 28: "walking with Chester, I want to have my water
+ * ready"). The tie lives in the list, so no table changes: `ticks` are the item ids ticked for that quest or habit (each
+ * link ticks on its own, so one list can serve several), and `name` is the quest's or habit's title for display.
+ */
+export type PackLink = { kind: "quest" | "habit"; id: string; ticks: string[]; name?: string };
+export type PackingList = { id: string; name: string; sections: PackSection[]; links?: PackLink[] };
 
 export type Inventory = { slots: Record<PocketKey, number>; items: InventoryItem[]; bring: BringList; packing: PackingList[] };
 
@@ -63,8 +69,26 @@ function normalizePackItems(raw: unknown): PackItem[] {
     .slice(0, 80);
 }
 
+/** A list's links to quests and habits: a quest or habit has one list at most; ticks only name items the list still has. */
+function normalizeLinks(raw: unknown, itemIds: Set<string>, taken: Set<string>): PackLink[] {
+  const out: PackLink[] = [];
+  for (const x of Array.isArray(raw) ? raw : []) {
+    const r = x as Partial<PackLink> | null;
+    if (!r || (r.kind !== "quest" && r.kind !== "habit") || typeof r.id !== "string" || !r.id) continue;
+    const key = `${r.kind}:${r.id}`;
+    if (taken.has(key)) continue;
+    taken.add(key);
+    const ticks = [...new Set((Array.isArray(r.ticks) ? r.ticks : []).filter((t): t is string => typeof t === "string" && itemIds.has(t)))].slice(0, 80);
+    const name = clip(r.name, 60);
+    out.push({ kind: r.kind, id: r.id.slice(0, 60), ticks, ...(name ? { name } : {}) });
+    if (out.length >= 40) break;
+  }
+  return out;
+}
+
 export function normalizePacking(raw: unknown): PackingList[] {
   const seen = new Set<string>();
+  const taken = new Set<string>();
   return (Array.isArray(raw) ? raw : [])
     .filter((l): l is PackingList & { items?: unknown } => !!l && typeof l.id === "string" && !seen.has(l.id) && !!seen.add(l.id))
     .map((l) => {
@@ -74,7 +98,8 @@ export function normalizePacking(raw: unknown): PackingList[] {
         .filter((s) => !!s && typeof s === "object")
         .map((s: PackSection, k) => ({ id: idOf(s.id, `${l.id}-s${k}`), name: clip(s.name, 40), items: normalizePackItems(s.items) }))
         .slice(0, 20);
-      return { id: l.id.slice(0, 40), name: clip(l.name, 40) || "Packing list", sections: sections.length ? sections : [{ id: `${l.id}-s`, name: "", items: [] }] };
+      const links = normalizeLinks((l as { links?: unknown }).links, new Set(sections.flatMap((s) => s.items.map((i) => i.id))), taken);
+      return { id: l.id.slice(0, 40), name: clip(l.name, 40) || "Packing list", sections: sections.length ? sections : [{ id: `${l.id}-s`, name: "", items: [] }], ...(links.length ? { links } : {}) };
     })
     .slice(0, 30);
 }
