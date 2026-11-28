@@ -16,34 +16,49 @@ const SOFT = "var(--t-ink-soft)";
 
 /** The choices, shared by the quest editor and the card's little popup. */
 export function EarlyBonusFields({ value, onChange, chipBorder = "#b39a6a" }: { value: EarlyBonus; onChange: (v: EarlyBonus) => void; chipBorder?: string }) {
-  const own = value.xp !== null && (value.xp > 0 || (value.coins ?? 0) > 0 || (value.perDay ?? 0) > 0);
+  // WH-4: Automatic · None · Lump sum · Each day early. Lump sum = XP and coins once; each day early = XP per full day early (same fields as before).
+  const perDayMode = value.xp === 0 && (value.perDay ?? 0) > 0;
+  const lumpMode = value.xp !== null && !perDayMode && (value.xp > 0 || (value.coins ?? 0) > 0);
+  const [want, setWant] = useState<"lump" | "day" | null>(null);
+  const mode: "auto" | "none" | "lump" | "day" = value.xp === null ? "auto" : want === "lump" || lumpMode ? "lump" : want === "day" || perDayMode ? "day" : "none";
   const pick = (on: boolean) => ({ border: `1px solid ${chipBorder}`, color: INK, background: on ? "rgba(217,180,95,.45)" : "rgba(255,250,235,.35)" });
+  const chip = "h-8 rounded-full px-3 text-[13px] font-semibold";
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-1.5">
-        <button type="button" onClick={() => onChange({ xp: null, coins: null, perDay: null })} aria-pressed={value.xp === null} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={pick(value.xp === null)}>
+        <button type="button" onClick={() => (setWant(null), onChange({ xp: null, coins: null, perDay: null }))} aria-pressed={mode === "auto"} className={chip} style={pick(mode === "auto")}>
           Automatic
         </button>
-        <button type="button" onClick={() => onChange({ xp: 0, coins: 0, perDay: 0 })} aria-pressed={value.xp === 0 && !own} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={pick(value.xp === 0 && !own)}>
+        <button type="button" onClick={() => (setWant(null), onChange({ xp: 0, coins: 0, perDay: 0 }))} aria-pressed={mode === "none"} className={chip} style={pick(mode === "none")}>
           None
         </button>
-        <button type="button" onClick={() => onChange({ xp: value.xp || 10, coins: value.coins ?? 0, perDay: value.perDay ?? 0 })} aria-pressed={own} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={pick(own)}>
-          My own
+        <button type="button" onClick={() => (setWant("lump"), onChange({ xp: value.xp || 10, coins: value.coins ?? 0, perDay: 0 }))} aria-pressed={mode === "lump"} className={chip} style={pick(mode === "lump")}>
+          Lump sum
+        </button>
+        <button type="button" onClick={() => (setWant("day"), onChange({ xp: 0, coins: value.coins ?? 0, perDay: value.perDay || 5 }))} aria-pressed={mode === "day"} className={chip} style={pick(mode === "day")}>
+          Each day early
         </button>
       </div>
-      {own && (
+      {mode === "lump" && (
         <div className="reveal flex flex-col gap-1.5">
-          <Stepper label="XP" value={value.xp ?? 0} step={5} onChange={(xp) => onChange({ ...value, xp })} color="var(--t-xp)" />
+          <Stepper label="XP" value={value.xp ?? 0} step={5} onChange={(xp) => onChange({ ...value, xp, perDay: 0 })} color="var(--t-xp)" />
           <Stepper label="Coins" value={value.coins ?? 0} step={1} onChange={(coins) => onChange({ ...value, coins })} color="#8a6116" />
-          <Stepper label="Each extra day early" suffix="XP" value={value.perDay ?? 0} step={1} onChange={(perDay) => onChange({ ...value, perDay })} color="var(--t-xp)" />
+        </div>
+      )}
+      {mode === "day" && (
+        <div className="reveal flex flex-col gap-1.5">
+          <Stepper label="XP per day early" suffix="XP" value={value.perDay ?? 0} step={1} onChange={(perDay) => onChange({ ...value, xp: 0, perDay })} color="var(--t-xp)" />
+          <Stepper label="Coins" value={value.coins ?? 0} step={1} onChange={(coins) => onChange({ ...value, coins })} color="#8a6116" />
         </div>
       )}
       <span className="text-[12px]" style={{ color: SOFT }}>
-        {value.xp === null
+        {mode === "auto"
           ? "Automatic: half its XP when you finish 2 or more days early."
-          : own
-            ? `Finish before it's due: +${value.xp} XP${value.coins ? ` and ${value.coins} coins` : ""}${value.perDay ? `, plus ${value.perDay} XP for each full day early` : ""}.`
-            : "No bonus for finishing early."}
+          : mode === "lump"
+            ? `Finish before it's due: +${value.xp} XP${value.coins ? ` and ${value.coins} coins` : ""}.`
+            : mode === "day"
+              ? `+${value.perDay ?? 0} XP for each full day early${value.coins ? `, and ${value.coins} coins` : ""}.`
+              : "No bonus for finishing early."}
       </span>
     </div>
   );
