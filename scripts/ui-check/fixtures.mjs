@@ -79,6 +79,9 @@ export function makeFixtures() {
     task("Call the venue about the deposit", { status: "completed", completed_at: inHours(-20), failed_at: inHours(-20), ...at(-21, 60) }),
     task("Take out the trash", { is_tiny: true, is_manual_priority: true, due_at: inHours(8), estimate_minutes: 15 }),
   );
+  // A quest with a prep list (owner, Nov 28: prep lists): "Car cleaning" is linked to it, below.
+  const carQuest = task("Clean the car", { board_id: home.id, is_manual_priority: true, estimate_minutes: 40 });
+  tasks.push(carQuest);
   // A repeating calendar event made into quests: two weekly gym sessions in one series (owner, Nov 18).
   const gym1 = task("Gym with Sam", { ...at(2.5, 60), google_calendar_event_id: "ev-gym-1" });
   const gym2 = task("Gym with Sam", { ...at(2.5 + 24 * 7, 60), google_calendar_event_id: "ev-gym-2" });
@@ -104,6 +107,8 @@ export function makeFixtures() {
     rite("Read a chapter 📘", "day", { kind: "habit", estimate_minutes: 30, window_to: "14:00" }),
     rite("20 mins of house cleaning", "day", { kind: "habit" }),
     rite("Walk Chester 🐶", "day", { kind: "habit" }),
+    // A habit with a prep list (owner, Nov 28): "Chester walk" is linked to it, below.
+    rite("Chester Care 🐕", "day", { kind: "habit", estimate_minutes: 30 }),
     rite("Learn a language 🗣", "day", { kind: "habit" }),
     rite("Morning routine ☀️", "day", { kind: "habit", steps: [{ id: "m1", title: "Read the book with Tiffany" }, { id: "m2", title: "Walk Chester" }, { id: "m3", title: "Make breakfast for Tiffany and me" }] }),
     // Not up today (three weekdays away, so the app's own day never lands on it): Additional habits (Nov 18).
@@ -112,6 +117,25 @@ export function makeFixtures() {
     rite("Brush and floss", "evening"),
     rite("Lay out tomorrow's clothes", "evening"),
     rite("Calendar check-in with Tiffany", "evening", { is_core: true, steps: [{ id: "e1", title: "Check if Tiffany has any morning meetings the bedroom door needs to be closed for (so I can sleep)" }] }),
+  ];
+
+  // Prep lists are packing lists linked to a quest or a habit (links live in the list; ticks per link).
+  const chesterCare = rites.find((r) => r.title.startsWith("Chester Care"));
+  const packing = [
+    {
+      id: "pl-chester",
+      name: "Chester walk",
+      sections: [{ id: "pl-chester-s", name: "", items: [{ id: "pk-water", name: "Water", done: false, subs: [] }, { id: "pk-phones", name: "Headphones", done: false, subs: [] }] }],
+      links: [{ kind: "habit", id: chesterCare.id, ticks: ["pk-water"], name: "Chester Care" }],
+    },
+    {
+      id: "pl-car",
+      name: "Car cleaning",
+      sections: [{ id: "pl-car-s", name: "", items: [{ id: "pk-bucket", name: "Bucket", done: false, subs: [] }, { id: "pk-cloths", name: "Microfiber cloths", done: false, subs: [] }, { id: "pk-vac", name: "Vacuum", done: false, subs: [] }] }],
+      links: [{ kind: "quest", id: carQuest.id, ticks: [], name: "Clean the car" }],
+    },
+    // Not linked to anything: shows as a plain pill in the editors' "Prep list" part.
+    { id: "pl-gym", name: "Gym bag", sections: [{ id: "pl-gym-s", name: "", items: [{ id: "pk-towel", name: "Towel", done: false, subs: [] }] }] },
   ];
 
   const rewards = [
@@ -162,6 +186,7 @@ export function makeFixtures() {
         life_wheel: {
           // The walkthrough is finished for the test account (its own flow, "tour", starts it again).
           tour: { step: "end", done: true, at: 1 },
+          inventory: { packing },
           cleaning: {
             spaces: [
               { id: "kitchen", name: "Kitchen", mess: 7 },

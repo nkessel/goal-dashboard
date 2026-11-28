@@ -2542,4 +2542,110 @@ export const FLOWS = [
       await h.check("calendar: card colour and place");
     },
   },
+  {
+    // Prep lists (owner, Nov 28: PL-1A to PL-8A): a packing list tied to a quest or a habit. The fixtures link "Chester walk"
+    // (Water ticked, Headphones not) to the habit "Chester Care" and "Car cleaning" (3 things) to the quest "Clean the car".
+    name: "preplists",
+    async run(h) {
+      await h.goto("/", { name: "preplists", reset: true });
+      await h.settle(1800);
+      const car = (p) => p.locator("li", { hasText: "Clean the car" }).first();
+      await car(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+      await h.settle(300);
+      // PL-3A: the chip on a quest card, tapping it opens the list right under it (and doesn't open the editor).
+      await h.check("prep: chip on the quest card (3 to pack)");
+      if (await h.tap((p) => car(p).getByRole("button", { name: /^car cleaning: 3 to pack/i }), "prep: open the quest chip", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        if (await h.page.getByRole("dialog", { name: /edit quest|new quest/i }).count()) h.record({ kind: "prep-chip", severity: "error", target: "prep chip", detail: "Tapping the prep chip opened the quest editor" });
+        await h.check("prep: the quest's list open under its card");
+        await h.tap((p) => car(p).getByRole("checkbox", { name: /^pack bucket/i }), "prep: pack the bucket", { optional: true });
+        await h.settle(300);
+        await h.check("prep: one thing packed (2 to pack)");
+      } else h.record({ kind: "step-skipped", severity: "info", target: "preplists", detail: "no prep chip on the quest card" });
+      // PL-3A and PL-7A: the habit's chip; ticking both things makes it "Packed", and the quest's ticks are its own.
+      await h.tap(/^daily habits/i, "prep: open daily habits", { optional: true, expectMove: true });
+      const chester = (p) => p.locator("li", { hasText: "Chester Care" }).first();
+      await chester(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+      await h.settle(300);
+      await h.check("prep: chip on the habit card (1 to pack)");
+      if (await h.tap((p) => chester(p).getByRole("button", { name: /^chester walk: 1 to pack/i }), "prep: open the habit chip", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        await h.check("prep: the habit's list open");
+        await h.tap((p) => chester(p).getByRole("checkbox", { name: /^pack headphones/i }), "prep: pack the headphones", { optional: true });
+        await h.settle(400);
+        await h.check("prep: habit packed");
+      }
+      // PL-8A: the gold switch behind the Daily Habits gear hides the chips, and back.
+      if (await h.tap((p) => p.getByRole("button", { name: /how the daily habits header looks/i }).first(), "prep: habit gear", { optional: true, expectMove: true })) {
+        await h.settle(300);
+        await h.check("prep: the gear's switch");
+        if (await h.tap((p) => p.getByRole("switch", { name: /prep list chips on cards/i }).first(), "prep: chips off", { optional: true, expectMove: true })) {
+          await h.settle(300);
+          if (await h.page.locator("[data-prep-chip]").count()) h.record({ kind: "prep-chip", severity: "error", target: "prep chips off", detail: "The prep chips still show with the switch off" });
+          await h.check("prep: chips off");
+          await h.tap((p) => p.getByRole("switch", { name: /prep list chips on cards/i }).first(), "prep: chips back on", { optional: true, expectMove: true });
+        }
+        await esc(h);
+      }
+      // PL-2A: the editors' "Prep list" part, opened in place.
+      if (await h.tap((p) => chester(p).getByRole("button", { name: /^chester care/i }).first(), "prep: edit the habit", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        if (await h.tap((p) => p.locator("[data-prep-part]").getByRole("button", { name: /^prep list/i }).first(), "prep: habit editor part", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.check("prep: habit editor, Prep list open");
+        } else h.record({ kind: "step-skipped", severity: "info", target: "preplists", detail: "no Prep list part in the habit editor" });
+        await esc(h);
+      }
+      await h.tap(/^daily habits/i, "prep: close daily habits", { optional: true, expectMove: true });
+      if (await h.tap("text=Clean the car", "prep: open the quest editor", { optional: true, expectMove: true })) {
+        await h.settle(600);
+        if (await h.tap((p) => p.getByRole("group", { name: "More details" }).getByRole("button", { name: /prep list/i }).first(), "prep: quest editor part", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.check("prep: quest editor, Prep list pills");
+        } else h.record({ kind: "step-skipped", severity: "info", target: "preplists", detail: "no Prep list pill under More in the quest editor" });
+        await esc(h);
+      }
+      // PL-6A: the Packing window names who a list is linked to and offers a separate copy.
+      await h.page.evaluate(() => window.dispatchEvent(new Event("packing-window")));
+      await h.settle(1200);
+      if (await h.page.locator("[data-packing-window]").count()) {
+        await h.check("prep: packing window, linked line");
+        if (await h.tap((p) => p.locator("[data-packing-window]").getByRole("button", { name: /^more for this list$/i }).first(), "prep: list menu", { optional: true, expectMove: true })) {
+          await h.settle(300);
+          await h.check("prep: make a separate copy for…");
+        }
+        await h.tap((p) => p.locator("[data-packing-window]").getByRole("button", { name: /^close$/i }).first(), "prep: close the packing window", { optional: true, expectMove: true });
+      }
+      // PL-4A and PL-5A: Get ready on Engage Quest; completing clears the ticks and Undo puts them back.
+      await h.settle(400);
+      if (await h.tap((p) => car(p).getByRole("button", { name: /^quest actions$/i }).first(), "prep: quest menu", { optional: true, expectMove: true })) {
+        await h.settle(400);
+        if (await h.tap((p) => p.getByRole("menuitem", { name: /engage quest/i }).first(), "prep: engage quest", { optional: true, expectMove: true })) {
+          await h.settle(900);
+          await h.check("prep: Get ready above the timer");
+          const boxes = h.page.locator("[data-get-ready]").getByRole("checkbox");
+          for (let i = 0, n = await boxes.count(); i < n; i++) {
+            const box = h.page.locator("[data-get-ready]").getByRole("checkbox", { name: /^pack / }).first();
+            if (await box.count()) await box.click({ timeout: 2000 }).catch(() => {});
+          }
+          await h.settle(900);
+          await h.check("prep: Get ready folds to All packed");
+          await h.tap((p) => p.locator("[data-get-ready]").getByRole("button", { name: /all packed/i }).first(), "prep: reopen the fold", { optional: true, expectMove: true });
+          await h.settle(400);
+          await h.check("prep: All packed, opened again");
+          if (await h.tap((p) => p.locator(".one-thing").getByRole("button", { name: /complete/i }).first(), "prep: complete in engage", { optional: true, expectMove: true })) {
+            await h.settle(2500);
+            if (await h.tap((p) => p.getByRole("button", { name: /^undo quest completion$/i }).first(), "prep: undo the completion", { optional: true, expectMove: true })) {
+              await h.settle(1500);
+              await h.goto("/", { name: "preplists-after-undo" });
+              await h.settle(1200);
+              await car(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+              await h.check("prep: after Undo, the ticks are back");
+            }
+          }
+        }
+        await esc(h);
+      }
+    },
+  },
 ];
