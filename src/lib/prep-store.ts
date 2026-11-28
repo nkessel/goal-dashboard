@@ -68,7 +68,7 @@ export function ensurePrepLoaded() {
 }
 
 export const getPrepLists = () => lists;
-const subscribe = (cb: () => void) => {
+export const subscribePrepLists = (cb: () => void) => {
   subs.add(cb);
   return () => void subs.delete(cb);
 };
@@ -76,7 +76,7 @@ const subscribe = (cb: () => void) => {
 /** Every quest or habit card's way in: null until the lists are here. */
 export function usePrepLists(): PackingList[] | null {
   useEffect(() => ensurePrepLoaded(), []);
-  return useSyncExternalStore(subscribe, getPrepLists, () => null);
+  return useSyncExternalStore(subscribePrepLists, getPrepLists, () => null);
 }
 
 /** Replace the lists. `save: false` when the caller (the Packing window) saves them itself. */
@@ -130,7 +130,7 @@ function whenLoaded(): Promise<boolean> {
   if (state === "idle") return Promise.resolve(false);
   return new Promise((res) => {
     const t = setTimeout(() => (off(), res(false)), 8000);
-    const off = subscribe(() => {
+    const off = subscribePrepLists(() => {
       if (state === "ready") {
         clearTimeout(t);
         off();
