@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **CLAIM Run B scheduled run (Nov 28, ~16:30 UTC, Sonnet):** building the When panel (WH-1A..WH-8A) on `review/when-panel`; pushing WIP to the branch within 2 hours. Mini calendar and Today calendar header come after.
+
 - **Run B scheduled run note (Nov 28, ~15:30 UTC, later):** no new notes (only 72002f7e, on `review/sleep-faces-in-card`); `main` code unchanged. Nothing built.
 
 - **Run B scheduled run note (Nov 28, ~15:30 UTC):** no new notes (only 72002f7e, on `review/sleep-faces-in-card`); `main` code unchanged. Nothing built.
