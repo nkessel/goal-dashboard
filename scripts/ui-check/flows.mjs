@@ -261,6 +261,16 @@ export const FLOWS = [
       // The Check in button folds away as the check-in opens, so it's closed with its ×.
       await h.tap(/^check in/i, "open check-in", { expectMove: true });
       await h.check("check-in open");
+      // Last night on Today's dark card: the time under the bedtime ruler must read on dark, and the five sleep faces
+      // are solid cream tiles like the bedtime and wake pills (they were a grey wash, Nov 25).
+      if (await h.tap(/last night.s sleep time:/i, "check-in: bedtime ruler", { optional: true, expectMove: true })) {
+        await h.check("check-in bedtime ruler");
+        // Done closes the ruler first, so the faces aren't moving under the tap as it folds away.
+        await h.tap((p) => p.getByRole("button", { name: /^done$/i }).first(), "check-in: ruler done", { optional: true, expectMove: true });
+      }
+      if (await h.tap((p) => p.getByRole("radio", { name: /^good$/i }).first(), "check-in: sleep face", { optional: true })) {
+        await h.check("check-in sleep face picked");
+      }
       await esc(h);
       // A quest card's board tag opens the board right there: what's on it, and "See quest in board" (owner, Nov 12).
       if (await h.tap((p) => p.locator("[data-board-tag]:not([disabled])").first(), "card: board tag", { optional: true, expectMove: true })) {
@@ -390,7 +400,19 @@ export const FLOWS = [
         await h.page.locator(".habit-row", { hasText: "Vitamins before 12pm" }).first().getByRole("checkbox", { name: /^B12/ }).first().evaluate((el) => el.click()).catch(() => {});
         await h.settle(600);
         await h.check("habit sub-habit ticked");
-        await vit.evaluate((el) => el.click()).catch(() => {});
+        // Its editor shows today's ticks on the sub-habit rows too (owner's note 7ba2172e).
+        await h.page.locator(".habit-row", { hasText: "Vitamins before 12pm" }).first().getByRole("checkbox", { name: /^B12/ }).first().dispatchEvent("contextmenu").catch(() => {});
+        await h.settle(300);
+        if (await h.tap((p) => p.getByRole("menuitem", { name: /edit sub-habits/i }).first(), "edit sub-habits from a sub-habit", { optional: true, expectMove: true })) {
+          await h.check("habit editor: ticked sub-habit shown");
+          const ok = await h.page.getByRole("dialog").getByRole("checkbox", { name: /^untick b12/i }).count().catch(() => 0);
+          if (!ok) h.record({ kind: "sub-habit-tick", severity: "error", target: "habit editor", detail: "B12 ticked on its card but not in the habit editor" });
+          await h.tap((p) => p.getByRole("dialog").getByRole("button", { name: /^close$/i }).last(), "close habit editor", { optional: true, expectMove: true });
+          await h.settle(400);
+          // A real click to fold the card again, so its shrinking counts as an answer to input.
+          await vit.evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+          await vit.click({ timeout: 3000 }).catch(() => vit.evaluate((el) => el.click()).catch(() => {}));
+        } else await vit.evaluate((el) => el.click()).catch(() => {});
         await h.settle(300);
       }
       // Schedule a quest from its ⋯ menu: the day drawn, tap a time (repeat ask 10).
@@ -551,6 +573,81 @@ export const FLOWS = [
     },
   },
   {
+    // Tabs that feel instant (owner, Nov 22): tapping a bottom-bar tab commits at once onto the tab's stand-in
+    // (its loading.tsx) and the slide plays there; the real screen then replaces it in place. The screen's data
+    // is held back here (the fake database answers 1.4s late while a tab loads), so the stand-in moment can be
+    // seen and screenshot. A tab whose screen the app had already preloaded may open at once with no stand-in:
+    // that's fine (nothing to wait for), so it's noted, not an error.
+    name: "tabsinstant",
+    timeoutMs: 300_000,
+    async run(h) {
+      const slowDb = (ms) => fetch(`http://127.0.0.1:54329/__delay?ms=${ms}`, { method: "POST" }).catch(() => {});
+      const TABS = [["/calendar", "Calendar"], ["/boards", "Quests"], ["/insights", "Insights"], ["/feed", "Friends"], ["/", "Today"]];
+      // Two passes. "cached": as the app runs, every tab but the Calendar is preloaded and opens at once (no
+      // stand-in needed). "uncached": every preload is refused (as when they've gone stale), so each tab is
+      // fetched on the tap and shows its stand-in while its data loads.
+      const refusePreloads = async (route) => {
+        const req = route.request();
+        if (req.headers()["next-router-prefetch"]) return route.abort().catch(() => {});
+        return route.continue().catch(() => {});
+      };
+      for (const pass of ["cached", "uncached"]) {
+        if (pass === "uncached") await h.page.route(/_rsc=/, refusePreloads);
+        await h.goto("/", { name: "tabsinstant" });
+        await h.settle(1200);
+        let shownAny = false;
+        for (const [href, label] of TABS) {
+          const tab = h.page.locator(`nav[data-app-nav] a[href="${href}"]`);
+          if (!(await tab.count())) { h.record({ kind: "tabsinstant", severity: "error", target: label, detail: `no ${href} tab` }); continue; }
+          // A finger resting on the tab starts its prefetch (the Calendar is prefetched only then); let that land first.
+          if (pass === "cached") {
+            await tab.dispatchEvent("pointerdown").catch(() => {});
+            await h.settle(1000);
+          }
+          // Long enough in the uncached pass for the check's own audit to finish while the stand-in still shows.
+          await slowDb(pass === "cached" ? 1400 : 3500);
+          await tab.click({ timeout: 3000 }).catch(() => {});
+          const shown = await h.page.waitForSelector("main[data-standin]", { timeout: 2500 }).then(() => true).catch(() => false);
+          const name = pass === "cached" ? label : `${label} (not preloaded)`;
+          if (!shown) {
+            const already = await h.page.evaluate((p) => location.pathname === p && !!document.querySelector("main:not([data-standin])"), href);
+            if (!already) h.record({ kind: "tabsinstant", severity: "error", target: label, detail: `${href} (${pass}): neither a stand-in nor the screen showed after the tap` });
+          } else {
+            shownAny = true;
+            await h.settle(150);
+            await h.check(`${name}: stand-in, mid-slide`);
+            await h.settle(500);
+            if (await h.page.locator("main[data-standin]").count()) await h.check(`${name}: stand-in, at rest`);
+            // TI-6: the +, the chat button, the bell and the corner button stay through the switch.
+            if (await h.page.locator("main[data-standin]").count()) {
+              const missing = await h.page.evaluate(() => {
+                const has = (sel) => !!document.querySelector(sel);
+                return [
+                  !has("button.fab-ring") && "the +",
+                  !has('button[aria-label="Feedback (F)"]') && "the chat button",
+                  !has("button[data-bell]") && "the bell",
+                  !has("a[data-owl-cage]") && "the corner button",
+                ].filter(Boolean);
+              });
+              if (missing.length) h.record({ kind: "tabsinstant", severity: "error", target: label, detail: `${href} (${pass}): missing on the stand-in: ${missing.join(", ")}` });
+            }
+          }
+          await h.page.waitForSelector("main[data-standin]", { state: "detached", timeout: 15000 }).catch(() => h.record({ kind: "tabsinstant", severity: "error", target: label, detail: `${href} (${pass}): the stand-in never gave way to the screen` }));
+          await slowDb(0);
+          await h.settle(700);
+          if (await h.page.evaluate(() => document.documentElement.hasAttribute("data-nav-pending"))) h.record({ kind: "tabsinstant", severity: "error", target: label, detail: `${href} (${pass}): the wait marker stayed on after the screen loaded` });
+          await h.check(`${name}: loaded`);
+        }
+        if (!shownAny) h.record({ kind: "tabsinstant", severity: "error", target: "tabs", detail: `${pass}: no tab showed its stand-in while its data loaded` });
+      }
+      await h.page.unroute(/_rsc=/, refusePreloads);
+      // A popup over a tab never shows a stand-in under it.
+      await slowDb(0);
+      await h.goto("/settings", { name: "tabsinstant-settings" });
+      if (await h.page.locator("main[data-standin]").count()) h.record({ kind: "tabsinstant", severity: "error", target: "settings", detail: "a stand-in showed under Settings" });
+    },
+  },
+  {
     // The bottom bar's tabs reorder by dragging a tab (owner, Nov 14); the screen slide follows the new order.
     name: "navorder",
     async run(h) {
@@ -576,7 +673,13 @@ export const FLOWS = [
       await h.check("Calendar tab moved to the end");
       // Today → Calendar is now a step to the right: the screen leaves to the left.
       await h.page.locator('nav[data-app-nav] a[href="/calendar"]').click({ timeout: 3000 }).catch(() => {});
-      const dir = await h.page.evaluate(() => document.documentElement.getAttribute("data-nav-pending") ?? document.documentElement.getAttribute("data-enter"));
+      // data-enter is the slide once the route commits; data-nav-pending the direction before it, or
+      // "standin" (not a direction: the tab's stand-in is up and the screen still loading).
+      const dir = await h.page.evaluate(() => {
+        const html = document.documentElement;
+        const pending = html.getAttribute("data-nav-pending");
+        return html.getAttribute("data-enter") ?? (pending === "standin" ? null : pending);
+      });
       if (dir && dir !== "nav-forward") h.record({ kind: "nav-order", severity: "error", target: "navorder", detail: `slide to the moved Calendar went ${dir}` });
       await h.page.waitForURL(/\/calendar/, { timeout: 15000 }).catch(() => {});
       await h.settle(1500);
@@ -600,8 +703,88 @@ export const FLOWS = [
       if (h.isPhone && (await h.tap((p) => p.locator("[data-today-cal-tab]").first(), "calendar tab", { expectMove: true }))) {
         await h.settle(600);
         await h.check("calendar slid out");
-        await h.tap((p) => p.getByRole("button", { name: /^close the calendar$/i }).first(), "calendar away", { optional: true, expectMove: true });
-        await h.settle(500);
+        // Open › to the full calendar, then drag the days slider and pinch-free zoom: the owner saw it not draw
+        // properly and the app crash here on his iPhone (Nov 25).
+        if (await h.tap((p) => p.getByRole("link", { name: /^open ›$/i }).first(), "open the full calendar", { optional: true, expectMove: true })) {
+          await h.settle(1500);
+          await h.check("full calendar from today's slide-out");
+          const zoom = h.page.locator("[data-days-zoom] input[type=range]").first();
+          const zb = (await zoom.count()) ? await zoom.boundingBox().catch(() => null) : null;
+          if (zb) {
+            // A real drag, end to end and back, the way a thumb slides it.
+            await h.page.mouse.move(zb.x + zb.width - 4, zb.y + zb.height / 2);
+            await h.page.mouse.down();
+            await h.page.mouse.move(zb.x + 4, zb.y + zb.height / 2, { steps: 25 });
+            await h.page.mouse.move(zb.x + zb.width * 0.6, zb.y + zb.height / 2, { steps: 20 });
+            await h.page.mouse.up();
+            await h.settle(2000);
+            await h.page.evaluate(() => (window.__uiShifts || []).splice(0)).catch(() => {});
+            await h.check("full calendar: days slider dragged");
+            // The same with a finger (iPhone sends touches, not a mouse), all the way out to the most days and back.
+            const tb = await zoom.boundingBox().catch(() => null);
+            if (tb) {
+              const cdp = await h.page.context().newCDPSession(h.page);
+              const y = tb.y + tb.height / 2;
+              const touch = (type, x) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+              await touch("touchStart", tb.x + tb.width * 0.6);
+              for (let i = 0; i <= 30; i++) await touch("touchMove", tb.x + tb.width * 0.6 - (tb.width * 0.6 - 2) * (i / 30)), await h.page.waitForTimeout(16);
+              await touch("touchEnd", tb.x + 2);
+              await h.settle(2500);
+              const t2 = await zoom.boundingBox().catch(() => null);
+              if (t2) {
+                const y2 = t2.y + t2.height / 2;
+                const touch2 = (type, x) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: y2 }] });
+                await touch2("touchStart", t2.x + 2);
+                for (let i = 0; i <= 30; i++) await touch2("touchMove", t2.x + 2 + (t2.width - 4) * (i / 30)), await h.page.waitForTimeout(16);
+                await touch2("touchEnd", t2.x + t2.width - 2);
+              }
+              await h.settle(2500);
+              await cdp.detach().catch(() => {});
+              await h.page.evaluate(() => (window.__uiShifts || []).splice(0)).catch(() => {});
+              await h.check("full calendar: days slider by finger, out and back");
+              if (process.env.UI_CHECK_MEASURE) {
+                await h.goto("/calendar?view=day", { name: "todaycal" });
+                await h.settle(1500);
+                const cdp2 = await h.page.context().newCDPSession(h.page);
+                await cdp2.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+                const r = await h.page.evaluate(async () => {
+                  const el = document.querySelector("[data-days-zoom] input[type=range]");
+                  if (!el) return null;
+                  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+                  const long = [];
+                  const po = new PerformanceObserver((l) => l.getEntries().forEach((e) => long.push(Math.round(e.duration))));
+                  po.observe({ type: "longtask", buffered: false });
+                  const heap0 = performance.memory?.usedJSHeapSize ?? 0;
+                  const t0 = performance.now();
+                  let frames = 0;
+                  for (let k = 0; k < 3; k++)
+                    for (let i = 0; i <= 60; i++) {
+                      const v = k % 2 ? 1000 * (i / 60) : 1000 * (1 - i / 60);
+                      set.call(el, String(Math.round(v)));
+                      el.dispatchEvent(new Event("input", { bubbles: true }));
+                      await new Promise((res) => requestAnimationFrame(() => res()));
+                      frames++;
+                    }
+                  const ms = performance.now() - t0;
+                  await new Promise((res) => setTimeout(res, 300));
+                  po.disconnect();
+                  return { frames, msPerFrame: Math.round(ms / frames), longTasks: long.length, worst: Math.max(0, ...long), heap0: Math.round(heap0 / 1e6), heap1: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6), nodes: document.querySelectorAll("*").length };
+                }).catch((e) => ({ err: String(e).slice(0, 200) }));
+                await cdp2.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+                await cdp2.detach().catch(() => {});
+                h.record({ kind: "measure", severity: "warn", target: "calendar slider x4 cpu", detail: JSON.stringify(r) });
+                await h.settle(3000);
+                const m =await h.page.evaluate(() => ({ nodes: document.querySelectorAll("*").length, heap: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6), url: location.search })).catch(() => null);
+                h.record({ kind: "measure", severity: "warn", target: "calendar", detail: JSON.stringify(m) });
+              }
+            }
+          } else h.record({ kind: "zoom", severity: "error", target: "days zoom", detail: "No days slider on the calendar opened from Today" });
+          await h.goto("/", { name: "todaycal" });
+          await h.settle(1200);
+        } else {
+          await h.tap((p) => p.getByRole("button", { name: /^close the calendar$/i }).first(), "calendar away", { optional: true, expectMove: true });
+          await h.settle(500);
+        }
       }
       if (!h.isPhone) {
         // Drag the first of Today's Quests onto 2 PM with a mouse.
@@ -721,14 +904,9 @@ export const FLOWS = [
       // A victory: the celebration asks too, above Claim your reward · Continue Your Journey.
       if (await h.tap((p) => p.getByRole("button", { name: /^quest actions$/i }).first(), "quest menu for complete", { optional: true })) {
         if (await h.tap((p) => p.getByRole("menuitem", { name: /^✓?\s*complete this/i }).first(), "complete from the menu", { optional: true, expectMove: true })) {
-          // Completing from a card asks when first (owner, Nov 21): Just now, or Other… for a day and time.
-          await h.settle(500);
-          await h.check("complete: when did you finish");
-          if (await h.tap((p) => p.getByRole("button", { name: /^other…$/i }).first(), "complete: other", { optional: true, expectMove: true })) {
-            await h.check("complete: other day and time");
-            await h.tap((p) => p.getByRole("button", { name: /^other…$/i }).first(), "complete: other closed", { optional: true });
-          }
-          await h.tap((p) => p.getByRole("button", { name: /^just now$/i }).first(), "complete: just now", { expectMove: true });
+          // Completing from a card completes it now (owner, Nov 25, eb3348b1: "checking a quest should complete it right
+          // now, I can use the context menu for past entries"); no "When did you finish it?" in between.
+          if (await h.page.getByRole("dialog", { name: /when was it completed/i }).count()) h.record({ kind: "complete-ask", severity: "error", target: "complete", detail: "Completing from a card still asks when it was finished" });
           await h.settle(3500);
           await h.check("celebration: how do you feel");
           if (await h.tap((p) => p.locator("[data-felt-ask] [role=radio][aria-label=Great]").first(), "celebration: great", { optional: true, expectMove: true })) await h.check("celebration: felt kept");
@@ -740,6 +918,28 @@ export const FLOWS = [
             await h.settle(900);
             await h.check("celebration: back after the editor");
           }
+          // The chest that can't be read says so with Try again, never "0 in your purse" (b285e3e2).
+          let failOnce = true;
+          const failChest = (route) => {
+            if (failOnce && route.request().method() === "POST" && route.request().headers()["next-action"]) {
+              failOnce = false;
+              return route.abort();
+            }
+            return route.continue();
+          };
+          await h.page.route("**/*", failChest);
+          if (await h.tap(/^claim your reward$/i, "celebration: claim your reward", { optional: true, expectMove: true })) {
+            await h.settle(1200);
+            await h.check("celebration: chest wouldn't open");
+            await h.page.unroute("**/*", failChest);
+            if (await h.tap((p) => p.getByRole("button", { name: /^try again$/i }).first(), "chest: try again", { optional: true, expectMove: true })) {
+              await h.settle(1500);
+              await h.check("celebration: reward chest");
+            }
+            await h.tap((p) => p.getByRole("button", { name: /^back to quest complete$/i }).first(), "chest: back", { optional: true, expectMove: true });
+            await h.settle(600);
+          }
+          await h.page.unroute("**/*", failChest).catch(() => {});
           await h.tap(/continue your journey/i, "continue your journey", { optional: true, expectMove: true });
           await h.settle(800);
         }
