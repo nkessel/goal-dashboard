@@ -60,6 +60,19 @@ Result: `{ok, change_id?, summary, data?, notes?}` or `{ok:false, error, candida
 ### Undo
 - `undo` `{change_id?}` (default: his latest change not yet undone). Edits restore the before values; `add_quest` deletes through the app's delete path (XP reversed); `add_habit` archives; `add_board` removes the board only if still empty (else it refuses and says why); complete becomes reopen (early-bird bonus taken back too, which the app's own reopen does not do) and puts the quest back where it was on Today; uncomplete becomes complete; reorders restore the old `sort_order`s; place restores the old flags.
 
+## Prep lists and pack lists (by SQL, no duet action)
+
+A prep list is a packing list tied to a quest or a habit (Nov 28). Everything lives in one place, `profiles.life_wheel->'inventory'->'packing'` (an array of lists), so the other Claude edits it with SQL on that path. Read it first, change one list, write the array back; keep every other key of `life_wheel` and of `inventory` as it is (use `jsonb_set` on `{inventory,packing}`, never replace `life_wheel`).
+
+A list: `{id, name, sections:[{id, name, items:[{id, name, done:false, subs:[]}]}], links?:[{kind:"quest"|"habit", id, ticks:[itemId…], name?}]}`.
+
+- **Add or remove things:** push `{id:"b"+8 chars, name, done:false, subs:[]}` into the first section's `items` (at most 80 items per list); to remove one, take it out of `items` and its id out of every link's `ticks`.
+- **Tie a quest or habit to a list:** add `{kind, id, ticks:[], name}` to that list's `links`. `id` is the quest's `tasks.id` or the habit's `rites.id`; `name` is its title (the Packing window shows "Linked to …"). A quest or habit has **one** list at most: remove its link from any other list first (the app drops the later duplicate when it loads). "Unlink" is removing that link object.
+- **Ticks:** `ticks` is the list of item ids packed for that quest or habit, on that link only. Another quest on the same list ticks separately. To tick "Water" for the Chester habit, add Water's id to that link's `ticks`; to untick, remove it. Completing the quest or habit in the app clears its `ticks`; Claude doesn't need to.
+- **Make a list for a walk, chore or trip:** add a list object (new `id` like `"p"+8 chars`, one section with `id` like `"s"+8 chars`, `name:""`) and a link in the same write.
+- The list's own `done` flags on items are the Packing window's; leave them alone for a prep list.
+- If asked to "make sure" he packs something, that is a reminder: add it as a quest (HANDOFF section 1), not a tick.
+
 ## Rules for the Claude that calls it
 
 1. Use these actions; **never write the tables directly** when an action exists (it would skip XP, coins and ordering).
