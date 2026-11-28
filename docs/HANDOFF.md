@@ -34,6 +34,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 Details, wording he has chosen, links and branches are in `docs/WAITING.md`. Read the topic's entry there before touching it. When something new waits on him (a design review, a pick), add it there with its branch, review page link and date, and add its name to this list.
 
 - The habit editor's "Done after any one" switch, SA-1 (`review/steps-any-switch`, Nov 28).
+- Import archive choices: Already completed and Missed opportunity lists, AR-1A..AR-5A (`review/import-archive`, Nov 28).
 - The walkthrough: ‹ Back, more snooze lengths, pick up from Settings, TB-1..3, and TB-4 (editing its words) (`review/tour-back`, Nov 26).
 - The sleep faces inside the Last night card, SL-1 (`review/sleep-faces-in-card`, Nov 26).
 - Settings: "items to import", the cage tile opening Toucan settings and saying wisdom or guide, ST-1/2/3 (`review/settings-nov26`, Nov 26).
