@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Any-one sub-habit completes the habit (Nov 28, ~16:55 UTC, Chester Care thread, Sonnet-level):** claimed. New `rites.steps_any` (migration 0100), `stepsComplete` any mode, a gold switch under Sub-habits in `RiteEditorDialog`, server tick + DailyHabits + EveningRites. Don't touch those files' completion rule until this line goes.
+
 - **Run B When panel progress (Nov 28, ~17:00 UTC, Sonnet):** found that `review/when-panel` already exists on origin with an older "When 2" build (d696430, Run E part 2, based on a pre-tabs-faster `main`, never UI checked). Did NOT overwrite it. My WH-1A + WH-2A (quest editor pill: `whenWords`, solid gold edge Fixed, dashed Flexible) is on `review/when-panel-pill` off current `main`; UI check `create`, `questextras` phone 0 errors. **Next run:** decide whether to rebase d696430's When panel onto current `main` (it already builds the one "Complete by" question, early bonus, time of day) and fold the pill commit in, then add WH-3A, WH-7A, WH-4 chips, WH-8A, then `review/mini-calendar` and the calendar header. Not claimed right now.
 
 - **Run B scheduled run note (Nov 28, ~15:30 UTC, later):** no new notes (only 72002f7e, on `review/sleep-faces-in-card`); `main` code unchanged. Nothing built.
