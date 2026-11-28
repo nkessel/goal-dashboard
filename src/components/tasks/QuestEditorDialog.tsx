@@ -45,7 +45,6 @@ import { IconPicker } from "./IconPicker";
 import { CheckMark } from "./TaskRow";
 import { Fold } from "@/components/ui/Fold";
 import { useCalCardLook } from "@/lib/use-quest-cal";
-import { withinLabel } from "./ScheduleWithin";
 import { BoardPicker } from "./BoardPicker";
 import { useEscape } from "@/lib/use-escape";
 import { useEditorToolbar, useIsEmbedded, usePortalTarget } from "@/components/ui/EmbedHost";
@@ -60,7 +59,7 @@ import { EditorArrange } from "./EditorArrange";
 import { readEditorLayout, serverEditorLayout, subscribeEditorLayout, type EditorPart } from "@/lib/quest-editor-layout";
 import { DateField } from "@/components/ui/DateField";
 import type { QuestDraft, QuestEditorMode } from "./editor/types";
-import { localDate, localTime, shortTime, planByIn, dueIso, dueChipLabel, ESTIMATE_PICKS } from "./editor/dates";
+import { localDate, localTime, planByIn, dueIso, ESTIMATE_PICKS } from "./editor/dates";
 import { FactCaret } from "./editor/glyphs";
 import { PlacePanel, PlacePill } from "./editor/EditorPlaceLook";
 import { AutoGrowText } from "./editor/AutoGrowText";
@@ -75,6 +74,7 @@ import { EditorProgress } from "./editor/EditorProgress";
 import { useQuestSteps } from "./editor/use-quest-steps";
 import { EditorSteps } from "./editor/EditorSteps";
 import { useQuestScheduling } from "./editor/use-quest-scheduling";
+import { whenWords, ymd } from "@/lib/when";
 import { EditorScheduling } from "./editor/EditorScheduling";
 import { EditorAlsoOn, EditorStandsFor } from "./editor/EditorBoardTray";
 import { EditorTags } from "./editor/EditorTags";
@@ -970,16 +970,27 @@ export function QuestEditorDialog({
   // integrated"): a time on the calendar picked from the day itself (in place, no popup), another
   // session for a quest that's already placed, and "Schedule within" for the auto-scheduler's list.
   const shownSlot = fixedSchedule ? { start: fixedSchedule.startISO, end: fixedSchedule.endISO ?? fixedSchedule.startISO } : slot;
-  // The pill says it all at a glance: "Due Fri · Thu 3pm", "Due today", "Plan: This week".
+  // The pill says the when in words (WH-1A): "By Fri · Thu 3pm", "Within a week", "Around Fri".
+  // Fixed (a due date) draws a solid gold edge, Flexible (plan within) a dashed one (WH-2A).
+  const whenFlexible = !dueDate && planDays !== null;
+  const whenFixed = !!dueDate;
   const dueChipWords =
     [
-      dueDate && `Due ${dueChipLabel(dueDate)}`,
-      shownSlot && `${new Date(shownSlot.start).toLocaleDateString(undefined, { weekday: "short" })} ${shortTime(shownSlot.start).replace(":00", "")}`,
-      !dueDate && !shownSlot && planDays !== null && `Plan: ${withinLabel(planDays)}`,
+      whenWords(
+        {
+          by: dueDate
+            ? { firm: true, date: dueDate, ...(dueTime ? { time: dueTime } : {}) }
+            : planDays !== null
+              ? { firm: false, withinDays: planDays, from: ymd(new Date()) }
+              : null,
+          sessions: shownSlot ? [{ start: shownSlot.start, end: shownSlot.end }] : [],
+        },
+        new Date(),
+      ),
       !shownSlot && timeWindow && rangeWords(minutesOf(timeWindow.from), minutesOf(timeWindow.to)),
     ]
-      .filter(Boolean)
-      .join(" · ") || "Due date";
+      .filter((w) => w && w !== "When")
+      .join(" · ") || "When";
   /** The sub-quests drawer: out of the "+ Sub-quests" pill, with a caret pointing up at it. */
   const subPillRef = useRef<HTMLButtonElement>(null);
   const cardLook = useCalCardLook(task?.id);
@@ -1547,7 +1558,7 @@ export function QuestEditorDialog({
                     ))}
                     {/* When it's due, right on the surface; and once it has a date, an optional bonus for finishing early. */}
                     {!doingNow && !isCompleted && (
-                      <button type="button" onClick={() => setFactOpen((o) => (o === "due" ? null : "due"))} aria-expanded={factOpen === "due"} className="qe-fact flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-semibold" data-open={factOpen === "due" ? "true" : undefined} data-tour="fact-due">
+                      <button type="button" onClick={() => setFactOpen((o) => (o === "due" ? null : "due"))} aria-expanded={factOpen === "due"} className="qe-fact flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-semibold" style={whenFixed ? { border: "1px solid rgba(139,112,64,.75)" } : whenFlexible ? { border: "1px dashed rgba(139,112,64,.75)" } : undefined} data-open={factOpen === "due" ? "true" : undefined} data-tour="fact-due">
                         {/* eslint-disable-next-line @next/next/no-img-element -- card glyph */}
                         <img src="/design/ui-calendar.png" alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />
                         <span className="max-w-[210px] truncate">{dueChipWords}</span>
