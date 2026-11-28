@@ -4,8 +4,6 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Any-one sub-habit completes the habit (Nov 28, ~16:55 UTC, Chester Care thread, Sonnet-level):** claimed. New `rites.steps_any` (migration 0100), `stepsComplete` any mode, a gold switch under Sub-habits in `RiteEditorDialog`, server tick + DailyHabits + EveningRites. Don't touch those files' completion rule until this line goes.
-
 - **Run B When panel progress (Nov 28, ~17:00 UTC, Sonnet):** found that `review/when-panel` already exists on origin with an older "When 2" build (d696430, Run E part 2, based on a pre-tabs-faster `main`, never UI checked). Did NOT overwrite it. My WH-1A + WH-2A (quest editor pill: `whenWords`, solid gold edge Fixed, dashed Flexible) is on `review/when-panel-pill` off current `main`; UI check `create`, `questextras` phone 0 errors. **Next run:** decide whether to rebase d696430's When panel onto current `main` (it already builds the one "Complete by" question, early bonus, time of day) and fold the pill commit in, then add WH-3A, WH-7A, WH-4 chips, WH-8A, then `review/mini-calendar` and the calendar header. Not claimed right now.
 
 - **Run B scheduled run note (Nov 28, ~15:30 UTC, later):** no new notes (only 72002f7e, on `review/sleep-faces-in-card`); `main` code unchanged. Nothing built.
@@ -190,6 +188,8 @@ Started in the owner's Claude project threads; written here so another account c
 ---
 
 ## Open for the next Dev loop 2 run (not claimed)
+
+- **"Done after any one" switch in the habit editor (Nov 28, Chester Care thread, Sonnet-level, no browser here): UI check, then merge `review/steps-any-switch`.** Owner (voice, Nov 28): for Chester Care "checking any one of those checks off the habit", each tick still 5 XP. Shipped to `main` already (no layout change): `rites.steps_any` (migration 0100, applied live), `stepsComplete(..., anyOne)` used by `tickRiteStepForOwner`, `DailyHabits.tickStep` and `EveningRites.tickStep`; Chester Care has it on. On the branch: the gold `role="switch"` row "Done after any one" under Sub-habits in `RiteEditorDialog` (markup copied from `PartyView`'s switch; shows with 2+ sub-habits), `SubHabitList` hides "Required to finish" and "optional" while it's on, and a `today` flow step that flips it on and off. Run `npm run ui-check -- --only today,habiteditor,evening --devices phone,tablet`; if clean, merge it to `main` with no owner review (standing rule: no new design, it reuses the app's switch).
 
 - **UI check `import` after One day and Archive ask: done Nov 26 (Run B scheduled run), phone and tablet, morning and evening: 0 errors, 1 usual warning (owl over a card).**
 

@@ -506,6 +506,7 @@ export async function createRiteForOwner(ownerId: string, input: { title: string
     coinValue: input.coinValue,
     estimateMinutes: input.estimateMinutes,
     windowTo: input.windowTo,
+    stepsAny: input.stepsAny,
     ...(input.repeat !== undefined ? { repeat: cleanRepeatInput(input.repeat) } : {}),
   });
   revalidatePath("/");
@@ -526,6 +527,7 @@ export async function updateRiteForOwner(ownerId: string, riteId: string, input:
     coinValue: input.coinValue,
     estimateMinutes: input.estimateMinutes,
     windowTo: input.windowTo,
+    stepsAny: input.stepsAny,
     ...(input.repeat !== undefined ? { repeat: cleanRepeatInput(input.repeat) } : {}),
   });
   revalidatePath("/");
@@ -585,8 +587,8 @@ export async function tickRiteStepForOwner(ownerId: string, riteId: string, step
   const [, checksAll] = await Promise.all([changed && step ? payRiteStep(ownerId, step, on ? 1 : -1) : null, ritesData.listRiteStepChecks(ownerId, day)]);
   const checks = (checksAll ?? []).filter((c) => c.rite_id === riteId && c.day === day);
   const ticked = new Set(checks.map((c) => c.step_id));
-  // Only the required sub-habits finish it; with none required, ticks never complete or undo it.
-  const all = stepsComplete(steps, (id) => ticked.has(id));
+  // Only the required sub-habits finish it (or any one, with the habit's "Done after any one"); with none required, ticks never complete or undo it.
+  const all = stepsComplete(steps, (id) => ticked.has(id), rite.steps_any);
   let completed: { xp: number; coinsEarned: number } | null = null;
   let uncompleted = false;
   if (all === true && !doneRow) completed = await completeRiteForOwner(ownerId, riteId, day);
