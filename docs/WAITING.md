@@ -4,8 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Meditation timer thread claim (Nov 28, ~22:20 UTC, Sonnet build):** building the decided meditation timer (review https://claude.ai/artifact/3ncJUFzieGMnSUG3Qx8EDG, all codes decided, owner said go Nov 28 22:12 UTC) on `review/meditation-timer`. Then the Today calendar header (CH-1A..CH-6I, below) on `review/calendar-header`, unless Run B claims it first. Leave both to this claim; WIP is pushed to the branches inside 2 hours.
-- **Prep lists PL-1A to PL-8A (claimed Nov 28, ~22:30 UTC, prep lists thread):** owner chose A on all. Spec: `docs/plans/2026-11-28-prep-lists.md`. Building on `review/prep-lists`, then UI check, then merge to `main`. Others: please leave PackingLists.tsx, the prep chip and the Prep list editor part to this claim.
+- **Meditation timer thread note (Nov 28, ~22:45 UTC):** the decided meditation timer is built on `review/meditation-timer` (64c55b7, 25549e0; migration 0102 not applied). **Needs a run with Playwright Chromium:** this thread had no browser, so `npm run ui-check -- --only sit --devices phone,tablet` and the touched flows `today`, `habiteditor`, `faces`, `evening` have never run. Next run with a browser: run those, fix errors, push to the branch and post the screenshots on the review page. The Today calendar header (CH-*) is **not** claimed by this thread; it stays with the When panel work.
 
 - **Run B scheduled run note (Nov 28, ~21:30 UTC):** merged current `main` into `review/when-panel` (pushed, tsc clean). WH-7A is already in that branch (`data-when-lands` line under the panel), so it is done. Still left there: WH-4C/4S (migration 0101 + XP math), WH-8A window chips + FL-2A slider, then merge to `main`, `review/mini-calendar`, calendar header. Nothing claimed.
 
