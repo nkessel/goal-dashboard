@@ -30,6 +30,8 @@ For a bug fix: UI check if it touches a screen, push to `main`, log it in `docs/
 New UI, and every mockup on a review page, reuses the app's existing components and patterns. Nothing gets invented when the app already has a way to do it.
 - **View and display settings always sit behind the settings gear:** `SettingsGear` (`src/components/ui/SettingsGear.tsx`), which opens `SettingsPopup` with that section's controls, "All settings ›" and Done. Never a "View" button, an eye, or a menu of our own.
 - **Before you draw or build a control,** look for it in `src/components/ui/` and HANDOFF section 5 (gear, switches like the Guild Hall view's gold `role="switch"`, `LevelScales`, `DateField`, `TimeRangePick`, drawers, `card-pop-in`, `Icons.tsx` line icons). Use it, or say on the review page why it can't fit.
+- **Every completion screen has the same three things** (owner, Nov 28: "the smiley face review... should be on every single completion screen"): **Undo** (takes it back, XP and coins out), **edit the XP** (opens the editor, as `QuestComplete` does), and the **"How do you feel?" faces** (`FeltAsk`). Quests, habits, timers, sessions, rites: model it on `celebration/QuestComplete.tsx`.
+- **Mockup sessions read this section first.** A session drawing a review page (in this repo or from the owner's chat) reads this section and HANDOFF section 5 before it draws, and its page reuses what's here.
 - **Before a review page goes to the owner,** check every control on it against the live app: same icon, same component, same look. A mockup that brings in a new pattern says so, with a code, as its own decision.
 
 # Before every push to main: run the UI check
