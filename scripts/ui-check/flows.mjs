@@ -2549,6 +2549,8 @@ export const FLOWS = [
     timeoutMs: 300_000,
     async run(h) {
       await h.goto("/", { name: "sit" });
+      // In the evening "/" opens Evening Rites first: go back to Today, as a person would.
+      if (await h.page.locator("text=Evening Rites").count()) await h.tap(/^‹?\s*today$/i, "back to Today", { optional: true, expectMove: true });
       await h.tap(/^daily habits/i, "open daily habits", { optional: true, expectMove: true });
       const card = (p) => p.locator(".habit-row", { hasText: "Meditate (1 minute counts)" }).first();
       const click = async (sel) => card(h.page).locator(sel).first().evaluate((el) => el.click()).catch(() => {});
