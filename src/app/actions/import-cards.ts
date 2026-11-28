@@ -36,14 +36,34 @@ export async function listImportCardsAction(): Promise<{ waiting: importCardsDat
 }
 
 /** Snooze until a time, skip (kept, can come back), bring back, or delete for good. */
-export async function decideImportCardAction(id: string, choice: { kind: "snooze"; until: string } | { kind: "skip" } | { kind: "restore" } | { kind: "delete" }) {
+export async function decideImportCardAction(id: string, choice: { kind: "snooze"; until: string } | { kind: "skip"; list?: "completed" | "missed" } | { kind: "restore" } | { kind: "delete" }) {
   const ownerId = await requireProfileId();
   if (choice.kind === "delete") await importCardsData.deleteImportCard(ownerId, id);
   else if (choice.kind === "snooze") {
     const t = Date.parse(choice.until);
     if (!Number.isFinite(t)) throw new Error("Pick a time to snooze it until.");
     await importCardsData.setImportCardStatus(ownerId, id, { status: "snoozed", snoozed_until: new Date(t).toISOString() });
-  } else await importCardsData.setImportCardStatus(ownerId, id, { status: choice.kind === "skip" ? "skipped" : "new" });
+  } else if (choice.kind === "skip") {
+    // Archive, or one of the lists under it (owner, Nov 28: Already completed, Missed opportunity).
+    const list = choice.list === "completed" || choice.list === "missed" ? choice.list : null;
+    await importCardsData.setImportCardStatus(ownerId, id, { status: "skipped", archived_as: list });
+  } else await importCardsData.setImportCardStatus(ownerId, id, { status: "new" });
+  revalidatePath("/");
+  revalidatePath("/import");
+}
+
+/** AR-5: put every waiting "done" card on Already completed in one go; returns the ids for Undo. */
+export async function fileDoneImportCardsAction(): Promise<string[]> {
+  const ownerId = await requireProfileId();
+  const ids = await importCardsData.fileWaitingDoneCards(ownerId);
+  revalidatePath("/");
+  revalidatePath("/import");
+  return ids;
+}
+
+export async function restoreImportCardsAction(ids: string[]) {
+  const ownerId = await requireProfileId();
+  await importCardsData.restoreImportCards(ownerId, Array.isArray(ids) ? ids.filter((x) => typeof x === "string") : []);
   revalidatePath("/");
   revalidatePath("/import");
 }

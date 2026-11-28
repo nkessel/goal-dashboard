@@ -22,11 +22,14 @@ export type ImportCard = {
   snoozed_until: string | null;
   sort: number;
   plan_within_days: number | null;
+  /** Which list under Archive (owner, Nov 28): null = Archived, "completed" = Already completed, "missed" = Missed opportunity. */
+  archived_as?: "completed" | "missed" | null;
+  decided_at?: string | null;
   /** Private files kept with it (they go with it onto the quest). */
   attachments?: FileRef[];
 };
 
-const COLS = "id, created_at, kind, title, description, steps, repeat, repeat_text, due_on, minutes, board_hint, source_label, source_text, batch, status, snoozed_until, sort, plan_within_days, attachments";
+const COLS = "id, created_at, kind, title, description, steps, repeat, repeat_text, due_on, minutes, board_hint, source_label, source_text, batch, status, snoozed_until, sort, plan_within_days, attachments, archived_as, decided_at";
 
 function clean(row: Record<string, unknown>): ImportCard {
   const r = row as unknown as ImportCard;
@@ -77,11 +80,11 @@ export async function getImportCard(ownerId: string, id: string): Promise<Import
 export async function setImportCardStatus(
   ownerId: string,
   id: string,
-  patch: { status: ImportCard["status"]; snoozed_until?: string | null; task_id?: string | null }
+  patch: { status: ImportCard["status"]; snoozed_until?: string | null; task_id?: string | null; archived_as?: "completed" | "missed" | null }
 ): Promise<void> {
   const { error } = await supabaseAdmin()
     .from("import_cards")
-    .update({ snoozed_until: null, ...patch, decided_at: patch.status === "new" ? null : new Date().toISOString() })
+    .update({ snoozed_until: null, archived_as: null, ...patch, decided_at: patch.status === "new" ? null : new Date().toISOString() })
     .eq("owner_id", ownerId)
     .eq("id", id);
   if (error) throw new Error(`Couldn't update that card: ${error.message}`);
@@ -98,6 +101,26 @@ export async function editImportCard(ownerId: string, id: string, patch: { title
   if (!Object.keys(row).length) return;
   const { error } = await supabaseAdmin().from("import_cards").update(row).eq("owner_id", ownerId).eq("id", id);
   if (error) throw new Error("Couldn't save that change.");
+}
+
+/** AR-5 (owner, Nov 28): every waiting card read as a done thing goes on Already completed at once. Returns their ids, for Undo. */
+export async function fileWaitingDoneCards(ownerId: string): Promise<string[]> {
+  const { data, error } = await supabaseAdmin()
+    .from("import_cards")
+    .update({ status: "skipped", archived_as: "completed", snoozed_until: null, decided_at: new Date().toISOString() })
+    .eq("owner_id", ownerId)
+    .eq("status", "new")
+    .eq("kind", "done")
+    .select("id");
+  if (error) throw new Error(`Couldn't file those: ${error.message}`);
+  return (data ?? []).map((r) => r.id as string);
+}
+
+/** Undo for a bulk filing: back to waiting. */
+export async function restoreImportCards(ownerId: string, ids: string[]): Promise<void> {
+  if (!ids.length) return;
+  const { error } = await supabaseAdmin().from("import_cards").update({ status: "new", archived_as: null, snoozed_until: null, decided_at: null }).eq("owner_id", ownerId).in("id", ids.slice(0, 300));
+  if (error) throw new Error(`Couldn't bring those back: ${error.message}`);
 }
 
 export async function deleteImportCard(ownerId: string, id: string): Promise<void> {
