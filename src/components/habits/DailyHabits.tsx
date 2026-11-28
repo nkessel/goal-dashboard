@@ -28,6 +28,11 @@ import { setHabitManyAction, setHabitXpNowAction, tickHabitAgainAction, undoHabi
 import { SwipeReveal } from "@/components/ui/SwipeReveal";
 import { xpGained } from "@/lib/xp-live";
 import { Fold } from "@/components/ui/Fold";
+import { SIT_DONE, SitCardXp, SitPanelSlot, SitPlay } from "@/components/habits/SitTimer";
+import { setHabitSits, useHabitSits } from "@/lib/use-habit-sits";
+import type { HabitSitsSeed } from "@/lib/habit-sits";
+import { sitClock } from "@/lib/habit-sits";
+import { startSit } from "@/lib/sit-timer";
 
 /**
  * Daily habits: small repeating quests on the day side (stored like evening
@@ -55,6 +60,7 @@ export function DailyHabits({
   additional = false,
   nested = null,
   ticks: ticksSeed = null,
+  sits: sitsSeed = null,
 }: {
   /** Additional Habits, nested at the foot of this section's tray, as Additional Quests sits under Today's Quests (owner, Nov 25). */
   nested?: React.ReactNode;
@@ -62,6 +68,8 @@ export function DailyHabits({
   additional?: boolean;
   /** Habits that count every tick, and today's ticks after the first, so cards are right from the first paint. */
   ticks?: HabitTicksSeed | null;
+  /** Each timer habit's best sit and today's sits, so cards are right from the first paint. */
+  sits?: HabitSitsSeed | null;
   /** Habits in today's plan (core ones and the ones picked for today): they sit in Today's Quests, not here. */
   planned?: string[];
   /** Core habits: a gold star, and they always come up in the day's plan. */
@@ -354,6 +362,19 @@ export function DailyHabits({
 
   // Habits that count every tick (owner, Nov 16): each tick is another completion with its XP.
   const ticks = useHabitTicks(day, ticksSeed);
+  // Habits with the meditation timer (owner, Nov 28): each saved sit pays by the second; the day's first ticks the habit.
+  const router = useRouter();
+  const sitsNow = useHabitSits(sitsSeed);
+  const isTimer = (h: RiteView) => h.timer_xp_per_minute != null;
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ riteId: string; done: boolean }>).detail;
+      setOptimistic((o) => ({ ...o, [d.riteId]: d.done }));
+      router.refresh();
+    };
+    window.addEventListener(SIT_DONE, on);
+    return () => window.removeEventListener(SIT_DONE, on);
+  }, [router]);
   const isMany = (id: string) => ticks.many.includes(id);
   const timesToday = (id: string, isDone: boolean) => (isDone ? 1 + (isMany(id) ? (ticks.today[id] ?? 0) : 0) : 0);
   /** The small celebration for a tick, with the XP changeable right on it. */
@@ -414,6 +435,9 @@ export function DailyHabits({
 
   function toggle(h: RiteView, undo = false) {
     if (!day) return;
+    // A timer habit isn't ticked flat (it pays by the minute): ticking starts a sit; unticking takes back the day's sits.
+    if (isTimer(h) && !undo && !done(h.id)) return startSit(h.id, { bellStart: !!h.bell_start, every: h.bell_every_minutes ?? null });
+    if (isTimer(h) && undo) setHabitSits({ today: { ...sitsNow.today, [h.id]: { n: 0, seconds: 0, xp: 0 } } });
     // Already done and it counts every tick: this is one more.
     if (!undo && done(h.id) && isMany(h.id)) return tickAgain(h);
     const next = !done(h.id);
@@ -434,7 +458,26 @@ export function DailyHabits({
           const out = await saveOrQueue("completeRite", { id: h.id, day }, `rite:${h.id}:${day}`);
           // "How do you feel?" (owner, Nov 19), once it's saved.
           // Its completion screen, with "How do you feel?" like the other celebrations (owner, Nov 19).
-          if (!out.queued) celebrateProgress({ title: h.title, xp: h.xp_value ?? 0, fromPct: 0, toPct: 100, heading: "Habit kept!", barCaption: "Done for today", felt: { kind: "habit", riteId: h.id, day } });
+          if (!out.queued) {
+            // Every completion screen has Undo, the XP you can change and the faces (owner, Nov 28).
+            let paid = h.xp_value ?? 0;
+            celebrateProgress({
+              title: h.title,
+              xp: paid,
+              fromPct: 0,
+              toPct: 100,
+              heading: "Habit kept!",
+              barCaption: "Done for today",
+              felt: { kind: "habit", riteId: h.id, day },
+              onXp: (n) => {
+                xpGained(n - paid);
+                paid = n;
+                void setHabitXpNowAction(h.id, day, n).catch(() => setError("Couldn't change the XP."));
+              },
+              undoLabel: "Undo this habit",
+              onUndo: () => toggle(h, true),
+            });
+          }
         }
         else {
           await saveOrQueue("uncompleteRite", { id: h.id, day }, `rite:${h.id}:${day}`);
@@ -783,7 +826,10 @@ export function DailyHabits({
                       const n = subs.filter((st) => ticked(h, st.id)).length;
                       const count = !subs.length ? "" : n >= subs.length ? "✓ all done" : n === 0 ? `${subs.length} habit${subs.length === 1 ? "" : "s"}` : `${subs.length - n} of ${subs.length} left`;
                       // Not up today: when it's next due, or that it was done today anyway.
-                      const rest = additional ? (d ? "Done today" : nextLabel(h, day)) : [timesToday(h.id, d) > 1 ? `Done ${timesToday(h.id, d)} times today` : null, scheduleLabel(h), h.description].filter(Boolean).join(" · ");
+                      const sat = isTimer(h) ? sitsNow.today[h.id] : undefined;
+                      // "Today 10:40 in 2 sits" (owner, Nov 28: MT-6A); one sit is just "Today 7:40".
+                      const sitsLine = sat && sat.n > 0 ? `Today ${sitClock(sat.seconds)}${sat.n > 1 ? ` in ${sat.n} sits` : ""}` : null;
+                      const rest = additional ? (d ? "Done today" : nextLabel(h, day)) : [sitsLine, !isTimer(h) && timesToday(h.id, d) > 1 ? `Done ${timesToday(h.id, d)} times today` : null, scheduleLabel(h), h.description].filter(Boolean).join(" · ");
                       if (!count && !rest) return null;
                       return (
                         <span className="flex flex-wrap items-center gap-x-1.5 text-[13px] leading-snug" style={{ color: "var(--t-ink-soft)" }}>
@@ -811,6 +857,9 @@ export function DailyHabits({
                         {h.estimate_minutes < 60 ? `${h.estimate_minutes}m` : `${Math.floor(h.estimate_minutes / 60)}h${h.estimate_minutes % 60 ? ` ${h.estimate_minutes % 60}m` : ""}`}
                       </span>
                     ) : null}
+                    {isTimer(h) ? (
+                      <SitCardXp habit={h} xpToday={sitsNow.today[h.id]?.n ? sitsNow.today[h.id].xp : null} />
+                    ) : (
                     <span className="flex items-center gap-1.5 text-[15px] font-bold tabular-nums" style={{ color: "var(--t-xp)" }}>
                       +{h.xp_value} XP
                       {(h.coin_value ?? coinsForXp(h.xp_value)) > 0 && (
@@ -820,12 +869,14 @@ export function DailyHabits({
                         </span>
                       )}
                     </span>
+                    )}
                     {s > 0 && (
                       <span className="text-[12.5px] font-semibold tabular-nums" style={{ color: isAdventure ? "#8a4b12" : "var(--t-clay)" }} title={`${s}-day streak`}>
                         🔥 {s}
                       </span>
                     )}
                   </span>
+                  {isTimer(h) && !additional && <SitPlay habit={h} />}
                   {(
                     <button
                       type="button"
@@ -915,10 +966,10 @@ export function DailyHabits({
                           Undo the last one
                         </button>
                       )}
-                      <button type="button" role="menuitem" data-mi="many" onClick={() => (setMenuFor(null), toggleMany(h))} className="relative z-[1] flex min-h-11 items-center gap-2 px-4 text-left text-[15px] hover:bg-black/5" style={{ borderTop: "1px solid rgba(139,112,64,.2)" }}>
+                      {!isTimer(h) && <button type="button" role="menuitem" data-mi="many" onClick={() => (setMenuFor(null), toggleMany(h))} className="relative z-[1] flex min-h-11 items-center gap-2 px-4 text-left text-[15px] hover:bg-black/5" style={{ borderTop: "1px solid rgba(139,112,64,.2)" }}>
                         <span aria-hidden className="w-[18px] text-center text-[13px] font-bold">×N</span>
                         {isMany(h.id) ? "Once a day is enough" : "Count every time I do it"}
-                      </button>
+                      </button>}
                       {/* No "Skip today": Snooze does the same (owner, Nov 2). */}
                       <button
                         type="button"
@@ -945,6 +996,7 @@ export function DailyHabits({
                       </div>
                     </div>
                   )}
+                  {isTimer(h) && day && <SitPanelSlot habit={h} day={day} best={sitsNow.best[h.id] ?? 0} />}
                   {pop?.id === h.id && (
                     <span aria-hidden className="power-spark pointer-events-none absolute left-1/2 top-0 z-[2] text-[16px] font-bold" style={{ color: "var(--t-xp)" }}>
                       +{pop.xp} XP
@@ -1107,7 +1159,7 @@ export function DailyHabits({
           }}
         />
       )}
-      {focusTask && <FocusMode task={focusTask} theme={theme} onClose={() => setFocusing(null)} />}
+      {focusTask && <FocusMode task={focusTask} sitHabit={focusing && isTimer(focusing) ? focusing : null} theme={theme} onClose={() => setFocusing(null)} />}
     </section>
     )
   );

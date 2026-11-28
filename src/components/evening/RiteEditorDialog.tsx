@@ -11,7 +11,8 @@ import { Moon } from "./BeginEveningButton";
 import { useEscape } from "@/lib/use-escape";
 import { usePortalTarget } from "@/components/ui/EmbedHost";
 import { IconPicker } from "@/components/tasks/IconPicker";
-import { CoinIcon, CloseIcon } from "@/components/ui/Icons";
+import { BellIcon, CoinIcon, CloseIcon } from "@/components/ui/Icons";
+import { sitXp } from "@/lib/habit-sits";
 import { SettingsGear } from "@/components/ui/SettingsGear";
 import { coinsForXp } from "@/lib/coins";
 import { RiteGlyph, glyphFor } from "./RiteGlyph";
@@ -53,6 +54,11 @@ export function RiteEditorDialog({
   const [title, setTitle] = useState(rite?.title ?? "");
   const [description, setDescription] = useState(rite?.description ?? "");
   const [xp, setXp] = useState(rite?.xp_value ?? 5);
+  // A habit with the meditation timer (owner, Nov 28): its XP pill sets the rate per minute (MX-1), and it has bells (MX-3A).
+  const isTimer = rite?.timer_xp_per_minute != null;
+  const [rate, setRate] = useState(rite?.timer_xp_per_minute ?? 10);
+  const [bellStart, setBellStart] = useState(!!rite?.bell_start);
+  const [bellEvery, setBellEvery] = useState<number | null>(rite?.bell_every_minutes ?? null);
   const [isCore, setIsCore] = useState(rite?.is_core ?? defaultCore);
   const [days, setDays] = useState<number[]>(rite?.days ?? [0, 1, 2, 3, 4, 5, 6]);
   const [dueTime, setDueTime] = useState(rite?.due_time ?? "");
@@ -73,7 +79,7 @@ export function RiteEditorDialog({
   };
   const [customOpen, setCustomOpen] = useState(!!rite?.repeat && !(rite.repeat.every === 1 && (rite.repeat.unit === "week" || rite.repeat.unit === "month")));
   // A habit's details are pills like the quest editor's (owner, Nov 3); one opens at a time, in place.
-  const [pill, setPill] = useState<"repeats" | "takes" | "reward" | "due" | null>(null);
+  const [pill, setPill] = useState<"repeats" | "takes" | "reward" | "due" | "bells" | null>(null);
   const subsChanged = JSON.stringify(subs) !== JSON.stringify(rite?.steps ?? []);
   // Has anything changed? Then the footer's Close becomes Save (owner: "Close turns into Save").
   const dirty =
@@ -82,6 +88,7 @@ export function RiteEditorDialog({
     title !== rite.title ||
     description !== (rite.description ?? "") ||
     xp !== rite.xp_value ||
+    (isTimer && (rate !== rite.timer_xp_per_minute || bellStart !== !!rite.bell_start || bellEvery !== (rite.bell_every_minutes ?? null))) ||
     isCore !== rite.is_core ||
     JSON.stringify(days) !== JSON.stringify(rite.days ?? [0, 1, 2, 3, 4, 5, 6]) ||
     dueTime !== (rite.due_time ?? "") ||
@@ -121,7 +128,7 @@ export function RiteEditorDialog({
         if (isHabit && !repeat && days.length === 0) throw new Error("Pick at least one day.");
         if (rite && !dirty) return close();
         const picture = { iconKey: icon?.url ?? null, iconSource: icon?.source ?? null };
-        const schedule = isHabit ? { days: repeat ? null : days.length === 7 ? null : days, repeat, dueTime: dueTime || null, windowTo: windowTo || null, ...picture, coinValue, estimateMinutes: minutes } : picture;
+        const schedule = isHabit ? { days: repeat ? null : days.length === 7 ? null : days, repeat, dueTime: dueTime || null, windowTo: windowTo || null, ...picture, coinValue: isTimer ? null : coinValue, estimateMinutes: minutes, ...(isTimer ? { timerXpPerMinute: rate, bellStart, bellEveryMinutes: bellEvery } : {}) } : picture;
         const pending = subs;
         if (rite) {
           await updateRiteAction(rite.id, { title, description, isCore: isHabit ? true : isCore, xpValue: xp, ...schedule });
@@ -150,6 +157,9 @@ export function RiteEditorDialog({
   }
 
   const field = "rounded-lg border px-2.5";
+  // The XP pill's tray edits the rate per minute on a timer habit, else the flat XP.
+  const amount = isTimer ? rate : xp;
+  const setAmount = isTimer ? setRate : setXp;
 
   const portalTarget = usePortalTarget();
   return createPortal(
@@ -272,7 +282,8 @@ export function RiteEditorDialog({
                 ["repeats", <span key="r" className="text-[14px] leading-none">↻</span>, repeat ? repeatLabel(repeat) : days.length === 7 ? "Daily" : days.map((d) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d]).join(", ") || "No days"],
                 // eslint-disable-next-line @next/next/no-img-element -- card glyph
                 ["takes", <img key="t" src="/design/ui-clock.png" alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />, minutes ? (minutes >= 60 && minutes % 60 === 0 ? `${minutes / 60}h` : `${minutes} min`) : "Time"],
-                ["reward", <span key="x" className="text-[13px] leading-none" style={{ color: "var(--t-xp, #6a4b0e)" }}>✦</span>, `${xp} XP${(coinValue ?? coinsForXp(xp)) ? ` · ${coinValue ?? coinsForXp(xp)} 🪙` : ""}`],
+                ["reward", <span key="x" className="text-[13px] leading-none" style={{ color: "var(--t-xp, #6a4b0e)" }}>✦</span>, isTimer ? `${rate} XP / min` : `${xp} XP${(coinValue ?? coinsForXp(xp)) ? ` · ${coinValue ?? coinsForXp(xp)} 🪙` : ""}`],
+                ...(isTimer ? [["bells", <BellIcon key="b" size={15} />, bellsLabel(bellStart, bellEvery)] as const] : []),
                 // eslint-disable-next-line @next/next/no-img-element -- card glyph
                 ["due", <img key="d" src="/design/ui-calendar.png" alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />, dueTime ? (windowTo ? spanWords(dueTime, windowTo) : `At ${shortClock(dueTime)}`) : windowTo ? `Before ${shortClock(windowTo)}` : "When"],
               ] as const
@@ -457,11 +468,11 @@ export function RiteEditorDialog({
           <div data-pill-tray data-mi="xp" className="reveal qe-fact-panel pill-tray-box relative z-[1] flex flex-col gap-2 rounded-xl p-3">
             {/* The quest editor's own XP row: −5 and +5 either side of the bar, the amount to its right. */}
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setXp(Math.max(0, xp - 5))} aria-label="5 XP less" title="−5 XP" className="xp-nudge flex h-9 shrink-0 items-center justify-center rounded-full px-2 text-[13px] font-bold tabular-nums">
+              <button type="button" onClick={() => setAmount(Math.max(0, amount - 5))} aria-label="5 XP less" title="−5 XP" className="xp-nudge flex h-9 shrink-0 items-center justify-center rounded-full px-2 text-[13px] font-bold tabular-nums">
                 −5
               </button>
-              <input type="range" min={0} max={100} step={5} value={Math.min(100, xp)} onChange={(e) => setXp(Number(e.target.value))} aria-label="XP reward" className="h-8 min-w-0 flex-1" style={{ accentColor: "var(--t-xp)" }} />
-              <button type="button" onClick={() => setXp(Math.min(500, xp + 5))} aria-label="5 XP more" title="+5 XP" className="xp-nudge flex h-9 shrink-0 items-center justify-center rounded-full px-2 text-[13px] font-bold tabular-nums">
+              <input type="range" min={0} max={100} step={5} value={Math.min(100, amount)} onChange={(e) => setAmount(Number(e.target.value))} aria-label={isTimer ? "XP per minute" : "XP reward"} className="h-8 min-w-0 flex-1" style={{ accentColor: "var(--t-xp)" }} />
+              <button type="button" onClick={() => setAmount(Math.min(500, amount + 5))} aria-label="5 XP more" title="+5 XP" className="xp-nudge flex h-9 shrink-0 items-center justify-center rounded-full px-2 text-[13px] font-bold tabular-nums">
                 +5
               </button>
               <span className="flex h-9 shrink-0 items-center gap-0.5">
@@ -471,17 +482,39 @@ export function RiteEditorDialog({
                     inputMode="numeric"
                     min={0}
                     max={500}
-                    value={xp}
+                    value={amount}
                     onFocus={(e) => e.currentTarget.select()}
-                    onChange={(e) => setXp(Math.max(0, Math.min(500, Math.round(Number(e.target.value) || 0))))}
+                    onChange={(e) => setAmount(Math.max(0, Math.min(500, Math.round(Number(e.target.value) || 0))))}
                     aria-label="XP amount"
                     className="bare-input h-full w-11 bg-transparent px-1 text-right text-[18px] font-bold tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
                     style={{ color: "var(--t-xp)" }}
                   />
                 </span>
-                <span className="text-[12px] font-bold" style={{ color: "var(--t-xp)" }}>XP</span>
+                <span className="text-[12px] font-bold" style={{ color: "var(--t-xp)" }}>{isTimer ? "XP / min" : "XP"}</span>
               </span>
             </div>
+            {isTimer && (
+              <>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {XP_PRESETS.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      aria-pressed={rate === v}
+                      onClick={() => setRate(v)}
+                      className="h-8 min-w-9 rounded-full px-2.5 text-[13.5px] font-semibold tabular-nums"
+                      style={rate === v ? { background: "radial-gradient(circle at 32% 28%, #f6dc8e, #d9b45f 55%, #a88a3f)", color: "#2a1c10", border: "1px solid #5a4520" } : { border: "1px solid #b39a6a", color: "var(--t-ink)" }}
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+                <p className="m-0 text-[12.5px]" style={{ color: "var(--t-ink-soft)" }} data-sit-example>
+                  A 7:40 sit earns {sitXp(460, rate)} XP.
+                </p>
+              </>
+            )}
+            {!isTimer && (
             <div className="flex items-center gap-2">
               <span className="flex h-9 shrink-0 items-center gap-0.5 rounded-lg border px-1" style={{ borderColor: "#b39a6a" }} title="Coins earned each time">
                 <button type="button" onClick={() => setCoinValue(Math.max(0, (coinValue ?? coinsForXp(xp)) - 1))} aria-label="Fewer coins" className="flex h-7 w-6 items-center justify-center text-[17px] leading-none" style={{ color: "var(--t-ink-soft)" }}>
@@ -501,10 +534,59 @@ export function RiteEditorDialog({
                 )}
               </span>
             </div>
+            )}
+            {isTimer && (
+              <p className="m-0 text-[11.5px]" style={{ color: "var(--t-ink-soft)" }}>
+                coins follow XP (1 per 30)
+              </p>
+            )}
           </div>
         )}
 
-        {!isHabit && (
+        
+        {isHabit && isTimer && pill === "bells" && (
+          <div data-pill-tray data-mi="bells" className="reveal qe-fact-panel pill-tray-box relative z-[1] flex flex-col gap-2 rounded-xl p-3">
+            <div className="flex min-h-9 items-center justify-between gap-3">
+              <span className="text-[14.5px] font-semibold">Starting bell</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={bellStart}
+                aria-label="Starting bell"
+                onClick={() => setBellStart((v) => !v)}
+                className="relative block h-7 w-12 shrink-0 rounded-full p-0"
+                style={{ background: bellStart ? "var(--t-gold)" : "rgba(0,0,0,.18)", border: "1px solid var(--t-panel-border)" }}
+              >
+                <span className="absolute left-[2px] top-1/2 h-[22px] w-[22px] rounded-full bg-white shadow transition-transform duration-200" style={{ transform: `translate(${bellStart ? 20 : 0}px, -50%)` }} />
+              </button>
+            </div>
+            <label className="flex min-h-9 items-center gap-2 text-[14.5px] font-semibold">
+              Ring every
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={240}
+                value={bellEvery ?? ""}
+                placeholder="—"
+                onFocus={(e) => e.currentTarget.select()}
+                onChange={(e) => {
+                  const n = Math.round(Number(e.target.value) || 0);
+                  setBellEvery(n > 0 ? Math.min(240, n) : null);
+                }}
+                aria-label="Ring every this many minutes"
+                className="h-9 w-[64px] rounded-full border px-1.5 text-center text-[16px] font-semibold tabular-nums"
+                style={{ borderColor: "#b39a6a" }}
+              />
+              min
+            </label>
+            <p className="m-0 text-[12.5px]" style={{ color: "var(--t-ink-soft)" }}>
+              Leave it empty for no repeating bell
+            </p>
+          </div>
+        )}
+
+{!isHabit && (
         <div data-mi="xp" className="relative z-[1] flex basis-full flex-wrap items-center gap-1.5">
           <span className="mr-0.5 text-[14.5px] font-semibold">XP</span>
           {XP_PRESETS.map((v) => (
@@ -667,4 +749,10 @@ function spanWords(from: string, to: string) {
   const a = shortClock(from);
   const b = shortClock(to);
   return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)}–${b}` : `${a}–${b}`;
+}
+
+/** The Bells pill: what's set, e.g. "Bells · start, every 10". */
+function bellsLabel(start: boolean, every: number | null) {
+  const parts = [start ? "start" : null, every ? `every ${every}` : null].filter(Boolean);
+  return parts.length ? `Bells · ${parts.join(", ")}` : "Bells";
 }

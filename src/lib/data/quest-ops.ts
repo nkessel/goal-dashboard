@@ -17,6 +17,7 @@ import { computeLevelForXp } from "@/lib/levels";
 import { coinsForXp } from "@/lib/coins";
 import { earlyBirdBonus, earlyBirdCoins } from "@/lib/next-action";
 import { stepsComplete } from "@/lib/habit-steps";
+import { clearSitsForOwner } from "@/lib/data/habit-sits";
 import type { Task } from "@/lib/data/types";
 
 /** Coins to add on completion so the quest pays exactly its custom coin value. */
@@ -476,6 +477,8 @@ export async function uncompleteRiteForOwner(ownerId: string, riteId: string, da
   const paid = await ritesData.removeRiteCompletion(ownerId, riteId, day);
   if (paid && paid.xp > 0) await xp.awardXp(ownerId, -paid.xp, "task_completed");
   if (paid && paid.coins !== 0) await rewardsData.addCoins(ownerId, -paid.coins);
+  // A habit with the sit timer: the day's later sits go too (the first was the completion above).
+  await clearSitsForOwner(ownerId, riteId, day).catch(() => {});
   revalidatePath("/");
 }
 
@@ -528,6 +531,9 @@ export async function updateRiteForOwner(ownerId: string, riteId: string, input:
     estimateMinutes: input.estimateMinutes,
     windowTo: input.windowTo,
     stepsAny: input.stepsAny,
+    timerXpPerMinute: input.timerXpPerMinute,
+    bellStart: input.bellStart,
+    bellEveryMinutes: input.bellEveryMinutes,
     ...(input.repeat !== undefined ? { repeat: cleanRepeatInput(input.repeat) } : {}),
   });
   revalidatePath("/");

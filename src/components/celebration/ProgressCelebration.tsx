@@ -25,6 +25,15 @@ export type ProgressCelebrationDetail = {
   felt?: FeltTarget;
   /** The XP can be changed right here (owner, Nov 16): tap the number, type another. */
   onXp?: (xp: number) => void;
+  /** Largest XP the number can be changed to (default 500). */
+  xpMax?: number;
+  /** A line under the bar ("7:40 sat"). */
+  line?: string;
+  /** A small gold chip beside that line ("New best 13:05"). */
+  chip?: string;
+  /** Takes it back (XP and coins out), as QuestComplete's Undo does: an underline link under Close. */
+  onUndo?: () => void;
+  undoLabel?: string;
 };
 
 const CONFETTI_COLORS = ["#f2c94c", "#e2bf63", "#58a04a", "#c0503a", "#4d7fc0", "#f6e6bb"];
@@ -61,6 +70,11 @@ export function ProgressCelebration({
   heading = "Progress made!",
   barCaption,
   onXp,
+  xpMax = 500,
+  line,
+  chip,
+  onUndo,
+  undoLabel = "Undo",
   extra,
   card = false,
   noBar = false,
@@ -176,11 +190,22 @@ export function ProgressCelebration({
             </p>
           </div>}
 
+          {(line || chip) && (
+            <p className="m-0 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[15px] font-semibold tabular-nums" style={{ color: "var(--t-ink)" }}>
+              {chip && (
+                <span className="rounded-full px-2.5 py-0.5 text-[13px] font-bold" style={{ background: "radial-gradient(circle at 32% 28%, #f6dc8e, #d9b45f 55%, #a88a3f)", color: "#2a1c10", border: "1px solid #5a4520" }}>
+                  {chip}
+                </span>
+              )}
+              {line && <span>{line}</span>}
+            </p>
+          )}
+
           <p className="pc-xp m-0 mt-1 text-[34px] font-bold leading-none tabular-nums" style={{ color: "var(--t-xp)" }}>
             {onXp && (edited !== null || shown === xp) ? (
               <>
                 +
-                <InlineNumber value={edited ?? xp} onChange={(n) => (setEdited(n), onXp(n))} min={0} max={500} suffix=" XP" label="XP for this (tap to change)" />
+                <InlineNumber value={edited ?? xp} onChange={(n) => (setEdited(n), onXp(n))} min={0} max={xpMax} suffix=" XP" label="XP for this (tap to change)" />
               </>
             ) : (
               <>+{shown} XP</>
@@ -209,6 +234,12 @@ export function ProgressCelebration({
           >
             {pinned ? "Close" : "Keep this open"}
           </button>
+          {onUndo && (
+            // Taken by mistake? Back it comes, XP and coins with it (the quest screen's Undo, on every completion).
+            <button type="button" onClick={() => (onUndo(), onClose())} className="pointer-events-auto -mt-0.5 cursor-pointer text-[13.5px] underline underline-offset-2" style={{ color: "#5a4a30" }}>
+              {undoLabel}
+            </button>
+          )}
         </div>
       </div>
     </div>,

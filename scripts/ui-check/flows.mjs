@@ -2542,4 +2542,78 @@ export const FLOWS = [
       await h.check("calendar: card colour and place");
     },
   },
+  {
+    // The meditation timer (owner, Nov 28: MT-1A … MX-3A): a play button on the habit card, the timer inside the card, Reset asking
+    // first, the completion card with Undo this sit, Focus mode for the same sit, and the habit editor's XP-per-minute and Bells pills.
+    name: "sit",
+    timeoutMs: 300_000,
+    async run(h) {
+      await h.goto("/", { name: "sit" });
+      await h.tap(/^daily habits/i, "open daily habits", { optional: true, expectMove: true });
+      const card = (p) => p.locator(".habit-row", { hasText: "Meditate (1 minute counts)" }).first();
+      const click = async (sel) => card(h.page).locator(sel).first().evaluate((el) => el.click()).catch(() => {});
+      await card(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+      await h.settle(400);
+      if (!(await card(h.page).locator("[data-sit-play]").count())) throw new Error("sit: the habit card has no play button");
+      await h.check("meditation: idle card with play (the rate, no best)");
+      if (/best/i.test((await card(h.page).textContent()) || "")) h.record({ kind: "sit-best", severity: "error", target: "meditation card", detail: "the best time shows on the idle card (MT-2)" });
+      await click("[data-sit-play]");
+      await h.settle(2600);
+      await card(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+      await h.check("meditation: running inside the card");
+      if (!/Best 12:30/.test((await card(h.page).textContent()) || "")) h.record({ kind: "sit-best", severity: "error", target: "meditation card", detail: "the best (12:30) isn't shown while sitting (MT-2)" });
+      await card(h.page).getByRole("button", { name: /^pause$/i }).first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(500);
+      await h.check("meditation: paused (Reset, Resume, Save)");
+      await card(h.page).getByRole("button", { name: /^reset$/i }).first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(500);
+      await h.check("meditation: reset asks first (Reset, Cancel)");
+      await card(h.page).getByRole("button", { name: /^cancel$/i }).first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(300);
+      // Reload: the running sit survives.
+      await card(h.page).getByRole("button", { name: /^resume$/i }).first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(800);
+      await h.page.reload();
+      await h.page.waitForTimeout(2500);
+      await h.tap(/^daily habits/i, "open daily habits again", { optional: true, expectMove: true });
+      if (!(await card(h.page).locator("[data-sit-panel]").count())) h.record({ kind: "sit-reload", severity: "error", target: "meditation card", detail: "a running sit didn't survive a reload" });
+      await card(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+      await h.check("meditation: still sitting after a reload");
+      await card(h.page).getByRole("button", { name: /^save$/i }).first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(2200);
+      await h.check("meditation: completion card (time, XP to change, faces, Undo this sit)");
+      if (!(await h.page.locator(".pc-card").getByRole("button", { name: /^undo this sit$/i }).count())) h.record({ kind: "sit-undo", severity: "error", target: "completion card", detail: "no Undo this sit" });
+      await h.page.locator(".pc-card").getByRole("button", { name: /^close$/i }).first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(600);
+      await card(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+      await h.check("meditation: card after a sit (Today line, the day's XP, play stays)");
+      // The ⋯ menu's Focus mode: the same sit, full screen.
+      await card(h.page).getByRole("button", { name: /more for meditate/i }).first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(400);
+      await h.page.getByRole("menuitem", { name: /focus mode/i }).first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(900);
+      await h.check("meditation: Focus mode runs the sit timer");
+      await h.page.getByRole("dialog").getByRole("button", { name: /^start$/i }).first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(1500);
+      await h.check("meditation: Focus mode, sitting");
+      await h.page.getByRole("dialog").getByRole("button", { name: /^close$/i }).first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(700);
+      await card(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+      await h.check("meditation: back on the card, the sit carried over");
+      // The habit editor: the XP pill sets the rate a minute; Bells has its own pill.
+      await card(h.page).getByRole("button", { name: /more for meditate/i }).first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(400);
+      await h.page.getByRole("menuitem", { name: /edit habit/i }).first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(700);
+      await h.check("meditation: habit editor");
+      if (await h.tap((p) => p.getByRole("button", { name: /XP \/ min/ }).first(), "XP per minute pill", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        await h.check("meditation: editor, XP per minute (presets, example line)");
+      } else h.record({ kind: "step-skipped", severity: "error", target: "sit", detail: "no XP / min pill in the editor" });
+      if (await h.tap((p) => p.getByRole("button", { name: /^Bells/ }).first(), "Bells pill", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        await h.check("meditation: editor, Bells drawer");
+      } else h.record({ kind: "step-skipped", severity: "error", target: "sit", detail: "no Bells pill in the editor" });
+    },
+  },
 ];

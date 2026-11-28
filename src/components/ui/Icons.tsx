@@ -157,3 +157,22 @@ export function SpeakerIcon({ on, size = 18 }: { on: boolean; size?: number }) {
     </svg>
   );
 }
+
+/** Play: the start of a timed sit on a habit card (a line triangle in the surrounding ink). */
+export function PlayIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <path d="M8 5.5v13l10.5-6.5z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** A bell, in the same line style: the habit editor's Bells pill. */
+export function BellIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <path d="M6 17.5h12l-1.4-2.2V10.5a4.6 4.6 0 0 0-9.2 0v4.8z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M10 20.2a2.2 2.2 0 0 0 4 0M12 4.2V3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}

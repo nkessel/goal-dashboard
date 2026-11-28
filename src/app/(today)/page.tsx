@@ -1,4 +1,5 @@
 import { cookies, headers } from "next/headers";
+import { habitSitsSeed } from "@/lib/habit-sits";
 import { habitTicksSeed } from "@/lib/habit-ticks";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -202,13 +203,14 @@ export default async function Home() {
       .map(([k, r]) => [k, r.level])
   ) as Record<string, number>;
   const tomorrow = tomorrowRows?.map((r) => openTasks.find((t) => t.id === r.id) ?? r) ?? null;
-  const riteView = (r: NonNullable<typeof rites>[number]) => ({ id: r.id, title: r.title, description: r.description, is_core: r.is_core, xp_value: r.xp_value, slot: r.slot ?? "evening", days: r.days ?? null, due_time: r.due_time ?? null, window_to: r.window_to ?? null, kind: r.kind ?? null, icon_key: r.icon_source ? r.icon_key : null, icon_source: r.icon_source ?? null, coin_value: r.coin_value ?? null, estimate_minutes: r.estimate_minutes ?? null, steps: cleanRiteSteps(r.steps), steps_any: !!r.steps_any, repeat: cleanRepeat(r.repeat) });
+  const riteView = (r: NonNullable<typeof rites>[number]) => ({ id: r.id, title: r.title, description: r.description, is_core: r.is_core, xp_value: r.xp_value, slot: r.slot ?? "evening", days: r.days ?? null, due_time: r.due_time ?? null, window_to: r.window_to ?? null, kind: r.kind ?? null, icon_key: r.icon_source ? r.icon_key : null, icon_source: r.icon_source ?? null, coin_value: r.coin_value ?? null, estimate_minutes: r.estimate_minutes ?? null, steps: cleanRiteSteps(r.steps), steps_any: !!r.steps_any, timer_xp_per_minute: r.timer_xp_per_minute ?? null, bell_start: !!r.bell_start, bell_every_minutes: r.bell_every_minutes ?? null, repeat: cleanRepeat(r.repeat) });
   const habits = rites?.filter((r) => r.slot === "day").map(riteView) ?? null;
   // The day's habits (owner, Nov 14): core ones plus the ones picked in Prioritize sit in Today's Quests.
   const habitPlanRaw = (profile?.life_wheel as { habitPlan?: { core?: unknown; days?: Record<string, unknown> } } | null | undefined)?.habitPlan;
   const idList = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
   const habitPlan = { core: idList(habitPlanRaw?.core), today: idList(habitPlanRaw?.days?.[dayKey]) };
   const ticksSeed = habitTicksSeed((profile?.life_wheel as { habitTicks?: unknown } | null | undefined)?.habitTicks, dayKey);
+  const sitsSeed = habitSitsSeed((profile?.life_wheel as { habitSits?: unknown } | null | undefined)?.habitSits, dayKey);
   const plannedHabits = [...new Set([...habitPlan.core, ...habitPlan.today])];
   // Your videos to listen to (a board named like "Online learning videos"): offered under walk and drive habits.
   const listenBoard = (projectBoards as { id: string; title: string }[]).find((b) => /learning videos|listen/i.test(b.title)) ?? null;
@@ -316,7 +318,7 @@ export default async function Home() {
                     habits && rites?.some((r) => "slot" in r) ? (
                       // Daily Habits, with the habits not up today nested in its tray as Additional Habits (owner, Nov 18 and Nov 25).
                       <DailyHabits
-                        ticks={ticksSeed}
+                        ticks={ticksSeed} sits={sitsSeed}
                         listenHref={listenBoard ? `/boards/${listenBoard.id}` : null}
                         habits={habits}
                         completions={habitHistory}
@@ -326,13 +328,13 @@ export default async function Home() {
                         theme={theme}
                         planned={plannedHabits}
                         core={habitPlan.core}
-                        nested={<DailyHabits additional ticks={ticksSeed} listenHref={listenBoard ? `/boards/${listenBoard.id}` : null} habits={habits} completions={habitHistory} skips={habitSkips} stepChecks={stepChecks ?? []} cleaning={profile?.life_wheel?.cleaning ?? null} theme={theme} planned={plannedHabits} core={habitPlan.core} />}
+                        nested={<DailyHabits additional ticks={ticksSeed} sits={sitsSeed} listenHref={listenBoard ? `/boards/${listenBoard.id}` : null} habits={habits} completions={habitHistory} skips={habitSkips} stepChecks={stepChecks ?? []} cleaning={profile?.life_wheel?.cleaning ?? null} theme={theme} planned={plannedHabits} core={habitPlan.core} />}
                       />
                     ) : null
                   }
                   habitsInToday={
                     habits && plannedHabits.length > 0 ? (
-                      <DailyHabits bare ticks={ticksSeed} listenHref={listenBoard ? `/boards/${listenBoard.id}` : null} habits={habits} completions={habitHistory} skips={habitSkips} stepChecks={stepChecks ?? []} cleaning={profile?.life_wheel?.cleaning ?? null} theme={theme} planned={plannedHabits} core={habitPlan.core} />
+                      <DailyHabits bare ticks={ticksSeed} sits={sitsSeed} listenHref={listenBoard ? `/boards/${listenBoard.id}` : null} habits={habits} completions={habitHistory} skips={habitSkips} stepChecks={stepChecks ?? []} cleaning={profile?.life_wheel?.cleaning ?? null} theme={theme} planned={plannedHabits} core={habitPlan.core} />
                     ) : null
                   }
                 />

@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import type { Task } from "@/lib/data/types";
 import { useRouter } from "next/navigation";
 import { readMenuLayout, serverMenuLayout, subscribeMenuLayout } from "@/lib/quest-menu-layout";
-import { completeRiteAction, completeTaskAction, listQuestStepsAction, saveQuestStepsAction, updateTaskAction } from "@/app/actions";
+import { completeRiteAction, setHabitXpNowAction, uncompleteRiteAction, completeTaskAction, listQuestStepsAction, saveQuestStepsAction, updateTaskAction } from "@/app/actions";
 import { IconPicker } from "@/components/tasks/IconPicker";
 import { IconScale } from "@/components/tasks/IconScale";
 import { celebrateProgress, celebrateQuest } from "@/components/celebration/QuestCelebrationHost";
@@ -19,6 +19,9 @@ import { useEscape } from "@/lib/use-escape";
 import { rankOneThing, whyThisOne } from "@/lib/one-thing";
 import { adoptFocusTask, canPopOutWindow, getFocusTimer, popOutFocusTimer, resetFocusTimer, setFocusTimer, spentSeconds, toggleFocusTimer, useFocusTimer } from "@/lib/focus-timer";
 import { CloseIcon } from "@/components/ui/Icons";
+import { SitPanel } from "@/components/habits/SitTimer";
+import { useHabitSits } from "@/lib/use-habit-sits";
+import type { RiteView } from "@/components/evening/EveningRites";
 
 /** `habit` marks a daily habit shown as a quest (focus mode for a habit). */
 type TaskWithCategory = Task & { categoryLabel?: string | null; habit?: { riteId: string; day: string } };
@@ -92,10 +95,10 @@ export function OneThing({ tasks, theme }: { tasks: TaskWithCategory[]; theme: "
 }
 
 /** Focus mode for one chosen quest (from its ⋯ menu): the same full-screen card, with a timer and its steps. */
-export function FocusMode({ task, theme, onClose }: { task: TaskWithCategory; theme: "calm" | "adventure"; onClose: () => void }) {
+export function FocusMode({ task, theme, onClose, sitHabit }: { task: TaskWithCategory; theme: "calm" | "adventure"; onClose: () => void; /** A habit with the meditation timer: Focus mode runs its sit timer (a running sit carries over, owner Nov 28: MT-7A). */ sitHabit?: RiteView | null }) {
   const [deck, setDeck] = useState([task.id]);
   const [now] = useState(() => Date.now());
-  return <OneThingView focus deck={deck} tasks={[task]} now={now} theme={theme} onDeck={setDeck} onClose={onClose} onReshuffle={onClose} />;
+  return <OneThingView focus sitHabit={sitHabit ?? null} deck={deck} tasks={[task]} now={now} theme={theme} onDeck={setDeck} onClose={onClose} onReshuffle={onClose} />;
 }
 
 function OneThingView({
@@ -104,6 +107,7 @@ function OneThingView({
   now,
   theme,
   focus = false,
+  sitHabit = null,
   onDeck,
   onClose,
   onReshuffle,
@@ -114,12 +118,14 @@ function OneThingView({
   theme: "calm" | "adventure";
   /** A single quest chosen from its menu: no deck, "Close" instead of "Not now". */
   focus?: boolean;
+  sitHabit?: RiteView | null;
   onDeck: (d: string[]) => void;
   onClose: () => void;
   onReshuffle: () => void;
 }) {
   const [index, setIndex] = useState(0);
   const [tookMin, setTookMin] = useState("");
+  const sitsNow = useHabitSits();
   // Its name as you set it in the quest menu (default "Engage Quest").
   const menuLayout = useSyncExternalStore(subscribeMenuLayout, readMenuLayout, serverMenuLayout);
   const focusName = menuLayout.labels?.focus ?? "Engage Quest";
@@ -226,7 +232,7 @@ function OneThingView({
       try {
         if (t.habit) {
           const res = await completeRiteAction(t.habit.riteId, t.habit.day);
-          if (res.xp > 0) celebrateProgress({ title: t.title, xp: res.xp, coinsEarned: res.coinsEarned, fromPct: 0, toPct: 100, heading: "Habit done!", barCaption: "Done for today" });
+          if (res.xp > 0) celebrateProgress({ title: t.title, xp: res.xp, coinsEarned: res.coinsEarned, fromPct: 0, toPct: 100, heading: "Habit done!", barCaption: "Done for today", felt: { kind: "habit", riteId: t.habit.riteId, day: t.habit.day }, onXp: (n) => void setHabitXpNowAction(t.habit!.riteId, t.habit!.day, n).catch(() => {}), undoLabel: "Undo this habit", onUndo: () => void uncompleteRiteAction(t.habit!.riteId, t.habit!.day).then(() => router.refresh()).catch(() => {}) });
           if (getFocusTimer().task?.id === t.id) resetFocusTimer();
           router.refresh();
           onClose();
@@ -369,7 +375,11 @@ function OneThingView({
                 {whyThisOne(task, now)}
               </p>
             )}
-            <FocusTimer key={`timer-${task.id}`} task={task} minutes={task.estimate_minutes && task.estimate_minutes <= 240 ? task.estimate_minutes : 25} onPopOut={popOut} />
+            {sitHabit && task.habit ? (
+              <SitPanel startable habit={sitHabit} day={task.habit.day} best={sitsNow.best[sitHabit.id] ?? 0} onSaved={() => (router.refresh(), onClose())} />
+            ) : (
+              <FocusTimer key={`timer-${task.id}`} task={task} minutes={task.estimate_minutes && task.estimate_minutes <= 240 ? task.estimate_minutes : 25} onPopOut={popOut} />
+            )}
             {focus && !task.habit && (
               // Already done it? Say how long it took, then complete (owner, Nov 10).
               <label className="relative z-[1] flex items-center gap-1.5 text-[14px]" style={{ color: "#6b5534" }}>
@@ -438,6 +448,7 @@ function OneThingView({
             >
               {focus ? "Close" : "Not now"}
             </button>
+            {!sitHabit && (
             <button
               type="button"
               onClick={() => complete(task)}
@@ -446,6 +457,7 @@ function OneThingView({
             >
               {leaving === "done" ? "Completing…" : "Complete ✓"}
             </button>
+            )}
           </div>
           {!focus && (
             <span className="text-[13px]" style={{ color: "var(--ot-soft)" }}>

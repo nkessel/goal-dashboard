@@ -24,7 +24,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { setTomorrowQueueAction, removeRiteAction, reorderRitesAction, restoreRiteAction, updateRiteAction } from "@/app/actions";
+import { setTomorrowQueueAction, removeRiteAction, reorderRitesAction, restoreRiteAction, updateRiteAction, setHabitXpNowAction } from "@/app/actions";
 import { saveOrQueue } from "@/lib/offline";
 import { Fold } from "@/components/ui/Fold";
 import { RecentWins } from "./RecentWins";
@@ -72,6 +72,10 @@ export type RiteView = {
   steps?: { id: string; title: string; xp?: number; coins?: number; optional?: boolean }[];
   /** Done after any one sub-habit is ticked (owner, Nov 28). */
   steps_any?: boolean;
+  /** Habits: the meditation timer (owner, Nov 28): XP per minute of a sit; null = no timer. */
+  timer_xp_per_minute?: number | null;
+  bell_start?: boolean;
+  bell_every_minutes?: number | null;
 };
 
 const CORE_ZONE = "zone:core";
@@ -266,7 +270,7 @@ export function EveningRites({
           const out = await saveOrQueue("completeRite", { id: r.id, day, pct }, `rite:${r.id}:${day}`);
           // "How do you feel?" (owner, Nov 19), once it's saved.
           // Its completion screen, with "How do you feel?" like the other celebrations (owner, Nov 19).
-          if (!out.queued) celebrateProgress({ title: r.title, xp: r.xp_value ?? 0, fromPct: 0, toPct: 100, heading: "Rite kept!", barCaption: "Done for tonight", felt: { kind: "habit", riteId: r.id, day } });
+          if (!out.queued) celebrateProgress({ title: r.title, xp: r.xp_value ?? 0, fromPct: 0, toPct: 100, heading: "Rite kept!", barCaption: "Done for tonight", felt: { kind: "habit", riteId: r.id, day }, onXp: (n) => void setHabitXpNowAction(r.id, day, n).catch(() => setError("Couldn't change the XP.")), undoLabel: "Undo this rite", onUndo: () => toggle(r) });
         }
         else {
           await saveOrQueue("uncompleteRite", { id: r.id, day }, `rite:${r.id}:${day}`);

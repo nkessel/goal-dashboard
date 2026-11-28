@@ -99,7 +99,10 @@ export function makeFixtures() {
   }));
 
   const rite = (title, slot, extra = {}) => ({ id: randomUUID(), owner_id: OWNER_ID, title, slot, sort_order: sort++, xp_value: 5, ...extra });
+  // The meditation timer (owner, Nov 28): 10 XP a minute, a bell to start and one every 10 minutes (set in the fake database only).
+  const meditate = rite("Meditate (1 minute counts) 🧘", "day", { kind: "habit", is_core: true, timer_xp_per_minute: 10, bell_start: true, bell_every_minutes: 10 });
   const rites = [
+    meditate,
     rite("Gym 🏋️", "day", { kind: "habit", estimate_minutes: 60, due_time: "07:00", window_to: "10:00" }),
     rite("Read a chapter 📘", "day", { kind: "habit", estimate_minutes: 30, window_to: "14:00" }),
     rite("20 mins of house cleaning", "day", { kind: "habit" }),
@@ -173,6 +176,7 @@ export function makeFixtures() {
           questSeries: { [gym1.id]: "g:ev-gym", [gym2.id]: "g:ev-gym" },
           eventQuests: { on: false, made: { "ev-gym-1": gym1.id, "ev-gym-2": gym2.id } },
           // Per-quest extras live in tasks columns (place, card_look, progress_unit; split plan D3); only the driving time is still a key.
+          habitSits: { best: { [meditate.id]: 750 }, days: {} },
           questDrives: { [goblin.id]: 25, [pickup.id]: 10 },
         },
       },
