@@ -367,7 +367,7 @@ function OneThingView({
                     {task.description}
                   </p>
                 )}
-                <Facts task={task} now={now} />
+                <Facts task={task} now={now} xpLabel={sitHabit && task.habit && sitHabit.timer_xp_per_minute ? `${sitHabit.timer_xp_per_minute} XP / min` : undefined} />
               </>
             )}
             {!focus && (
@@ -679,7 +679,8 @@ function EditableFacts({ task, now, onSave }: { task: TaskWithCategory; now: num
   );
 }
 
-function Facts({ task, now }: { task: Task; now: number }) {
+/** `xpLabel` replaces the flat "+N XP" (a habit with the meditation timer earns per minute, MX-2A). */
+function Facts({ task, now, xpLabel }: { task: Task; now: number; xpLabel?: string }) {
   const facts: string[] = [];
   if (task.due_at) {
     const d = new Date(task.due_at);
@@ -697,7 +698,7 @@ function Facts({ task, now }: { task: Task; now: number }) {
         </span>
       ))}
       <span className="whitespace-nowrap font-bold" style={{ color: "var(--t-xp)" }}>
-        +{task.xp_value} XP
+        {xpLabel ?? `+${task.xp_value} XP`}
       </span>
       {(task.urgency > 0 || task.importance > 0) && (
         <span className="inline-flex items-center whitespace-nowrap" title={`Importance ${task.importance}, urgency ${task.urgency}`}>

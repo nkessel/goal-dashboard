@@ -2598,6 +2598,7 @@ export const FLOWS = [
       await h.page.getByRole("dialog").getByRole("button", { name: /^start$/i }).first().evaluate((el) => el.click()).catch(() => {});
       await h.settle(1500);
       await h.check("meditation: Focus mode, sitting");
+      if (!/XP \/ min/.test((await h.page.getByRole("dialog").first().textContent().catch(() => "")) || "")) h.record({ kind: "sit-rate", severity: "error", target: "Focus mode", detail: "Focus mode shows a flat XP, not the per-minute rate (MX-2A)" });
       await h.page.getByRole("dialog").getByRole("button", { name: /^close$/i }).first().evaluate((el) => el.click()).catch(() => {});
       await h.settle(700);
       await card(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
