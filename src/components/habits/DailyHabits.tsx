@@ -388,7 +388,7 @@ export function DailyHabits({
       fromPct: 0,
       toPct: 100,
       barCaption: times > 1 ? `${times} times today` : "First one today",
-      onXp: (n) => void setHabitXpNowAction(h.id, day, n).catch(() => setError("Couldn't change the XP.")),
+      onXp: (n) => void setHabitXpNowAction(h.id, day, n, { todayOnly: true }).catch(() => setError("Couldn't change the XP.")),
     });
   }
   function toggleMany(h: RiteView) {
@@ -472,7 +472,7 @@ export function DailyHabits({
               onXp: (n) => {
                 xpGained(n - paid);
                 paid = n;
-                void setHabitXpNowAction(h.id, day, n).catch(() => setError("Couldn't change the XP."));
+                void setHabitXpNowAction(h.id, day, n, { todayOnly: true }).catch(() => setError("Couldn't change the XP."));
               },
               undoLabel: "Undo this habit",
               onUndo: () => toggle(h, true),

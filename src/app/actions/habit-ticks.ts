@@ -77,15 +77,21 @@ export async function undoHabitTickAction(riteId: string, day: string) {
 }
 
 /** The XP changed on the celebration (owner, Nov 16): the habit pays that from now on, and the tick just made is paid the difference. */
-export async function setHabitXpNowAction(riteId: string, day: string, xpValue: number) {
+/**
+ * Changes the XP of the habit's latest completion that day. By default it also changes what the habit
+ * pays from then on; `todayOnly` (every completion card, owner Nov 29: "Today only") leaves that alone.
+ */
+export async function setHabitXpNowAction(riteId: string, day: string, xpValue: number, opts?: { todayOnly?: boolean }) {
   const ownerId = await requireProfileId();
   assertDay(day);
   const rite = await ritesData.getRite(riteId, ownerId);
   if (!rite) throw new Error("That habit is gone.");
   const next = Math.max(0, Math.min(500, Math.round(Number(xpValue) || 0)));
   const db = supabaseAdmin();
-  const { error } = await db.from("rites").update({ xp_value: next }).eq("owner_id", ownerId).eq("id", riteId);
-  if (error) throw new Error(`Couldn't save: ${error.message}`);
+  if (!opts?.todayOnly) {
+    const { error } = await db.from("rites").update({ xp_value: next }).eq("owner_id", ownerId).eq("id", riteId);
+    if (error) throw new Error(`Couldn't save: ${error.message}`);
+  }
   const extras = await readExtras(ownerId);
   const ticks = cleanHabitTicks(extras.habitTicks);
   const list = [...(ticks.days[day]?.[riteId] ?? [])];

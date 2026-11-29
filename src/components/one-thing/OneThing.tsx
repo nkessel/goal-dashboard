@@ -232,7 +232,7 @@ function OneThingView({
       try {
         if (t.habit) {
           const res = await completeRiteAction(t.habit.riteId, t.habit.day);
-          if (res.xp > 0) celebrateProgress({ title: t.title, xp: res.xp, coinsEarned: res.coinsEarned, fromPct: 0, toPct: 100, heading: "Habit done!", barCaption: "Done for today", felt: { kind: "habit", riteId: t.habit.riteId, day: t.habit.day }, onXp: (n) => void setHabitXpNowAction(t.habit!.riteId, t.habit!.day, n).catch(() => {}), undoLabel: "Undo this habit", onUndo: () => void uncompleteRiteAction(t.habit!.riteId, t.habit!.day).then(() => router.refresh()).catch(() => {}) });
+          if (res.xp > 0) celebrateProgress({ title: t.title, xp: res.xp, coinsEarned: res.coinsEarned, fromPct: 0, toPct: 100, heading: "Habit done!", barCaption: "Done for today", felt: { kind: "habit", riteId: t.habit.riteId, day: t.habit.day }, onXp: (n) => void setHabitXpNowAction(t.habit!.riteId, t.habit!.day, n, { todayOnly: true }).catch(() => {}), undoLabel: "Undo this habit", onUndo: () => void uncompleteRiteAction(t.habit!.riteId, t.habit!.day).then(() => router.refresh()).catch(() => {}) });
           if (getFocusTimer().task?.id === t.id) resetFocusTimer();
           router.refresh();
           onClose();
