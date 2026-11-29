@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 240 note (Nov 29, ~22:00 UTC):** no new notes (newest open note still Nov 26, all on review branches or waiting on his steps); `main` code unchanged since 21e86da, checked clean by run 239; nothing unclaimed that ships straight. Nothing built.
+
 - **Run B scheduled run note (Nov 29, ~21:30 UTC):** no new notes (newest open note still Nov 26, all on review branches); `main` unchanged since the calendar header merge; run 239 holds the UI check; CH-1S/CH-1J is the owner's call. Nothing built.
 
 - **Dev loop 2 run 239 note (Nov 29, ~21:00 to ~21:45 UTC):** no new notes. UI check on `main` after the mini calendar and Today calendar header merges (21e86da): `today`, `todaycal`, `calendar`, `create`, phone and tablet, morning and evening: 0 errors (phone 42 warnings, tablet 33, all kinds seen before). This covers the gaps Run B left (phone `today` after the header, tablet mini calendar). Nothing to fix, nothing built.
