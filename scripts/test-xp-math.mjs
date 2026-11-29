@@ -35,7 +35,7 @@ const tasksData = await import("../src/lib/data/tasks.ts");
 const { coinsForXp, XP_PER_COIN } = await import("../src/lib/coins.ts");
 const { eventQuestXp } = await import("../src/lib/event-quest-xp.ts");
 const { normalizeSplit, setShare, statShare } = await import("../src/lib/stats.ts");
-const { earlyBirdBonus, earlyBirdCoins } = await import("../src/lib/next-action.ts");
+const { earlyBirdBonus, earlyBirdCoins, cleanAutoEarly } = await import("../src/lib/next-action.ts");
 const { stepWeights, stepsShare } = await import("../src/lib/quest-steps.ts");
 const { computeLevelForXp } = await import("../src/lib/levels.ts");
 
@@ -60,6 +60,10 @@ eq([statShare(10, 33), statShare(-10, 33)], [3, -3], "a stat's share rounds towa
   eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(3) }, now), 20, "automatic early bird: half the XP, 2+ days early");
   eq(earlyBirdBonus({ xp_value: 4, due_at: inDays(3) }, now), 5, "automatic early bird is at least 5");
   eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(1.5) }, now), 0, "no automatic early bird under 2 days early");
+  eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(3) }, now, { pct: 25, minDays: 3 }), 10, "WH-4S: Automatic follows the Settings percent");
+  eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(2.5) }, now, { pct: 25, minDays: 3 }), 0, "WH-4S: Automatic follows the Settings days");
+  eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(5) }, now, { pct: 0, minDays: 2 }), 0, "WH-4S: 0% turns Automatic off");
+  eq(cleanAutoEarly({ pct: "x", minDays: 999 }), { pct: 50, minDays: 30 }, "WH-4S: saved numbers are kept in range");
   eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(3.5), early_bonus_xp: 10, early_bonus_per_day: 2 }, now), 16, "own early bonus: its XP plus per full day early");
   eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(1.5), early_bonus_xp: 10, early_bonus_min_days: 2 }, now), 0, "WH-4C: lump sum needs 2 days early, only 1.5");
   eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(2.5), early_bonus_xp: 10, early_bonus_min_days: 2 }, now), 10, "WH-4C: lump sum paid at 2+ days early");

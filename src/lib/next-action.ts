@@ -65,7 +65,19 @@ function conditionMet(t: EarlyBird, now: number): boolean {
 }
 /** Full days left before it's due (0 on its last day). */
 const daysEarly = (due: string, now: number) => Math.max(0, Math.floor((Date.parse(due) - now) / 86_400_000));
-export function earlyBirdBonus(t: EarlyBird, now = Date.now()): number {
+/** WH-4S: Automatic's numbers (Settings): a share of the quest's XP for finishing at least this many full days early. */
+export type AutoEarly = { pct: number; minDays: number };
+export const AUTO_EARLY_DEFAULT: AutoEarly = { pct: 50, minDays: 2 };
+/** Reads saved Automatic numbers, keeping them in a sane range; anything else falls back to the default. */
+export function cleanAutoEarly(raw: unknown): AutoEarly {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const pct = Number(r.pct), minDays = Number(r.minDays);
+  return {
+    pct: Number.isFinite(pct) ? Math.min(200, Math.max(0, Math.round(pct))) : AUTO_EARLY_DEFAULT.pct,
+    minDays: Number.isFinite(minDays) ? Math.min(30, Math.max(1, Math.round(minDays))) : AUTO_EARLY_DEFAULT.minDays,
+  };
+}
+export function earlyBirdBonus(t: EarlyBird, now = Date.now(), auto: AutoEarly = AUTO_EARLY_DEFAULT): number {
   if (!t.due_at) return 0;
   // Your own early bonus: paid for finishing any time before it's due, plus any extra for each full day early.
   if (t.early_bonus_xp != null) {
@@ -73,8 +85,8 @@ export function earlyBirdBonus(t: EarlyBird, now = Date.now()): number {
     const perDay = Math.max(0, t.early_bonus_per_day ?? 0) * daysEarly(t.due_at, now);
     return (conditionMet(t, now) ? Math.max(0, t.early_bonus_xp) : 0) + perDay;
   }
-  if (Date.parse(t.due_at) - now < 2 * 86_400_000) return 0;
-  return Math.max(5, Math.round(t.xp_value * 0.5));
+  if (auto.pct <= 0 || Date.parse(t.due_at) - now < auto.minDays * 86_400_000) return 0;
+  return Math.max(5, Math.round(t.xp_value * (auto.pct / 100)));
 }
 
 /** Coins for finishing early, with your own early bonus (none with the automatic one). */

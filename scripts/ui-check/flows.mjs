@@ -1413,6 +1413,13 @@ export const FLOWS = [
       if (await h.tap((p) => p.getByRole("radio", { name: "Lines" }), "roller trim: lines", { optional: true })) await h.check("roller trim: lines");
       if (await h.tap((p) => p.getByRole("radio", { name: "Plain" }), "roller trim: plain", { optional: true })) await h.check("roller trim: plain");
       await h.tap((p) => p.getByRole("radio", { name: "Ornaments" }), "roller trim: back to ornaments", { optional: true });
+      // Automatic early bonus numbers (WH-4S): Planning & evening › Automatic early bonus.
+      await h.goto("/settings?open=planning", { name: "settings planning" });
+      await h.check("planning open");
+      if (await h.tap((p) => p.getByRole("button", { name: /Automatic early bonus/ }), "automatic early bonus: open", { optional: true })) {
+        await h.check("automatic early bonus");
+        if (await h.tap((p) => p.getByRole("button", { name: "75%" }), "automatic early bonus: 75%", { optional: true })) await h.check("automatic early bonus: 75%");
+      }
       await h.goto("/settings", { name: "settings" });
       const rows = await h.page.locator("main button[aria-expanded=false]").count();
       for (let i = 0; i < Math.min(rows, 12); i++) {
