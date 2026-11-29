@@ -10,7 +10,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Run B When panel: pieces 1–3 done and merged to `main` (Nov 29, ~18:00 UTC).** Left: piece 4, `review/mini-calendar` (260+ commits behind `main`, expect conflicts in WeekView/placeOnGrid) and the Today calendar header CH-*; tablet UI check of the When panel not run. Not claimed.
 
-- **Dev loop 2 run 237 note (Nov 29, ~19:00 UTC):** no new notes (newest open note still Nov 26, all on review branches); the UI check after the When panel merge is run 236's claim and the mini-calendar is Run B's, so nothing unclaimed that ships straight. Nothing built.
+- **Dev loop 2 runs 237–238 note (Nov 29, ~19:00 and ~20:00 UTC):** no new notes (newest open note still Nov 26, all on review branches); the UI check after the When panel merge is run 236's claim and the mini-calendar is Run B's, so nothing unclaimed that ships straight. Nothing built.
 
 - **Dev loop 2 run 236 note (Nov 29, ~18:00 to ~19:30 UTC):** no new notes. UI check on `main` after the When panel merge (cee840d): `create`, `questextras`, `today`, `savekeys`, `settings`, `tour`, phone and tablet, morning and evening: 0 errors (tablet now covered). One check fix shipped (stats tray Save, see SHIPPED). Not fixed, a warning only: tapping the editor's XP amount reports a 2000px bounce (phone and tablet); the screenshot after looks right.
 
