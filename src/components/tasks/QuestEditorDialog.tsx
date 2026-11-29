@@ -166,6 +166,8 @@ export function QuestEditorDialog({
   const [earlyBonus, setEarlyBonus] = useState<number | null>(task?.early_bonus_xp ?? null);
   const [earlyCoins, setEarlyCoins] = useState<number | null>(task?.early_bonus_coins ?? null);
   const [earlyPerDay, setEarlyPerDay] = useState<number | null>(task?.early_bonus_per_day ?? null);
+  const [earlyMinDays, setEarlyMinDays] = useState<number | null>(task?.early_bonus_min_days ?? null);
+  const [earlyBy, setEarlyBy] = useState<string | null>(task?.early_bonus_by ?? null);
   const [effort, setEffort] = useState(task?.effort ?? Math.round(prefill?.effort ?? 0));
   const [energyGain, setEnergyGain] = useState(task?.energy_gain ?? 0);
   const [aspiration, setAspiration] = useState(Boolean(task?.is_aspiration));
@@ -430,7 +432,7 @@ export function QuestEditorDialog({
   const autosave = Boolean(task) && !review;
   // Placement isn't saved as you go: moving the quest to another list would
   // take its card (and this dialog) away mid-edit. It's saved on close.
-  const fields = JSON.stringify([title, description, importance, urgency, xp, coinValue, earlyBonus, earlyCoins, earlyPerDay, effort, energyGain, est, chunkMinutes, dueAt, slot?.start ?? null, boardId, aspiration, tiny]);
+  const fields = JSON.stringify([title, description, importance, urgency, xp, coinValue, earlyBonus, earlyCoins, earlyPerDay, earlyMinDays, earlyBy, effort, energyGain, est, chunkMinutes, dueAt, slot?.start ?? null, boardId, aspiration, tiny]);
   const [savedFields, setSavedFields] = useState(fields);
   // Anything changed since the window opened: Save lights up.
   const [openedFields] = useState(fields);
@@ -465,7 +467,7 @@ export function QuestEditorDialog({
       dueAt,
       chunkMinutes,
       coinValue,
-      earlyBonusXp: earlyBonus, earlyBonusCoins: earlyBonus === null ? null : earlyCoins, earlyBonusPerDay: earlyBonus === null ? null : earlyPerDay,
+      earlyBonusXp: earlyBonus, earlyBonusCoins: earlyBonus === null ? null : earlyCoins, earlyBonusPerDay: earlyBonus === null ? null : earlyPerDay, earlyBonusMinDays: earlyBonus === null ? null : earlyMinDays, earlyBonusBy: earlyBonus === null ? null : earlyBy,
       isTiny: tiny,
     };
     const newSlot = !fixedSchedule && slot && slot.start !== savedSlotStart.current ? slot : null;
@@ -697,7 +699,7 @@ export function QuestEditorDialog({
             dueAt,
             chunkMinutes,
             coinValue,
-            earlyBonusXp: earlyBonus, earlyBonusCoins: earlyBonus === null ? null : earlyCoins, earlyBonusPerDay: earlyBonus === null ? null : earlyPerDay,
+            earlyBonusXp: earlyBonus, earlyBonusCoins: earlyBonus === null ? null : earlyCoins, earlyBonusPerDay: earlyBonus === null ? null : earlyPerDay, earlyBonusMinDays: earlyBonus === null ? null : earlyMinDays, earlyBonusBy: earlyBonus === null ? null : earlyBy,
             isTiny: tiny,
             confirmImport: Boolean(review),
           });
@@ -758,7 +760,7 @@ export function QuestEditorDialog({
           dueAt,
           chunkMinutes,
           coinValue,
-          earlyBonusXp: earlyBonus, earlyBonusCoins: earlyBonus === null ? null : earlyCoins, earlyBonusPerDay: earlyBonus === null ? null : earlyPerDay,
+          earlyBonusXp: earlyBonus, earlyBonusCoins: earlyBonus === null ? null : earlyCoins, earlyBonusPerDay: earlyBonus === null ? null : earlyPerDay, earlyBonusMinDays: earlyBonus === null ? null : earlyMinDays, earlyBonusBy: earlyBonus === null ? null : earlyBy,
           isTiny: tiny,
         };
         // Offline (owner, Nov 6): the new quest waits on this device (its card stays on Today) and is
@@ -1563,7 +1565,7 @@ export function QuestEditorDialog({
                   {facts.includes("sequence") && partNodes.sequence}
                   {factOpen === "due" && (
                     <div key="due" data-pill-tray className="reveal qe-fact-panel pill-tray-box flex flex-col gap-2 rounded-xl p-3" data-tour="panel-due">
-                      <EditorScheduling task={task} doingNow={doingNow} isAdventure={isAdventure} labelCls={labelCls} fieldStyle={fieldStyle} chipBorder={chipBorder} dueDate={dueDate} setDueDate={setDueDate} dueTime={dueTime} setDueTime={setDueTime} early={{ xp: earlyBonus, coins: earlyCoins, perDay: earlyPerDay }} onEarlyChange={(v) => (setEarlyBonus(v.xp), setEarlyCoins(v.coins), setEarlyPerDay(v.perDay))} fixedSchedule={!!fixedSchedule} shownSlot={shownSlot} slot={slot} setSlot={setSlot} initialSlot={initialSlot} estimate={estimate} title={title} timeWindow={timeWindow} sched={sched} />
+                      <EditorScheduling task={task} doingNow={doingNow} isAdventure={isAdventure} labelCls={labelCls} fieldStyle={fieldStyle} chipBorder={chipBorder} dueDate={dueDate} setDueDate={setDueDate} dueTime={dueTime} setDueTime={setDueTime} early={{ xp: earlyBonus, coins: earlyCoins, perDay: earlyPerDay, minDays: earlyMinDays, by: earlyBy }} onEarlyChange={(v) => (setEarlyBonus(v.xp), setEarlyCoins(v.coins), setEarlyPerDay(v.perDay), setEarlyMinDays(v.minDays ?? null), setEarlyBy(v.by ?? null))} fixedSchedule={!!fixedSchedule} shownSlot={shownSlot} slot={slot} setSlot={setSlot} initialSlot={initialSlot} estimate={estimate} title={title} timeWindow={timeWindow} sched={sched} />
                     </div>
                   )}
 

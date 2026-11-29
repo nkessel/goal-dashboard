@@ -56,20 +56,30 @@ export function oneStepPerProject<X extends T>(tasks: X[], boards: B[], all: T[]
 }
 
 /** Finishing a dated quest at least two days early earns half its XP again, unless you set its early bonus yourself. */
-type EarlyBird = { due_at?: string | null; xp_value: number; early_bonus_xp?: number | null; early_bonus_coins?: number | null; early_bonus_per_day?: number | null };
+type EarlyBird = { due_at?: string | null; xp_value: number; early_bonus_xp?: number | null; early_bonus_coins?: number | null; early_bonus_per_day?: number | null; early_bonus_min_days?: number | null; early_bonus_by?: string | null };
+/** Does a lump-sum bonus's condition hold (WH-4C)? Neither set = any time before it's due. */
+function conditionMet(t: EarlyBird, now: number): boolean {
+  if (t.early_bonus_by) return now <= Date.parse(t.early_bonus_by);
+  if (t.early_bonus_min_days != null && t.due_at) return Date.parse(t.due_at) - now >= t.early_bonus_min_days * 86_400_000;
+  return true;
+}
 /** Full days left before it's due (0 on its last day). */
 const daysEarly = (due: string, now: number) => Math.max(0, Math.floor((Date.parse(due) - now) / 86_400_000));
 export function earlyBirdBonus(t: EarlyBird, now = Date.now()): number {
   if (!t.due_at) return 0;
   // Your own early bonus: paid for finishing any time before it's due, plus any extra for each full day early.
-  if (t.early_bonus_xp != null) return Date.parse(t.due_at) > now ? Math.max(0, t.early_bonus_xp) + Math.max(0, t.early_bonus_per_day ?? 0) * daysEarly(t.due_at, now) : 0;
+  if (t.early_bonus_xp != null) {
+    if (Date.parse(t.due_at) <= now) return 0;
+    const perDay = Math.max(0, t.early_bonus_per_day ?? 0) * daysEarly(t.due_at, now);
+    return (conditionMet(t, now) ? Math.max(0, t.early_bonus_xp) : 0) + perDay;
+  }
   if (Date.parse(t.due_at) - now < 2 * 86_400_000) return 0;
   return Math.max(5, Math.round(t.xp_value * 0.5));
 }
 
 /** Coins for finishing early, with your own early bonus (none with the automatic one). */
 export function earlyBirdCoins(t: EarlyBird, now = Date.now()): number {
-  if (!t.due_at || t.early_bonus_xp == null || Date.parse(t.due_at) <= now) return 0;
+  if (!t.due_at || t.early_bonus_xp == null || Date.parse(t.due_at) <= now || !conditionMet(t, now)) return 0;
   return Math.max(0, t.early_bonus_coins ?? 0);
 }
 /** More than a day before it's due: time enough for an early bonus to mean something. */

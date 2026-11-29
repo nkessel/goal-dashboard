@@ -380,6 +380,8 @@ export type NewQuestInput = {
   earlyBonusXp?: number | null;
   earlyBonusCoins?: number | null;
   earlyBonusPerDay?: number | null;
+  earlyBonusMinDays?: number | null;
+  earlyBonusBy?: string | null;
   /** Where it shows on Today ("none" = just on its board). */
   placement?: "today" | "additional" | "none";
   /** A tiny task (half height on Today, just a check box). */
@@ -412,6 +414,8 @@ export async function createQuestForOwner(ownerId: string, input: NewQuestInput,
     earlyBonusXp: input.earlyBonusXp ?? null,
     earlyBonusCoins: input.earlyBonusCoins ?? null,
     earlyBonusPerDay: input.earlyBonusPerDay ?? null,
+    earlyBonusMinDays: input.earlyBonusMinDays ?? null,
+    earlyBonusBy: input.earlyBonusBy ?? null,
     isTiny: input.isTiny,
   });
   revalidatePath("/power-ups");

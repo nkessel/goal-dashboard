@@ -803,7 +803,7 @@ export function TaskRow({
                 </button>
               );
             })()}
-            {bonusOpen && <EarlyBonusPopup taskId={task.id} initial={{ xp: task.early_bonus_xp ?? null, coins: task.early_bonus_coins ?? null, perDay: task.early_bonus_per_day ?? null }} onClose={() => setBonusOpen(false)} />}
+            {bonusOpen && <EarlyBonusPopup taskId={task.id} initial={{ xp: task.early_bonus_xp ?? null, coins: task.early_bonus_coins ?? null, perDay: task.early_bonus_per_day ?? null, minDays: task.early_bonus_min_days ?? null, by: task.early_bonus_by ?? null }} onClose={() => setBonusOpen(false)} />}
           </div>
           {((task.progress ?? 0) > 0 || (task.steps_total ?? 0) > 0 || !!countUnit) && (
             <div className="mt-2 flex items-center gap-2" title={countUnit ? unitLabel(countUnit) : `${task.progress ?? 0}% done`}>

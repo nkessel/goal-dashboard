@@ -18,7 +18,7 @@ import { applyWhenChoice, editorWhenFace, isRange, WHEN_RANGES, type WhenChoice 
 import type { useQuestScheduling } from "./use-quest-scheduling";
 
 type Slot = { start: string; end: string };
-type Early = { xp: number | null; coins: number | null; perDay: number | null };
+type Early = { xp: number | null; coins: number | null; perDay: number | null; minDays?: number | null; by?: string | null };
 
 const SOFT = "var(--t-ink-soft)";
 const rule: React.CSSProperties = { borderColor: "rgba(139,112,64,.22)" };

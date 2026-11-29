@@ -61,6 +61,11 @@ eq([statShare(10, 33), statShare(-10, 33)], [3, -3], "a stat's share rounds towa
   eq(earlyBirdBonus({ xp_value: 4, due_at: inDays(3) }, now), 5, "automatic early bird is at least 5");
   eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(1.5) }, now), 0, "no automatic early bird under 2 days early");
   eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(3.5), early_bonus_xp: 10, early_bonus_per_day: 2 }, now), 16, "own early bonus: its XP plus per full day early");
+  eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(1.5), early_bonus_xp: 10, early_bonus_min_days: 2 }, now), 0, "WH-4C: lump sum needs 2 days early, only 1.5");
+  eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(2.5), early_bonus_xp: 10, early_bonus_min_days: 2 }, now), 10, "WH-4C: lump sum paid at 2+ days early");
+  eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(5), early_bonus_xp: 10, early_bonus_by: new Date(now + 86_400_000).toISOString() }, now), 10, "WH-4C: lump sum paid when done by the chosen date");
+  eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(5), early_bonus_xp: 10, early_bonus_by: new Date(now - 1000).toISOString() }, now), 0, "WH-4C: lump sum lost after the chosen date");
+  eq(earlyBirdCoins({ xp_value: 40, due_at: inDays(1.5), early_bonus_xp: 10, early_bonus_coins: 3, early_bonus_min_days: 2 }, now), 0, "WH-4C: coins follow the same condition");
   eq(earlyBirdBonus({ xp_value: 40, due_at: inDays(-1), early_bonus_xp: 10 }, now), 0, "own early bonus: none once it's due");
   eq(earlyBirdCoins({ xp_value: 40, due_at: inDays(2), early_bonus_xp: 10, early_bonus_coins: 3 }, now), 3, "own early bonus coins");
   eq(earlyBirdCoins({ xp_value: 40, due_at: inDays(5) }, now), 0, "no early coins with the automatic bonus");
