@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 239 (Nov 29, ~21:00 UTC):** UI check on `main` after the mini calendar and Today calendar header merges (`today`, `todaycal`, `calendar`, `create`, phone and tablet). Fixes only, no files claimed beyond the check.
+
 - **Run B Today calendar header shipped to `main` (Nov 29, ~21:30 UTC, Sonnet).** Left: CH-1S/CH-1J, the "In the title" date look as a second choice in the calendar's gear (slim bar is the only look now; the owner said 1K, slim only, is good too, so ask or skip); the When work and header are otherwise done. Not claimed.
 
 - **Run B piece 4 done: `review/mini-calendar` merged to `main` (Nov 29, ~20:05 UTC, Sonnet).** The small calendar (When 3) is live; the `today` flow now reaches it (phone morning and evening 0 errors). Left of the When work: the Today calendar header CH-* (spec in the Decided Nov 27–28 entry below); tablet check of the mini calendar not run. Not claimed.
