@@ -310,7 +310,7 @@ export const FLOWS = [
           // With many stats the tray scrolls, so a + can scroll into view as it's tapped.
           const more = (st, expectMove = false) => h.tap((p) => p.getByRole("button", { name: new RegExp(`^more xp to ${st}$`, "i") }).first(), `stats: ${st} +`, { optional: true, expectMove });
           const openTray = async () => { const ok = await h.tap((p) => p.locator("[role=dialog] button", { hasText: /add to stats|^stats$/i }).first(), "editor: stats tray", { optional: true, expectMove: true }); if (ok) await h.settle(700); return ok; };
-          const saveTray = () => h.tap((p) => p.getByRole("button", { name: /^save$/i }).first(), "stats: save", { optional: true, expectMove: true });
+          const saveTray = () => h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^save$/i }).first(), "stats: save", { optional: true, expectMove: true });
           const line = async (n) => { await h.settle(300); await h.check(`quest editor: stats ${n} under the slider`); };
           if (await openTray()) {
             await more("strength"); await more("strength"); await more("wisdom");

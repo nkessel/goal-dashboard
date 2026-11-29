@@ -4,15 +4,15 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Run B piece 4, step 2 (Nov 29, ~19:35 UTC, Sonnet):** fixing the `questextras` flow to reach the mini calendar, UI check phone and tablet, then merge `review/mini-calendar` to `main`. Claimed.
-
-- **Run B scheduled run (Nov 29, ~18:30 UTC, Sonnet):** piece 4 first step: merging `main` into `review/mini-calendar` (conflicts in WeekView/placeOnGrid expected), then tsc and UI check `calendar`/`todaycal`. Not touching `main`.
-
-- **Dev loop 2 run 236 (Nov 29, ~18:00 UTC):** UI check on `main` after the When panel merge (cee840d): `create`, `questextras`, `today`, `savekeys`, `settings`, `tour`, phone and tablet, morning and evening. Fixing errors on `main` if any.
+- **Run B piece 4 done: `review/mini-calendar` merged to `main` (Nov 29, ~20:05 UTC, Sonnet).** The small calendar (When 3) is live; the `today` flow now reaches it (phone morning and evening 0 errors). Left of the When work: the Today calendar header CH-* (spec in the Decided Nov 27–28 entry below); tablet check of the mini calendar not run. Not claimed.
 
 - **Run B When panel progress 4 (Nov 29, ~16:20 UTC, Sonnet):** `review/when-panel` (pushed): piece (1) was already there (c1d5866, window bar + FL-2A slider). Piece (2) WH-4C done: migration 0101 (`tasks.early_bonus_min_days`, `early_bonus_by`; applied to production, SELECT-checked, file also on `main`), lump sum now has Days early / By a date chips, `earlyBirdBonus`/`earlyBirdCoins` honour them (null = old rule), 5 new checks in `scripts/test-xp-math.mjs` (71 pass). UI check `create`, `questextras` phone, morning and evening: 0 errors. **Left:** WH-4S (Automatic's numbers in Settings, start 50% for 2+ days), then piece (3) full UI check + merge to `main`, piece (4) `review/mini-calendar` and header. Not claimed.
 
 - **Run B When panel: pieces 1–3 done and merged to `main` (Nov 29, ~18:00 UTC).** Left: piece 4, `review/mini-calendar` (260+ commits behind `main`, expect conflicts in WeekView/placeOnGrid) and the Today calendar header CH-*; tablet UI check of the When panel not run. Not claimed.
+
+- **Dev loop 2 runs 237–238 note (Nov 29, ~19:00 and ~20:00 UTC):** no new notes (newest open note still Nov 26, all on review branches); the UI check after the When panel merge is run 236's claim and the mini-calendar is Run B's, so nothing unclaimed that ships straight. Nothing built.
+
+- **Dev loop 2 run 236 note (Nov 29, ~18:00 to ~19:30 UTC):** no new notes. UI check on `main` after the When panel merge (cee840d): `create`, `questextras`, `today`, `savekeys`, `settings`, `tour`, phone and tablet, morning and evening: 0 errors (tablet now covered). One check fix shipped (stats tray Save, see SHIPPED). Not fixed, a warning only: tapping the editor's XP amount reports a 2000px bounce (phone and tablet); the screenshot after looks right.
 
 - **Dev loop 2 runs 221–235 note (Nov 29, ~03:00 to ~17:00 UTC):** no new notes (newest open note still Nov 26, all on review branches); `main` code unchanged since 92aeb12 (only the 0101 migration file since), checked by run 215; nothing unclaimed that ships straight. Nothing built.
 
