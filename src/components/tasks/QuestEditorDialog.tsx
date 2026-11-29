@@ -13,7 +13,7 @@ import type { FileRef } from "@/lib/file-refs";
 import { LinkOuts } from "@/components/ui/Linked";
 import { TimeWheels } from "@/components/ui/TimeWheels";
 import { CloseIcon } from "@/components/ui/Icons";
-import { Fragment, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { Fragment, memo, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
@@ -166,6 +166,8 @@ export function QuestEditorDialog({
   const [earlyBonus, setEarlyBonus] = useState<number | null>(task?.early_bonus_xp ?? null);
   const [earlyCoins, setEarlyCoins] = useState<number | null>(task?.early_bonus_coins ?? null);
   const [earlyPerDay, setEarlyPerDay] = useState<number | null>(task?.early_bonus_per_day ?? null);
+  const [earlyMinDays, setEarlyMinDays] = useState<number | null>(task?.early_bonus_min_days ?? null);
+  const [earlyBy, setEarlyBy] = useState<string | null>(task?.early_bonus_by ?? null);
   const [effort, setEffort] = useState(task?.effort ?? Math.round(prefill?.effort ?? 0));
   const [energyGain, setEnergyGain] = useState(task?.energy_gain ?? 0);
   const [aspiration, setAspiration] = useState(Boolean(task?.is_aspiration));
@@ -430,7 +432,7 @@ export function QuestEditorDialog({
   const autosave = Boolean(task) && !review;
   // Placement isn't saved as you go: moving the quest to another list would
   // take its card (and this dialog) away mid-edit. It's saved on close.
-  const fields = JSON.stringify([title, description, importance, urgency, xp, coinValue, earlyBonus, earlyCoins, earlyPerDay, effort, energyGain, est, chunkMinutes, dueAt, slot?.start ?? null, boardId, aspiration, tiny]);
+  const fields = JSON.stringify([title, description, importance, urgency, xp, coinValue, earlyBonus, earlyCoins, earlyPerDay, earlyMinDays, earlyBy, effort, energyGain, est, chunkMinutes, dueAt, slot?.start ?? null, boardId, aspiration, tiny]);
   const [savedFields, setSavedFields] = useState(fields);
   // Anything changed since the window opened: Save lights up.
   const [openedFields] = useState(fields);
@@ -465,7 +467,7 @@ export function QuestEditorDialog({
       dueAt,
       chunkMinutes,
       coinValue,
-      earlyBonusXp: earlyBonus, earlyBonusCoins: earlyBonus === null ? null : earlyCoins, earlyBonusPerDay: earlyBonus === null ? null : earlyPerDay,
+      earlyBonusXp: earlyBonus, earlyBonusCoins: earlyBonus === null ? null : earlyCoins, earlyBonusPerDay: earlyBonus === null ? null : earlyPerDay, earlyBonusMinDays: earlyBonus === null ? null : earlyMinDays, earlyBonusBy: earlyBonus === null ? null : earlyBy,
       isTiny: tiny,
     };
     const newSlot = !fixedSchedule && slot && slot.start !== savedSlotStart.current ? slot : null;
@@ -697,7 +699,7 @@ export function QuestEditorDialog({
             dueAt,
             chunkMinutes,
             coinValue,
-            earlyBonusXp: earlyBonus, earlyBonusCoins: earlyBonus === null ? null : earlyCoins, earlyBonusPerDay: earlyBonus === null ? null : earlyPerDay,
+            earlyBonusXp: earlyBonus, earlyBonusCoins: earlyBonus === null ? null : earlyCoins, earlyBonusPerDay: earlyBonus === null ? null : earlyPerDay, earlyBonusMinDays: earlyBonus === null ? null : earlyMinDays, earlyBonusBy: earlyBonus === null ? null : earlyBy,
             isTiny: tiny,
             confirmImport: Boolean(review),
           });
@@ -758,7 +760,7 @@ export function QuestEditorDialog({
           dueAt,
           chunkMinutes,
           coinValue,
-          earlyBonusXp: earlyBonus, earlyBonusCoins: earlyBonus === null ? null : earlyCoins, earlyBonusPerDay: earlyBonus === null ? null : earlyPerDay,
+          earlyBonusXp: earlyBonus, earlyBonusCoins: earlyBonus === null ? null : earlyCoins, earlyBonusPerDay: earlyBonus === null ? null : earlyPerDay, earlyBonusMinDays: earlyBonus === null ? null : earlyMinDays, earlyBonusBy: earlyBonus === null ? null : earlyBy,
           isTiny: tiny,
         };
         // Offline (owner, Nov 6): the new quest waits on this device (its card stays on Today) and is
@@ -975,6 +977,9 @@ export function QuestEditorDialog({
   // The When pill says it all at a glance (When 2): "Within a week", "By Fri · Thu 3pm", "Due today" (red).
   const dueFace = editorWhenFace({ dueDate, dueTime, planDays }, shownSlot, nowForFace);
   const dueChipWords = [dueFace.words === "When" ? null : dueFace.words, !shownSlot && timeWindow && rangeWords(minutesOf(timeWindow.from), minutesOf(timeWindow.to))].filter(Boolean).join(" · ") || "When";
+  // Fixed (a due date) draws a solid gold edge, Flexible (plan within) a dashed one (WH-2A).
+  const whenFlexible = !dueDate && planDays !== null;
+  const whenFixed = !!dueDate;
   /** The sub-quests drawer: out of the "+ Sub-quests" pill, with a caret pointing up at it. */
   const subPillRef = useRef<HTMLButtonElement>(null);
   const cardLook = useCalCardLook(task?.id);
@@ -1542,7 +1547,7 @@ export function QuestEditorDialog({
                     ))}
                     {/* When it's due, right on the surface; and once it has a date, an optional bonus for finishing early. */}
                     {!doingNow && !isCompleted && (
-                      <button type="button" onClick={() => setFactOpen((o) => (o === "due" ? null : "due"))} aria-expanded={factOpen === "due"} className="qe-fact flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-semibold" data-open={factOpen === "due" ? "true" : undefined} data-tour="fact-due">
+                      <button type="button" onClick={() => setFactOpen((o) => (o === "due" ? null : "due"))} aria-expanded={factOpen === "due"} className="qe-fact flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-semibold" style={whenFixed ? { border: "1px solid rgba(139,112,64,.75)" } : whenFlexible ? { border: "1px dashed rgba(139,112,64,.75)" } : undefined} data-open={factOpen === "due" ? "true" : undefined} data-tour="fact-due">
                         {/* eslint-disable-next-line @next/next/no-img-element -- card glyph */}
                         <img src="/design/ui-calendar.png" alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />
                         <span className="max-w-[210px] truncate" style={dueFace.late ? { color: "#a8321e" } : undefined}>{dueChipWords}</span>
@@ -1560,7 +1565,7 @@ export function QuestEditorDialog({
                   {facts.includes("sequence") && partNodes.sequence}
                   {factOpen === "due" && (
                     <div key="due" data-pill-tray className="reveal qe-fact-panel pill-tray-box flex flex-col gap-2 rounded-xl p-3" data-tour="panel-due">
-                      <EditorScheduling task={task} doingNow={doingNow} isAdventure={isAdventure} labelCls={labelCls} fieldStyle={fieldStyle} chipBorder={chipBorder} dueDate={dueDate} setDueDate={setDueDate} dueTime={dueTime} setDueTime={setDueTime} early={{ xp: earlyBonus, coins: earlyCoins, perDay: earlyPerDay }} onEarlyChange={(v) => (setEarlyBonus(v.xp), setEarlyCoins(v.coins), setEarlyPerDay(v.perDay))} fixedSchedule={!!fixedSchedule} shownSlot={shownSlot} slot={slot} setSlot={setSlot} initialSlot={initialSlot} estimate={estimate} title={title} timeWindow={timeWindow} sched={sched} />
+                      <EditorScheduling task={task} doingNow={doingNow} isAdventure={isAdventure} labelCls={labelCls} fieldStyle={fieldStyle} chipBorder={chipBorder} dueDate={dueDate} setDueDate={setDueDate} dueTime={dueTime} setDueTime={setDueTime} early={{ xp: earlyBonus, coins: earlyCoins, perDay: earlyPerDay, minDays: earlyMinDays, by: earlyBy }} onEarlyChange={(v) => (setEarlyBonus(v.xp), setEarlyCoins(v.coins), setEarlyPerDay(v.perDay), setEarlyMinDays(v.minDays ?? null), setEarlyBy(v.by ?? null))} fixedSchedule={!!fixedSchedule} shownSlot={shownSlot} slot={slot} setSlot={setSlot} initialSlot={initialSlot} estimate={estimate} title={title} timeWindow={timeWindow} sched={sched} />
                     </div>
                   )}
 
@@ -1858,13 +1863,15 @@ export function QuestEditorDialog({
 export { IconScale } from "./IconScale";
 
 /** The + (or −) on the editor's add-on pills: drawn, so it sits exactly on the text's middle (owner, Nov 20). */
-function PlusMark({ minus = false }: { minus?: boolean }) {
+function PlusMarkBase({ minus = false }: { minus?: boolean }) {
   return (
     <svg aria-hidden width="9" height="9" viewBox="0 0 10 10" className="shrink-0 opacity-70" style={{ marginRight: 1 }}>
       <path d={minus ? "M1.5 5h7" : "M1.5 5h7M5 1.5v7"} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }
+
+const PlusMark = memo(PlusMarkBase);
 
 /** The + pills' icons, flat lines in the pill's ink (owner's picks, Nov 20). */
 const PILL_ICONS: Record<string, string> = {
@@ -1881,7 +1888,7 @@ const PILL_ICONS: Record<string, string> = {
   // Color: the card's own colour, filled (drawn below).
   color: "",
 };
-function PillIcon({ k, color }: { k: string; color?: string | null }) {
+function PillIconBase({ k, color }: { k: string; color?: string | null }) {
   if (k === "color")
     return <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-full" style={{ border: "1.4px solid #8a6116", background: color ?? "linear-gradient(180deg, #fbf3dc, #e6cf98)" }} />;
   return (
@@ -1896,6 +1903,8 @@ function PillIcon({ k, color }: { k: string; color?: string | null }) {
     </svg>
   );
 }
+
+const PillIcon = memo(PillIconBase);
 
 /** YYYY-MM-DD for the day `n` days back, on this device. */
 function dayKeyAgo(n: number) {

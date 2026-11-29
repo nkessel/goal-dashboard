@@ -25,6 +25,17 @@ For a design change:
 
 For a bug fix: UI check if it touches a screen, push to `main`, log it in `docs/SHIPPED.md`, and tell the owner in a line what was fixed.
 
+# Use the app's own design language (owner, Nov 28: "The view button is in the wrong design language. Why is it not a settings cog like all other view settings in the app? What do I need to do to get you to use a consistent design language throughout the app?")
+
+New UI, and every mockup on a review page, reuses the app's existing components and patterns. Nothing gets invented when the app already has a way to do it.
+- **View and display settings always sit behind the settings gear:** `SettingsGear` (`src/components/ui/SettingsGear.tsx`), which opens `SettingsPopup` with that section's controls, "All settings ›" and Done. Never a "View" button, an eye, or a menu of our own.
+- **Before you draw or build a control,** look for it in `src/components/ui/` and HANDOFF section 5 (gear, switches like the Guild Hall view's gold `role="switch"`, `LevelScales`, `DateField`, `TimeRangePick`, drawers, `card-pop-in`, `Icons.tsx` line icons). Use it, or say on the review page why it can't fit.
+- **Every completion screen has the same three things** (owner, Nov 28: "the smiley face review... should be on every single completion screen"): **Undo** (takes it back, XP and coins out), **edit the XP** (opens the editor, as `QuestComplete` does), and the **"How do you feel?" faces** (`FeltAsk`). Quests, habits, timers, sessions, rites: model it on `celebration/QuestComplete.tsx`.
+- **XP amounts are always set with the app's existing XP pill** (the quest editor's XP and coins part, `tasks/editor/EditorXp.tsx`), never a new field or stepper. Owner, Nov 28.
+- **One shared meter, asked before changing (owner, Nov 28: "let's keep them linked for now. But if I update any of them, you can ask me if I want to keep them linked or separate"):** cleaning chores, spaces, plants and Keep in touch friends share one drag meter and one fill rule (friend meters review FM-0). Before any change to that meter, its look or how it fills, ask him whether it should change for all of them or split off for one list, with your recommendation.
+- **Mockup sessions read this section first.** A session drawing a review page (in this repo or from the owner's chat) reads this section and HANDOFF section 5 before it draws, and its page reuses what's here.
+- **Before a review page goes to the owner,** check every control on it against the live app: same icon, same component, same look. A mockup that brings in a new pattern says so, with a code, as its own decision.
+
 # Before every push to main: run the UI check
 
 The owner should never be the one who finds a layout bug. Before you push anything that changes what's on screen:
