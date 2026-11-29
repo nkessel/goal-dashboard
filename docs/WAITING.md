@@ -12,6 +12,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Run B When panel: pieces 1–3 done and merged to `main` (Nov 29, ~18:00 UTC).** Left: piece 4, `review/mini-calendar` (260+ commits behind `main`, expect conflicts in WeekView/placeOnGrid) and the Today calendar header CH-*; tablet UI check of the When panel not run. Not claimed.
 
+- **Dev loop 2 run 237 note (Nov 29, ~19:00 UTC):** no new notes (newest open note still Nov 26, all on review branches); the UI check after the When panel merge is run 236's claim and the mini-calendar is Run B's, so nothing unclaimed that ships straight. Nothing built.
+
 - **Dev loop 2 runs 221–235 note (Nov 29, ~03:00 to ~17:00 UTC):** no new notes (newest open note still Nov 26, all on review branches); `main` code unchanged since 92aeb12 (only the 0101 migration file since), checked by run 215; nothing unclaimed that ships straight. Nothing built.
 
 - **Dev loop 2 run 220 note (Nov 28, ~23:00 to ~00:30 UTC):** no new notes; `main` code unchanged. Ran the UI check the meditation timer thread could not run on `review/meditation-timer`: flows `sit`, `today`, `habiteditor`, `faces`, `evening`, phone and tablet, morning and evening, 0 errors after two fixes pushed to the branch (the `sit` flow now goes back to Today when the evening opens Evening Rites; Focus mode showed the flat "+5 XP" instead of "10 XP / min", MX-2A). Screenshots added to the review page https://claude.ai/artifact/3ncJUFzieGMnSUG3Qx8EDG#built. Waiting on the owner (entry below).
