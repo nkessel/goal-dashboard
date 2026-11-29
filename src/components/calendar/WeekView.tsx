@@ -37,6 +37,7 @@ import { driveWords, useAllQuestDrives } from "@/lib/use-quest-cal";
 import { writeCalUi, type CalUi } from "@/lib/cal-ui";
 import { DEFAULT_HOUR_PX, savedCalHour, ADVENTURE_HOUR_PX, MIN_HOUR_PX, MAX_HOUR_PX, ZOOM_KEY, SPAN_KEY, MAX_SPAN } from "./week/zoom-store";
 import { DaysZoom, HoursButton, GoToday, TodayCrest } from "./week/controls";
+import { useTodayCalLook } from "@/lib/today-cal-look";
 import { RainPct, RainCloud } from "./week/weather";
 import { holdMenuAt, DailyBlocks } from "./week/DailyBlocks";
 import { laneLayout, placeOnGrid, type GridItem } from "./week/lanes";
@@ -253,6 +254,7 @@ export function WeekView({
   const zoomAnim = useRef(0);
   const timeBg = isAdventure ? TIME_BG : "var(--t-card)";
   const nowMinute = useNowMinute();
+  const calLook = useTodayCalLook();
   const hydrated = useHydrated();
   const hiddenEvents = useHiddenEvents();
   // A quest on a shown day that starts before the 10:30 PM fold and ends after it would be cut at the fold: the
@@ -874,6 +876,47 @@ export function WeekView({
       </>
     );
   };
+  /** Today's calendar's slim date bar (owner Nov 27–28, CH-1A): weather, weekday, date, the day's XP; ‹ › move a day. */
+  const slimHead = (day: Date, i: number, isToday: boolean) => {
+    const { won, ahead } = dayXp(i);
+    const w = weather ? daySummary(weather[dayKeys[i]]) : null;
+    return (
+      <>
+        {w && (
+          <span className="text-[11.5px] font-semibold tabular-nums" style={{ color: "#6b5531" }} title={`High ${w.hi}°, low ${w.lo}°, ${w.rain}% chance of rain`}>
+            {w.hi}°
+          </span>
+        )}
+        <span className={`${isAdventure ? "font-display uppercase" : ""} text-[13.5px]`} style={{ letterSpacing: isAdventure ? ".06em" : undefined, fontWeight: 700, color: isAdventure ? "var(--t-gold-deep)" : "var(--t-accent)" }}>
+          {formatLocal(day, { weekday: "short" })} {day.getDate()}
+        </span>
+        {(won > 0 || ahead > 0) && (
+          <span className="text-[11px] font-bold tabular-nums" style={{ color: "#8a6c2c", opacity: won ? 1 : 0.75 }}>
+            +{won || ahead} XP
+          </span>
+        )}
+        {isToday && <span className="sr-only">Today</span>}
+      </>
+    );
+  };
+  const slimArrow = (dir: 1 | -1) => (
+    <button
+      type="button"
+      aria-label={dir < 0 ? "The day before" : "The day after"}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onPanDays?.(dir);
+      }}
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+      style={{ color: "#8a6420", marginLeft: dir < 0 ? 4 : 0, marginRight: dir > 0 ? 4 : 0 }}
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+        <path d={dir > 0 ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
   // The heading row pinned at the top once the real one scrolls away, following the days sideways.
   const pinRowRef = useRef<HTMLDivElement | null>(null);
   const [pinShown, setPinShown] = useState(false);
@@ -1264,7 +1307,7 @@ export function WeekView({
           style={{
             visibility: pinShown ? "visible" : "hidden",
             ...(isAdventure ? { backgroundColor: "#ecdab4", backgroundImage: "url(/design/tex-parchment-2.jpg)", backgroundSize: "384px 384px" } : { background: "var(--t-card)" }),
-            borderBottom: `2px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}`,
+            borderBottom: embedded ? "none" : `2px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}`,
             boxShadow: "0 3px 8px rgba(0,0,0,.18)",
           }}
         >
@@ -1278,10 +1321,16 @@ export function WeekView({
           >
             <div />
             {mapDrawn((day, i) => (
+              embedded ? (
+                <div key={`pin-${day.toISOString()}`} className="relative flex items-center justify-center" style={{ minHeight: 32, ...(!!now && isSameDay(day, now) ? { background: "linear-gradient(180deg,#f8dfa0,#f3e2b5)" } : null) }}>
+                  <span className="flex min-w-0 items-center justify-center gap-x-2 whitespace-nowrap px-1">{slimHead(day, i, !!now && isSameDay(day, now))}</span>
+                </div>
+              ) : (
               <div key={`pin-${day.toISOString()}`} className="relative flex flex-col items-center pb-1.5 text-center" style={{ paddingTop: isAdventure ? 18 : undefined }}>
                 {isAdventure && !!now && isSameDay(day, now) && <TodayCrest />}
                 {dayHead(day, i, !!now && isSameDay(day, now), false)}
               </div>
+              )
             ))}
           </div>
           <div className="absolute inset-y-0 left-0" style={{ width: 40, ...(isAdventure ? { backgroundColor: "#ecdab4", backgroundImage: "url(/design/tex-parchment-2.jpg)", backgroundSize: "384px 384px" } : { background: timeBg }), borderRight: `1px solid ${lineColor}` }} />
@@ -1330,7 +1379,7 @@ export function WeekView({
         <div />
         {/* The grip on the last day's edge: pull it in for narrower days (more of them), out for wider ones. */}
         <div className="pointer-events-none relative z-[3]" style={{ gridColumn: (pre ? nCols : seamless ? Math.min(days.length, firstIdx + vis) : days.length) + 1, gridRow: 1 }}>
-          {!seamless && !pickMode && <button
+          {!seamless && !pickMode && !embedded && <button
             type="button"
             onPointerDown={startDayResize}
             aria-label="Drag to show more or fewer days"
@@ -1366,11 +1415,27 @@ export function WeekView({
                   dragged.current = false;
                 }
               }}
-              className="relative z-[1] flex cursor-grab select-none flex-col items-center pb-1.5 text-center"
-              style={{ borderBottom: `2px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}`, paddingTop: isAdventure ? 18 : undefined, gridColumn: col(i), gridRow: 1 }}
+              className={embedded ? "relative z-[1] flex select-none items-center" : "relative z-[1] flex cursor-grab select-none flex-col items-center pb-1.5 text-center"}
+              style={
+                embedded
+                  ? { minHeight: 32, gridColumn: col(i), gridRow: 1, ...(isToday ? { background: "linear-gradient(180deg,#f8dfa0,#f3e2b5)", boxShadow: "inset 0 0 0 1px rgba(201,154,46,.6)" } : null) }
+                  : { borderBottom: `2px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}`, paddingTop: isAdventure ? 18 : undefined, gridColumn: col(i), gridRow: 1 }
+              }
             >
-              {isAdventure && isToday && <TodayCrest />}
-              {dayHead(day, i, isToday, false)}
+              {embedded ? (
+                <>
+                  {slimArrow(-1)}
+                  <span data-slim-head className="flex min-w-0 flex-1 items-center justify-center gap-x-2 whitespace-nowrap px-1">
+                    {slimHead(day, i, isToday)}
+                  </span>
+                  {slimArrow(1)}
+                </>
+              ) : (
+                <>
+                  {isAdventure && isToday && <TodayCrest />}
+                  {dayHead(day, i, isToday, false)}
+                </>
+              )}
             </Link>
           );
         })}
@@ -1667,6 +1732,11 @@ export function WeekView({
               {showNow && (
                 <div aria-hidden className="absolute left-0 right-0" style={{ top: (nowTop! / 60) * HOUR_PX, zIndex: 3 }}>
                   <div className="relative h-[2px]" style={{ background: "#d2453a" }}>
+                    {embedded && calLook.timeNow && now && (
+                      <span data-now-time className="absolute -top-[8px] w-[34px] text-right text-[10.5px] font-extrabold leading-none tabular-nums" style={{ left: -41, color: "#c0472c", background: "#f3e6c4", borderRadius: 4, padding: "1px 2px" }}>
+                        {`${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, "0")}`}
+                      </span>
+                    )}
                     <span className="absolute -left-[5px] -top-[4px] h-[10px] w-[10px] rounded-full" style={{ background: "#d2453a" }} />
                   </div>
                 </div>

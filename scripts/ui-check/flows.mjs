@@ -719,9 +719,18 @@ export const FLOWS = [
       if (h.isPhone && (await h.tap((p) => p.locator("[data-today-cal-tab]").first(), "calendar tab", { expectMove: true }))) {
         await h.settle(600);
         await h.check("calendar slid out");
+        // The slim date bar: › moves a day (the header then offers Back to today), which brings it back.
+        await h.page.evaluate(() => document.querySelector("[data-cal-scroller]")?.scrollTo(0, 0)).catch(() => {});
+        await h.settle(400);
+        if (await h.tap((p) => p.getByRole("button", { name: "The day after" }).first(), "calendar: the day after", { optional: true })) {
+          await h.settle(1200);
+          await h.check("calendar on another day: Back to today");
+          await h.tap((p) => p.getByRole("button", { name: "Back to today" }).first(), "calendar: back to today", { optional: true });
+          await h.settle(1200);
+        }
         // Open › to the full calendar, then drag the days slider and pinch-free zoom: the owner saw it not draw
         // properly and the app crash here on his iPhone (Nov 25).
-        if (await h.tap((p) => p.getByRole("link", { name: /^open ›$/i }).first(), "open the full calendar", { optional: true, expectMove: true })) {
+        if (await h.tap((p) => p.getByRole("link", { name: /^open (calendar|›)$/i }).first(), "open the full calendar", { optional: true, expectMove: true })) {
           await h.settle(1500);
           await h.check("full calendar from today's slide-out");
           const zoom = h.page.locator("[data-days-zoom] input[type=range]").first();
