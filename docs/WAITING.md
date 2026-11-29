@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Nov 29, ~02:30 UTC):** no new notes; `main` code unchanged; `review/when-panel` unchanged since its Nov 28 21:26 merge of `main`. Left there is still WH-4C/4S (migration 0101 plus XP math), WH-8A window chips and FL-2A slider, then the merge, `review/mini-calendar` and the calendar header: a multi-hour build with a full UI check, not started unattended. Nothing claimed.
+
 - **Dev loop 2 run 220 note (Nov 28, ~23:00 to ~00:30 UTC):** no new notes; `main` code unchanged. Ran the UI check the meditation timer thread could not run on `review/meditation-timer`: flows `sit`, `today`, `habiteditor`, `faces`, `evening`, phone and tablet, morning and evening, 0 errors after two fixes pushed to the branch (the `sit` flow now goes back to Today when the evening opens Evening Rites; Focus mode showed the flat "+5 XP" instead of "10 XP / min", MX-2A). Screenshots added to the review page https://claude.ai/artifact/3ncJUFzieGMnSUG3Qx8EDG#built. Waiting on the owner (entry below).
 
 
