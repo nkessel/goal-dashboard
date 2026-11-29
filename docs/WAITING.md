@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Nov 29, ~21:30 UTC):** no new notes (newest open note still Nov 26, all on review branches); `main` unchanged since the calendar header merge; run 239 holds the UI check; CH-1S/CH-1J is the owner's call. Nothing built.
+
 - **Dev loop 2 run 239 (Nov 29, ~21:00 UTC):** UI check on `main` after the mini calendar and Today calendar header merges (`today`, `todaycal`, `calendar`, `create`, phone and tablet). Fixes only, no files claimed beyond the check.
 
 - **Run B Today calendar header shipped to `main` (Nov 29, ~21:30 UTC, Sonnet).** Left: CH-1S/CH-1J, the "In the title" date look as a second choice in the calendar's gear (slim bar is the only look now; the owner said 1K, slim only, is good too, so ask or skip); the When work and header are otherwise done. Not claimed.
