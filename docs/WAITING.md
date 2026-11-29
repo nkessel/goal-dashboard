@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B piece 4, step 2 (Nov 29, ~19:35 UTC, Sonnet):** fixing the `questextras` flow to reach the mini calendar, UI check phone and tablet, then merge `review/mini-calendar` to `main`. Claimed.
+
 - **Run B scheduled run (Nov 29, ~18:30 UTC, Sonnet):** piece 4 first step: merging `main` into `review/mini-calendar` (conflicts in WeekView/placeOnGrid expected), then tsc and UI check `calendar`/`todaycal`. Not touching `main`.
 
 - **Dev loop 2 run 236 (Nov 29, ~18:00 UTC):** UI check on `main` after the When panel merge (cee840d): `create`, `questextras`, `today`, `savekeys`, `settings`, `tour`, phone and tablet, morning and evening. Fixing errors on `main` if any.

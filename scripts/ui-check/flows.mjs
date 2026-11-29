@@ -375,11 +375,14 @@ export const FLOWS = [
             await h.check("quest editor: sometime before");
             await h.tap((p) => p.locator("[data-when-time] [role=group] button", { hasText: /^Any time$/ }).first(), "editor: time, any", { optional: true, expectMove: true });
           }
-          // Exact time: the day drawn in place to pick a time (no popup).
+          // Exact time: the day drawn in place to pick a time (no popup). "Any time" folded the pill, so open it again.
+          if (!(await h.page.locator("[data-when-time] [role=group]").count().catch(() => 0)) || !(await h.page.locator("[data-when-time] [role=group]").first().isVisible().catch(() => false))) await h.tap((p) => p.locator("[data-when-time] button[aria-expanded]").first(), "editor: time pill again", { optional: true, expectMove: true });
           await h.tap((p) => p.locator("[data-when-time] [role=group] button", { hasText: /^Exact time$/ }).first(), "editor: time, exact", { optional: true, expectMove: true });
           // The day drawn in place to pick a time (no popup).
           // When 3: the real calendar, small, in place. Tap a spot, Auto-schedule, the next day, Done.
-          if (await h.tap((p) => p.locator("[data-when-slot] button", { hasText: /^(Pick a time|Change)$/ }).first(), "editor: pick a time", { optional: true, expectMove: true })) {
+          // Exact time opens the small calendar by itself; with a time already set, "Change" opens it.
+          if (!(await h.page.locator("[data-mini-calendar]").count().catch(() => 0))) await h.tap((p) => p.locator("[data-when-slot] button", { hasText: /^(Pick a time|Change)$/ }).first(), "editor: pick a time", { optional: true, expectMove: true });
+          if (await h.page.locator("[data-mini-calendar]").count().catch(() => 0)) {
             await h.find((p) => p.locator("[data-mini-calendar] [data-cal-hit]").first()).waitFor({ timeout: 8000 }).catch(() => h.note?.("mini calendar: no grid"));
             await h.check("quest editor: mini calendar");
             if (await h.tap((p) => p.locator("[data-mini-calendar] [data-cal-hit]").first(), "mini calendar: tap a spot", { optional: true, expectMove: true })) await h.check("mini calendar: placed");
