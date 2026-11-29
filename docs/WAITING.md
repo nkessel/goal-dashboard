@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 236 (Nov 29, ~18:00 UTC):** UI check on `main` after the When panel merge (cee840d): `create`, `questextras`, `today`, `savekeys`, `settings`, `tour`, phone and tablet, morning and evening. Fixing errors on `main` if any.
+
 - **Run B When panel progress 4 (Nov 29, ~16:20 UTC, Sonnet):** `review/when-panel` (pushed): piece (1) was already there (c1d5866, window bar + FL-2A slider). Piece (2) WH-4C done: migration 0101 (`tasks.early_bonus_min_days`, `early_bonus_by`; applied to production, SELECT-checked, file also on `main`), lump sum now has Days early / By a date chips, `earlyBirdBonus`/`earlyBirdCoins` honour them (null = old rule), 5 new checks in `scripts/test-xp-math.mjs` (71 pass). UI check `create`, `questextras` phone, morning and evening: 0 errors. **Left:** WH-4S (Automatic's numbers in Settings, start 50% for 2+ days), then piece (3) full UI check + merge to `main`, piece (4) `review/mini-calendar` and header. Not claimed.
 
 - **Run B When panel: pieces 1–3 done and merged to `main` (Nov 29, ~18:00 UTC).** Left: piece 4, `review/mini-calendar` (260+ commits behind `main`, expect conflicts in WeekView/placeOnGrid) and the Today calendar header CH-*; tablet UI check of the When panel not run. Not claimed.
