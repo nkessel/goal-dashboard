@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B Today calendar header CH-* (Nov 29, ~21:00 UTC, Sonnet): CLAIMED.** Building on `main` per the owner's Nov 28 "Build it".
+
 - **Run B piece 4 done: `review/mini-calendar` merged to `main` (Nov 29, ~20:05 UTC, Sonnet).** The small calendar (When 3) is live; the `today` flow now reaches it (phone morning and evening 0 errors). Left of the When work: the Today calendar header CH-* (spec in the Decided Nov 27–28 entry below); tablet check of the mini calendar not run. Not claimed.
 
 - **Run B When panel progress 4 (Nov 29, ~16:20 UTC, Sonnet):** `review/when-panel` (pushed): piece (1) was already there (c1d5866, window bar + FL-2A slider). Piece (2) WH-4C done: migration 0101 (`tasks.early_bonus_min_days`, `early_bonus_by`; applied to production, SELECT-checked, file also on `main`), lump sum now has Days early / By a date chips, `earlyBirdBonus`/`earlyBirdCoins` honour them (null = old rule), 5 new checks in `scripts/test-xp-math.mjs` (71 pass). UI check `create`, `questextras` phone, morning and evening: 0 errors. **Left:** WH-4S (Automatic's numbers in Settings, start 50% for 2+ days), then piece (3) full UI check + merge to `main`, piece (4) `review/mini-calendar` and header. Not claimed.
