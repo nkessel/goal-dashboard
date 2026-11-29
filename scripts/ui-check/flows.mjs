@@ -369,6 +369,8 @@ export const FLOWS = [
           // WH-8A: one Time pill: Any time · A window · Exact time (the window is a range for the auto-scheduler).
           await h.tap((p) => p.locator("[data-when-time] button[aria-expanded]").first(), "editor: time pill", { optional: true, expectMove: true });
           await h.tap((p) => p.locator("[data-when-time] [role=group] button", { hasText: /^A window$/ }).first(), "editor: time, a window", { optional: true, expectMove: true });
+          // FL-2A: Between shows the one bar (gold can be done, green best).
+          if (await h.tap((p) => p.locator("[data-when-time] button", { hasText: /^Between$/ }).first(), "editor: time, between", { optional: true, expectMove: true })) await h.check("quest editor: window bar");
           if (await h.tap((p) => p.locator("[data-when-time] button", { hasText: /^Before$/ }).first(), "editor: time, before", { optional: true, expectMove: true })) {
             await h.check("quest editor: sometime before");
             await h.tap((p) => p.locator("[data-when-time] [role=group] button", { hasText: /^Any time$/ }).first(), "editor: time, any", { optional: true, expectMove: true });

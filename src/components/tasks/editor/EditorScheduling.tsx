@@ -8,6 +8,7 @@ import { TimeRangePick } from "@/components/ui/TimeRangePick";
 import { TimeToken } from "@/components/xp/NightFields";
 import { WhenPicker } from "@/components/calendar/WhenPicker";
 import { minutesOf, rangeWords } from "@/lib/auto-schedule";
+import { WindowBar } from "@/components/ui/WindowBar";
 import { saveQuestWindow, useQuestWindow } from "@/lib/use-quest-cal";
 import { addDaysYmd, ymd } from "@/lib/when";
 import type { Task } from "@/lib/data/types";
@@ -228,7 +229,11 @@ export function EditorScheduling({ task, doingNow, isAdventure, labelCls, fieldS
                   ))}
                 </span>
                 {task && timeMode === "window" && (
-                  <TimeRangePick small value={{ from: timeWindow?.from ?? "", to: timeWindow?.to ?? "" }} onChange={(v) => void saveQuestWindow(task.id, v.from || v.to ? { ...(v.from ? { from: v.from } : {}), ...(v.to ? { to: v.to } : {}) } : null)} startWord="After" />
+                  <TimeRangePick small value={{ from: timeWindow?.from ?? "", to: timeWindow?.to ?? "" }} onChange={(v) => void saveQuestWindow(task.id, v.from || v.to ? { ...(v.from ? { from: v.from } : {}), ...(v.to ? { to: v.to } : {}), ...(v.from && v.to && timeWindow?.bestFrom && timeWindow.bestTo && timeWindow.bestFrom >= v.from && timeWindow.bestTo <= v.to ? { bestFrom: timeWindow.bestFrom, bestTo: timeWindow.bestTo } : {}) } : null)} startWord="After" />
+                )}
+                {/* FL-2A: with both ends set, one bar: gold can be done, green best. */}
+                {task && timeMode === "window" && timeWindow?.from && timeWindow.to && (
+                  <WindowBar value={{ from: timeWindow.from, to: timeWindow.to, bestFrom: timeWindow.bestFrom, bestTo: timeWindow.bestTo }} onChange={(v) => void saveQuestWindow(task.id, v)} />
                 )}
                 {timeMode === "exact" && !shownSlot && <span className="text-[12px]" style={{ color: SOFT }}>Pick the spot below.</span>}
               </div>

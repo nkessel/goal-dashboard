@@ -66,7 +66,7 @@ function cleanLook(v: unknown): CalCardLook | null {
 
 /** Driving time to each quest's place (minutes each way) and each quest's calendar card look, by quest id. */
 /** A quest's own time range ("09:00"–"14:00"; either end alone works), for the auto-scheduler. */
-export type QuestWindow = { from?: string; to?: string };
+export type QuestWindow = { from?: string; to?: string; /** The "best" range inside it (FL-2A, green on the slider): where the scheduler tries first. */ bestFrom?: string; bestTo?: string };
 
 const HHMM = /^[0-2][0-9]:[0-5][0-9]$/;
 
@@ -76,7 +76,12 @@ function cleanWindow(v: unknown): QuestWindow | null {
   const from = typeof o.from === "string" && HHMM.test(o.from) ? o.from : undefined;
   const to = typeof o.to === "string" && HHMM.test(o.to) ? o.to : undefined;
   if (from && to && from >= to) return { from };
-  return from || to ? { ...(from ? { from } : {}), ...(to ? { to } : {}) } : null;
+  if (!from && !to) return null;
+  // The best range only counts when the window has both ends and it sits inside them.
+  let bestFrom = typeof o.bestFrom === "string" && HHMM.test(o.bestFrom) ? o.bestFrom : undefined;
+  let bestTo = typeof o.bestTo === "string" && HHMM.test(o.bestTo) ? o.bestTo : undefined;
+  if (!from || !to || !bestFrom || !bestTo || bestFrom < from || bestTo > to || bestFrom >= bestTo) bestFrom = bestTo = undefined;
+  return { ...(from ? { from } : {}), ...(to ? { to } : {}), ...(bestFrom && bestTo ? { bestFrom, bestTo } : {}) };
 }
 
 export async function setQuestWindowAction(taskId: string, win: QuestWindow | null) {
