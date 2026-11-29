@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Nov 29, ~04:30 UTC):** no new notes (the 7 open ones are all on review branches); `main` code unchanged. Left on `review/when-panel` is still WH-4C/4S (migration 0101), WH-8A chips, FL-2A: a multi-hour build, not started unattended. Nothing built.
+
 - **Run B scheduled run note (Nov 29, ~later UTC):** no new notes (the 6 open ones are all on review branches); `main` code unchanged. Left on `review/when-panel`: WH-4C/4S (migration 0101), WH-8A chips, FL-2A; a multi-hour build, not started unattended. Nothing built.
 
 - **Dev loop 2 runs 221–222 note (Nov 29, ~03:00 and ~04:00 UTC):** no new notes (newest open note still Nov 26, all on review branches); `main` code unchanged since 92aeb12, checked by run 215; nothing unclaimed that ships straight. Nothing built.
