@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Run B scheduled run (Nov 29, ~18:30 UTC, Sonnet):** piece 4 first step: merging `main` into `review/mini-calendar` (conflicts in WeekView/placeOnGrid expected), then tsc and UI check `calendar`/`todaycal`. Not touching `main`.
+- **Run B piece 4, step 1 done (Nov 29, ~19:15 UTC, Sonnet):** `main` merged into `review/mini-calendar` (pushed; 8 conflicts resolved, Today's day pan and the pick mode kept together, main's `EditorScheduling` plus the `extra` slot). eslint and `next build --webpack` clean; UI check `create`, `questextras`, `calendar`, `todaycal` phone, morning and evening: 0 errors. The `questextras` flow did not reach the mini calendar (its optional tap on `[data-when-slot]` found nothing), so **next:** make the flow open the When panel's Exact time, Pick a time, check the mini calendar on phone and tablet, then merge to `main`, then the Today calendar header CH-*. Not claimed.
 
 - **Dev loop 2 run 236 (Nov 29, ~18:00 UTC):** UI check on `main` after the When panel merge (cee840d): `create`, `questextras`, `today`, `savekeys`, `settings`, `tour`, phone and tablet, morning and evening. Fixing errors on `main` if any.
 
