@@ -33,6 +33,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 
 Details, wording he has chosen, links and branches are in `docs/WAITING.md`. Read the topic's entry there before touching it. When something new waits on him (a design review, a pick), add it there with its branch, review page link and date, and add its name to this list.
 
+- Quest editor: one Prioritize pill and one Steps button, PR-1..5, CB-1..4 (`review/editor-pill-merge`, Nov 30, mockups only).
 - Boards: a settings gear top right and a quieter roller "N more", BG-1/BG-2 (`review/boards-gear`, Nov 30).
 - The meditation timer, MT-*/MX-* all decided, built and checked; needs his OK to merge (`review/meditation-timer`, Nov 28).
 - The habit editor's "Done after any one" switch, SA-1 (`review/steps-any-switch`, Nov 28).
