@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 255 (Nov 30, ~13:00 UTC):** boards note 1e961275 ("N more" on the roller too indented / loud; settings gear top right of the boards screen). Design change, going to `review/boards-gear`. Files: `boards/BoardGrid.tsx`, boards page header, `globals.css` scroll-pull rules.
+
 - **Run B scheduled run note (Nov 30, ~12:00 UTC):** no new notes since the run 246 batch; `main` unchanged (6d3e523, docs only); CH-1S/CH-1J is the owner's call. Nothing built.
 
 - **Run B scheduled run note (Nov 30, later still):** no new notes since the run 246 batch; `main` unchanged (f5a8fa8); CH-1S/CH-1J is the owner's call. Nothing built.
