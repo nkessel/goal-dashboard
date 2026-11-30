@@ -134,6 +134,9 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 - **Dev loop 2 run 90 note (Nov 24, 13:58 to 16:10 UTC):** TI review page published (line under "Waiting on the owner's design review"). UI check of `review/tabs-instant` with `main` merged in, flows `today, today2, calendar, insights, pages, tabsinstant`, phone and tablet, morning and evening: 0 errors on the stand-ins, Today and Calendar. The old `tabsinstant` flow never saw a stand-in (it held the requests, so the router waited); it now slows the fake database (`/__delay`) and taps each tab twice, preloaded and not. **To fix on the branch before merging:** on a full reload of `/insights` (every run) and once on `/boards` (tablet evening) the page shifts after it appears: choices kept in localStorage (the open insights chart, `CheckInHub` `savedChart`) apply after hydration, which now lands after the first paint because the page streams in behind its `loading.tsx`. `main` is clean there (insights, pages, phone and tablet, 0 errors).
 
 - **Dev loop 2 runs 58–89 note (Nov 23, 13:30 UTC to Nov 24, 12:57 UTC):** `main` unchanged since run 57 (docs only; import swipe mockups wait on the owner); no new feedback notes since Nov 21 17:39. Nothing unclaimed that ships straight. Nothing built.
+- **Run B scheduled run note (Nov 30, later):** no new notes (newest open note still Nov 26, all on review branches); `main` unchanged; CH-1S/CH-1J is the owner's call. Nothing built.
+
+- **Dev loop 2 runs 58–73 note (Nov 23, 13:30 UTC to Nov 24, 00:56 UTC):** `main` unchanged since run 57 (docs only; import swipe mockups wait on the owner); no new feedback notes since Nov 21 17:39. Nothing unclaimed that ships straight. Nothing built.
 
 - **Dev loop 2 runs 56–57 note (Nov 23, 12:00 and 12:57 UTC):** `main` unchanged since run 51; no new feedback notes since Nov 21 17:39. Nothing unclaimed that ships straight. Nothing built.
 
