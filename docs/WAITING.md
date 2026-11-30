@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 247 note (Nov 30, ~05:30 UTC):** no new notes beyond the four Insights check-in notes (brainstorm first, run 246 note); `main` code unchanged since the pinch fix (6498a69). Nothing built.
+
 - **Run B scheduled run note (Nov 30, ~04:30 UTC):** no new notes beyond the four Insights check-in notes already listed in the run 246 note (brainstorm first); `main` unchanged (6498a69); CH-1S/CH-1J is the owner's call. Nothing built.
 
 - **Dev loop 2 run 246 note (Nov 30, ~04:00 to ~05:00 UTC):** five new Insights notes (03:33–03:36). Shipped the chart pinch fix (69aa1cb8, see SHIPPED). **Needs a brainstorm with the owner first (he said "workshop" and "rework it all"), not built:** the check-in screen: log ejaculation without "7 buttons" (849ea8c4), a drop button for it like the cannabis leaf (020925e8; his tracked event is named "ejaculation"; also asked Nov 19 in 69b440c9: drop and leaf as the event's icon on the chart, the rain as a part-filled cloud), clear feedback when a tracked event is tapped (3bc4571c), and the sleep check-in (faces, notes) behind one button in one section (bf5f6e92; overlaps `review/sleep-faces-in-card` SL-1). Next step: a mockup review page with codes for one check-in rework covering all four. Not claimed.
