@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Nov 30, ~22:30 UTC):** no new notes since 51d48d6b (needs the owner); `main` code unchanged (462e6f2). The 262 `check` notes (confirm built, mark shipped) are the next job and need a code check per note; not started. Nothing built.
+
 - **Dev loop 2 run 265 note (Nov 30, ~21:30 to ~22:00 UTC):** no new notes since 51d48d6b. Shipped the sub-quest XP share slider in steps of 5 (8ab6b0a8, see SHIPPED). Triaged the last 36 untriaged notes: 21 `check`, 10 `design`, 4 `talk`, 1 `duplicate`; none left untriaged. Open now: check 262, design 156, fix 71, talk 59, review 29. Next: work the `check` ones (confirm built, mark shipped) and the `fix` ones.
 
 - **Run B scheduled run note (Nov 30, ~21:00 UTC):** no new notes since 51d48d6b; `main` code unchanged. Triaged 40 more untriaged notes (Nov 2 to 4) from their words only, without code checks: 27 `check`, 10 `design` (supplement log, custom colour wheel, journal button next to events, tomorrow's quests choose-all, portrait style picker, focusing questions, swipe snooze on welcome sections, quest search on boards, save/complete button looks, close button as Save), 3 `talk` (347c92df trash as a weekly habit and 75127459 morning routines would create or move his data; bdbcdd51 auto-scheduling rules). 37 still untriaged (Nov 4 onward). Nothing built.
