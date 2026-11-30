@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Nov 30, ~16:00 UTC):** shipped the toucan note clamp (541eb830) and Duet rule 7 (fa29f4d9). **Needs the owner:** note 51d48d6b "the text on the FAB buttons needs improvement" (Today, + menu): which words, and what should they say? Tiffany items: if he means existing ones already in Additional, moving them is a bulk change, not done.
+
 - **Run B scheduled run note (Nov 30, ~15:00 UTC):** no new notes since 13:00 UTC; `main` code unchanged; CH-1S/CH-1J and the Insights check-in brainstorm are the owner's call. Nothing built.
 
 - **Run B scheduled run note (Nov 30, ~14:00 UTC):** no new notes since run 255's (1e961275, on `review/boards-gear`); `main` unchanged; CH-1S/CH-1J and the Insights check-in brainstorm are the owner's call. Nothing built.

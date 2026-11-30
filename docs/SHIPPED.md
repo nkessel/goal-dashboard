@@ -402,6 +402,11 @@ Newest first. Keep about 10 lines; `git log origin/main` is the full record.
 
 ---
 
+## Nov 30 (Run B scheduled run): toucan note stays on screen, Duet asks where quests go
+- Toucan note (541eb830): a dragged note could sit with its right edge past the screen (its clamp assumed 200px, the bubble is up to 380px); it now keeps the whole bubble inside (`toucan/NudgeNote.tsx`). tsc and eslint clean; UI check and build could not run (the sandbox can't fetch Google Fonts), so the layout is not seen in a screenshot.
+- Duet (fa29f4d9): rule 7 in `docs/DUET.md`: the other Claude asks where imported quests go (Today's Quests, Additional, or board only) instead of defaulting to Additional.
+- Not built: "previous step" in the snooze flow is already on `review/tour-back` (TB-*); FAB button text (51d48d6b, too vague to build: asked below).
+
 ## Nov 21: Dev loop 2 run 6, UI check on tablet
 
 Docs only, no code change. `npm run ui-check` on tablet, morning and evening, for welcome, toucanask, insights, faces, sequence, habiteditor, evening and create: 0 errors. Warnings left: an insights layout shift after the check-in step and the time-wheel input sitting on its wheels (both already known behaviour).
