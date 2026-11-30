@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Dev loop 2 run 263 (claim, Nov 30, ~20:00 UTC):** triaging the next untriaged feedback notes (`plan_status`), DB only, no code.
+- **Dev loop 2 run 263 note (Nov 30, ~20:00 to ~20:15 UTC):** no new notes since 51d48d6b; `main` code unchanged since run 258's clean UI check. Triaged the next 45 untriaged notes (Oct 22 to 27): 37 `check` (code shows them built: Reward received, Character stats, App feedback, Context menus, tiny 15 XP, calendar view cookie, garden view gone…; confirm and mark shipped), 6 `design` (6072db79 closable Victories today, 0bbc2abf show/hide rows, bad17209 movable event popup, c42b11b5 + 2685c37a party, 894d42ca pop-out timer), 2 `talk` (d3142baf check-in list, 918c0140 Wheel of Time: check-in brainstorm). 122 still untriaged (Oct 27 onward). Nothing built.
 
 - **Dev loop 2 run 262 note (Nov 30, ~19:00 to ~19:15 UTC):** no new notes since 51d48d6b; `main` code unchanged since run 258's clean UI check. Triaged the 60 oldest untriaged notes (Oct 18 to 22): 56 `check` (code shows them built: FAB styles, scroll lock, drafts, sequence menu, trophy/fire scales…; confirm and mark shipped), 2 `talk` (975642fa check-in step 0.5, 805c8f7b check-in shows only what was entered: part of the check-in brainstorm), 1 `review` (7fc6cb93 greyed unset meters, `review/insights-nov21`), 1 `obsolete` (cc557862, a note about a note). 167 still untriaged (Oct 22 onward).
 
