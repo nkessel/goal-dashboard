@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 258 (Nov 30, ~16:00 UTC, claimed):** UI check on `main` for the flows touched by today's two unchecked pushes (Today tiny-quest checkbox and drag refresh; toucan note clamp), fix what it finds; then new notes.
+
 - **Dev loop 2 run 257 note (Nov 30, ~15:00 to ~15:50 UTC):** note 541eb830 is about the walkthrough card (its words "The Great Toucan Spirit: This is you, adventurer" are the card's title), so on top of Run B's note clamp Shipped the snooze fix (see SHIPPED). Its "previous step" ask is TB-1 on `review/tour-back`, still waiting on his OK; that branch is far behind `main` and will need `main` merged in (Walkthrough.tsx snooze block) before it merges.
 
 - **Run B scheduled run note (Nov 30, ~16:00 UTC):** shipped the toucan note clamp (541eb830) and Duet rule 7 (fa29f4d9). **Needs the owner:** note 51d48d6b "the text on the FAB buttons needs improvement" (Today, + menu): which words, and what should they say? Tiffany items: if he means existing ones already in Additional, moving them is a bulk change, not done.
