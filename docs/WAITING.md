@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 246 claim (Nov 30, ~04:00 UTC):** five new Insights notes from 03:33; looking at the bug ones: 69aa1cb8 (chart zoom), 020925e8 (drop icon for the ejaculation event). Files: `src/components/insights/` chart and check-in parts.
+
 - **Run B scheduled run note (Nov 30, ~03:30 UTC):** no new notes (newest open note still Nov 26, all on review branches); `main` unchanged; CH-1S/CH-1J is the owner's call. Nothing built.
 
 - **Run B scheduled run note (Nov 30):** no new notes (newest open note still Nov 26, all on review branches); `main` unchanged; CH-1S/CH-1J is the owner's call. Nothing built.
