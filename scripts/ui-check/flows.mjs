@@ -1126,10 +1126,14 @@ export const FLOWS = [
       // Snooze sits at the card's lower left and opens its choices in place.
       await h.tap((p) => p.getByRole("button", { name: /snooze or skip the walkthrough/i }), "tour: snooze choices", { expectMove: true });
       await h.check("tour: snooze choices");
-      await h.tap((p) => p.getByRole("button", { name: /snooze or skip the walkthrough/i }), "tour: snooze choices closed", { optional: true });
+      await h.tap((p) => p.getByRole("button", { name: /close the snooze choices/i }), "tour: snooze choices closed", { optional: true });
       await h.page.locator("#tour-name").fill("Robin").catch(() => {});
       await next("let's begin", "character");
       if (!(await h.page.locator("[data-tour-character]").count())) throw new Error("Character painter missing from the walkthrough");
+      // On a tall card low on the screen the choices cover its lower part and stay on screen (note 541eb830).
+      await h.tap((p) => p.getByRole("button", { name: /snooze or skip the walkthrough/i }), "tour: snooze on a tall card", { optional: true, expectMove: true });
+      await h.check("tour: snooze on a tall card");
+      await h.tap((p) => p.getByRole("button", { name: /close the snooze choices/i }), "tour: snooze on a tall card closed", { optional: true });
       await h.typeIn((p) => p.locator("[data-tour-character] textarea").first(), "tour character", "A calm monk with a lantern");
       await h.tap((p) => card(p).getByRole("radio", { name: /storybook/i }), "tour: art style", { optional: true });
       await h.tap((p) => card(p).getByRole("button", { name: /tips for a great portrait/i }), "tour: portrait tips", { optional: true, expectMove: true });
