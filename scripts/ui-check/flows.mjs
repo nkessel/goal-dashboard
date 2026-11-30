@@ -1512,6 +1512,32 @@ export const FLOWS = [
       if (await h.tap(/show insights chart/i, "show the chart", { optional: true })) {
         await h.settle(500);
         await h.check("chart open");
+        // Pinch the chart with two fingers, the first one drifting up a little first (notes 69aa1cb8, a82f71a1: the
+        // page took that finger as a scroll and the pinch stalled). It must zoom in, and Zoom out must bring it back.
+        if (h.device !== "desktop") {
+          const svg = h.page.locator("figure svg[role=img]").first();
+          await svg.scrollIntoViewIfNeeded().catch(() => {});
+          const b = await svg.boundingBox().catch(() => null);
+          if (b) {
+            const cdp = await h.page.context().newCDPSession(h.page);
+            const cy = b.y + Math.min(b.height / 2, 80);
+            const cx = b.x + b.width / 2;
+            const send = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+            await send("touchStart", [[cx - 20, cy]]);
+            for (let i = 1; i <= 4; i++) await send("touchMove", [[cx - 20, cy - i * 3]]), await h.page.waitForTimeout(16);
+            await send("touchStart", [[cx - 20, cy - 12], [cx + 20, cy - 12]]);
+            for (let i = 1; i <= 20; i++) await send("touchMove", [[cx - 20 - i * 6, cy - 12], [cx + 20 + i * 6, cy - 12]]), await h.page.waitForTimeout(16);
+            await send("touchEnd", []);
+            await cdp.detach().catch(() => {});
+            await h.settle(500);
+            const out = h.page.getByRole("button", { name: /^zoom out$/i }).first();
+            if (await out.isVisible().catch(() => false)) {
+              await h.check("chart: pinched in");
+              await h.tap(() => out, "chart: zoom out", { optional: true });
+              await h.settle(400);
+            } else h.record({ kind: "pinch", severity: "error", target: "insights chart", detail: "A two-finger pinch on the chart didn't zoom it in (no Zoom out button after it)" });
+          }
+        }
         // Round 3 (owner, Nov 19): a week, things on the chart by how they felt; then split, with its panels resized.
         if (await h.tap((p) => p.getByRole("button", { name: /^chart view settings$/i }).first(), "chart gear", { optional: true, expectMove: true })) {
           await h.tap((p) => p.getByRole("dialog", { name: /chart view settings/i }).getByRole("radio", { name: /^week$/i }).first(), "chart: a week", { optional: true });
