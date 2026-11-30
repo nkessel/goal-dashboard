@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 261 claim (Nov 30, ~18:20 UTC):** feedback triage: `journal_entries.plan_status` (migration 0104), backfill from the dev plan doc, triage open notes; pending-feedback query in HANDOFF section 3.
+
 - **Dev loop 2 run 260 note (Nov 30, ~18:00 UTC):** no new notes beyond 1e961275 (on `review/boards-gear`) and 51d48d6b (needs the owner); `main` code unchanged since run 258's clean UI check (6aabbaf). Nothing built.
 
 - **Run B scheduled run note (Nov 30, ~17:30 UTC):** no new notes since 51d48d6b (needs the owner); `main` unchanged (c691799); CH-1S/CH-1J and the Insights check-in brainstorm are the owner's call. Nothing built.
