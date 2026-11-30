@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 266 (Nov 30, ~23:00 UTC), claimed:** `fix` notes 20c0648b (reddening after 2 reschedules, `lib/reschedule-redness.ts`), d83fe222 (habit editor coins: no reset to auto, `evening/RiteEditorDialog.tsx`), cc13337b (quest editor board pill "Category", `tasks/BoardPicker.tsx`).
+
 - **Run B scheduled run note (Nov 30, ~22:30 UTC):** no new notes since 51d48d6b (needs the owner); `main` code unchanged (462e6f2). The 262 `check` notes (confirm built, mark shipped) are the next job and need a code check per note; not started. Nothing built.
 
 - **Dev loop 2 run 265 note (Nov 30, ~21:30 to ~22:00 UTC):** no new notes since 51d48d6b. Shipped the sub-quest XP share slider in steps of 5 (8ab6b0a8, see SHIPPED). Triaged the last 36 untriaged notes: 21 `check`, 10 `design`, 4 `talk`, 1 `duplicate`; none left untriaged. Open now: check 262, design 156, fix 71, talk 59, review 29. Next: work the `check` ones (confirm built, mark shipped) and the `fix` ones.
