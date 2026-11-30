@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 259 note (Nov 30, ~17:00 UTC):** no new notes beyond 1e961275 (on `review/boards-gear`) and 51d48d6b (needs the owner); `main` code unchanged since run 258's clean UI check (6aabbaf). BUILD-PLAN 12's last two (f3cca214, 565812ea) still wait on Insights round 3 / the check-in brainstorm. Nothing built.
+
 - **Run B scheduled run note (Nov 30, ~16:30 UTC):** no new notes since 51d48d6b (15:17, needs the owner) and 1e961275 (on `review/boards-gear`); `main` unchanged (6e6a9a9); CH-1S/CH-1J and the Insights check-in brainstorm are the owner's call. Nothing built.
 
 - **Dev loop 2 run 258 note (Nov 30, ~16:00 to ~16:45 UTC):** UI check after today's two pushes that couldn't run it (tiny-quest checkbox and Today drag refresh, 6aabbaf; toucan note clamp, a9cec94): build clean, `today`, `today2`, `tour` on phone and phone+keyboard, morning and evening: 0 errors. No flow drags the toucan's note, so the clamp is checked by reading only. No new notes beyond 1e961275 (on `review/boards-gear`) and 51d48d6b (needs the owner, Run B note). Nothing built.
