@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 262 claim (Nov 30, ~19:00 UTC):** triaging the oldest untriaged feedback notes (`plan_status is null`), oldest 60 first; SQL only, no code.
+
 - **Run B scheduled run note (Nov 30, ~19:30 UTC):** ran `scripts/feedback-plan-backfill.sql` on production (no new notes since 51d48d6b). SELECT check of open notes: design 129, check 78, fix 71, talk 48, review 28, still untriaged 227 (older notes not in the dev plan's backlog tab). Next: triage those 227 with `plan_status is null`, starting with the `check` ones (confirm built, mark shipped). Nothing else built.
 
 - **Dev loop 2 run 261 note (Nov 30, ~18:20 to ~19:00 UTC):** added `journal_entries.plan_status` (migration 0104, applied) and the pending-feedback query in HANDOFF section 3 now has no date cutoff. **Not done:** the backfill from the dev plan doc's Feedback backlog tab (356 notes: 72 fix, 130 design, 48 talk, 28 review, 78 check) is saved as `scripts/feedback-plan-backfill.sql` but not run: the Supabase connector stopped to ask for a confirmation on the first write and timed out with no one there. Next run: run that script (check count with a SELECT first), then triage the open notes it leaves null. If the connector keeps asking, the owner needs to allow `execute_sql` writes for unattended runs. Nothing else built.
