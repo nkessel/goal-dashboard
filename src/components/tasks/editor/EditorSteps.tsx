@@ -313,12 +313,14 @@ export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdvent
                               </span>
                             )}
                             <span className="flex items-center gap-2">
+                              {/* The slider moves in steps of 5 (owner, Nov 16); typing still takes any number. */}
                               <span className="w-[74px] shrink-0">Share of XP</span>
                               <InlineNumber value={st.weight ?? Math.round((wOf.get(st.key) ?? 0) * 100)} min={1} label={`Share of the quest's XP for ${st.title}, in percent`} onChange={(v) => updateStep(st.key, { weight: v })} className="w-[38px] justify-end font-semibold" style={{ color: "var(--t-ink)" }} />
                               <input
                                 type="range"
-                                min={1}
+                                min={5}
                                 max={100}
+                                step={5}
                                 value={st.weight ?? Math.round((wOf.get(st.key) ?? 0) * 100)}
                                 onChange={(e) => updateStep(st.key, { weight: Number(e.target.value) })}
                                 aria-label={`Share of the quest's XP for ${st.title}, in percent`}
