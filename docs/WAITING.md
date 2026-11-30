@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 260 note (Nov 30, ~18:00 UTC):** no new notes beyond 1e961275 (on `review/boards-gear`) and 51d48d6b (needs the owner); `main` code unchanged since run 258's clean UI check (6aabbaf). Nothing built.
+
 - **Run B scheduled run note (Nov 30, ~17:30 UTC):** no new notes since 51d48d6b (needs the owner); `main` unchanged (c691799); CH-1S/CH-1J and the Insights check-in brainstorm are the owner's call. Nothing built.
 
 - **Dev loop 2 run 259 note (Nov 30, ~17:00 UTC):** no new notes beyond 1e961275 (on `review/boards-gear`) and 51d48d6b (needs the owner); `main` code unchanged since run 258's clean UI check (6aabbaf). BUILD-PLAN 12's last two (f3cca214, 565812ea) still wait on Insights round 3 / the check-in brainstorm. Nothing built.
