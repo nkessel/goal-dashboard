@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 263 (claim, Nov 30, ~20:00 UTC):** triaging the next untriaged feedback notes (`plan_status`), DB only, no code.
+
 - **Dev loop 2 run 262 note (Nov 30, ~19:00 to ~19:15 UTC):** no new notes since 51d48d6b; `main` code unchanged since run 258's clean UI check. Triaged the 60 oldest untriaged notes (Oct 18 to 22): 56 `check` (code shows them built: FAB styles, scroll lock, drafts, sequence menu, trophy/fire scales…; confirm and mark shipped), 2 `talk` (975642fa check-in step 0.5, 805c8f7b check-in shows only what was entered: part of the check-in brainstorm), 1 `review` (7fc6cb93 greyed unset meters, `review/insights-nov21`), 1 `obsolete` (cc557862, a note about a note). 167 still untriaged (Oct 22 onward).
 
 - **Run B scheduled run note (Nov 30, ~19:30 UTC):** ran `scripts/feedback-plan-backfill.sql` on production (no new notes since 51d48d6b). SELECT check of open notes: design 129, check 78, fix 71, talk 48, review 28, still untriaged 227 (older notes not in the dev plan's backlog tab). Next: triage those 227 with `plan_status is null`, starting with the `check` ones (confirm built, mark shipped). Nothing else built.
