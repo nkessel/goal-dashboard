@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Dev loop 2 run 255 (Nov 30, ~13:00 UTC):** boards note 1e961275 ("N more" on the roller too indented / loud; settings gear top right of the boards screen). Design change, going to `review/boards-gear`. Files: `boards/BoardGrid.tsx`, boards page header, `globals.css` scroll-pull rules.
+- **Dev loop 2 run 255 note (Nov 30, ~13:00 to ~13:15 UTC):** one new boards note (1e961275). Built as a design change on `review/boards-gear`, waiting on review (see below). Nothing shipped to `main`.
 
 - **Run B scheduled run note (Nov 30, ~12:00 UTC):** no new notes since the run 246 batch; `main` unchanged (6d3e523, docs only); CH-1S/CH-1J is the owner's call. Nothing built.
 
@@ -222,6 +222,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 Started in the owner's Claude project threads; written here so another account can carry on.
 
+- **Boards gear and quieter roller count, BG-1/BG-2** (Nov 30, note 1e961275): branch `review/boards-gear` (ef6fa7c); review page https://claude.ai/artifact/C3yRek3ErQH56Lc4nknjZk (#bg-1, #bg-2). BG-1: the roller's "N more" in plain case, tight letters, smaller swooshes, softer ink. BG-2: `SettingsGear` top right of All Quests › Boards opening `SettingsPopup` "Boards" (Roller trim). UI check `pages,settings` phone morning: 0 errors. On OK: merge, mark 1e961275 shipped, log in SHIPPED.
 - **Done after any one, SA-1** (`review/steps-any-switch`, Nov 28): the gold switch under Sub-habits in Edit habit; review page https://claude.ai/artifact/9z9UretfJGCsMtJNJECQhh#sa-1. UI check clean (today, habiteditor, evening; phone, tablet). On OK: merge to `main`, log in SHIPPED. The rule itself is already live (Chester Care on).
 - **Shipped Nov 20 (owner OK Nov 19):** `review/additional-habits`, `review/prioritize-bars` and `review/time-ranges-lesson-button` are on `main` (see `docs/SHIPPED.md`). Still to do from the time-ranges "On his OK" list: Chester Care in `life_wheel.habitTicks.many` (merge, never overwrite); the ARC course habit swap is only asked, not applied.
 - **Toucan-only welcome screen** (owner, Nov 17): three mockups sent Nov 19 (A at the forest's edge, B a whisper from his perch, C choose from today) · https://claude.ai/artifact/BPVwECytEiCCt3HUa5EobL. Build the one he picks as the third choice in Settings › Welcome Screen.
