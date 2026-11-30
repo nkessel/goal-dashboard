@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Dev loop 2 run 266 (Nov 30, ~23:00 UTC), claimed:** `fix` notes 20c0648b (reddening after 2 reschedules, `lib/reschedule-redness.ts`), d83fe222 (habit editor coins: no reset to auto, `evening/RiteEditorDialog.tsx`), cc13337b (quest editor board pill "Category", `tasks/BoardPicker.tsx`).
+- **Dev loop 2 run 266 note (Nov 30, ~23:00 to ~23:25 UTC):** no new notes since 51d48d6b. Shipped three `fix` notes (20c0648b, d83fe222, cc13337b) and marked ef54c919 built (see SHIPPED). Cloud build tip: if `next build` fails in `next/font` (`reading '1'`), patch the ext regex in `node_modules/next/dist/compiled/@next/font/dist/google/loader.js` to fall back to woff2 (local only). Next: the remaining `fix` notes, then the `check` ones.
 
 - **Run B scheduled run note (Nov 30, ~22:30 UTC):** no new notes since 51d48d6b (needs the owner); `main` code unchanged (462e6f2). The 262 `check` notes (confirm built, mark shipped) are the next job and need a code check per note; not started. Nothing built.
 
