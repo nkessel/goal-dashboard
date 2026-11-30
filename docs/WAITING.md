@@ -6,6 +6,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Run B scheduled run note (Nov 30, ~14:00 UTC):** no new notes since run 255's (1e961275, on `review/boards-gear`); `main` unchanged; CH-1S/CH-1J and the Insights check-in brainstorm are the owner's call. Nothing built.
 
+- **Dev loop 2 run 256 note (Nov 30, ~14:00 UTC):** no new notes since run 255's (1e961275, on `review/boards-gear`); `main` code unchanged. Nothing built.
+
 - **Dev loop 2 run 255 note (Nov 30, ~13:00 to ~13:15 UTC):** one new boards note (1e961275). Built as a design change on `review/boards-gear`, waiting on review (see below). Nothing shipped to `main`.
 
 - **Run B scheduled run note (Nov 30, ~12:00 UTC):** no new notes since the run 246 batch; `main` unchanged (6d3e523, docs only); CH-1S/CH-1J is the owner's call. Nothing built.
