@@ -3641,3 +3641,8 @@ html[data-tour-feedback] [data-feedback-root].fixed { z-index: 138; }
 .scroll-pull .roller-hair { width: 18px; }
 .scroll-pull-count { gap: 5px; letter-spacing: .1em; }
 .roller-hair { width: 56px; height: 0; border-top: 1px solid rgba(107, 63, 18, .55); border-bottom: 1px solid rgba(255, 244, 205, .7); flex: none; }
+/* "N more" quieter (owner, Nov 30 [1e961275]: "the indent is too extreme and draws too much attention"): plain case,
+   tight letters, a smaller trim close to the words, and softer ink. */
+.scroll-pull-count { gap: 3px; letter-spacing: .02em; text-transform: none; font-weight: 600; font-size: 11px; opacity: .72; }
+.scroll-pull .roller-swoosh { width: 16px; height: 6px; }
+.scroll-pull .roller-hair { width: 10px; }

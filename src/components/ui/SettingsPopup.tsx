@@ -23,10 +23,12 @@ const QuestMenuSettings = dynamic(() => import("@/components/settings/QuestMenuS
 const MenusSettings = dynamic(() => import("@/components/settings/MenuLayoutSettings").then((m) => m.MenusSettings));
 const QuestEditorLayoutSettings = dynamic(() => import("@/components/settings/QuestEditorLayoutSettings").then((m) => m.QuestEditorLayoutSettings));
 
+const RollerTrimSettings = dynamic(() => import("@/components/settings/RollerTrimSettings").then((m) => m.RollerTrimSettings));
 const TodayCalendarSettings = dynamic(() => import("@/components/today/TodayCalendarSettings").then((m) => m.TodayCalendarSettings));
 
 const TITLES: Record<SettingsSpot, string> = {
   "today-calendar": "Today's calendar",
+  "boards-look": "Boards",
   "welcome-screen": "Welcome Screen",
   "visual-effects.celebrations": "Celebrations",
   "visual-effects.victories": "Victories Today",
@@ -96,6 +98,7 @@ export function SettingsPopup({ spot, onClose, beforeLeave }: { spot: SettingsSp
         loading
       ),
     "today-calendar": () => <TodayCalendarSettings isAdventure={isAdventure} />,
+    "boards-look": () => <RollerTrimSettings />,
     "party-view": () => <PartyViewSettings isAdventure={isAdventure} />,
     notifications: () => (ctx ? <NotificationPrefs level={ctx.notifyLevel} email={ctx.notifyEmail} /> : loading),
     planning: () => (ctx ? <PlanningSettings isAdventure={isAdventure} withPair={ctx.admin} /> : loading),

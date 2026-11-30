@@ -2525,6 +2525,13 @@ export const FLOWS = [
         await h.check("boards: rolled up");
         await h.tap((p) => p.locator("main .board-card .scroll-rod-tap.top").first(), "boards: unroll it", { optional: true });
       }
+      // The boards' gear, top right: their view settings in the app's settings popup (owner, Nov 30 [1e961275]).
+      await h.goto("/boards");
+      if (await h.tap((p) => p.getByRole("button", { name: /board view settings/i }).first(), "boards: settings gear", { optional: true, expectMove: true })) {
+        await h.settle(700);
+        await h.check("boards: view settings");
+        await h.page.keyboard.press("Escape").catch(() => {});
+      }
       // All Quests › List, by due date: each row says its due day, and past-due ones can be hidden (owner, Nov 13).
       await h.goto("/quests");
       if (await h.tap((p) => p.getByRole("radio", { name: /due soonest/i }).first(), "list: due soonest", { optional: true })) {
