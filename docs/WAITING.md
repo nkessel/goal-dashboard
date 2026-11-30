@@ -8,7 +8,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Run B scheduled run note (Nov 30, later):** no new notes beyond the four Insights check-in notes (brainstorm first, run 246 note); `main` unchanged; CH-1S/CH-1J is the owner's call. Nothing built.
 
-- **Dev loop 2 runs 247–250 note (Nov 30, ~05:30, ~06:00, ~07:00 and ~08:00 UTC):** no new notes beyond the four Insights check-in notes (brainstorm first, run 246 note); `main` code unchanged since the pinch fix (6498a69). Nothing built.
+- **Dev loop 2 runs 247–251 note (Nov 30, ~05:30, ~06:00, ~07:00, ~08:00 and ~09:00 UTC):** no new notes beyond the four Insights check-in notes (brainstorm first, run 246 note); `main` code unchanged since the pinch fix (6498a69). Nothing built.
 
 - **Run B scheduled run note (Nov 30, ~04:30 UTC):** no new notes beyond the four Insights check-in notes already listed in the run 246 note (brainstorm first); `main` unchanged (6498a69); CH-1S/CH-1J is the owner's call. Nothing built.
 
