@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 265 (Nov 30, ~21:30 UTC):** claim: sub-quest XP share slider in `tasks/editor/EditorSteps.tsx`, feedback triage of the last 37 untriaged notes.
+
 - **Run B scheduled run note (Nov 30, ~21:00 UTC):** no new notes since 51d48d6b; `main` code unchanged. Triaged 40 more untriaged notes (Nov 2 to 4) from their words only, without code checks: 27 `check`, 10 `design` (supplement log, custom colour wheel, journal button next to events, tomorrow's quests choose-all, portrait style picker, focusing questions, swipe snooze on welcome sections, quest search on boards, save/complete button looks, close button as Save), 3 `talk` (347c92df trash as a weekly habit and 75127459 morning routines would create or move his data; bdbcdd51 auto-scheduling rules). 37 still untriaged (Nov 4 onward). Nothing built.
 
 - **Dev loop 2 run 264 note (Nov 30, ~20:30 UTC):** no new notes since 51d48d6b; `main` code unchanged since run 258's clean UI check. Triaged the next 45 untriaged notes (Oct 27 to Nov 2): 43 `check` (code shows them built: Sleep check-in label and ✓, Level 1 Final Boss, scale colours, rain cloud, floating To schedule, Skip today gone, archive on delete, RecentNotes, cleaning sort…; confirm and mark shipped), 1 `design` (3597448d calendar list to reorder and archive calendars), 1 `obsolete` (d94d9758 "display issues" with no detail). 77 still untriaged (Nov 2 onward). Nothing built.
