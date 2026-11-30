@@ -1025,7 +1025,7 @@ function TinyCheckBox({ checked, disabled, isAdventure, label, onCheck }: { chec
       title="Tick it off"
       disabled={disabled}
       onClick={onCheck}
-      className="hover-glow flex h-[30px] w-[30px] items-center justify-center rounded-lg"
+      className="hover-glow flex h-[30px] w-[30px] items-center justify-center rounded-full"
       style={{
         border: `2px solid ${isAdventure ? "#8a6c2c" : "var(--t-card-border)"}`,
         background: isAdventure ? "radial-gradient(circle at 35% 30%, rgba(255,255,255,.6), rgba(255,255,255,.2))" : "var(--t-card)",

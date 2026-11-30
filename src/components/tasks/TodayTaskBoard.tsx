@@ -463,8 +463,14 @@ export function TodayTaskBoard({
       setLocalPriority(null);
       setLocalOther(null);
     } else {
+      // A kept local order (after a drag) keeps its order but always takes the fresh quests: an edit
+      // (title, tiny, description) showed stale on the card until a reload otherwise (owner, Nov 30).
+      const fresh = new Map([...priorityTasks, ...otherTasks].map((t) => [t.id, t]));
+      const freshen = (l: TaskWithCategory[]) => l.map((t) => fresh.get(t.id) ?? t);
       if (priorityTasks !== seenPriorityTasks && localPriority && !activeId && (!sameIdSet(localPriority, priorityTasks) || sameOrder(localPriority, priorityTasks))) setLocalPriority(null);
+      else if (localPriority) setLocalPriority(freshen(localPriority));
       if (otherTasks !== seenOtherTasks && localOther && !activeId && (!sameIdSet(localOther, otherTasks) || sameOrder(localOther, otherTasks))) setLocalOther(null);
+      else if (localOther) setLocalOther(freshen(localOther));
     }
   }
 
