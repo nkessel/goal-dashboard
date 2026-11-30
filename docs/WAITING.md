@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Nov 30, ~15:00 UTC):** no new notes since 13:00 UTC; `main` code unchanged; CH-1S/CH-1J and the Insights check-in brainstorm are the owner's call. Nothing built.
+
 - **Run B scheduled run note (Nov 30, ~14:00 UTC):** no new notes since run 255's (1e961275, on `review/boards-gear`); `main` unchanged; CH-1S/CH-1J and the Insights check-in brainstorm are the owner's call. Nothing built.
 
 - **Dev loop 2 run 256 note (Nov 30, ~14:00 UTC):** no new notes since run 255's (1e961275, on `review/boards-gear`); `main` code unchanged. Nothing built.
