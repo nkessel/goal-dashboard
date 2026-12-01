@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 286 (claimed Dec 1, 18:57 UTC):** checking the next oldest `check` feedback notes (offset 93) against the code; docs and note marks only.
+
 - **Run B scheduled run note (Dec 1, ~18:30 UTC):** `main` has only docs commits since b5a5458, no new feedback since 15:31. Rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
 
 - **Dev loop 2 run 285 note (Dec 1, ~17:56 to ~18:10 UTC):** `main` unchanged, no new feedback, `fix` queue empty. Checked the next 25 oldest `check` notes (Oct 27 to Nov 2): 7 marked built (78407bf7 menus drag, swipe left to hide; fb06872a "Context menus" heading; a8e36c25 "Sleep check-in"; 79f0b945 "✓ Sleep saved"; 025cdeab factors say "yesterday"; 799f9a10 habit repeats Daily, no every-year chip; 6a233dc9 small delete menu on a portrait tile). The other 18 stay `check` (import card layout notes, toucan bubble and keyboard looks, iPhone feel). 203 `check` left; next: offset 93.
