@@ -224,7 +224,7 @@ export function QuestComplete(props: QuestCompleteProps) {
   // The editor opens over the celebration, which stays behind it (owner, 3afc21f4: "have the
   // editor pop up over the celebration screen instead of exiting it"). Both sit at z-50; the
   // editor's portal joins the page after the celebration's, so it draws on top.
-  const editor = editTask ? <QuestEditorDialog mode={{ kind: "edit", task: editTask }} theme="adventure" onClose={() => closeEditor(editTask)} /> : null;
+  const editor = editTask ? <QuestEditorDialog mode={{ kind: "edit", task: editTask }} theme="adventure" openXp onClose={() => closeEditor(editTask)} /> : null;
 
   return <>{createPortal(
     <div

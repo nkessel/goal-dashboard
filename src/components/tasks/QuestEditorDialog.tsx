@@ -127,7 +127,10 @@ export function QuestEditorDialog({
   onPlot,
   review,
   altAction,
+  openXp = false,
 }: {
+  /** Open with the XP and coins pill already expanded (e.g. opened from a completion screen). */
+  openXp?: boolean;
   /** A secondary choice shown under the header (e.g. "Put an existing quest here instead"). */
   altAction?: { label: string; onClick: () => void };
   mode: QuestEditorMode;
@@ -144,7 +147,7 @@ export function QuestEditorDialog({
 }) {
   const embedded = useIsEmbedded();
   // Which quick-detail chip is open (one at a time).
-  const [factOpen, setFactOpen] = useState<EditorPart | "due" | "bonus" | "place" | "look" | null>(null);
+  const [factOpen, setFactOpen] = useState<EditorPart | "due" | "bonus" | "place" | "look" | null>(openXp ? "xp" : null);
   const [boardCard, setBoardCard] = useState(false);
   const isAdventure = theme === "adventure";
   const task = mode.kind === "edit" ? mode.task : null;

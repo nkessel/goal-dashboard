@@ -1438,6 +1438,9 @@ export const FLOWS = [
     async run(h) {
       await h.goto("/settings", { name: "settings" });
       await h.check("top");
+      // Character portrait: tips open, the plain backdrop is the box you tick (owner, 0bd0922b).
+      await h.goto("/settings/avatar", { name: "settings avatar" });
+      if (await h.tap((p) => p.getByText("Tips for a great character portrait").first(), "avatar: tips", { optional: true })) await h.check("avatar: tips open");
       // Roller trim (owner, Nov 20): Settings › Boards offers Ornaments · Lines · Plain with a preview.
       await h.goto("/settings?open=boards-look", { name: "settings roller trim" });
       await h.check("roller trim: ornaments");
