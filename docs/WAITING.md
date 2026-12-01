@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 1, ~00:30 UTC):** no new notes since fa29f4d9 (Nov 30 15:19); `main` unchanged (87912cd). Run 268 holds the `fix` notes (claimed 00:00); the 264 `check` notes need a code check each, not started. Nothing built.
+
 - **Dev loop 2 run 268 (Nov 30, ~23:55 UTC, claim):** `fix` feedback notes (quest editor templates button, sub-habit coin icon, due date toggle). Touching `tasks/editor/`, habit editor.
 
 - **Dev loop 2 run 267 note (Nov 30, ~23:30 UTC):** shipped fa9ab302 (XP slider step 5). Remaining `fix` notes are mostly calendar drag/design-ish (71eb6764 wheel direction, d0856174, bcb8b196); next: those, then the `check` ones.
