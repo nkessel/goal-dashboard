@@ -4,9 +4,9 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Run B scheduled run note (Dec 1, ~11:30 UTC):** `main` unchanged (0449f5e); run 278's claim (10:58, `check` notes) is fresh and the rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
+- **Dev loop 2 run 278 note (Dec 1, ~10:58 to ~11:50 UTC):** shipped the no-0% fix for sub-quests (ce8a06f5, see SHIPPED); checked the 25 newest `check` notes: 8 marked built, 5 to `design`. Still `check` (need his iPhone or a screenshot): 18a22b59, 71a6b505, e456366e, 7ca674a8, 7f59826a, d9865e08, 6134c212, 07d0466e, b5a50abf, d65d2563, a3fe0686 (in PRIORITIES), 73b6bcdf. Next: older `check` notes (Nov 7 and before).
 
-- **Dev loop 2 run 278 claim (Dec 1, 10:58 UTC):** checking `check` feedback notes (newest first, Nov 25 back) against the code; small bug fixes from them to `main`.
+- **Run B scheduled run note (Dec 1, ~11:30 UTC):** `main` unchanged (0449f5e); run 278's claim (10:58, `check` notes) is fresh and the rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
 
 - **Dev loop 2 run 277 note (Dec 1, ~09:55 to ~10:05 UTC):** `main` unchanged (11e251f), no new feedback since Nov 30, UI check already clean on every device and time (runs 272, 274–276). Re-triaged the nine `fix` notes every run kept leaving, so the `fix` queue is now empty: 10532420, a5f87cf1 (calendar planner, `docs/CALENDAR-PLANNER-DESIGN.md`), 2f8aac19 (bigger XP celebration), 14b894f7 (smoother reorder on the welcome card) to `design`; b392c8e7 (changes to his own quests) to `talk`; 1f4e5680, 9d5333d8, d65d2563, b5a50abf (vague or need a repro on his iPhone) to `check`. Nothing built. Next for this loop: the `check` notes, or a review branch he OKs.
 

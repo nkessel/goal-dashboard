@@ -76,9 +76,10 @@ export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdvent
         if (!el || !pill || !box) return;
         el.style.left = `${Math.max(10, pill.getBoundingClientRect().left - box.getBoundingClientRect().left + pill.offsetWidth / 2 - 6)}px`;
       }} style={{ background: "#f7eed6", borderLeft: "1px solid rgba(139,112,64,.4)", borderTop: "1px solid rgba(139,112,64,.4)" }} />
-      {((steps && steps.length > 0) || stepXpPop !== null) && (
+      {((steps && steps.length > 0 && stepsShare(steps) > 0) || stepXpPop !== null) && (
         <span className="flex min-w-0 items-center gap-2 whitespace-nowrap text-[12.5px] tabular-nums" style={{ color: "var(--t-ink-soft)" }}>
-          {steps && steps.length > 0 && (
+          {/* No bar or "0% done" until a sub-quest is under way (owner, 4 times: "the 0% indicators are demotivating"). */}
+          {steps && steps.length > 0 && stepsShare(steps) > 0 && (
             <>
               {/* How far the sub-quests carry the quest, labelled (owner, Nov 4). */}
               <span className="h-2.5 min-w-[40px] max-w-[160px] flex-1 overflow-hidden rounded-full" style={{ background: "#141a13", border: "1px solid #8a6c2c", boxShadow: "inset 0 1px 3px rgba(0,0,0,.6)" }} aria-label={`Sub-quests ${stepsShare(steps)}% done`}>
