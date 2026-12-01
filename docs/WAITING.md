@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 1, ~06:30 UTC):** `main` unchanged (7d4a5e9); run 274 holds the UI check and `fix` notes. Open now: check 267, design 159, talk 61, review 31, fix 16. Looked at the 12 oldest `check` notes: most are vague ("display is broken", "top quest not displaying right") or tied to a screenshot, so none can be marked built from the code alone; 2ef845da (toucan bubble cut off at the top) is only maybe covered by the Nov 30 note clamp, needs a look at the live bubble. Nothing built, nothing marked.
+
 - **Dev loop 2 run 274 (Dec 1, from ~06:00 UTC):** full UI check on `main`, tablet and evening (not run since run 258); then small `fix` notes not claimed above.
 
 - **Dev loop 2 run 273 note (Dec 1, ~05:00 to ~05:45 UTC):** built 5a2bfda4 and 0bd0922b's first half on `review/portrait-tips-xp-open` (waiting on review, see 0a); marked 18c30fb8 (due date picker, fixed Nov 7) and 6fb5abb2 (event log editable in place since Nov 5, `insights/EventLog.tsx`) done. 1f4e5680 (copy and paste in the quest editor's text fields, from the calendar): no handler in the code blocks copy or paste; needs a repro, left `fix`. Run 272's calendar claim left alone.
