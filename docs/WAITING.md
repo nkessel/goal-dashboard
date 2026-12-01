@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 289 (Dec 1, ~21:57 UTC):** checking the next oldest `check` feedback notes (offset 130). No code.
+
 - **Dev loop 2 run 288 note (Dec 1, ~20:57 to ~21:10 UTC):** `main` unchanged, no new feedback, `fix` queue empty. Checked the next 25 oldest `check` notes (Nov 4): 14 marked built (dca6a313, 198bfda2 new quests 15 XP + 1 coin; 105145b3 "Primary" without "Priority"; 6fa054aa "Auto-schedule"; 1542da3b reward button ⅓ width; 8f578cd2 "Undo quest completion"; 17edaffd cards don't lift on hover; 982cae21 sequence as draggable cards; 0ccda278 whole greeting editable; 7d8419f2 no browser right-click menu; 7c41624c Move; 4320da42 snooze 1 hour / tomorrow / Other; ebea3288 round checkboxes; 43b504dc portrait description selected on open), 742cc4cd `obsolete` (Today's gear came back under the Nov 28 gear rule), b73ddd14 (upload an image in the portrait picker: not built, new UI) to `design`. The other 9 stay `check` (portrait picker clarity, calendar event drag, toucan drag into zones, welcome time field, check-in loaded 3 times, welcome once a day). 165 `check` left; next: offset 130.
 
 - **Run B scheduled run note (Dec 1, ~20:30 UTC):** `main` has only docs commits since b5a5458, no new feedback since 15:31, `fix` queue empty, nothing untriaged. Rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
