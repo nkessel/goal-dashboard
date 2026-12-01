@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 2, ~23:30 UTC):** `main` has one new code commit since the last note (ab77e50, events-as-quests fix, run 290). `fix` queue empty, nothing untriaged. Rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 1, ~22:25 UTC):** `main` has only docs commits since b5a5458, no new feedback since 15:31, `fix` queue empty, nothing untriaged. Rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
 
 - **Dev loop 2 run 289 note (Dec 1, ~21:57 to ~22:10 UTC):** `main` unchanged, no new feedback, `fix` queue empty. Checked the next 25 `check` notes (Nov 4-10): 10 marked built (1f4e5680 copy/paste in text fields, browser menu kept there; b41a11d3 temperature under the hour; 11275375 no misshapen ⚙ left, gears use the icon; a9e80702 Insights chart opens on a button; 7d40055a, 2b6d36d1 meals and timed habits on the calendar, tap for their menu; 59474700 the scheduler skips calendars hidden in the layers; e9421b64 sub-quest checkboxes in the editor; 5f83757f feedback button above the packing window; 13022f3e minimized window chip drags), 002bdcc0 ("Next steps (3) ›" on boards: not built, new UI) to `design`. The other 14 stay `check` (welcome once a day, evening button right-click, wrong calendars, React #441 on an event, XP pill lag, gym/breakfast drag, auto-scheduler top, Keep it here, second bag, suitcase top bar, packing list height, Today calendar window). 154 `check` left; next: offset 144.
