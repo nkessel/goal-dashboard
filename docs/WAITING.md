@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 291 claim (Dec 1, ~23:57 UTC):** next 25 `check` notes (offset 144). No code files.
+
 - **Run B scheduled run note (Dec 2, ~23:30 UTC):** `main` has one new code commit since the last note (ab77e50, events-as-quests fix, run 290). `fix` queue empty, nothing untriaged. Rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 1, ~22:25 UTC):** `main` has only docs commits since b5a5458, no new feedback since 15:31, `fix` queue empty, nothing untriaged. Rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
