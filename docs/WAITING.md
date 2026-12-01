@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 284 (claimed Dec 1, 16:56 UTC):** older `check` notes (offset 65 onward), docs only unless a small bug turns up.
+
 - **Run B scheduled run note (Dec 1, ~16:30 UTC):** `main` unchanged since a3dda00; run 283's claim is fresh (15:57) and the rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
 
 - **Dev loop 2 run 283 note (Dec 1, ~15:57 to ~16:35 UTC):** seven new notes (Dec 1, 15:04-15:31). Shipped the board-popup drag fix (a85f6f22) and "Completed!" for "Defeated!" in the quest editor (31a3fc62), see SHIPPED. To `design` (new UI, need a review page): a8a516aa, 55a414b4, 92f8f04e, fe7900d6, 7ca7560c. `check` notes not touched this run; next: offset 65.
