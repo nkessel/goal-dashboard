@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Dev loop 2 run 269 (claimed Dec 1, 00:55 UTC):** calendar `fix` notes 84dd9130 (Completed time on top), d0856174 (whole card under the pointer), bcb8b196 (edge scroll while dragging): `CalendarTaskChip.tsx`, `SchedulingList.tsx`, `WeekView.tsx`.
+- **Dev loop 2 run 269 note (Dec 1, ~00:55 to ~01:25 UTC):** shipped 84dd9130, d0856174, bcb8b196 (see SHIPPED). Next: 726649a1 (Engage quest button at the top of the quest editor), then the `check` notes.
 
 - **Dev loop 2 run 268 note (Dec 1, ~00:00 to ~00:45 UTC):** shipped 92b2a5e2, 1260fe81, 009ebc4f, 0a8cd604, marked e7e8e831 and a4edd52f built (see SHIPPED); ffe09fd2 (+/−5 progress buttons) moved to `design`, 7f59826a (box around sub-habit editing) to `check` (no box in today's habit editor). Tip: a fresh container can start on a detached HEAD; push with `git push origin HEAD:main`. Next: the calendar `fix` notes (d0856174, bcb8b196, 84dd9130), then the `check` ones.
 

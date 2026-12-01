@@ -836,6 +836,7 @@ function HabitRow({ id, habit, when, placing, onPlace }: { id: string; habit: Sc
         onDragStart={(e) => {
           e.dataTransfer.setData(QUEST_DRAG_TYPE, JSON.stringify(carry));
           e.dataTransfer.effectAllowed = "move";
+          wholeCardUnderPointer(e);
           carryQuest(carry);
         }}
         onClick={onPlace}
@@ -958,6 +959,7 @@ function Row({
           onDragStart={(e) => {
             e.dataTransfer.setData(QUEST_DRAG_TYPE, JSON.stringify({ id: task.id, title: task.title, minutes: Math.max(15, task.estimate_minutes ?? 60) }));
             e.dataTransfer.effectAllowed = "move";
+            wholeCardUnderPointer(e);
             carryQuest({ id: task.id, title: task.title, minutes: Math.max(15, task.estimate_minutes ?? 60) });
           }}
           onClick={() => onPlace()}
@@ -1089,4 +1091,13 @@ function MoveMenu({ x, y, current, opts, folderIcons, onClose, onPick, onNew }: 
     </div>,
     document.body
   );
+}
+
+/** Dragging a row's calendar mark onto the calendar carries the whole row, not just the mark (owner, Nov 19: "when
+ * dragging a quest to the calendar, the entire quest card should show on the mouse", d0856174). */
+function wholeCardUnderPointer(e: React.DragEvent<HTMLElement>) {
+  const row = (e.currentTarget.closest("li") as HTMLElement | null) ?? null;
+  if (!row || typeof e.dataTransfer.setDragImage !== "function") return;
+  const r = row.getBoundingClientRect();
+  e.dataTransfer.setDragImage(row, Math.max(0, Math.min(r.width, e.clientX - r.left)), Math.max(0, Math.min(r.height, e.clientY - r.top)));
 }
