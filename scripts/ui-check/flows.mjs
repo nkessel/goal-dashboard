@@ -1627,7 +1627,7 @@ export const FLOWS = [
         await h.check("check-in: kept from earlier");
         await h.tap((p) => p.locator("[data-checkin-draft] button").first(), "start fresh", { optional: true, expectMove: true });
       }
-      // Spin the Wheel of Time by hand (owner, Nov 9): past halfway it sticks and asks what turned it.
+      // Spin the Wheel of Time by hand (owner, Nov 9; Nov 21): it spins freely and never asks or moves the count.
       {
         const wheel = h.page.locator("[data-wheel-spin]").first();
         if (await wheel.count()) {
@@ -1637,13 +1637,11 @@ export const FLOWS = [
             const cx = b.x + b.width / 2, cy = b.y + b.height * (207 / 440), r = b.width * 0.36;
             await h.page.mouse.move(cx + r, cy);
             await h.page.mouse.down();
-            for (const deg of [3, 6, 9, 12]) await h.page.mouse.move(cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180), { steps: 2 });
+            for (const deg of [20, 60, 100, 140, 180, 220]) await h.page.mouse.move(cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180), { steps: 3 });
             await h.page.mouse.up();
-            const stuck = await h.page.locator("[data-wheel-pulled]").first().waitFor({ timeout: 2500 }).then(() => true).catch(() => false);
-            await h.settle(600);
-            await h.check("wheel: spun by hand, stuck halfway");
-            if (!stuck) h.record({ kind: "wheel-spin", severity: "error", target: "wheel of time", detail: "Dragging the wheel past halfway didn't ask what turned it" });
-            else await h.tap((p) => p.locator("[data-wheel-pulled] button", { hasText: /roll back/i }).first(), "let it roll back", { optional: true, expectMove: true });
+            await h.settle(1500);
+            await h.check("wheel: spun by hand, free");
+            if (await h.page.locator("[data-wheel-pulled]").count()) h.record({ kind: "wheel-spin", severity: "error", target: "wheel of time", detail: "A spin by hand asked what turned it (it should spin freely and not count)" });
           }
         }
       }
