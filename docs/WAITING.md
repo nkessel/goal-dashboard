@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 1, ~14:25 UTC):** `main` unchanged (1662b87); run 281's claim is fresh and the rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
+
 - **Dev loop 2 run 281 note (Dec 1, ~13:58 to ~14:15 UTC):** `main` unchanged, no new feedback. Checked the next 25 oldest `check` notes (Oct 22): 8 marked built (2dc2a5c2 Create a sequence with before/after and drag order; c8a57df0 quest ⋯ menu order in Settings and Set as default; 2a612ad1 half-wide cage/inventory tiles; 40f5362e "+N XP this week"; 99f3e685 feedback out of the +; eff73da9 + button styles, no simple; 002a81dc + button settings out of celebrations, welcome text options; 976ba4ea drag to reorder Settings tiles), 90fe2bbc (green Complete button in the quest editor: not built, new UI) to `design`. The other 16 stay `check` (look or feel on his iPhone, screenshots). 235 `check` left; next: offset 49.
 
 - **Run B scheduled run note (Dec 1, ~13:25 UTC):** `main` unchanged (8a6097d), no new notes since 15:19 Nov 30. Run 280's claim is fresh (the `check` notes); the rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
