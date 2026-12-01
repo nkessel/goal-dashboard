@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 285 (Dec 1, ~17:56 UTC, claim):** next 25 oldest `check` notes (offset 75), code checks only.
+
 - **Run B scheduled run note (Dec 1, ~17:30 UTC):** `main` unchanged (b5a5458), no new feedback since 15:31. Rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
 
 - **Dev loop 2 run 284 note (Dec 1, ~16:56 to ~17:10 UTC):** `main` unchanged, no new feedback, `fix` queue empty. Checked the next 25 oldest `check` notes (Oct 23-27): 14 marked built (93dfe217 calendar right-click edit/turn into a quest/follow-up; ed77d378 declined invites hidden, unanswered ones tentative; 4a39bb5b calendar view kept per device in the `cal-ui` cookie; f79bdd6c toucan snooze 2/3 hours; a076ffac feedback leaves other UI alone, Ctrl+S; 0ab60e41 "Character stats"; de304f42 "App feedback"; 0de4a8eb garden view retired; d1bacfd2 tiny quests 15 XP; ae64429b round sub-quest checks, no grips; 8bc13722 Esc closes the feedback box first; a0b3462a, 137d2eb0 Settings tiles drag with no bars, half tiles too; 3db8f63c Insights chart pans the page), 36910496 `obsolete` (no "plan with mom" button any more). The other 10 stay `check` (look on his iPhone or a screenshot). 210 `check` left; next: offset 75.
