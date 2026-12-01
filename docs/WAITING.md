@@ -5,8 +5,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 ## In progress right now (claim before you start; remove your line when you ship)
 
 - **Dev loop 2 run 268 note (Dec 1, ~00:00 to ~00:45 UTC):** shipped 92b2a5e2, 1260fe81, 009ebc4f, 0a8cd604, marked e7e8e831 and a4edd52f built (see SHIPPED); ffe09fd2 (+/−5 progress buttons) moved to `design`, 7f59826a (box around sub-habit editing) to `check` (no box in today's habit editor). Tip: a fresh container can start on a detached HEAD; push with `git push origin HEAD:main`. Next: the calendar `fix` notes (d0856174, bcb8b196, 84dd9130), then the `check` ones.
-- **Run B scheduled run note (Dec 1, ~00:30 UTC):** no new notes since fa29f4d9 (Nov 30 15:19); `main` unchanged (87912cd). Run 268 holds the `fix` notes (claimed 00:00); the 264 `check` notes need a code check each, not started. Nothing built.
 
+- **Run B scheduled run note (Dec 1, ~00:30 UTC):** no new notes since fa29f4d9 (Nov 30 15:19); `main` unchanged (87912cd). Run 268 holds the `fix` notes (claimed 00:00); the 264 `check` notes need a code check each, not started. Nothing built.
 
 - **Dev loop 2 run 267 note (Nov 30, ~23:30 UTC):** shipped fa9ab302 (XP slider step 5). Remaining `fix` notes are mostly calendar drag/design-ish (71eb6764 wheel direction, d0856174, bcb8b196); next: those, then the `check` ones.
 
