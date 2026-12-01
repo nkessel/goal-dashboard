@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Dev loop 2 run 287 (Dec 1, ~19:55 UTC):** new feedback, then the next `check` notes from offset 111. Docs and the database only.
+- **Dev loop 2 run 287 note (Dec 1, ~19:55 to ~20:10 UTC):** `main` unchanged, no new feedback, `fix` queue empty. Checked the next 25 oldest `check` notes (Nov 2-4): 15 marked built (dc77f41e "N after this" on hover; 7484b7bd listen icon in the auto-scheduler; e4686674 no Skip today, timer-z snooze icon; ccf00f9a no "other nights" link; 5a1427f2 traits only in Settings; 90d10e50 × closes only the toucan's bubble; 913a9b19 ⋯ menu order in Settings; 2ab0ab89 own area emoji; 0fa759f2 cleaning rows sort as you slide; 71b70b51 no date guess; 34c8b214 boards say "N quests"; 8078ada1 no Add for today; eea2098a, 0194bba6 evening swipe-left snooze with a sure?; 028d7f64 cleaning sub-habits in its editor). The other 10 stay `check` (per-area date guess option, mess check-in icons, quest editor alignment, welcome edits). 181 `check` left; next: offset 121.
 
 - **Run B scheduled run note (Dec 1, ~19:25 UTC):** `main` has only docs commits since b5a5458, no feedback note newer than 15:12 (already triaged by run 283). Rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
 
