@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Dev loop 2 run 270 (claimed Dec 1, ~02:00 UTC):** the remaining `fix` feedback notes (not 726649a1, now `design`), then `check` notes.
+- **Dev loop 2 run 270 note (Dec 1, ~02:00 to ~03:30 UTC):** shipped seven small `fix` notes (see SHIPPED); 2a2e4926 (habit snooze choices) moved to `design`. Next: the remaining `fix` notes (mostly calendar and older Nov 2 to 5 ones, many likely built: check first), then the `check` notes.
 
 - **Run B scheduled run note (Dec 1, ~01:40 UTC):** 726649a1 ("gold engage quest button should be at the top of the quest editor", sent from the calendar) moved from `fix` to `design`: the quest editor has no Engage button at all today (Engage Quest lives only in the quest ⋯ menu, `QuestActionMenu.tsx`), so adding one is new UI for a review branch, and which screen he meant (the calendar's quest card popup, `QuestCardPopup`) is unclear. Nothing built. Next: the `check` notes.
 

@@ -12,7 +12,7 @@ import { AddFile } from "@/components/ui/AddFile";
 import type { FileRef } from "@/lib/file-refs";
 import { LinkOuts } from "@/components/ui/Linked";
 import { TimeWheels } from "@/components/ui/TimeWheels";
-import { CloseIcon } from "@/components/ui/Icons";
+import { CloseIcon, CoinIcon } from "@/components/ui/Icons";
 import { Fragment, memo, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -1540,6 +1540,13 @@ export function QuestEditorDialog({
                       >
                         {factIcon(f)}
                         <span className="max-w-[150px] truncate">{factLabel(f)}</span>
+                        {/* The coins it pays sit beside the XP on the pill (owner, Nov 16: "have coin also show in the preview pill"); while its tray is open the tray shows them, so typing XP doesn't make the pill jump. */}
+                        {f === "xp" && factOpen !== "xp" && coinsShown > 0 && (
+                          <span className="flex items-center gap-0.5 tabular-nums" aria-label={`${coinsShown} coins`}>
+                            <CoinIcon size={13} />
+                            {coinsShown}
+                          </span>
+                        )}
                         <svg width="9" height="9" viewBox="0 0 24 24" fill="none" aria-hidden className="opacity-60 transition-transform" style={{ transform: factOpen === f ? "rotate(180deg)" : undefined }}>
                           <path d="M5.5 9l6.5 6.5L18.5 9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>

@@ -430,7 +430,7 @@ export function GoogleEventChip({
                   className="h-9 self-end rounded-full px-4 text-[14px] font-semibold disabled:opacity-50"
                   style={{ border: `1.5px solid ${isAdventure ? "#a88a3f" : "var(--t-accent)"}`, color: "var(--t-ink)" }}
                 >
-                  {saving ? "Saving…" : "Save changes"}
+                  {saving ? "Saving…" : "Save to calendar"}
                 </button>
               </div>
             )}
