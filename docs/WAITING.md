@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 279 (Dec 1, from ~11:57 UTC):** checking older `check` feedback notes (Nov 7 and before) against the code; marking built ones.
+
 - **Dev loop 2 run 278 note (Dec 1, ~10:58 to ~11:50 UTC):** shipped the no-0% fix for sub-quests (ce8a06f5, see SHIPPED); checked the 25 newest `check` notes: 8 marked built, 5 to `design`. Still `check` (need his iPhone or a screenshot): 18a22b59, 71a6b505, e456366e, 7ca674a8, 7f59826a, d9865e08, 6134c212, 07d0466e, b5a50abf, d65d2563, a3fe0686 (in PRIORITIES), 73b6bcdf. Next: older `check` notes (Nov 7 and before).
 
 - **Run B scheduled run note (Dec 1, ~11:30 UTC):** `main` unchanged (0449f5e); run 278's claim (10:58, `check` notes) is fresh and the rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
