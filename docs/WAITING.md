@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 281 (claim, Dec 1, ~13:58 UTC):** next batch of oldest `check` feedback notes (offset 33). No code yet.
+
 - **Run B scheduled run note (Dec 1, ~13:25 UTC):** `main` unchanged (8a6097d), no new notes since 15:19 Nov 30. Run 280's claim is fresh (the `check` notes); the rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
 
 - **Dev loop 2 run 280 note (Dec 1, ~12:55 to ~13:10 UTC):** `main` unchanged (a88a879), no new feedback, `fix` queue empty. Checked the next 25 oldest `check` notes (Oct 20-22): 8 marked built (33fb2b51 toucan letter, no shooting star; 6f5ddcc8 "Feedback submitted" default; 1455e0ba and e2b096b4 quest drafts and ask before closing; 8327b84c Ctrl+S; fa0065e8 follow-up via sequence; f258a5a3 toucan modes; be27c755 steps XP slider). The other 17 stay `check` (look or feel on his iPhone). 243 `check` left; next: the following oldest batch (offset 33).
