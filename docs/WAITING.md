@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 287 (Dec 1, ~19:55 UTC):** new feedback, then the next `check` notes from offset 111. Docs and the database only.
+
 - **Run B scheduled run note (Dec 1, ~19:25 UTC):** `main` has only docs commits since b5a5458, no feedback note newer than 15:12 (already triaged by run 283). Rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
 
 - **Dev loop 2 run 286 note (Dec 1, ~18:57 to ~19:10 UTC):** `main` unchanged, no new feedback, `fix` queue empty. Checked the next 25 oldest `check` notes (Nov 2): 7 marked built (74e00a09 no "Next" on steps; facb0126 steps tray no longer overlaps the card; cf12989d icon-only location pill; 65e563d9 Archive in the editor before delete; 62eb6699 round checkboxes; 817c77ff no "XP up ahead" on boards; b5737487 no loud next-step icon). The other 18 stay `check` (sleep factors layout, card due-date placement, snooze menu feel, feedback screenshot lag, partly built ones like the weather row and the Final Boss label). 196 `check` left; next: offset 111.
