@@ -97,8 +97,9 @@ export function SubHabitList({
         </SortableContext>
       </DndContext>
       <div className="flex items-center gap-2 px-1.5">
-        <span aria-hidden className="flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed text-[11px]" style={{ borderColor: "#a58c66", color: "var(--t-ink-soft)" }}>
-          +
+        <span aria-hidden className="flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed" style={{ borderColor: "#a58c66", color: "var(--t-ink-soft)" }}>
+          {/* A drawn +, so it sits in the middle of the circle (a typed + rides high: owner, Nov 16). */}
+          <svg width="8" height="8" viewBox="0 0 10 10"><path d="M1.5 5h7M5 1.5v7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
         </span>
         <input
           value={draft}

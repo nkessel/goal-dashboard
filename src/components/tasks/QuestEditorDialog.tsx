@@ -955,9 +955,7 @@ export function QuestEditorDialog({
   const toolbarButtons =
     create && !doingNow ? (
       <span className="flex items-center gap-1">
-        <button type="button" onClick={() => (setShowTemplates((v) => !v), setShowDrafts(false))} aria-expanded={showTemplates} title="Start from a template or a quick set" className={smallBtn} style={smallBtnStyle(showTemplates)}>
-          <span aria-hidden>📜</span> <span className={toolbarHost ? "" : "sr-only"}>Templates</span>
-        </button>
+        {/* The Templates button is out for now (owner, Nov 16: "take out the templates button for now on the quest editor - we can revisit later"). */}
         {otherDrafts.length > 0 && (
           <button type="button" onClick={() => (setShowDrafts((v) => !v), setShowTemplates(false))} aria-expanded={showDrafts} title="Quests you started and didn't finish" className={smallBtn} style={smallBtnStyle(showDrafts)}>
             <span aria-hidden>📝</span> <span className={toolbarHost ? "" : "sr-only"}>Drafts</span> <span className="tabular-nums opacity-70">{otherDrafts.length}</span>
@@ -1218,7 +1216,9 @@ export function QuestEditorDialog({
     // Templates are out of the editor (owner, Nov 3); the + sheet still has them.
     template: false,
   };
-  const foldedParts = layout.order.filter((k) => layout.folded.includes(k) && partShown[k]);
+  // A quest with progress on it shows its progress bar in the main list, even when Progress sits under the + pills (owner, Nov 17: "progress bar should show if has value =/= 0").
+  const folded = task && !isCompleted && initialProgress > 0 ? layout.folded.filter((k) => k !== "progress") : layout.folded;
+  const foldedParts = layout.order.filter((k) => folded.includes(k) && partShown[k]);
   // No "More" fold (owner, Nov 3): the extra parts are small pills in a row, each opening its own panel in place.
   const SCALE_PARTS: EditorPart[] = ["importance", "urgency", "difficulty", "energy"];
   const pillKeys: string[] = [...new Set<string>(foldedParts.filter((k) => k !== "stats" && k !== "template").map((k) => (SCALE_PARTS.includes(k) ? "scales" : k)))].concat(task ? ["file", "color"] : []);
@@ -1519,11 +1519,11 @@ export function QuestEditorDialog({
 
           {arranging && <EditorArrange layout={layout} shown={partShown} names={MORE_NAMES} previews={partNodes} onDone={() => setArranging(false)} />}
           {/* Shown parts first (in your order), then the Advanced settings fold with the rest. */}
-          {!arranging && layout.order.filter((k) => !layout.folded.includes(k)).map((k) => {
+          {!arranging && layout.order.filter((k) => !folded.includes(k)).map((k) => {
             // Where it shows, its time, its XP and its board: one calm row of chips, each opening its control.
             if (k === "board") return null;
             if (FACT_KEYS.includes(k)) {
-              const facts = layout.order.filter((x) => FACT_KEYS.includes(x) && !layout.folded.includes(x) && partShown[x]);
+              const facts = layout.order.filter((x) => FACT_KEYS.includes(x) && !folded.includes(x) && partShown[x]);
               if (facts[0] !== k) return null;
               return (
                 <PillTrays key="facts" open={!!factOpen}>

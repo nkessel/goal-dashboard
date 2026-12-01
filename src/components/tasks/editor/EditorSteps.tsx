@@ -344,7 +344,7 @@ export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdvent
                           <div className="flex items-start gap-2">
                           {/* Same box and type as a saved step, so a step looks the same before and after Enter. */}
                           <span aria-hidden className="mt-[5px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed text-[13px] leading-none" style={{ borderColor: isAdventure ? "#8a6c2c" : "var(--t-card-border)", color: "var(--t-ink-soft)" }}>
-                            +
+                            <svg width="9" height="9" viewBox="0 0 10 10"><path d="M1.5 5h7M5 1.5v7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
                           </span>
                           <input
                             ref={newStepRef}
