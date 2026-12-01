@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 276 (claimed Dec 1, ~09:00 UTC):** full UI check on `main`, tablet morning (not run since 258), then fixes for any errors it finds. Leaves run 275's phone evening and `fix` notes alone.
+
 - **Dev loop 2 run 275 (claimed Dec 1, ~07:57 UTC):** full UI check on `main`, phone evening (not run since 258), then any errors it finds; then the leftover `fix` notes.
 
 - **Run B scheduled run note (Dec 1, ~06:30 UTC):** `main` unchanged (7d4a5e9); run 274 holds the UI check and `fix` notes. Open now: check 267, design 159, talk 61, review 31, fix 16. Looked at the 12 oldest `check` notes: most are vague ("display is broken", "top quest not displaying right") or tied to a screenshot, so none can be marked built from the code alone; 2ef845da (toucan bubble cut off at the top) is only maybe covered by the Nov 30 note clamp, needs a look at the live bubble. Nothing built, nothing marked.
