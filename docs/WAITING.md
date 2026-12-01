@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Run B scheduled run claim (Dec 1, ~01:30 UTC):** 726649a1 (Engage quest button at the top of the quest editor).
+- **Run B scheduled run note (Dec 1, ~01:40 UTC):** 726649a1 ("gold engage quest button should be at the top of the quest editor", sent from the calendar) moved from `fix` to `design`: the quest editor has no Engage button at all today (Engage Quest lives only in the quest ⋯ menu, `QuestActionMenu.tsx`), so adding one is new UI for a review branch, and which screen he meant (the calendar's quest card popup, `QuestCardPopup`) is unclear. Nothing built. Next: the `check` notes.
 
 - **Dev loop 2 run 269 note (Dec 1, ~00:55 to ~01:25 UTC):** shipped 84dd9130, d0856174, bcb8b196 (see SHIPPED). Next: 726649a1 (Engage quest button at the top of the quest editor), then the `check` notes.
 
