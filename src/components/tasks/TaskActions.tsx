@@ -101,10 +101,10 @@ export function TaskActions({ task, theme = "calm" }: { task: Task; theme?: "cal
           }}
         >
           <p className="font-medium">
-            {isAdventure ? `Defeat "${task.title}"?` : `Mark "${task.title}" complete?`}
+            {`Mark "${task.title}" complete?`}
           </p>
           <label className="flex items-center justify-between gap-2" style={{ color: "var(--t-ink-soft)" }}>
-            {isAdventure ? "Defeated at" : "Completed at"}
+            Completed at
             <input
               type="datetime-local"
               value={completedAt}
