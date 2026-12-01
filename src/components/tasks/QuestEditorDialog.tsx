@@ -1645,7 +1645,8 @@ export function QuestEditorDialog({
             </p>
           )}
 
-          <div className="qe-actions flex flex-wrap items-center justify-between gap-2 pt-1">
+          {/* While arranging the editor, its own Done is the only button: no Save or Complete (owner, Nov 4). */}
+          <div className={`qe-actions ${arranging ? "hidden" : "flex"} flex-wrap items-center justify-between gap-2 pt-1`}>
             {task ? (
               !confirmingDelete ? (
                 // Rarely needed, so it waits in a ⋯ menu (right-click opens it too).

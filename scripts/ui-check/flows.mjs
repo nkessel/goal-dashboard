@@ -301,6 +301,12 @@ export const FLOWS = [
           await h.check("quest editor: board picker");
           await h.tap((p) => p.locator("[role=dialog] [data-board-chip]").first(), "editor: board picker shut", { optional: true, expectMove: true });
         }
+        // Arranging the editor: its own Done is the only button, no Save or Complete below (owner, Nov 4, note 1dbf8020).
+        if (await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^arrange the editor$/i }).first(), "editor: arrange", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.check("quest editor: arranging");
+          await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^done arranging$/i }).first(), "editor: done arranging", { optional: true, expectMove: true });
+        }
         // The XP amount: no box; tapping it selects and pulses the number, with a gold bar for a cursor (owner, Nov 9).
         if (await h.tap((p) => p.locator("[role=dialog] button", { hasText: /^\W*\d+ XP/ }).first(), "editor: XP pill", { optional: true, expectMove: true })) {
           if (await h.tap((p) => p.getByLabel("XP amount").first(), "editor: XP amount", { optional: true })) await h.check("quest editor: XP typed");

@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Dev loop 2 run 271 (claimed Dec 1, ~02:55 UTC):** the remaining older `fix` feedback notes (601486ee evening rites strike-through, 7a2c038c, 1dbf8020, ddab7c91, others): check built, fix small ones.
+- **Dev loop 2 run 271 note (Dec 1, ~02:55 to ~03:25 UTC):** shipped 1dbf8020 (editor arrange shows only Done), marked five older `fix` notes built, two obsolete, ddab7c91 to `talk` (see SHIPPED). Next: the remaining `fix` notes (calendar 93b843eb, cdfda496, 77368693, d555eb05, 7d96814c, 72f2a513, 10532420, a5f87cf1; others), many may be built: check first.
 
 - **Dev loop 2 run 270 note (Dec 1, ~02:00 to ~03:30 UTC):** shipped seven small `fix` notes (see SHIPPED); 2a2e4926 (habit snooze choices) moved to `design`. Next: the remaining `fix` notes (mostly calendar and older Nov 2 to 5 ones, many likely built: check first), then the `check` notes.
 
