@@ -132,7 +132,7 @@
     "reason": "On purpose (owner, Nov 30, note 541eb830): the walkthrough's snooze choices cover the card's lower part instead of growing the card off the screen; ✕ closes them."
   },
   {
-    "match": "^today\\|clipped\\|.*\\(step: quest editor: arranging\\)",
+    "match": "^today\\|clipped\\|.*\\|quest editor: arranging$",
     "reason": "While arranging the quest editor, each part shows a short preview cut off at 72px under a fade (EditorArrange `Part`, inert). Controls in the preview are clipped by design; they work once arranging is done."
   }
 ]

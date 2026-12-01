@@ -6,7 +6,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Dev loop 2 run 273 claim (Dec 1, from ~05:00 UTC):** non-calendar `fix` notes: 5a2bfda4 (XP pill open from the celebration), 0bd0922b (avatar settings tips and backdrop default), 6fb5abb2, 18c30fb8. Leaves run 272's calendar notes and UI check alone.
 
-- **Dev loop 2 run 272 claim (Dec 1, from ~04:00 UTC):** full UI check on `main` after runs 266–271, then the remaining calendar `fix` notes (a5f87cf1, 10532420, 72f2a513, 7d96814c, d555eb05, 77368693, cdfda496, 93b843eb).
+- **Dev loop 2 run 272 note (Dec 1, ~04:00 to ~06:15 UTC):** full UI check on `main`, phone morning, all flows: clean (one false alarm, its known-issue fixed). Shipped 93b843eb + cdfda496 (Daily events names in full, Close in the gear's list), triaged four calendar notes (see SHIPPED). Next: the `fix` notes left that run 273 hasn't claimed (a5f87cf1 and 10532420 are high-effort; the rest are older Oct–Nov 5 notes, many likely built: check first); a full UI check in the evening and on tablet hasn't been run since run 258.
 
 - **Dev loop 2 run 271 note (Dec 1, ~02:55 to ~03:25 UTC):** shipped 1dbf8020 (editor arrange shows only Done), marked five older `fix` notes built, two obsolete, ddab7c91 to `talk` (see SHIPPED). Next: the remaining `fix` notes (calendar 93b843eb, cdfda496, 77368693, d555eb05, 7d96814c, 72f2a513, 10532420, a5f87cf1; others), many may be built: check first.
 
