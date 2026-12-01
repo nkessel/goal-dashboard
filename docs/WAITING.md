@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 1, ~11:30 UTC):** `main` unchanged (0449f5e); run 278's claim (10:58, `check` notes) is fresh and the rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
+
 - **Dev loop 2 run 278 claim (Dec 1, 10:58 UTC):** checking `check` feedback notes (newest first, Nov 25 back) against the code; small bug fixes from them to `main`.
 
 - **Dev loop 2 run 277 note (Dec 1, ~09:55 to ~10:05 UTC):** `main` unchanged (11e251f), no new feedback since Nov 30, UI check already clean on every device and time (runs 272, 274–276). Re-triaged the nine `fix` notes every run kept leaving, so the `fix` queue is now empty: 10532420, a5f87cf1 (calendar planner, `docs/CALENDAR-PLANNER-DESIGN.md`), 2f8aac19 (bigger XP celebration), 14b894f7 (smoother reorder on the welcome card) to `design`; b392c8e7 (changes to his own quests) to `talk`; 1f4e5680, 9d5333d8, d65d2563, b5a50abf (vague or need a repro on his iPhone) to `check`. Nothing built. Next for this loop: the `check` notes, or a review branch he OKs.
