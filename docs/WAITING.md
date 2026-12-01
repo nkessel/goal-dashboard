@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 274 (Dec 1, from ~06:00 UTC):** full UI check on `main`, tablet and evening (not run since run 258); then small `fix` notes not claimed above.
+
 - **Dev loop 2 run 273 note (Dec 1, ~05:00 to ~05:45 UTC):** built 5a2bfda4 and 0bd0922b's first half on `review/portrait-tips-xp-open` (waiting on review, see 0a); marked 18c30fb8 (due date picker, fixed Nov 7) and 6fb5abb2 (event log editable in place since Nov 5, `insights/EventLog.tsx`) done. 1f4e5680 (copy and paste in the quest editor's text fields, from the calendar): no handler in the code blocks copy or paste; needs a repro, left `fix`. Run 272's calendar claim left alone.
 
 - **Dev loop 2 run 272 note (Dec 1, ~04:00 to ~06:15 UTC):** full UI check on `main`, phone morning, all flows: clean (one false alarm, its known-issue fixed). Shipped 93b843eb + cdfda496 (Daily events names in full, Close in the gear's list), triaged four calendar notes (see SHIPPED). Next: the `fix` notes left that run 273 hasn't claimed (a5f87cf1 and 10532420 are high-effort; the rest are older Oct–Nov 5 notes, many likely built: check first); a full UI check in the evening and on tablet hasn't been run since run 258.
