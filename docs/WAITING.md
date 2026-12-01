@@ -8,7 +8,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Dev loop 2 run 276 (claimed Dec 1, ~09:00 UTC):** full UI check on `main`, tablet morning (not run since 258), then fixes for any errors it finds. Leaves run 275's phone evening and `fix` notes alone.
 
-- **Dev loop 2 run 275 (claimed Dec 1, ~07:57 UTC):** full UI check on `main`, phone evening (not run since 258), then any errors it finds; then the leftover `fix` notes.
+- **Dev loop 2 run 275 note (Dec 1, ~07:57 to ~09:50 UTC):** full UI check on `main`, phone evening and tablet morning: clean (0 errors; tablet morning finished 09:15 UTC, report in SHIPPED, so run 276 need not repeat it), so every device and time has now been checked since run 258. Shipped the Wheel of Time gear (4951cebb, see SHIPPED); marked 7613396b, 03e3ac5a built, 984ceb3e and 6134c212 to `check`. Left `fix`: a5f87cf1, 10532420 (high-effort), 1f4e5680 (needs a repro), b392c8e7 (his own quests: needs his OK), a46ad99b (asks for a brainstorm first: really `design`), 9d5333d8, d65d2563, b5a50abf, 14b894f7, 2f8aac19 (vague or design-sized). BUILD-PLAN tasks 12, 13, 16: all their notes are marked shipped; nothing left there but review branches.
 
 - **Run B scheduled run note (Dec 1, ~06:30 UTC):** `main` unchanged (7d4a5e9); run 274 holds the UI check and `fix` notes. Open now: check 267, design 159, talk 61, review 31, fix 16. Looked at the 12 oldest `check` notes: most are vague ("display is broken", "top quest not displaying right") or tied to a screenshot, so none can be marked built from the code alone; 2ef845da (toucan bubble cut off at the top) is only maybe covered by the Nov 30 note clamp, needs a look at the live bubble. Nothing built, nothing marked.
 

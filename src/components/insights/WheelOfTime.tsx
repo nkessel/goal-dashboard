@@ -11,7 +11,7 @@ import { StoneWheel, WHEEL_STEP } from "@/components/insights/StoneWheel";
 import { DateField } from "@/components/ui/DateField";
 import { MAX_WEIGHT, weightOf, clockFromNight, minutesLabel, nightMinutes, prettyTime, recentAverages, shiftDay, turnings, wheelTurns, type NightLog, type WheelState } from "@/lib/wheel-of-time";
 import { Fold } from "@/components/ui/Fold";
-import { CloseIcon, SpeakerIcon } from "@/components/ui/Icons";
+import { CloseIcon, GearIcon, SpeakerIcon } from "@/components/ui/Icons";
 
 const CREAM = "#efe6cc";
 const SOFT = "rgba(239,230,204,.7)";
@@ -313,8 +313,9 @@ export function WheelOfTime({ initial, today }: { initial: WheelState; today: st
             {state.hindrances.map((n) => pressButton("hindrance", n))}
           </div>
         </div>
-        <button type="button" onClick={() => setEditing((v) => !v)} aria-expanded={editing} className="mx-auto h-8 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid rgba(217,180,95,.6)" }}>
-          {editing ? "Done" : "⚙ Edit what's on the wheel"}
+        <button type="button" onClick={() => setEditing((v) => !v)} aria-expanded={editing} className="mx-auto flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid rgba(217,180,95,.6)" }}>
+          {/* The app's one gear, not the ⚙ character (owner, Nov 16: gears the same and symmetrical everywhere). */}
+          {editing ? "Done" : <><GearIcon size={14} /> Edit what&rsquo;s on the wheel</>}
         </button>
         <Fold open={!!editing}>
           <div className="grid gap-2 sm:grid-cols-2">
