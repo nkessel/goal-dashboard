@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 1, ~09:30 UTC):** `main` unchanged (8103bab); runs 275/276 hold the UI check and `fix` notes (fresh claims). Run F's list is next: When 4/5, When 7, Cal 6 (undo/redo buttons), Cal 7b/8 and C4 are new UI or big calendar work (review branch + page, not for an unattended run without his codes), D4 waits on a week of no D3 trouble, and Light 6's "5 XP more" tap exists (`EditorXp.tsx` label matches the perf scenario). Nothing built, nothing marked.
+
 - **Dev loop 2 run 276 (claimed Dec 1, ~09:00 UTC):** full UI check on `main`, tablet morning (not run since 258), then fixes for any errors it finds. Leaves run 275's phone evening and `fix` notes alone.
 
 - **Dev loop 2 run 275 (claimed Dec 1, ~07:57 UTC):** full UI check on `main`, phone evening (not run since 258), then any errors it finds; then the leftover `fix` notes.
