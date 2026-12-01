@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 1, ~16:30 UTC):** `main` unchanged since a3dda00; run 283's claim is fresh (15:57) and the rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
+
 - **Dev loop 2 run 283 note (Dec 1, ~15:57 to ~16:35 UTC):** seven new notes (Dec 1, 15:04-15:31). Shipped the board-popup drag fix (a85f6f22) and "Completed!" for "Defeated!" in the quest editor (31a3fc62), see SHIPPED. To `design` (new UI, need a review page): a8a516aa, 55a414b4, 92f8f04e, fe7900d6, 7ca7560c. `check` notes not touched this run; next: offset 65.
 
 - **Dev loop 2 run 282 note (Dec 1, ~14:57 to ~15:10 UTC):** `main` unchanged, no new feedback. Checked the next 25 oldest `check` notes (Oct 22-23): 7 marked built (c436cf32 "Reward received" with coins before XP; babb6f71 trophies and flames; 7626a9c4 power-up link at 3.5 energy; 25ff8999 calendar remembers its view; ec0bf41a no mist on boards; 4e3aa59c inventory names on three lines with the full name on hover; 151099b4 no inventory idea pills), 41b932f1 `obsolete` (Templates button gone), e5caea46 `duplicate` of e1cf91d0. The other 16 stay `check` (look or feel on his iPhone). 225 `check` left; next: offset 65.
