@@ -1443,6 +1443,11 @@ export const FLOWS = [
       if (await h.tap((p) => p.locator("[data-owl-cage]").first(), "cage tile: open toucan settings", { optional: true, expectMove: true })) {
         await h.settle(900);
         await h.check("cage: toucan settings");
+        // "How much he does" opened: its line on wisdom vs a guide and the check-in quiz (owner, Nov 26, 2220252c).
+        if (await h.tap((p) => p.getByText("How much he does").first(), "cage: how much he does", { optional: true, expectMove: true })) {
+          await h.settle(700);
+          await h.check("cage: how much he does open");
+        }
       }
       // Roller trim (owner, Nov 20): Settings › Boards offers Ornaments · Lines · Plain with a preview.
       await h.goto("/settings?open=boards-look", { name: "settings roller trim" });
