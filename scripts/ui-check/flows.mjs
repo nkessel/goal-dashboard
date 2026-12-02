@@ -1646,7 +1646,7 @@ export const FLOWS = [
         }
       }
       // Wheel factors move by dragging (owner, Nov 17).
-      if (await h.tap((p) => p.getByRole("button", { name: /edit what's on the wheel/i }).first(), "edit the wheel", { optional: true, expectMove: true })) {
+      if (await h.tap((p) => p.getByRole("button", { name: /edit what.s on the wheel/i }).first(), "edit the wheel", { optional: true, expectMove: true })) {
         await h.settle(500);
         await h.check("wheel: its lists, dragged to reorder");
         // Done sits at the end of the lists it closes (owner, Nov 20, c63a6861).
