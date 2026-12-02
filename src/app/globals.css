@@ -2667,13 +2667,13 @@ body[data-palette="grove"] { background-color: #1e3418; }
 .fb-done.fb-done-stay { animation: fb-done-in calc(.3s * var(--fb-pace, 1)) cubic-bezier(.2,.8,.2,1) both; }
 @keyframes fb-done-in { 0% { transform: scale(.88) translateY(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes fb-done { 0% { transform: scale(.88) translateY(10px); opacity: 0; } 8% { transform: none; opacity: 1; } 86% { transform: none; opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
-.fb-done-ring { stroke-dasharray: 208; stroke-dashoffset: 208; transform: rotate(-90deg); transform-origin: 38px 38px; animation: fb-draw calc(.38s * var(--fb-pace, 1)) calc(.09s * var(--fb-pace, 1)) ease-out forwards; }
-.fb-done-fill { transform-origin: 38px 38px; transform: scale(0); animation: fb-fill calc(.24s * var(--fb-pace, 1)) calc(.38s * var(--fb-pace, 1)) cubic-bezier(.3,1.6,.5,1) forwards; }
-.fb-done-check { stroke-dasharray: 48; stroke-dashoffset: 48; animation: fb-draw calc(.24s * var(--fb-pace, 1)) calc(.54s * var(--fb-pace, 1)) ease-out forwards; }
+.fb-done-ring { stroke-dasharray: 208; stroke-dashoffset: 208; transform: rotate(-90deg); transform-origin: 38px 38px; animation: fb-draw calc(.29s * var(--fb-pace, 1)) calc(.07s * var(--fb-pace, 1)) ease-out forwards; }
+.fb-done-fill { transform-origin: 38px 38px; transform: scale(0); animation: fb-fill calc(.18s * var(--fb-pace, 1)) calc(.29s * var(--fb-pace, 1)) cubic-bezier(.3,1.6,.5,1) forwards; }
+.fb-done-check { stroke-dasharray: 48; stroke-dashoffset: 48; animation: fb-draw calc(.18s * var(--fb-pace, 1)) calc(.41s * var(--fb-pace, 1)) ease-out forwards; }
 @keyframes fb-draw { to { stroke-dashoffset: 0; } }
 @keyframes fb-fill { to { transform: scale(1); } }
-.fb-done-words { animation: fb-pop calc(.3s * var(--fb-pace, 1)) calc(.62s * var(--fb-pace, 1)) cubic-bezier(.2,1.4,.4,1) both; }
-.fb-done-sub { animation: fb-pop calc(.3s * var(--fb-pace, 1)) calc(.71s * var(--fb-pace, 1)) ease-out both; }
+.fb-done-words { animation: fb-pop calc(.23s * var(--fb-pace, 1)) calc(.47s * var(--fb-pace, 1)) cubic-bezier(.2,1.4,.4,1) both; }
+.fb-done-sub { animation: fb-pop calc(.23s * var(--fb-pace, 1)) calc(.53s * var(--fb-pace, 1)) ease-out both; }
 
 /* To the Great Toucan Spirit: the letter rises to him, he takes it, and powers up. */
 .fb-spirit { animation: fb-spirit calc(2.8s * var(--fb-pace, 1)) ease both; }
