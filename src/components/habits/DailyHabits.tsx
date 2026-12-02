@@ -455,7 +455,7 @@ export function DailyHabits({
     const after = new Map(subs.map((st) => [st.id, st.id === stepId ? on : ticked(h, st.id)]));
     const wasDone = done(h.id);
     // Only the required sub-habits finish it (owner, Nov 14); with none required, ticks leave it as it was.
-    const all = stepsComplete(subs, (id) => !!after.get(id)) ?? wasDone;
+    const all = stepsComplete(subs, (id) => !!after.get(id), h.steps_any) ?? wasDone;
     setError(null);
     setStepOpt((o) => ({ ...o, ...Object.fromEntries(subs.map((st) => [`${h.id}|${st.id}`, after.get(st.id)!])) }));
     // This sub-habit's own XP, and the habit's if this tick finishes (or reopens) it, show at once.
@@ -988,7 +988,7 @@ export function DailyHabits({
                               </span>
                               <span className="min-w-0 flex-1 text-[15px] leading-snug" style={{ color: "var(--t-ink)" }}>
                                 {st.title}
-                                {st.optional && (
+                                {st.optional && !h.steps_any && (
                                   <span className="ml-1.5 text-[12px] italic" style={{ color: "var(--t-ink-soft)" }}>
                                     optional
                                   </span>
@@ -1070,7 +1070,7 @@ export function DailyHabits({
                 }
               >
                 <span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full text-[14px] leading-none" style={{ border: "1.5px solid var(--t-gold)", color: "var(--t-gold)" }}>
-                  +
+                  <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5h7M5 1.5v7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
                 </span>
                 Add a habit
               </button>

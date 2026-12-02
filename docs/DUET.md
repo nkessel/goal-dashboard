@@ -47,7 +47,7 @@ Result: `{ok, change_id?, summary, data?, notes?}` or `{ok:false, error, candida
 - `add_habit` `{title, slot?, days?, time?, xp?, coins?, minutes?, core?, repeat?}`. `days`: names ("Mon", "thursdays", "weekdays", "weekends") or numbers **0 (Sunday) to 6 (Saturday)**, as the app stores them; all seven or none = every day. `time`: "07:30", "7am". `repeat`: `{every, unit: day|week|month|year, from?}` instead of days. `core`: for a daily habit, "always in Today's Quests" (the habit plan); for an evening rite, rite vs mini-quest. Default XP 5.
 - `edit_habit` `{habit, title?, slot?, days?, time?, xp?, coins?, minutes?, core?, repeat?}` (`null` clears time, coins, minutes, repeat, days). The app has no way to move a habit between day and evening after creating it; `slot` here sets the column directly.
 - `move_habit` `{habit, above?|below?}` within its slot, `complete_habit` `{habit, day?, pct?}`, `uncomplete_habit` `{habit, day?}`, `remove_habit` `{habit}` (archives), `restore_habit` `{habit}`.
-- `tick_subhabit` `{habit, step, day?, on?}`: tick one sub-habit (`on: false` unticks), as the habit's checklist does in the app: a sub-habit's own XP and coins are paid, ticking the last required one completes the habit, unticking a required one of a done habit undoes it. `today` lists each habit's `sub_habits` with `done`. Code: `tickRiteStepForOwner` in `quest-ops.ts` (the app's `tickRiteStepAction` calls the same).
+- `tick_subhabit` `{habit, step, day?, on?}`: tick one sub-habit (`on: false` unticks), as the habit's checklist does in the app: a sub-habit's own XP and coins are paid, ticking the last required one completes the habit, unticking a required one of a done habit undoes it. A habit with `steps_any` on (the editor's "Done after any one" switch) is done after any one tick and undone when the last one is unticked; each tick still pays its own XP. `today` lists each habit's `sub_habits` with `done`. Code: `tickRiteStepForOwner` in `quest-ops.ts` (the app's `tickRiteStepAction` calls the same).
 
 ### Check-ins
 - `check_in` `{energy?, metrics?, notes?, at?}`: `metrics` is `{"Mood": 7, "Focus": 6}` (or `[{metric, level}]`), 1 to 10 in tenths, names among the metrics he tracks (an unknown name is refused; adding a metric is done in the app); `Energy` may be given there too. `notes`: a line or a list of lines (with #tags), or `{text, details?, tone?: -2..2}`. `at`: a past moment (up to three months back); default now. The result's `data.ids` are the entries' keys.
@@ -68,6 +68,7 @@ Result: `{ok, change_id?, summary, data?, notes?}` or `{ok:false, error, candida
 4. `notes` carry things he should know (a stand-in was completed; the calendar block wasn't changed).
 5. Dates are New York. A bare date for `due` means the end of that day (the editor's 23:59).
 6. Bulk changes to his quests (many due dates at once) still need his confirmation first (HANDOFF section 4).
+7. **Importing quests (owner, Nov 30: "always have the AI ask if it should go into the today's quests section or somewhere else"):** before `add_quest`, ask him where each quest (or batch) goes: Today's Quests (`place: today` or `top`), Additional Quests, or only its board (`board_only`). Never leave it to the default (Additional) without asking, and never put a person's or a project's items in Additional on your own.
 
 ## Not done from here
 
