@@ -2639,7 +2639,16 @@ export const FLOWS = [
       await h.check("meditation: idle card with play (the rate, no best)");
       if (/best/i.test((await card(h.page).textContent()) || "")) h.record({ kind: "sit-best", severity: "error", target: "meditation card", detail: "the best time shows on the idle card (MT-2)" });
       await click("[data-sit-play]");
-      await h.settle(2600);
+      await h.settle(1200);
+      // The check freezes the browser's clock, so a sit never gains seconds: bank 10 minutes by hand (and reload) so Reset and Save show.
+      await h.page.evaluate(() => {
+        const v = JSON.parse(localStorage.getItem("sit-timers") || "{}");
+        for (const k of Object.keys(v)) v[k].elapsed = 600;
+        localStorage.setItem("sit-timers", JSON.stringify(v));
+      });
+      await h.page.reload();
+      await h.page.waitForTimeout(2500);
+      await h.tap(/^daily habits/i, "open daily habits with a sit running", { optional: true, expectMove: true });
       await card(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
       await h.check("meditation: running inside the card");
       if (!/Best 12:30/.test((await card(h.page).textContent()) || "")) h.record({ kind: "sit-best", severity: "error", target: "meditation card", detail: "the best (12:30) isn't shown while sitting (MT-2)" });
@@ -2654,6 +2663,12 @@ export const FLOWS = [
       // Reload: the running sit survives.
       await card(h.page).getByRole("button", { name: /^resume$/i }).first().evaluate((el) => el.click()).catch(() => {});
       await h.settle(800);
+      // The check freezes the browser's clock, so a sit never gains seconds: bank 10 minutes by hand so Save has something to save.
+      await h.page.evaluate(() => {
+        const v = JSON.parse(localStorage.getItem("sit-timers") || "{}");
+        for (const k of Object.keys(v)) v[k].elapsed = 600;
+        localStorage.setItem("sit-timers", JSON.stringify(v));
+      });
       await h.page.reload();
       await h.page.waitForTimeout(2500);
       await h.tap(/^daily habits/i, "open daily habits again", { optional: true, expectMove: true });
