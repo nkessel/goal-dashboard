@@ -114,7 +114,7 @@ export function SubHabitList({
           autoFocus={autoFocus}
           placeholder={list.length ? `Another ${noun}` : noun === "sub-habit" ? "Add a sub-habit (e.g. Food and water)" : `Add a ${noun}`}
           aria-label={`Add a ${noun}`}
-          className="bare-input h-8 min-w-0 flex-1 border-0 bg-transparent px-1 text-[16px] sm:text-[15px]"
+          className="bare-input h-8 min-w-0 flex-1 border-0 bg-transparent focus:outline-none focus:shadow-[inset_0_-1px_0_rgba(138,108,44,.45)] px-1 text-[16px] sm:text-[15px]"
           style={{ color: "var(--t-ink)" }}
         />
       </div>
@@ -174,7 +174,7 @@ function Row({ sub, noun, coins, ticked, onTick, menuOpen, onMenu, closeMenu, on
             if (document.activeElement === e.currentTarget) e.stopPropagation();
           }}
           aria-label={noun === "sub-habit" ? "Sub-habit" : `Name of this ${noun}`}
-          className="bare-input h-8 min-w-0 flex-1 cursor-text border-0 bg-transparent px-1 text-[16px] sm:text-[15px]"
+          className="bare-input h-8 min-w-0 flex-1 cursor-text border-0 bg-transparent focus:outline-none focus:shadow-[inset_0_-1px_0_rgba(138,108,44,.45)] px-1 text-[16px] sm:text-[15px]"
           style={{ color: "var(--t-ink)" }}
         />
         {sub.optional && (

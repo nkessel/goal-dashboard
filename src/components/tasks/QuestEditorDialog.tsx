@@ -1606,7 +1606,7 @@ export function QuestEditorDialog({
                   </span>
                 ) : (
                 <span className={`${isAdventure ? "font-display text-[17px]" : "text-[15px] font-bold"}`} style={{ color: "#2f4a1c" }}>
-                  {isAdventure ? "Defeated!" : "Completed"}
+                  {isAdventure ? "Completed!" : "Completed"}
                   <span className="ml-1.5 text-[13px] font-semibold tabular-nums" style={{ color: "#6a4b0e" }}>
                     +{xp} XP
                   </span>

@@ -32,6 +32,14 @@ npm run ui-check -- --no-build --compare ui-check-out/before --only today,create
 - A difference means the screen changed: stop and find it. Never re-take the "before" to make a step pass.
 - `ui-check-out/` is git-ignored and a run only clears its own `shots/` and reports, so a baseline saved inside it stays.
 
+## Review screenshots (`--marks`), two checks at once
+
+For a review page: `npm run ui-check -- --only <flows> --devices phone --times morning --snapshot <folder> --marks <marks.json> --clock 2026-12-02T13:00:00Z`. `marks.json` maps each decision code to what it is about: a CSS selector, or `text=Some words` (the smallest element whose own text has those words), e.g. `{ "BG-1": ".roller-more", "BG-2": "button[aria-label='Boards settings']" }`. Every step whose screen shows one of them saves `<step>.marks.json` beside its clean `<step>.png`: `{ "viewport": {…}, "boxes": { "BG-1": { "x", "y", "w", "h" } } }` in CSS px of the viewport (phone screenshots are 2×). The review page draws the orange outline and the code from those boxes, so the mark sits exactly on the thing.
+
+`--db-port N` (default 54329) and `--port N` (default 3199) let two checks run side by side, each in its own worktree (symlink `node_modules` from the main checkout).
+
+If the build fails in `next/font` ("Cannot read properties of null (reading '1')": Google answered with font links next/font can't read), the check builds once more with Node's env proxy (`NODE_USE_ENV_PROXY`) switched the other way.
+
 ## Server time zone
 
 `--server-tz <zone>` runs `next start` in that zone (default: UTC, as on Vercel, while the browser is in the morning or evening zone). It catches server/browser mismatches: the calendar flow's `first-picture` check fetches the server's HTML for day and week view and flags more day columns than show, or cards drawn before the browser takes over.

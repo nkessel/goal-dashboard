@@ -1508,11 +1508,14 @@ html[data-fog-lift]::after { animation: fog-lift 0.9s ease forwards; }
   user-select: none;
 }
 
-/* Board peek: opens rising from below; going into a sub-board zooms in, up zooms out. */
-.peek-open { animation: peek-open 300ms cubic-bezier(.2,.8,.2,1) both; }
+/* Board peek: opens rising from below; going into a sub-board zooms in, up zooms out.
+   `backwards`, not `both`: a transform animation that keeps filling after it ends makes the
+   box the frame for everything `position: fixed` inside it, so a dragged quest card drew
+   off from the finger (owner, Dec 1: "card appears above where it should be"). */
+.peek-open { animation: peek-open 300ms cubic-bezier(.2,.8,.2,1) backwards; }
 .peek-close { animation: peek-close 200ms ease-in both; }
-.peek-zoom-in { animation: peek-zoom-in 320ms cubic-bezier(.2,.8,.2,1) both; }
-.peek-zoom-out { animation: peek-zoom-out 320ms cubic-bezier(.2,.8,.2,1) both; }
+.peek-zoom-in { animation: peek-zoom-in 320ms cubic-bezier(.2,.8,.2,1) backwards; }
+.peek-zoom-out { animation: peek-zoom-out 320ms cubic-bezier(.2,.8,.2,1) backwards; }
 @keyframes peek-open { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes peek-close { to { opacity: 0; transform: translateY(18px) scale(.97); } }
 @keyframes peek-zoom-in { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
