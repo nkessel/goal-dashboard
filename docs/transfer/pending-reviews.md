@@ -1,5 +1,7 @@
 # Pending design reviews (as of Dec 1, 2026)
 
+**Dec 2:** all of these are rebuilt on the new account's page https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa. The Nov 22 pages' lowercase codes are now uppercase: XT, JE, IN (was i1..i4), AH (was s1..s4), BT (was b1..b3), WT (was w1..w3), LW (was l1..l4), SQ, CAL; leaf-why keeps WI, WB and WR.
+
 Every unmerged `review/*` branch and every mockup page still waiting on the owner. The review pages are claude.ai artifacts in the **old** account: they are private, so a new account can't open them unless the owner shares each one ("anyone with the link"). If a page can't be opened, rebuild it from its branch: `npm run ui-check -- <flows>` on the branch gives the screenshots, and the codes below plus the matching entry in `docs/WAITING.md` give the questions. Page ids below are the part after `https://claude.ai/artifact/`.
 
 How a review works is in `CLAUDE.md` ("Design review before shipping"). The owner answers with codes like "WH-1A, MC-5B" or "take your picks". On his OK: merge to `main`, log in `docs/SHIPPED.md`, mark the feedback notes, remove the line here and in `docs/WAITING.md`.

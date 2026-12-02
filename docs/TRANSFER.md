@@ -1,5 +1,7 @@
 # Moving development to another Claude account
 
+**Done Dec 2, 2026.** The new account recreated Run B and Dev loop 2 (same prompts and schedules) and owns Build app feedback (toucan); the old account's loops are off. Every pending review was rebuilt from its branch (with `main` merged in) onto one page, https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa, with the owner's open questions; the plan by wave and model is https://claude.ai/artifact/F1VzNarhCQrdcp5UMjtHQX. The rest of this file is kept for reference.
+
 Written Dec 1, 2026, so a new Claude account (Claude Code, cloud or local) can carry on with no access to the old account's chats, Claude Docs, review pages or routines. Everything the old account knew that wasn't already in the repo is copied under `docs/transfer/`. Nothing here is a secret: keys and tokens live only in Vercel and Supabase.
 
 ## 1. Read in this order
