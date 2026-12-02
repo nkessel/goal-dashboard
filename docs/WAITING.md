@@ -6,6 +6,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Run B scheduled run, second session (Dec 2, ~12:35 UTC), claimed:** Run G part 1, piece 3 (EQ-1B, a "Turn events into quests" switch per calendar) on `review/calendar-upgrades`. Pieces 1 (FL) and 2 (HQ) are free.
 
+- **Run B scheduled run (Dec 2, ~12:35 UTC), claimed:** Run G part 1 piece 1, FL (Call Dad floats: a daily event's can-be-done range with a green best range on the one `WindowBar`, holds slide to the nearest free time, FL-1A..3A), on `review/calendar-upgrades`. HQ stays unclaimed; both sessions push to the same branch, fetch and merge before each push.
+
 - **Run B scheduled run (Dec 2, ~12:30 UTC), claimed:** the two `fix` notes (a6ce847c menu layouts saved to the account, 33c04dab location in the quest editor's arrange list). Run G part 1 (`review/calendar-upgrades`) is unclaimed and next after these.
 
 - **Dev loop 2 run 296 note (Dec 2, ~07:55 to ~08:25 UTC):** the 7 `fix` notes from the Dec 2 triage are done: two built (feedback button and submitted card, see SHIPPED), five already built and marked. `fix` queue empty again.
