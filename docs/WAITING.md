@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 296 (new account), Dec 2 ~07:55 UTC, claimed:** the 7 `fix` notes from the Dec 2 check-notes triage (c2515ba0 board settings stays open, 74697ba5 + e6d0158c feedback box, bd03dca7 checkbox avatar text, a7208b08 import Add more tasks, 3c2b4f31 energy bar alignment, 8f86bbf1 mess check-in in Settings).
+
 - **Run B scheduled run note (Dec 2, ~07:35 UTC):** `main` has only docs commits since the tablet-evening sweep (clean), no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty. Rest of Run F is new UI or waits on the owner. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 2, ~03:40 to ~04:02 UTC, logged ~07:40):** the tablet-evening UI check on `main` (45b673f; only docs commits since), all flows, finished: **0 errors**, 81 warnings (the usual covered/moved-on-tap ones), 383 shots. The tablet-evening sweep is done; Dev loop 2 run 295 and any retry need not repeat it. 23fec0e0 moved `fix` → `talk`: the only day selector in the check-in's sleep part is the factors' today/yesterday switch; making it a date pick is new UI, ask him which he meant. Nothing built, nothing marked.
