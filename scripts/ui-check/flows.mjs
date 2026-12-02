@@ -1517,7 +1517,9 @@ export const FLOWS = [
       await h.tap((p) => panel(p).locator("button[aria-label=When]").first(), "leaf: Now chip", { optional: true, expectMove: true });
       await h.check("leaf: filled in, time wheels open");
       await h.tap((p) => panel(p).getByRole("button", { name: /^log it$/i }).first(), "log it", { optional: true, expectMove: true });
-      await h.settle(900);
+      // The status line fades after 2.6s; hold it still so the shot shows it.
+      await h.page.addStyleTag({ content: ".confirm-pop{animation:none!important;opacity:1!important}" }).catch(() => {});
+      await h.settle(450);
       if (await h.page.locator("[data-felt-inline]").count()) h.record({ kind: "leaf-felt", severity: "error", target: "leaf log", detail: "the faces row showed after a leaf log (the before face was just given)" });
       if (!(await h.page.getByText(/I'll ask how it went/).count())) h.record({ kind: "leaf-ask", severity: "error", target: "leaf log", detail: "no \"I'll ask how it went\" line after logging" });
       await h.check("leaf: logged, the status line says when I'll ask");
@@ -1530,6 +1532,9 @@ export const FLOWS = [
       if (!(await h.page.locator("[data-leaf-followup]").count())) h.record({ kind: "leaf-follow", severity: "error", target: "leaf right-click", detail: "right-clicking the leaf didn't open the follow-up" });
       await h.check("leaf: follow-up form");
       // "Earlier one?" steps to the 3-hour-old log from the fixtures; fill that one in and save it.
+      await h.page.locator("[data-leaf-follow-panel]").getByRole("button", { name: /^earlier one\?$/i }).first().evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+      await h.settle(300);
+      await h.check("leaf: follow-up, Earlier one? to step back");
       await h.tap((p) => p.locator("[data-leaf-follow-panel]").getByRole("button", { name: /^earlier one\?$/i }).first(), "Earlier one?", { optional: true, expectMove: true });
       await h.tap((p) => p.locator("[data-leaf-followup]").getByRole("radio", { name: "Partly" }).first(), "did it give what I wanted: Partly", { optional: true });
       await h.tap((p) => p.locator("[data-leaf-followup]").getByRole("radio", { name: "Good" }).first(), "face after", { optional: true });
