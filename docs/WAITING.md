@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Dev loop 2 run 291 claim (Dec 1, ~23:57 UTC):** next 25 `check` notes (offset 144). No code files.
+- **Dev loop 2 run 291 note (Dec 1, ~23:57 to Dec 2 ~00:15 UTC):** no new feedback, `fix` queue empty. Checked the last 10 `check` notes (offset 144): shipped 7f59826a (no dark focus box on sub-habit names, see SHIPPED); marked built e456366e ("See more at once" in the portrait picker) and 71a6b505 (the picker scrolls; its uploader ask is b73ddd14, `design`). The other 7 stay `check` (need his iPhone or a screenshot: d65d2563, b5a50abf, 07d0466e, 6134c212, d9865e08, 18a22b59; 7ca674a8 the new sub-quest row has a round box and ⋯ but no XP-share button yet). Every `check` note has now been looked at once; 151 left, all needing a look on his devices.
 
 - **Run B scheduled run note (Dec 2, ~23:30 UTC):** `main` has one new code commit since the last note (ab77e50, events-as-quests fix, run 290). `fix` queue empty, nothing untriaged. Rest of Run F is new UI or waits on the owner (see the 09:30 note). Nothing built, nothing marked.
 
