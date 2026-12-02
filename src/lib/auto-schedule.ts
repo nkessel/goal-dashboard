@@ -38,7 +38,7 @@ export type DayHold = { at?: number; minutes?: number; off?: boolean };
 /** Daily essentials kept free: meals, the wind-down, the after-dinner tidy. */
 export type MealKey = "breakfast" | "lunch" | "dinner" | "winddown" | "tidy";
 /** `ideal` (minutes after midnight): where it would best go; the hold leans toward it. */
-export type Meal = { on: boolean; from: number; to: number; minutes: number; ideal?: number; /** Your own name and emoji (owner, Nov 14: "Wind-down" → "End of day routine"). */ name?: string; icon?: string; /** One you added yourself and then removed. */ gone?: boolean };
+export type Meal = { on: boolean; from: number; to: number; minutes: number; ideal?: number; /** FL-2A (owner, Nov 27): the best range inside from–to (minutes after midnight), green on the bar; the hold tries it first, then the nearest free time in the whole range (FL-3A). */ bestFrom?: number; bestTo?: number; /** Your own name and emoji (owner, Nov 14: "Wind-down" → "End of day routine"). */ name?: string; icon?: string; /** One you added yourself and then removed. */ gone?: boolean };
 export type Meals = Record<MealKey, Meal>;
 export const MEAL_DEFAULTS: Meals = {
   breakfast: { on: true, from: 7 * 60, to: 10 * 60, minutes: 30, ideal: 8 * 60 },
@@ -72,7 +72,7 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 export const localDayKey = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
 /** The meals kept free on a day: each one's range on that day, in ms. */
-export function mealsOn(day: Date, s: SchedulerSettings): { key: string; name: string; icon: string; from: number; to: number; minutes: number; ideal: number | null; kept?: boolean }[] {
+export function mealsOn(day: Date, s: SchedulerSettings): { key: string; name: string; icon: string; from: number; to: number; minutes: number; ideal: number | null; best?: { from: number; to: number }; kept?: boolean }[] {
   const k = localDayKey(day);
   const today = s.essentialDays?.[k] ?? {};
   return dailyEvents(s)
@@ -86,20 +86,52 @@ export function mealsOn(day: Date, s: SchedulerSettings): { key: string; name: s
         const from = at(day, o.at).getTime();
         return { key, name, icon, from, to: from + minutes * 60_000, minutes, ideal: from, kept: true };
       }
-      return { key, name, icon, from: at(day, m.from).getTime(), to: at(day, m.to).getTime(), minutes, ideal: m.ideal != null ? at(day, m.ideal).getTime() : null };
+      const best = bestRange(m);
+      return {
+        key,
+        name,
+        icon,
+        from: at(day, m.from).getTime(),
+        to: at(day, m.to).getTime(),
+        minutes,
+        ideal: best ? at(day, best.from).getTime() : m.ideal != null ? at(day, m.ideal).getTime() : null,
+        ...(best ? { best: { from: at(day, best.from).getTime(), to: at(day, best.to).getTime() } } : {}),
+      };
     });
 }
 
-/** Where a hold would sit: the free stretch closest to its ideal time (or the first one), or null when crowded out. */
-export function holdAt(from: number, to: number, minutes: number, busy: Busy[], ideal: number | null): number | null {
-  if (ideal === null) return freeStretch(from, to, minutes, busy);
+/** A daily event's best range (minutes after midnight), when it has a whole one inside its can-be-done range. */
+export function bestRange(m: Pick<Meal, "from" | "to" | "bestFrom" | "bestTo">): { from: number; to: number } | null {
+  if (m.bestFrom == null || m.bestTo == null) return null;
+  const from = Math.max(m.from, m.bestFrom);
+  const to = Math.min(m.to, m.bestTo);
+  return to - from >= 15 ? { from, to } : null;
+}
+
+/**
+ * Where a hold would sit, or null when crowded out. With a best range (FL-2A/3A): the earliest free stretch
+ * inside it, else the free stretch in the whole range nearest to it. Without one: the free stretch closest to
+ * its ideal time (or the first one).
+ */
+export function holdAt(from: number, to: number, minutes: number, busy: Busy[], ideal: number | null, best?: { from: number; to: number } | null): number | null {
   const need = minutes * 60_000;
-  let best: number | null = null;
+  if (best) {
+    // How far a start lies from the best range: 0 when the whole hold fits inside it.
+    const gap = (a: number) => (a < best.from ? best.from - a : a + need > best.to ? a + need - best.to : 0);
+    let pick: number | null = null;
+    for (let a = from; a + need <= to; a += STEP * 60_000) {
+      if (busy.some((b) => b.start < a + need && b.end > a)) continue;
+      if (pick === null || gap(a) < gap(pick)) pick = a;
+    }
+    return pick;
+  }
+  if (ideal === null) return freeStretch(from, to, minutes, busy);
+  let pick: number | null = null;
   for (let a = from; a + need <= to; a += STEP * 60_000) {
     if (busy.some((b) => b.start < a + need && b.end > a)) continue;
-    if (best === null || Math.abs(a - ideal) < Math.abs(best - ideal)) best = a;
+    if (pick === null || Math.abs(a - ideal) < Math.abs(pick - ideal)) pick = a;
   }
-  return best;
+  return pick;
 }
 
 /** The first free stretch of `minutes` inside [from, to], or null when the range is crowded out. */

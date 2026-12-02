@@ -1932,6 +1932,16 @@ export const FLOWS = [
       if (await h.page.getByRole("button", { name: /add a daily event/i }).count()) {
         if (await h.tap((p) => p.getByRole("button", { name: /wind-down/i }).first(), "daily event: wind-down", { optional: true, expectMove: true })) {
           await h.check("daily event editor");
+          // FL-2A: the one window bar. Arrow keys on "Best from" make a green best range inside the gold one.
+          const bestFrom = h.page.getByRole("slider", { name: /^best from/i }).first();
+          if (await bestFrom.count()) {
+            await bestFrom.focus().catch(() => {});
+            for (let i = 0; i < 4; i++) await h.page.keyboard.press("ArrowRight");
+            await h.settle(900);
+            await h.check("daily event: best range");
+            if (!(await h.page.locator("[data-window-bar]", { hasText: /Best \d/ }).count()))
+              h.record({ kind: "not-saved", severity: "error", target: "daily event window bar", detail: "Moving Best from didn't make a best range" });
+          } else h.record({ kind: "missing", severity: "error", target: "daily event window bar", detail: "No window bar in the daily event editor" });
           await h.tap((p) => p.getByRole("button", { name: /wind-down/i }).first(), "daily event folded", { optional: true });
         }
         if (await h.tap((p) => p.getByRole("button", { name: /^\+ add a daily event$/i }).first(), "add a daily event", { optional: true, expectMove: true })) {

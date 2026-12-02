@@ -211,7 +211,7 @@ export function AutoScheduler({ tasks, theme, onClose: closeNow, day, over = fal
     if (!settings || !blocking) return [];
     const placedBusy = [...fixed, ...(plan?.placed ?? [])].map((p) => ({ start: p.start.getTime(), end: p.end.getTime() }));
     return mealsOn(day, settings).map((m) => {
-      const at = holdAt(m.from, m.to, m.minutes, [...blocking, ...placedBusy], m.ideal);
+      const at = holdAt(m.from, m.to, m.minutes, [...blocking, ...placedBusy], m.ideal, m.best);
       return { key: m.key, name: m.name, icon: m.icon, from: m.from, to: m.to, at, minutes: m.minutes };
     });
   };
