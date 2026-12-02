@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 301 note (Dec 2, ~16:00 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since fd4dbad, whose four UI check sweeps are all clean. BUILD-PLAN items left are new UI or wait on the owner. Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 2, ~15:25 UTC):** Run G part 1 is built and waits on the review page (lead thread). No new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; Dev loop 2 run 300 has the phone-morning UI check. The rest of Run B/F is new UI or waits on the owner. Nothing built, nothing marked.
 
 - **Dev loop 2 run 300 note (Dec 2, ~15:00 to ~15:40 UTC):** no new feedback, `fix` queue empty, nothing untriaged. Phone-morning UI check on `main` (code as fd4dbad), all flows: 0 errors (see SHIPPED). All four sweeps are clean on fd4dbad; nothing to re-sweep until code changes. Nothing built, nothing marked.
