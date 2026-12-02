@@ -10,6 +10,8 @@ npm run ui-check -- --no-build --only evening,today --devices phone --times even
 
 Devices: `phone` (390px) and `tablet` (820px) by default; `desktop` (1440×900, mouse, no touch) on request, e.g. `--devices phone,tablet,desktop` for anything that changes the calendar's close-ups or other wide-screen layouts. On a 2–4 GB machine the build needs `NODE_OPTIONS=--max-old-space-size=6144`.
 
+A full run (all flows, phone and tablet, morning and evening) takes about three hours in a cloud container, and the report is only written at the end: for a full sweep, run one device and time per call (`--devices phone --times evening`) and copy each `report.md` before the next.
+
 Then read `ui-check-out/report.md` (git-ignored). Every step has a screenshot in `ui-check-out/shots/`, with the problems boxed: red = error, orange = warning. A step whose page had to be scrolled to the bottom to show a problem gets a second `…-bottom.png`.
 
 Exit code 1 means there are errors not in `scripts/ui-check/known-issues.json`.
@@ -29,6 +31,14 @@ npm run ui-check -- --no-build --compare ui-check-out/before --only today,create
 - Take the "before" and "after" with the same flags (`--only`, `--devices`, `--times`), or steps show as missing.
 - A difference means the screen changed: stop and find it. Never re-take the "before" to make a step pass.
 - `ui-check-out/` is git-ignored and a run only clears its own `shots/` and reports, so a baseline saved inside it stays.
+
+## Review screenshots (`--marks`), two checks at once
+
+For a review page: `npm run ui-check -- --only <flows> --devices phone --times morning --snapshot <folder> --marks <marks.json> --clock 2026-12-02T13:00:00Z`. `marks.json` maps each decision code to what it is about: a CSS selector, or `text=Some words` (the smallest element whose own text has those words), e.g. `{ "BG-1": ".roller-more", "BG-2": "button[aria-label='Boards settings']" }`. Every step whose screen shows one of them saves `<step>.marks.json` beside its clean `<step>.png`: `{ "viewport": {…}, "boxes": { "BG-1": { "x", "y", "w", "h" } } }` in CSS px of the viewport (phone screenshots are 2×). The review page draws the orange outline and the code from those boxes, so the mark sits exactly on the thing.
+
+`--db-port N` (default 54329) and `--port N` (default 3199) let two checks run side by side, each in its own worktree (symlink `node_modules` from the main checkout).
+
+If the build fails in `next/font` ("Cannot read properties of null (reading '1')": Google answered with font links next/font can't read), the check builds once more with Node's env proxy (`NODE_USE_ENV_PROXY`) switched the other way.
 
 ## Server time zone
 
@@ -63,6 +73,7 @@ npm run ui-check -- --no-build --compare ui-check-out/before --only today,create
 | `layout-shift` | error (>0.08) / warn | The page jumped with no tap (late content pushing things down). |
 | `not-restored` | warn | Opening and closing a section left the rest of the screen somewhere else. |
 | `console-error`, `page-error`, `server-error` | error | Includes React hydration errors (#418) and 5xx responses. |
+| `flow-crashed`, `page-hung` | error | A flow went over its time limit, or the page stopped answering afterwards; on `page-hung` the rest of that device and time is skipped (it used to hang the whole run). Re-run the flow alone (`--only <flow> --devices <d> --times <t>`) before calling it an app bug: in long full runs the headless browser sometimes stalls (Nov 28: `faces` on tablet, passed alone). |
 | `step-skipped`, `tap-failed` (optional step) | info | The walk couldn't find something: update `flows.mjs` if the screen changed. |
 
 ## False alarms

@@ -6,6 +6,46 @@ import { PLANS } from "@/lib/menu-layouts";
 import { PROMPT_DEFAULT, readPromptAt, savePromptAt, setEveningMode } from "@/components/evening/evening-clock";
 import { OneMenu } from "./MenuLayoutSettings";
 import { FoldGroup } from "./FoldGroup";
+import { saveAutoEarlyAction } from "@/app/actions";
+import { autoEarlyRaw, readAutoEarly, subscribeAutoEarly, writeAutoEarlyCookie } from "@/lib/early-auto";
+
+const PCTS = [0, 25, 50, 75, 100];
+const DAYS = [1, 2, 3, 5, 7];
+
+/** WH-4S: what the Automatic early bonus pays: a share of the quest's XP when finished this many full days early. */
+function AutoEarlySettings({ isAdventure, chip }: { isAdventure: boolean; chip: (on: boolean) => React.CSSProperties }) {
+  const raw = useSyncExternalStore(subscribeAutoEarly, autoEarlyRaw, () => "");
+  const cur = readAutoEarly(raw);
+  const save = (next: { pct: number; minDays: number }) => {
+    writeAutoEarlyCookie(next);
+    saveAutoEarlyAction(next).then(writeAutoEarlyCookie).catch(() => {});
+  };
+  return (
+    <FoldGroup id="early-bonus-auto" title="Automatic early bonus" value={cur.pct === 0 ? "Off" : `${cur.pct}% of the XP, ${cur.minDays}+ days early`} hint="Quests with a due date whose early bonus is left on Automatic pay this much for finishing early." isAdventure={isAdventure}>
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[13px]" style={{ color: "var(--t-ink-soft)" }}>Pays</span>
+          {PCTS.map((p) => (
+            <button key={p} type="button" aria-pressed={cur.pct === p} onClick={() => save({ ...cur, pct: p })} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={chip(cur.pct === p)}>
+              {p === 0 ? "Off" : `${p}%`}
+            </button>
+          ))}
+        </div>
+        {cur.pct > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[13px]" style={{ color: "var(--t-ink-soft)" }}>When done at least</span>
+            {DAYS.map((d) => (
+              <button key={d} type="button" aria-pressed={cur.minDays === d} onClick={() => save({ ...cur, minDays: d })} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={chip(cur.minDays === d)}>
+                {d} {d === 1 ? "day" : "days"}
+              </button>
+            ))}
+            <span className="text-[13px]" style={{ color: "var(--t-ink-soft)" }}>early</span>
+          </div>
+        )}
+      </div>
+    </FoldGroup>
+  );
+}
 
 const TIMES = [16, 16.5, 17, 18, 19, 20, 21].map((h) => h * 60);
 const label = (m: number) => {
@@ -83,6 +123,7 @@ export function PlanningSettings({ isAdventure, withPair }: { isAdventure: boole
       ))}
       </div>
       </FoldGroup>
+      <AutoEarlySettings isAdventure={isAdventure} chip={chip} />
     </div>
   );
 }
