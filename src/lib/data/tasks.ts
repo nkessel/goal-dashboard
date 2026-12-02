@@ -191,6 +191,8 @@ export async function updateTask(
     earlyBonusXp?: number | null;
     earlyBonusCoins?: number | null;
     earlyBonusPerDay?: number | null;
+    earlyBonusMinDays?: number | null;
+    earlyBonusBy?: string | null;
     /** Undefined leaves it untouched. */
     isTiny?: boolean;
   }
@@ -220,6 +222,8 @@ export async function updateTask(
       ...(input.earlyBonusXp !== undefined ? { early_bonus_xp: input.earlyBonusXp === null ? null : Math.max(0, Math.round(input.earlyBonusXp)) } : {}),
       ...(input.earlyBonusCoins !== undefined ? { early_bonus_coins: input.earlyBonusCoins === null ? null : Math.max(0, Math.round(input.earlyBonusCoins)) } : {}),
       ...(input.earlyBonusPerDay !== undefined ? { early_bonus_per_day: input.earlyBonusPerDay === null ? null : Math.max(0, Math.round(input.earlyBonusPerDay)) } : {}),
+      ...(input.earlyBonusMinDays !== undefined ? { early_bonus_min_days: input.earlyBonusMinDays === null ? null : Math.max(0, Math.round(input.earlyBonusMinDays)) } : {}),
+      ...(input.earlyBonusBy !== undefined ? { early_bonus_by: input.earlyBonusBy } : {}),
     })
     .eq("id", taskId)
     .eq("owner_id", ownerId)
@@ -402,6 +406,8 @@ export async function createTask(
     earlyBonusXp?: number | null;
     earlyBonusCoins?: number | null;
     earlyBonusPerDay?: number | null;
+    earlyBonusMinDays?: number | null;
+    earlyBonusBy?: string | null;
     isTiny?: boolean;
   }
 ): Promise<Task> {
@@ -421,6 +427,8 @@ export async function createTask(
       ...(input.earlyBonusXp != null ? { early_bonus_xp: Math.max(0, Math.round(input.earlyBonusXp)) } : {}),
       ...(input.earlyBonusCoins ? { early_bonus_coins: Math.max(0, Math.round(input.earlyBonusCoins)) } : {}),
       ...(input.earlyBonusPerDay ? { early_bonus_per_day: Math.max(0, Math.round(input.earlyBonusPerDay)) } : {}),
+      ...(input.earlyBonusMinDays != null ? { early_bonus_min_days: Math.max(0, Math.round(input.earlyBonusMinDays)) } : {}),
+      ...(input.earlyBonusBy ? { early_bonus_by: input.earlyBonusBy } : {}),
       ...(input.iconKey ? { icon_key: input.iconKey, icon_source: input.iconSource ?? "library" } : {}),
       owner_id: ownerId,
       goal_id: input.goalId || null,

@@ -70,6 +70,8 @@ export type RiteView = {
   repeat?: import("@/lib/habit-repeat").Repeat | null;
   /** Habits: sub-habits ticked off each day. */
   steps?: { id: string; title: string; xp?: number; coins?: number; optional?: boolean }[];
+  /** Done after any one sub-habit is ticked (owner, Nov 28). */
+  steps_any?: boolean;
 };
 
 const CORE_ZONE = "zone:core";
@@ -283,7 +285,7 @@ export function EveningRites({
     const steps = r.steps ?? [];
     const wasDone = doneTonight(r.id);
     // Only required subtasks finish it; with none required, the rite stays as it was.
-    const allAfter = stepsComplete(steps, (id) => (id === stepId ? on : stepDone(r.id, id))) ?? wasDone;
+    const allAfter = stepsComplete(steps, (id) => (id === stepId ? on : stepDone(r.id, id)), r.steps_any) ?? wasDone;
     setError(null);
     setStepOpt((o) => ({ ...o, [`${r.id}|${stepId}`]: on }));
     if (allAfter !== wasDone) {
