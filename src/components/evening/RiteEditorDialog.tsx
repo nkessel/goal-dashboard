@@ -32,8 +32,13 @@ export function RiteEditorDialog({
   slot = rite?.slot === "day" ? "day" : "evening",
   startWithSub = false,
   extraSubs,
+  stepDone,
+  onTickStep,
   onClose,
 }: {
+  /** Today's ticks on its saved sub-habits, shown on their rows (owner's note 7ba2172e); a tap ticks one. */
+  stepDone?: (stepId: string) => boolean;
+  onTickStep?: (stepId: string) => void;
   /** More of this habit's parts shown with its sub-habits (the cleaning habit's spaces and chores). */
   extraSubs?: React.ReactNode;
   /** Opened from "Add a sub-habit": straight to a new sub-habit. */
@@ -247,7 +252,14 @@ export function RiteEditorDialog({
           <div data-mi="subs" className="relative z-[2] flex flex-col gap-1">
             <span className="text-[14.5px] font-semibold">{isHabit ? "Sub-habits" : "Subtasks"}</span>
             {extraSubs}
-            <SubHabitList list={subs} onChange={setSubs} autoFocus={focusSub} noun={isHabit ? "sub-habit" : "subtask"} />
+            <SubHabitList
+              list={subs}
+              onChange={setSubs}
+              autoFocus={focusSub}
+              noun={isHabit ? "sub-habit" : "subtask"}
+              done={stepDone && rite ? (id) => (rite.steps ?? []).some((st) => st.id === id) && stepDone(id) : undefined}
+              onTick={onTickStep && rite ? (id) => (rite.steps ?? []).some((st) => st.id === id) && onTickStep(id) : undefined}
+            />
           </div>
         )}
 
@@ -482,11 +494,8 @@ export function RiteEditorDialog({
                 </button>
               </span>
               <span className="ml-auto text-[11.5px]" style={{ color: "var(--t-ink-soft)" }}>
-                {coinValue === null ? "coins follow XP (1 per 30)" : (
-                  <button type="button" onClick={() => setCoinValue(null)} className="underline">
-                    custom coins · reset to auto
-                  </button>
-                )}
+                {/* No "reset to auto" here (owner, Nov 16). */}
+                {coinValue === null ? "coins follow XP (1 per 30)" : "custom coins"}
               </span>
             </div>
           </div>

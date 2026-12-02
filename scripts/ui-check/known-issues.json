@@ -64,7 +64,7 @@
     "reason": "Owner, Nov 12: the feedback button stays visible above every popup and editor. With the quest editor open it floats at the right edge over whatever the page behind has there; the editor covers that anyway."
   },
   {
-    "match": "popup-behind\\|.*\"Due date\".*underneath <svg>",
+    "match": "popup-behind\\|.*\"(Due date|Complete by date)\".*underneath <svg>",
     "reason": "The <svg> is the feedback button's icon: by the owner's ask (Nov 12) the button sits above every popup, the date picker included; it can be dragged aside and remembers where."
   },
   {
@@ -118,5 +118,25 @@
   {
     "match": "^insights\\|popup-behind\\|.*\"Chart view settings\".*owl-perched",
     "reason": "Old, not from the XP totals checkbox: the chart's gear panel opens in the page and the perched owl (fixed, z-45) floats above everything; this is the only step that photographs the panel open. Fix separately (portal the panel, or let the owl duck under open popups). Dev loop 2 run 91, Nov 24."
+  },
+  {
+    "match": "^tabsinstant\\|console-error\\|.*Failed to load resource: net::ERR_FAILED",
+    "reason": "The tabsinstant flow's \"uncached\" pass refuses the app's tab preloads on purpose (so each tab's stand-in shows while it loads); the browser logs each refused preload."
+  },
+  {
+    "match": "^tabsinstant\\|layout-shift\\|.*(stand-in|loaded)",
+    "reason": "In the tabsinstant flow the real screen replaces the tab's stand-in in place, which the shift check counts as a jump with no tap. That swap is the feature; the screens' own shifts are checked by their own flows."
+  },
+  {
+    "match": "^today\\|covered-by-bar\\|<aside .today-cal.*sits on .*<span \\.tr-label>",
+    "reason": "Tablet: the bedtime/wake time ruler scrolls sideways inside its own box; the hour labels scrolled past its right edge are clipped by the ruler (see the screenshot) and only sit under Today's calendar geometrically."
+  },
+  {
+    "match": "^tour\\|covered\\|<div .tour-snooze-sheet",
+    "reason": "On purpose (owner, Nov 30, note 541eb830): the walkthrough's snooze choices cover the card's lower part instead of growing the card off the screen; ✕ closes them."
+  },
+  {
+    "match": "^today\\|clipped\\|.*\\|quest editor: arranging$",
+    "reason": "While arranging the quest editor, each part shows a short preview cut off at 72px under a fade (EditorArrange `Part`, inert). Controls in the preview are clipped by design; they work once arranging is done."
   }
 ]
