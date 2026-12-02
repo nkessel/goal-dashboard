@@ -35,7 +35,7 @@ export function EditorArrange({ layout, shown, names, previews, onDone }: {
   const save = (list: string[]) => {
     const at = list.indexOf(FOLD);
     const order = list.filter((k) => k !== FOLD) as EditorPart[];
-    saveEditorLayout({ order, folded: list.slice(at + 1) as EditorPart[], v: 2 });
+    saveEditorLayout({ order, folded: list.slice(at + 1) as EditorPart[], v: DEFAULT_EDITOR_LAYOUT.v });
   };
   function onDragEnd(e: DragEndEvent) {
     const { active, over } = e;
