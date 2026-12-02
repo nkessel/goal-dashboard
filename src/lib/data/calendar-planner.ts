@@ -9,7 +9,7 @@ import { appTimeZone } from "@/lib/data/tomorrow";
  */
 
 /** Wall-clock minutes on a "YYYY-MM-DD" day in the app's zone, as an ISO moment (DST-safe). */
-function zonedISO(day: string, minutes: number): string {
+export function zonedISO(day: string, minutes: number): string {
   const [y, m, d] = day.split("-").map(Number);
   const guess = Date.UTC(y, m - 1, d, 0, minutes);
   const fmt = new Intl.DateTimeFormat("en-US", { timeZone: appTimeZone(), hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" });
@@ -29,7 +29,7 @@ export async function mirrorQuestDrive(ownerId: string, taskId: string, minutes:
   }
 }
 
-type Hold = { at?: number; minutes?: number; off?: boolean };
+type Hold = { at?: number; minutes?: number; off?: boolean; gid?: string };
 
 /** `scheduler.essentialDays` as just saved, mirrored into calendar_blocks (upsert per day and key; a removed hold deletes its row). */
 export async function mirrorEssentialDays(ownerId: string, essentialDays: unknown) {

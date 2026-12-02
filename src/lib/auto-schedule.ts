@@ -33,7 +33,8 @@ export type SchedulerSettings = {
 };
 
 /** A non-negotiable on one day: kept at `at` (minutes after midnight, for `minutes`), or `off` for that day. */
-export type DayHold = { at?: number; minutes?: number; off?: boolean };
+/** `gid` (HQ-4A): the Google event a confirmed hold was written to on his main calendar; later moves update it. */
+export type DayHold = { at?: number; minutes?: number; off?: boolean; gid?: string };
 
 /** Daily essentials kept free: meals, the wind-down, the after-dinner tidy. */
 export type MealKey = "breakfast" | "lunch" | "dinner" | "winddown" | "tidy";

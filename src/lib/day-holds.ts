@@ -52,5 +52,7 @@ export async function saveDayHold(base: Record<string, unknown> | null, dayKey: 
   } catch {
     /* storage unavailable */
   }
-  await saveSchedulerSettingsAction(next);
+  const saved = await saveSchedulerSettingsAction(next);
+  // A confirmed hold comes back with its Google event's id (HQ-4A): keep it, so a later move updates that event.
+  if (saved?.essentialDays && savedSettings === next) keep({ ...next, essentialDays: saved.essentialDays });
 }

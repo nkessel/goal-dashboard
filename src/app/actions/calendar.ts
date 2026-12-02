@@ -18,6 +18,8 @@ import * as boardsData from "@/lib/data/boards";
 import { oneStepPerProject } from "@/lib/next-action";
 import * as importCardsData from "@/lib/data/import-cards";
 import { mirrorEssentialDays } from "@/lib/data/calendar-planner";
+import { syncHoldEvents } from "@/lib/data/hold-google";
+import type { DayHold, SchedulerSettings } from "@/lib/auto-schedule";
 import { writeExtra } from "@/lib/data/extras";
 import { requireSessionMaybeGoogle, attachCalendarEvent, requireProfileId, readExtras, googleSide } from "./_shared";
 import { applyCalendarOps, type CalOp } from "@/lib/data/calendar-ops";
@@ -514,15 +516,21 @@ export async function moveOffSchedulingAction(taskId: string, toToday: boolean) 
 }
 
 /** Remember the scheduler's settings and time-of-day choices (on every device). */
-export async function saveSchedulerSettingsAction(settings: Record<string, unknown>) {
-  const ownerId = await requireProfileId();
+export async function saveSchedulerSettingsAction(settings: Record<string, unknown>): Promise<{ essentialDays?: Record<string, Record<string, DayHold>> }> {
+  const { profileId: ownerId, accessToken } = await requireSessionMaybeGoogle();
   const clean = JSON.parse(JSON.stringify(settings ?? {}));
   // Merged onto what's saved (planner step 2d): a copy from another tab or an older screen that lacks a part
   // no longer wipes it ("Keep it here on lunch made it disappear").
   const { data: cur } = await supabaseAdmin().from("profiles").select("scheduler").eq("id", ownerId).maybeSingle<{ scheduler: Record<string, unknown> | null }>();
+  // HQ-4A: confirmed holds go to his main Google calendar (and carry the event's id).
+  if (clean.essentialDays && typeof clean.essentialDays === "object") {
+    const merged = { ...(cur?.scheduler ?? {}), ...clean } as Partial<SchedulerSettings>;
+    clean.essentialDays = await syncHoldEvents(ownerId, accessToken, merged, (cur?.scheduler as Partial<SchedulerSettings> | null)?.essentialDays, clean.essentialDays);
+  }
   const { error } = await supabaseAdmin().from("profiles").update({ scheduler: { ...(cur?.scheduler ?? {}), ...clean } }).eq("id", ownerId);
   if (error) throw new Error(/scheduler/.test(error.message) ? "Saved on this device (your account needs a quick database update to keep it everywhere)." : `Couldn't save: ${error.message}`);
   if ("essentialDays" in clean) await mirrorEssentialDays(ownerId, clean.essentialDays); // planner step 3: calendar_blocks follows until readers switch over
+  return { essentialDays: clean.essentialDays };
 }
 
 /** Put a whole plan on the calendar: each quest at its time (and on Google Calendar when connected). */

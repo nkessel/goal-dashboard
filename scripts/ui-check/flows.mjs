@@ -2092,7 +2092,8 @@ export const FLOWS = [
             const x = r.left + r.width * fx, y = r.top + Math.min(r.height / 2, 20);
             const at = document.elementFromPoint(x, y);
             // On the hold itself: a quest drawn over it (the fixtures' times follow the clock) would open the quest's menu.
-            if (at && at.closest(".cal-days-scroll") && at.closest("[data-hold-key=lunch]")) return { x, y };
+            // The holds let pointers through to the grid (pointer-events: none), so elementFromPoint finds the grid there.
+            if (at && at.closest(".cal-days-scroll") && !at.closest(".cal-chip, .quest-card, button, [role=menu]")) return { x, y };
           }
           return { covered: true };
         });
@@ -2107,6 +2108,44 @@ export const FLOWS = [
           await h.page.keyboard.press("Escape");
           await h.settle(300);
         }
+      }
+      // HQ (Run G): a floating hold is dashed with a ✓ Confirm on it; press and hold, then drag it to another time on
+      // that day (HQ-1A, HQ-2A); dropping it keeps it there, solid (HQ-3A). The fake run has no Google, so nothing is written there.
+      {
+        const spot = await h.page.evaluate(() => {
+          const n = [...document.querySelectorAll("[data-hold-key=lunch]")].find((el) => { const r = el.getBoundingClientRect(); return r.left >= 40 && r.width > 60; });
+          if (!n) return null;
+          n.scrollIntoView({ block: "center", inline: "nearest" });
+          const r = n.getBoundingClientRect();
+          for (const fx of [0.4, 0.2, 0.6]) {
+            const x = r.left + r.width * fx, y = r.top + Math.min(r.height / 2, 14);
+            const at = document.elementFromPoint(x, y);
+            if (at && at.closest(".cal-days-scroll") && !at.closest(".cal-chip, .quest-card, button, [role=menu]")) return { x, y };
+          }
+          return null;
+        });
+        if (spot) {
+          await h.settle(300);
+          await h.check("hold: dashed, with Confirm");
+          await h.page.mouse.move(spot.x, spot.y);
+          await h.page.mouse.down();
+          await h.page.waitForTimeout(500);
+          for (let i = 1; i <= 6; i++) await h.page.mouse.move(spot.x, spot.y + i * 15);
+          await h.settle(200);
+          await h.check("hold: lifted, being dragged");
+          await h.page.mouse.up();
+          await h.settle(900);
+          await h.check("hold: dropped, kept solid");
+          const solid = await h.page.evaluate(() => {
+            // The one on the day in view (the day view keeps the days either side drawn too).
+            const n = [...document.querySelectorAll("[data-hold-key=lunch]")].find((el) => { const r = el.getBoundingClientRect(); return r.left >= 40 && r.right <= innerWidth + 4 && r.width > 60; });
+            return n ? getComputedStyle(n).borderTopStyle !== "dashed" || n.classList.contains("quest-card") : null;
+          });
+          if (solid === false) h.record({ kind: "hold-drag", severity: "error", target: "hold drag", detail: "Lunch is still dashed after it was dragged and dropped" });
+          await h.page.keyboard.press("Escape");
+          await h.settle(300);
+        } else h.record({ kind: "hold-drag", severity: "warning", target: "hold drag", detail: "No free spot on the lunch hold to drag" });
+        if (await h.tap((p) => p.locator("[data-hold-key=dinner] [data-hold-confirm]").first(), "hold: confirm dinner", { optional: true })) await h.check("hold: confirmed");
       }
       await h.page.locator("[title^='Edit \"Take out the trash']").first().evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest" })).catch(() => {});
       await h.settle(400);

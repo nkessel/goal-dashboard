@@ -22,6 +22,27 @@ export function holdMenuAt(day: Date, x: number, y: number, kind: "tap" | "menu"
   return ev.defaultPrevented;
 }
 
+/** The hold under this point on that day, if any (HQ-2A: the grid starts a press-and-hold drag on it). */
+export function holdUnder(day: Date, x: number, y: number): { key: string; at: number; minutes: number } | null {
+  const detail: { dayKey: string; x: number; y: number; hit: { key: string; at: number; minutes: number } | null } = { dayKey: localDayKey(day), x, y, hit: null };
+  window.dispatchEvent(new CustomEvent("hold-at", { detail }));
+  return detail.hit;
+}
+
+/** HQ-1A: a hold dragged and dropped at a new time on its day: kept there, for that day only. */
+export function dropHold(day: Date, key: string, at: number) {
+  window.dispatchEvent(new CustomEvent("hold-drop", { detail: { dayKey: localDayKey(day), key, at } }));
+}
+
+/** A small line check, in the hold's own ink. */
+function ConfirmTick() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3.5 8.5l3 3 6-7" />
+    </svg>
+  );
+}
+
 // Each non-negotiable's own look, when it differs from the calendar's setting ("quest" card or dashed "hold").
 const LOOKS_KEY = "hold-looks";
 
@@ -68,7 +89,7 @@ type HoldTarget = { key: string; label: string; at: number; minutes: number; kep
  * it shows in a muted red (owner, Nov 4). Right-click or double-tap one for its menu: keep it where it is
  * (the red goes), move it or change its length, or leave it out today.
  */
-export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, isAdventure }: { day: Date; daily: DailyLayer; essentials: EssentialsLook; habitLook: HabitLook; busy: { start: number; end: number }[]; topOf: (d: Date) => number; isAdventure: boolean }) {
+export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, isAdventure, dragging }: { day: Date; daily: DailyLayer; essentials: EssentialsLook; habitLook: HabitLook; busy: { start: number; end: number }[]; topOf: (d: Date) => number; isAdventure: boolean; /** A hold being dragged on this day (HQ-1A): its key and where it would land. */ dragging?: { key: string; at: number } | null }) {
   const router = useRouter();
   const dayKey = localDayKey(day);
   const looks = useSyncExternalStore(subscribeLooks, readLooks, () => noLooks);
@@ -151,11 +172,6 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
     e.preventDefault();
     pick(t);
   });
-  useEffect(() => {
-    const on = (e: Event) => onHoldMenu(e);
-    window.addEventListener("hold-menu", on);
-    return () => window.removeEventListener("hold-menu", on);
-  }, []);
   const save = (key: string, hold: DayHold | null) => {
     setMine((m) => ({ ...m, [key]: hold }));
     saveDayHold(daily.settings, dayKey, key, hold)
@@ -174,15 +190,67 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
     save(t.key, { at: minsOf(at), minutes });
     setMenu({ ...t, at, minutes, kept: true, crowded: false });
   };
+  const onHoldAt = useEffectEvent((e: Event) => {
+    const d = (e as CustomEvent<{ dayKey: string; x: number; y: number; hit: { key: string; at: number; minutes: number } | null }>).detail;
+    if (d.dayKey !== dayKey || d.hit) return;
+    const el = [...document.querySelectorAll<HTMLElement>(`[data-hold-day="${dayKey}"]`)].find((n) => {
+      const r = n.getBoundingClientRect();
+      return d.x >= r.left && d.x <= r.right && d.y >= r.top && d.y <= r.bottom;
+    });
+    const t = el ? targets[el.dataset.holdKey ?? ""] : undefined;
+    if (t) d.hit = { key: t.key, at: t.at, minutes: t.minutes };
+  });
+  const onHoldDrop = useEffectEvent((e: Event) => {
+    const d = (e as CustomEvent<{ dayKey: string; key: string; at: number }>).detail;
+    if (d.dayKey !== dayKey) return;
+    const t = targets[d.key];
+    if (t) save(t.key, { at: minsOf(d.at), minutes: t.minutes });
+  });
+  useEffect(() => {
+    const on = (e: Event) => onHoldMenu(e);
+    const at = (e: Event) => onHoldAt(e);
+    const drop = (e: Event) => onHoldDrop(e);
+    window.addEventListener("hold-menu", on);
+    window.addEventListener("hold-at", at);
+    window.addEventListener("hold-drop", drop);
+    return () => {
+      window.removeEventListener("hold-menu", on);
+      window.removeEventListener("hold-at", at);
+      window.removeEventListener("hold-drop", drop);
+    };
+  }, []);
   const red: React.CSSProperties = { background: "rgba(178,84,66,.13)", border: "1.5px dashed rgba(160,70,52,.6)", borderRadius: 6, color: "#8a3f2c" };
 
   // The grid is parchment in every theme: a soft brown ink reads on it.
   const ink = isAdventure ? "#6b5631" : "var(--t-ink-soft)";
   const clock = (ms: number) => formatLocal(ms, { hour: "numeric", minute: "2-digit" });
   const chip = "h-8 rounded-full px-2.5 text-[12.5px] font-semibold";
+  // HQ-3A: a hold still floating is dashed until its time is confirmed here (or it's dragged and dropped).
+  const confirm = (t: HoldTarget, height: number) =>
+    t.kept || height < 18 || dragging?.key === t.key ? null : (
+      <button
+        type="button"
+        data-hold-confirm
+        aria-label={`Confirm ${t.label} at ${clock(t.at)}`}
+        title="Confirm this time"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          keepAt(t, t.at);
+          setMenu(null);
+        }}
+        className="pointer-events-auto absolute right-0.5 top-0.5 z-[2] hidden items-center @min-[96px]:flex justify-center rounded-full opacity-60 transition-opacity duration-150 hover:opacity-100 focus-visible:opacity-100"
+        style={{ width: Math.min(24, height - 4), height: Math.min(24, height - 4), color: t.crowded ? "#8a3f2c" : ink, background: "rgba(246,232,196,.85)", border: `1px solid ${t.crowded ? "rgba(160,70,52,.5)" : "rgba(139,112,64,.5)"}`, fontStyle: "normal" }}
+      >
+        <ConfirmTick />
+      </button>
+    );
+  // The one being dragged rides a little above the rest.
+  const lifted = (key: string): React.CSSProperties => (dragging?.key === key ? { zIndex: 4, boxShadow: "0 6px 14px rgba(0,0,0,.25)", transition: "top 90ms ease-out" } : {});
   return (
     <>
-      {holds.map((h) => {
+      {holds.map((h0) => {
+        const h = dragging?.key === h0.key ? { ...h0, at: dragging.at } : h0;
         const top = topOf(new Date(h.at));
         const height = Math.max(16, topOf(new Date(h.at + h.minutes * 60_000)) - top - 2);
         const look: React.CSSProperties = h.crowded
@@ -201,9 +269,10 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
               key={h.key}
               {...handlers(t)}
               title={`${h.name}${h.crowded ? ": no free time left for it here" : ""} · right-click or double-tap`}
-              className="quest-card absolute inset-x-0.5 flex items-center gap-1.5 overflow-hidden"
-              style={{ top: top + 1, height, zIndex: menu?.key === h.key ? 3 : 0, padding: height >= 26 ? "3px 6px 3px 4px" : "1px 6px", borderRadius: 14, ...(h.crowded ? { background: "linear-gradient(rgba(178,84,66,.2), rgba(178,84,66,.2)), linear-gradient(180deg,#f6e8c4,#e8d29c)", border: "1.5px dashed rgba(160,70,52,.7)" } : {}) }}
+              className="quest-card @container absolute inset-x-0.5 flex items-center gap-1.5 overflow-hidden"
+              style={{ top: top + 1, height, zIndex: menu?.key === h.key ? 3 : 0, padding: height >= 26 ? "3px 6px 3px 4px" : "1px 6px", borderRadius: 14, ...(h.crowded ? { background: "linear-gradient(rgba(178,84,66,.2), rgba(178,84,66,.2)), linear-gradient(180deg,#f6e8c4,#e8d29c)", border: "1.5px dashed rgba(160,70,52,.7)" } : {}), ...lifted(h.key) }}
             >
+              {confirm(t, height)}
               <span aria-hidden className="shrink-0" style={{ fontSize: Math.min(20, Math.max(12, height - 10)), lineHeight: 1 }}>
                 {h.icon}
               </span>
@@ -225,9 +294,10 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
             key={h.key}
             {...handlers(t)}
             title={h.crowded ? `${h.name}: no free time left for it here (right-click or double-tap)` : `${h.name}: ${h.kept ? "kept here" : "kept free (floats as things are planned)"} · right-click or double-tap`}
-            className="absolute inset-x-0.5 overflow-hidden px-1.5 py-0.5 text-[11px] italic leading-tight"
-            style={{ top: top + 1, height, color: ink, opacity: 0.9, zIndex: menu?.key === h.key ? 3 : 0, ...look }}
+            className="@container absolute inset-x-0.5 overflow-hidden px-1.5 py-0.5 text-[11px] italic leading-tight"
+            style={{ top: top + 1, height, color: ink, opacity: 0.9, zIndex: menu?.key === h.key ? 3 : 0, ...look, ...lifted(h.key) }}
           >
+            {confirm(t, height)}
             {/* As many lines as the block holds, the last ending in "…", so no word is cut by its edge (owner, Nov 14). */}
             <span className="block" style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: Math.max(1, Math.floor((height - 4) / 13.75)), overflow: "hidden", overflowWrap: "anywhere" }}>
               <span aria-hidden>{h.icon}</span> {h.name}
@@ -235,7 +305,9 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
           </div>
         );
       })}
-      {habits.map((b) => {
+      {habits.map((b0) => {
+        const drag = dragging?.key === `h:${b0.habit.id}` ? dragging.at : null;
+        const b = drag === null ? b0 : { ...b0, start: drag, end: drag + (b0.end - b0.start) };
         const top = topOf(new Date(b.start));
         const height = Math.max(18, topOf(new Date(b.end)) - top - 2);
         const time = formatLocal(b.start, { hour: "numeric", minute: "2-digit" });
@@ -248,7 +320,8 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
           const tall = height >= 50;
           const art = tall ? Math.min(height - 24, 34) : height >= 26 ? Math.min(height - 8, 30) : 0;
           return (
-            <div key={b.habit.id} {...handlers(t)} className={`quest-card absolute inset-x-0.5 flex overflow-hidden ${tall ? "flex-col items-center justify-center gap-0.5 text-center" : "items-center gap-1.5"}`} title={`${b.habit.title}: a daily habit, ${time}${b.crowded ? " (no free time left in its window)" : ""} · right-click or double-tap`} style={{ top: top + 1, height, zIndex: menu?.key === t.key ? 3 : 1, padding: tall ? "3px 3px" : height >= 26 ? "3px 6px 3px 4px" : "1px 6px", borderRadius: 14, ...crowdedLook }}>
+            <div key={b.habit.id} {...handlers(t)} className={`quest-card @container absolute inset-x-0.5 flex overflow-hidden ${tall ? "flex-col items-center justify-center gap-0.5 text-center" : "items-center gap-1.5"}`} title={`${b.habit.title}: a daily habit, ${time}${b.crowded ? " (no free time left in its window)" : ""} · right-click or double-tap`} style={{ top: top + 1, height, zIndex: menu?.key === t.key ? 3 : 1, padding: tall ? "3px 3px" : height >= 26 ? "3px 6px 3px 4px" : "1px 6px", borderRadius: 14, ...crowdedLook, ...lifted(t.key) }}>
+              {confirm(t, height)}
               {art >= 16 ? (
                 <span className="quest-art flex shrink-0 items-center justify-center overflow-hidden" style={{ width: art, height: art, borderRadius: art > 30 ? 8 : 5 }}>
                   {b.habit.icon_key ? (
@@ -276,7 +349,7 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
           <div
             key={b.habit.id}
             {...handlers(t)}
-            className="absolute inset-x-0.5 flex items-start gap-1 overflow-hidden px-1.5 py-0.5 text-[11.5px] leading-tight"
+            className="@container absolute inset-x-0.5 flex items-start gap-1 overflow-hidden px-1.5 py-0.5 text-[11.5px] leading-tight"
             style={{
               top: top + 1,
               height,
@@ -287,8 +360,10 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
                 ? { background: "linear-gradient(180deg,#f6e8c4,#e8d29c)", border: "1px solid #a88a3f", boxShadow: "0 1px 3px rgba(0,0,0,.25)" }
                 : { border: `1.5px ${b.kept ? "solid" : "dashed"} rgba(139,112,64,.6)`, fontStyle: "italic" }),
               ...(b.crowded ? red : {}),
+              ...lifted(t.key),
             }}
           >
+            {confirm(t, height)}
             <span aria-hidden>🌱</span>
             <span className="min-w-0">
               <b className="block truncate">{b.habit.title}</b>
