@@ -1440,7 +1440,15 @@ export const FLOWS = [
       await h.check("top");
       // Character portrait: tips open, the plain backdrop is the box you tick (owner, 0bd0922b).
       await h.goto("/settings/avatar", { name: "settings avatar" });
-      if (await h.tap((p) => p.getByText("Tips for a great character portrait").first(), "avatar: tips", { optional: true })) await h.check("avatar: tips open");
+      if (await h.tap((p) => p.getByText("Tips for a great character portrait").first(), "avatar: tips", { optional: true })) {
+        await h.check("avatar: tips open");
+        // The backdrop box and the sample characters sit further down: bring each up clear of the nav bar.
+        for (const [text, label] of [["Plain painted backdrop", "avatar: backdrop box"], ["Or start from one of these", "avatar: sample characters"]]) {
+          await h.page.getByText(text).first().evaluate((el) => { el.scrollIntoView({ block: "center" }); }).catch(() => {});
+          await h.settle(500);
+          await h.check(label);
+        }
+      }
       // Roller trim (owner, Nov 20): Settings › Boards offers Ornaments · Lines · Plain with a preview.
       await h.goto("/settings?open=boards-look", { name: "settings roller trim" });
       await h.check("roller trim: ornaments");
