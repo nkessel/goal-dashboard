@@ -302,11 +302,11 @@ export function CalendarLayers({
           </div>
         )}
         {open === "calendars" && (
-          <div className="reveal absolute right-0 top-11 z-[35] max-h-[min(78vh,640px)] w-[270px] max-w-[calc(100vw-24px)] overflow-y-auto rounded-2xl p-2.5" style={popup}>
+          <div className="reveal absolute right-0 top-11 z-[35] max-h-[min(78vh,640px)] w-[300px] max-w-[calc(100vw-24px)] overflow-y-auto rounded-2xl p-2.5" style={popup}>
             <p className="m-0 flex items-baseline gap-2 px-2 pb-1 text-[11.5px] font-bold uppercase tracking-[.14em]" style={{ color: "var(--t-ink-soft)" }}>
-              <span className="min-w-0 flex-1">Calendars{hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ""}</span>
-              {/* Over the column of switches that turn a calendar's events into quests (EQ-1B). */}
-              {calendars.length > 0 && <span className="mr-7 w-11 shrink-0 text-center text-[10.5px] tracking-[.08em]">As quests</span>}
+              <span className="min-w-0 flex-1 truncate">Calendars{hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ""}</span>
+              {/* Over the column of switches that turn a calendar's events into quests (EQ-1B): one line, centred over the switches. */}
+              {calendars.length > 0 && <span className="mr-7 flex w-11 shrink-0 justify-center whitespace-nowrap text-[10.5px] tracking-[.08em]">As quests</span>}
             </p>
             {row("Quests you scheduled", layers.quests, () => set({ quests: !layers.quests }))}
             <CalendarList
