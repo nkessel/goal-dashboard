@@ -352,6 +352,8 @@ export async function updateTaskAction(
     earlyBonusXp?: number | null;
     earlyBonusCoins?: number | null;
     earlyBonusPerDay?: number | null;
+    earlyBonusMinDays?: number | null;
+    earlyBonusBy?: string | null;
     isTiny?: boolean;
   }
 ) {
@@ -376,6 +378,8 @@ export async function updateTaskAction(
     earlyBonusXp: input.earlyBonusXp,
     earlyBonusCoins: input.earlyBonusCoins,
     earlyBonusPerDay: input.earlyBonusPerDay,
+    earlyBonusMinDays: input.earlyBonusMinDays,
+    earlyBonusBy: input.earlyBonusBy,
     isTiny: input.isTiny,
   });
   // A longer quest grows its block on the calendar (owner, Nov 5 and 15: "changed the time from 60 to 90
@@ -430,9 +434,9 @@ export async function listBoardOptionsAction() {
  * XP now; completing it later pays the rest.
  */
 /** A quest's early bonus, set from its card: null XP = automatic. */
-export async function setEarlyBonusAction(taskId: string, b: { xp: number | null; coins: number | null; perDay: number | null }) {
+export async function setEarlyBonusAction(taskId: string, b: { xp: number | null; coins: number | null; perDay: number | null; minDays?: number | null; by?: string | null }) {
   const ownerId = await requireProfileId();
-  await tasksData.updateTask(taskId, ownerId, { earlyBonusXp: b.xp, earlyBonusCoins: b.xp === null ? null : b.coins, earlyBonusPerDay: b.xp === null ? null : b.perDay } as Parameters<typeof tasksData.updateTask>[2]);
+  await tasksData.updateTask(taskId, ownerId, { earlyBonusXp: b.xp, earlyBonusCoins: b.xp === null ? null : b.coins, earlyBonusPerDay: b.xp === null ? null : b.perDay, earlyBonusMinDays: b.xp === null ? null : b.minDays ?? null, earlyBonusBy: b.xp === null ? null : b.by ?? null } as Parameters<typeof tasksData.updateTask>[2]);
   revalidatePath("/");
   revalidatePath("/boards", "layout");
 }
@@ -526,6 +530,8 @@ export async function createQuestAction(input: {
   earlyBonusXp?: number | null;
   earlyBonusCoins?: number | null;
   earlyBonusPerDay?: number | null;
+  earlyBonusMinDays?: number | null;
+  earlyBonusBy?: string | null;
   /** Where it shows on Today ("none" = just on its board). */
   placement?: "today" | "additional" | "none";
   /** A tiny task (half height on Today, just a check box). */
