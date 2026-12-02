@@ -6,6 +6,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Run B (Dec 2, ~18:30 to ~22:40 UTC; the 22:35 takeover claim is covered by it, nothing left to do):** piece 1 of the RUN-B-HANDOFF "NEXT" list is shipped: the UI check's fake Google Calendar, `--google` (see SHIPPED). Its first run found the Auto-scheduler pill cut 10px on a phone with Google calendars, fixed in the same push. Next is piece 2, TK-3 (`review/google-event-edit`), unclaimed.
 
+- **CLAIM Dev loop 2 run 305 (Dec 2, ~22:40 UTC):** UI check `calendar`, `todaycal` on tablet with `--google` (fbb1122 left it uncovered), scripts/fixes only.
+
 - **Dev loop 2 run 304 note (Dec 2, ~22:35 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since fd4dbad (all four sweeps clean). Nothing built, nothing marked.
 
 - **Dev loop 2 run 303 note (Dec 2, ~18:00 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since fd4dbad, whose four UI check sweeps are all clean. BUILD-PLAN items left are new UI or wait on the owner. Nothing built, nothing marked.
