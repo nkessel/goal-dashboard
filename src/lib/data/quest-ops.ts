@@ -15,7 +15,7 @@ import * as xp from "@/lib/data/xp";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { computeLevelForXp } from "@/lib/levels";
 import { coinsForXp } from "@/lib/coins";
-import { earlyBirdBonus, earlyBirdCoins } from "@/lib/next-action";
+import { earlyBirdBonus, earlyBirdCoins, cleanAutoEarly } from "@/lib/next-action";
 import { stepsComplete } from "@/lib/habit-steps";
 import type { Task } from "@/lib/data/types";
 
@@ -103,7 +103,11 @@ async function finishTaskItself(ownerId: string, taskId: string, completedAt?: s
   // A boss's session quest counts toward defeating it.
   if (completed.boss_id) await bossStep(ownerId, completed.boss_id, 1).catch(() => {});
   // Done well before its deadline: the early-bird bonus.
-  const early = earlyBirdBonus(completed, completedAt ? Date.parse(completedAt) : Date.now());
+  // Automatic's numbers are the owner's (WH-4S, Settings); only read when a quest uses Automatic.
+  const autoNumbers = completed.due_at && completed.early_bonus_xp == null
+    ? cleanAutoEarly(((await supabaseAdmin().from("profiles").select("life_wheel").eq("id", ownerId).maybeSingle<{ life_wheel: Record<string, unknown> | null }>()).data?.life_wheel ?? {}).early_bonus_auto)
+    : undefined;
+  const early = earlyBirdBonus(completed, completedAt ? Date.parse(completedAt) : Date.now(), autoNumbers);
   if (early > 0) {
     const award = await xp.awardXp(ownerId, early, "early_bird", taskId).catch(() => null);
     if (award) {
@@ -380,6 +384,8 @@ export type NewQuestInput = {
   earlyBonusXp?: number | null;
   earlyBonusCoins?: number | null;
   earlyBonusPerDay?: number | null;
+  earlyBonusMinDays?: number | null;
+  earlyBonusBy?: string | null;
   /** Where it shows on Today ("none" = just on its board). */
   placement?: "today" | "additional" | "none";
   /** A tiny task (half height on Today, just a check box). */
@@ -412,6 +418,8 @@ export async function createQuestForOwner(ownerId: string, input: NewQuestInput,
     earlyBonusXp: input.earlyBonusXp ?? null,
     earlyBonusCoins: input.earlyBonusCoins ?? null,
     earlyBonusPerDay: input.earlyBonusPerDay ?? null,
+    earlyBonusMinDays: input.earlyBonusMinDays ?? null,
+    earlyBonusBy: input.earlyBonusBy ?? null,
     isTiny: input.isTiny,
   });
   revalidatePath("/power-ups");

@@ -154,19 +154,21 @@ export function DailyEventsList({ base }: { base: Partial<SchedulerSettings> | n
             type="button"
             aria-expanded={open === ev.key}
             onClick={() => setOpen((o) => (o === ev.key ? null : ev.key))}
-            className="flex h-8 items-center gap-1.5 rounded-lg px-1 text-left text-[13px]"
+            className="flex min-h-8 items-center gap-1.5 rounded-lg px-1 py-1 text-left text-[13px] leading-tight"
             style={{ opacity: ev.on ? 1 : 0.5, background: open === ev.key ? "rgba(217,180,95,.2)" : undefined }}
           >
             <span aria-hidden className="w-5 shrink-0 text-center">
               {ev.icon}
             </span>
-            <span className="min-w-0 flex-1 truncate font-semibold">{ev.name}</span>
+            {/* The whole name, on two lines if need be (owner, Nov 16 93b843eb: "Clean up & breakfast prep" was cut off). */}
+            <span className="min-w-0 flex-1 break-words font-semibold">{ev.name}</span>
             <span className="shrink-0 text-[11.5px] tabular-nums" style={{ color: "var(--t-ink-soft)" }}>
               {ev.on ? `${clock(ev.from)}–${clock(ev.to)}` : "Off"}
             </span>
           </button>
           <Fold open={open === ev.key}>
-            <DailyEventEditor key={`${ev.key}:${ev.name}:${ev.icon}`} base={settings} ev={ev} />
+            {/* Its Close (bottom right) saves the words and folds it shut, as in a hold's menu (owner, Nov 16 cdfda496). */}
+            <DailyEventEditor key={`${ev.key}:${ev.name}:${ev.icon}`} base={settings} ev={ev} onDone={() => setOpen(null)} />
           </Fold>
         </div>
       ))}
