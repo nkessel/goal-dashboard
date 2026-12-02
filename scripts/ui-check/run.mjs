@@ -56,7 +56,7 @@ const opt = (n, d) => {
   const i = args.indexOf(`--${n}`);
   return i >= 0 ? args[i + 1] : d;
 };
-const DB_PORT = 54329;
+const DB_PORT = Number(opt("db-port", 54329));
 const APP_PORT = Number(opt("port", 3199));
 const SECRET = "ui-check-secret-ui-check-secret-0123";
 const KB = 336; // iPhone keyboard height with the suggestion bar, in CSS px
@@ -86,6 +86,36 @@ if (SNAP) {
   process.env.UI_CHECK_SEED = String(CLOCK_SEED);
   require("./frozen.cjs");
 }
+// Review pages: --marks <file.json> maps a decision code to what it's about ({ "BG-1": "css selector" or "text=Some words" }).
+// With --snapshot, each step whose screen shows one of them also saves <step>.marks.json: where each sits in the
+// screenshot (CSS px of the viewport), so a review page can outline it with its code. See docs/ui-check.md.
+const MARKS = opt("marks", "") ? JSON.parse(readFileSync(opt("marks").startsWith("/") ? opt("marks") : ROOT + opt("marks"), "utf8")) : null;
+if (MARKS && !SNAP) throw new Error("--marks needs --snapshot <folder> (the clean screenshots it marks)");
+/** In the page: the first visible element for each mark (a CSS selector, or text= the smallest element with those words). */
+function findMarks(marks) {
+  const out = {};
+  const shown = (el) => {
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && Number(s.opacity) > 0.05 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  };
+  for (const [name, sel] of Object.entries(marks)) {
+    let els = [];
+    if (sel.startsWith("text=")) {
+      const want = sel.slice(5).toLowerCase();
+      els = [...document.querySelectorAll("body *")].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.toLowerCase().includes(want)));
+    } else {
+      try {
+        els = [...document.querySelectorAll(sel)];
+      } catch {}
+    }
+    const el = els.find(shown);
+    if (!el) continue;
+    const r = el.getBoundingClientRect();
+    out[name] = { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
+  }
+  return out;
+}
 const known = existsSync(new URL("known-issues.json", import.meta.url)) ? JSON.parse(readFileSync(new URL("known-issues.json", import.meta.url), "utf8")) : [];
 
 const env = {
@@ -109,10 +139,11 @@ const serverEnv = SNAP ? { NODE_OPTIONS: `${process.env.NODE_OPTIONS || ""} --re
 
 function run(cmd, cmdArgs, extraEnv = {}, { quiet = false } = {}) {
   return new Promise((resolve, reject) => {
-    const p = spawn(cmd, cmdArgs, { cwd: ROOT, env: { ...env, ...extraEnv }, stdio: quiet ? "pipe" : "inherit" });
+    // Piped (and echoed unless quiet), so a failure's message carries the tail of the output.
+    const p = spawn(cmd, cmdArgs, { cwd: ROOT, env: { ...env, ...extraEnv }, stdio: "pipe" });
     let out = "";
-    p.stdout?.on("data", (d) => (out += d));
-    p.stderr?.on("data", (d) => (out += d));
+    p.stdout.on("data", (d) => ((out += d), quiet || process.stdout.write(d)));
+    p.stderr.on("data", (d) => ((out += d), quiet || process.stderr.write(d)));
     p.on("exit", (code) => (code === 0 ? resolve(out) : reject(new Error(`${cmd} ${cmdArgs.join(" ")} exited ${code}\n${out.slice(-3000)}`))));
   });
 }
@@ -227,6 +258,10 @@ async function walk({ browser, device, time, tz, cookie }) {
       const html = await page.evaluate(normalizeDom).catch((e) => `(couldn't read the page: ${e.message.split("\n")[0]})\n`);
       writeFileSync(`${SNAP}${key}.html.txt`, html);
       await page.screenshot({ path: `${SNAP}${key}.png` }).catch(() => {});
+      if (MARKS) {
+        const boxes = await page.evaluate(findMarks, MARKS).catch(() => ({}));
+        if (Object.keys(boxes).length) writeFileSync(`${SNAP}${key}.marks.json`, JSON.stringify({ viewport: page.viewportSize(), boxes }));
+      }
     }
     const top = await page.evaluate(auditPage, { label, kbHeight: kb });
     for (const i of top.issues) record({ ...i, step: label, shot: name + ".png" });
@@ -431,7 +466,7 @@ async function walk({ browser, device, time, tz, cookie }) {
     await settle(welcome ? 4500 : 1200);
   }
 
-  const h = { page, device, time, goto, check, tap, toggle, typeIn, settle, find, record, isPhone: device === "phone", get screen() { return screen; }, set screen(s) { screen = s; } };
+  const h = { page, device, time, goto, check, tap, toggle, typeIn, settle, find, record, dbPort: DB_PORT, isPhone: device === "phone", get screen() { return screen; }, set screen(s) { screen = s; } };
   for (const flow of FLOWS) {
     if (only.length && !only.includes(flow.name)) continue;
     if (flow.devices && !flow.devices.includes(device)) continue;
@@ -471,7 +506,18 @@ if (SNAP) {
 
 if (!flag("no-build")) {
   console.log("Building the app against the fake database (next build --webpack)…");
-  await run("npx", ["next", "build", "--webpack"]);
+  try {
+    await run("npx", ["next", "build", "--webpack"]);
+  } catch (e) {
+    // next/font fetches Google Fonts at build time. Some cloud containers reach them only through Node's env proxy
+    // (NODE_USE_ENV_PROXY=1, set above); in others that proxy makes Google answer with font links next/font can't
+    // read ("Cannot read properties of null (reading '1')"). Either way, try the other way once.
+    if (!/next\/font/.test(e.message)) throw e;
+    if (env.NODE_USE_ENV_PROXY) delete env.NODE_USE_ENV_PROXY;
+    else env.NODE_USE_ENV_PROXY = "1";
+    console.log(`next/font couldn't fetch the fonts; building again with Node's env proxy ${env.NODE_USE_ENV_PROXY ? "on" : "off"}…`);
+    await run("npx", ["next", "build", "--webpack"]);
+  }
 }
 
 const cookie = await encode({

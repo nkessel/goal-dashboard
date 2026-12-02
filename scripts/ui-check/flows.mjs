@@ -603,7 +603,7 @@ export const FLOWS = [
     name: "tabsinstant",
     timeoutMs: 300_000,
     async run(h) {
-      const slowDb = (ms) => fetch(`http://127.0.0.1:54329/__delay?ms=${ms}`, { method: "POST" }).catch(() => {});
+      const slowDb = (ms) => fetch(`http://127.0.0.1:${h.dbPort ?? 54329}/__delay?ms=${ms}`, { method: "POST" }).catch(() => {});
       const TABS = [["/calendar", "Calendar"], ["/boards", "Quests"], ["/insights", "Insights"], ["/feed", "Friends"], ["/", "Today"]];
       // Two passes. "cached": as the app runs, every tab but the Calendar is preloaded and opens at once (no
       // stand-in needed). "uncached": every preload is refused (as when they've gone stale), so each tab is

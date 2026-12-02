@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Lead thread on the new Claude account (Opus), Dec 2 from ~03:00 UTC, claimed:** every waiting `review/*` branch: merging `main` into each (conflicts resolved on the branch), UI check and screenshots, and one new review page for all of them with codes (the old account's pages can't be opened). Leave the `review/*` branches and their notes to this claim; the routines keep to `main`.
+
 - **Dev loop 2 run 294 (Dec 2, ~02:56 UTC):** no new feedback, `fix` queue empty, nothing untriaged. Running the UI check on `main` (88ed873), tablet evening, all flows. Touches only `ui-check-out/` and, if errors turn up, the screens they point at.
 
 - **Dev loop 2 run 293 note (Dec 2, ~01:56 UTC):** `main` has only docs commits since run 291, no new feedback (newest Dec 1 22:43), nothing untriaged, `fix` queue empty. Run 292's UI-check claim (00:56) is under 2 hours old, so not repeated. BUILD-PLAN items left are on review branches or new UI. Nothing built, nothing marked.
