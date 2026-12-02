@@ -3652,3 +3652,7 @@ html[data-tour-feedback] [data-feedback-root].fixed { z-index: 138; }
 .scroll-pull-count { gap: 3px; letter-spacing: .02em; text-transform: none; font-weight: 600; font-size: 11px; opacity: .72; }
 .scroll-pull .roller-swoosh { width: 16px; height: 6px; }
 .scroll-pull .roller-hair { width: 10px; }
+/* Still too embossed (owner, Dec 2, review page BG-1): flat ink, no pressed-in highlight under the letters,
+   and the hairline trim one flat line. */
+.scroll-pull-count { text-shadow: none; font-weight: 500; }
+.scroll-pull .roller-hair { border-bottom: 0; }
