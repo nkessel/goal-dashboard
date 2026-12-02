@@ -284,6 +284,9 @@ function ResizeEdge({ y, x1, x2, label, svgRef, W, value, min, max, onChange }: 
  * optional strips for the weather and for things you did (quests, habits,
  * journal notes, rewards). The gear in the corner switches how it's drawn.
  */
+/** How far a pinch can zoom in, in days (each day is its waking hours): about four hours (note a82f71a1: "zoom in completely to any part"). */
+const MIN_ZOOM_DAYS = 0.25;
+
 export function TrackingChart({ metrics, readings, wins, onAdd, nights }: { metrics: string[]; readings: Reading[]; wins: WinLite[]; onAdd?: () => void; /** Sleep by the morning it ended (Wheel of Time), shown on the day's card (owner, Nov 9). */ nights?: Record<string, { bed: string | null; wake: string | null }> }) {
   const [view, setView] = useState<View>(DEFAULT_VIEW);
   const gridD = view.grid ?? "some";
@@ -297,7 +300,9 @@ export function TrackingChart({ metrics, readings, wins, onAdd, nights }: { metr
   const gearRef = useRef<HTMLDivElement>(null);
   // A zoomed-in window of time [from, to] in ms, set by pinching; null shows the whole span.
   const [zoom, setZoom] = useState<[number, number] | null>(null);
-  const fingers = useRef(new Map<number, number>());
+  // The window a gesture last set, before React has drawn it.
+  const liveWin = useRef<[number, number] | null>(null);
+  const pendingWin = useRef<[number, number] | null | undefined>(undefined);
   const gesture = useRef<{ dist: number; mid: number; win: [number, number]; moved: boolean } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   // How many screen pixels one chart unit takes, so labels can be shown by how much room they really have.
@@ -309,21 +314,13 @@ export function TrackingChart({ metrics, readings, wins, onAdd, nights }: { metr
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  // Two fingers on the chart are always a pinch (note e401492c): without this the browser can take the
-  // gesture as a page scroll and cancel one finger, so the pinch stalls and its lift reads as a tap.
+  // Safari's own page zoom never starts on the chart (the pinch below is the chart's).
   useEffect(() => {
     const el = svgRef.current;
     if (!el) return;
-    const hold = (e: TouchEvent) => e.touches.length >= 2 && e.cancelable && e.preventDefault();
     const gest = (e: Event) => e.preventDefault();
-    el.addEventListener("touchstart", hold, { passive: false });
-    el.addEventListener("touchmove", hold, { passive: false });
     el.addEventListener("gesturestart", gest);
-    return () => {
-      el.removeEventListener("touchstart", hold);
-      el.removeEventListener("touchmove", hold);
-      el.removeEventListener("gesturestart", gest);
-    };
+    return () => el.removeEventListener("gesturestart", gest);
   }, []);
 
   useEffect(() => {
@@ -429,13 +426,114 @@ export function TrackingChart({ metrics, readings, wins, onAdd, nights }: { metr
   const uAt = (px: number) => v0 + ((px - L) / (W - L - R)) * (v1 - v0);
   const dayAt = (px: number) => Math.floor(uAt(px));
   const inView = (i: number) => i + 1 > v0 && i < v1;
-  /** Keep a zoom window inside the span, at least a day wide. */
-  function clampWin(a: number, b: number): [number, number] | null {
-    const span = Math.min(n, Math.max(1, b - a));
-    if (span >= n - 0.25) return null;
-    const lo = Math.max(0, Math.min(a, n - span));
-    return [lo, lo + span];
-  }
+  // Pinch and drag on a phone, read from touch events (notes 69aa1cb8, a82f71a1, e401492c: "sometimes I can
+  // zoom in and sometimes I can't"). Pointer events lose a finger as soon as the page starts a scroll
+  // (pointercancel), so a pinch whose first finger moved up or down stalled; touch events keep coming.
+  // Each step draws once per frame. Ctrl + wheel (a trackpad pinch on a computer) zooms around the pointer,
+  // and a sideways trackpad swipe moves a zoomed chart.
+  const zoomed = v1 - v0 < n;
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const PW = W - L - R;
+    const toX = (cx: number) => {
+      const r = el.getBoundingClientRect();
+      return r.width ? ((cx - r.left) / r.width) * W : 0;
+    };
+    const clamp = (a: number, b: number): [number, number] | null => {
+      const span = Math.min(n, Math.max(MIN_ZOOM_DAYS, b - a));
+      if (span >= n - 0.02) return null;
+      const lo = Math.max(0, Math.min(a, n - span));
+      return [lo, lo + span];
+    };
+    // What's drawn now, unless a step is still waiting for its frame.
+    if (pendingWin.current === undefined) liveWin.current = [v0, v1];
+    const push = (w: [number, number] | null) => {
+      liveWin.current = w ?? [0, n];
+      const waiting = pendingWin.current !== undefined;
+      pendingWin.current = w;
+      if (!waiting)
+        requestAnimationFrame(() => {
+          const w2 = pendingWin.current;
+          pendingWin.current = undefined;
+          if (w2 !== undefined) setZoom(w2);
+        });
+    };
+    const xsOf = (e: TouchEvent) => Array.from(e.touches, (t) => toX(t.clientX));
+    const begin = (xs: number[]) => {
+      const win = liveWin.current ?? [v0, v1];
+      gesture.current =
+        xs.length >= 2
+          ? { dist: Math.max(8, Math.abs(xs[0] - xs[1])), mid: (xs[0] + xs[1]) / 2, win, moved: true }
+          : { dist: 0, mid: xs[0], win, moved: false };
+    };
+    const start = (e: TouchEvent) => {
+      const xs = xsOf(e);
+      if (xs.length >= 2 && e.cancelable) e.preventDefault();
+      if (xs.length) begin(xs);
+    };
+    const move = (e: TouchEvent) => {
+      const g = gesture.current;
+      const xs = xsOf(e);
+      if (!g || !xs.length) return;
+      if (xs.length >= 2) {
+        if (e.cancelable) e.preventDefault();
+        if (!g.dist) return begin(xs);
+        const [a, b] = xs;
+        const dist = Math.max(8, Math.abs(a - b));
+        const span = ((g.win[1] - g.win[0]) * g.dist) / dist;
+        // Keep the moment first under the fingers' midpoint under it as they move.
+        const tMid = g.win[0] + ((g.mid - L) / PW) * (g.win[1] - g.win[0]);
+        const lo = tMid - (((a + b) / 2 - L) / PW) * span;
+        g.moved = true;
+        return push(clamp(lo, lo + span));
+      }
+      if (!zoomed && !g.dist) return;
+      const dx = xs[0] - g.mid;
+      if (Math.abs(dx) > 6 || g.moved) {
+        g.moved = true;
+        if (e.cancelable) e.preventDefault();
+        const shift = (dx / PW) * (g.win[1] - g.win[0]);
+        push(clamp(g.win[0] - shift, g.win[1] - shift));
+      }
+    };
+    const end = (e: TouchEvent) => {
+      const g = gesture.current;
+      const xs = xsOf(e);
+      // One finger lifted mid-pinch: carry on as a drag from where the other is.
+      if (g && xs.length === 1) gesture.current = { dist: 0, mid: xs[0], win: liveWin.current ?? [v0, v1], moved: true };
+      // All lifted: the gesture stays until the click that may follow reads whether it moved.
+    };
+    const wheel = (e: WheelEvent) => {
+      const r = el.getBoundingClientRect();
+      const [a, b] = liveWin.current ?? [v0, v1];
+      if (e.ctrlKey) {
+        e.preventDefault();
+        const px = toX(e.clientX);
+        const u = a + ((px - L) / PW) * (b - a);
+        const span = (b - a) * Math.exp(Math.max(-1, Math.min(1, e.deltaY * 0.01)));
+        const lo = u - ((px - L) / PW) * span;
+        return push(clamp(lo, lo + span));
+      }
+      if (b - a < n && Math.abs(e.deltaX) > Math.abs(e.deltaY) && r.width) {
+        e.preventDefault();
+        const shift = (e.deltaX / r.width) * (W / PW) * (b - a);
+        push(clamp(a + shift, b + shift));
+      }
+    };
+    el.addEventListener("touchstart", start, { passive: false });
+    el.addEventListener("touchmove", move, { passive: false });
+    el.addEventListener("touchend", end);
+    el.addEventListener("touchcancel", end);
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      el.removeEventListener("touchstart", start);
+      el.removeEventListener("touchmove", move);
+      el.removeEventListener("touchend", end);
+      el.removeEventListener("touchcancel", end);
+      el.removeEventListener("wheel", wheel);
+    };
+  }, [n, v0, v1, zoomed]);
   const y = (v: number) => T + ((10 - v) * plotH) / 9;
   /** The time-of-day panel (split): morning at the top, night at the bottom. */
   const tY = (h: number) => tP + 8 + ((Math.max(H0, Math.min(H1, h)) - H0) / (H1 - H0)) * (timeH - 16);
@@ -703,31 +801,6 @@ export function TrackingChart({ metrics, readings, wins, onAdd, nights }: { metr
           role="img"
           aria-label={`${[showXp ? "XP per day" : "", ...visible.map((s) => s.metric)].filter(Boolean).join(", ") || "No metrics"} over the last ${n} days, on a 1 to 10 scale`}
           onPointerMove={(e) => {
-            const f = fingers.current;
-            if (f.has(e.pointerId)) {
-              f.set(e.pointerId, e.clientX);
-              const g = gesture.current;
-              if (g && f.size >= 2) {
-                const [a, b] = [...f.values()].map(svgX);
-                const dist = Math.max(8, Math.abs(a - b));
-                const span = ((g.win[1] - g.win[0]) * g.dist) / dist;
-                // Keep the moment first under the fingers' midpoint under it as they move.
-                const tMid = g.win[0] + ((g.mid - L) / (W - L - R)) * (g.win[1] - g.win[0]);
-                const lo = tMid - (((a + b) / 2 - L) / (W - L - R)) * span;
-                g.moved = true;
-                setZoom(clampWin(lo, lo + span));
-                return;
-              }
-              if (g && f.size === 1 && zoom) {
-                const dx = svgX(e.clientX) - g.mid;
-                if (Math.abs(dx) > 6 || g.moved) {
-                  g.moved = true;
-                  const shift = (dx / (W - L - R)) * (g.win[1] - g.win[0]);
-                  setZoom(clampWin(g.win[0] - shift, g.win[1] - shift));
-                }
-                return;
-              }
-            }
             if (e.pointerType !== "mouse") return;
             const i = dayAt(svgX(e.clientX));
             setHover(i >= 0 && i < n && inView(i) ? i : null);
@@ -735,27 +808,6 @@ export function TrackingChart({ metrics, readings, wins, onAdd, nights }: { metr
           onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}
           onPointerDown={(e) => {
             tapType.current = e.pointerType;
-            if (e.pointerType === "mouse") return;
-            const f = fingers.current;
-            f.set(e.pointerId, e.clientX);
-            const xs = [...f.values()].map(svgX);
-            gesture.current = {
-              dist: xs.length >= 2 ? Math.max(8, Math.abs(xs[0] - xs[1])) : 0,
-              mid: xs.length >= 2 ? (xs[0] + xs[1]) / 2 : xs[0],
-              win: [v0, v1],
-              moved: xs.length >= 2 ? true : false,
-            };
-          }}
-          onPointerUp={(e) => {
-            fingers.current.delete(e.pointerId);
-            const left = [...fingers.current.values()];
-            // One finger lifted mid-pinch: carry on as a drag from where the other is.
-            if (left.length === 1 && gesture.current) gesture.current = { ...gesture.current, dist: 0, mid: svgX(left[0]), win: [v0, v1] };
-          }}
-          onPointerCancel={(e) => {
-            fingers.current.delete(e.pointerId);
-            // A cancelled finger (the page took it as a scroll) never ends in a click: don't let its stale gesture eat the next tap.
-            if (!fingers.current.size) gesture.current = null;
           }}
           onClick={(e) => {
             // A pinch or drag just ended: not a tap.
