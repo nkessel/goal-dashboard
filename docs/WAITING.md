@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run (Dec 2, ~03:40 UTC), claimed:** with Dev loop 2 paused, the tablet-evening UI check sweep on `main` (45b673f), all flows; 23fec0e0 (sleep factors' today/yesterday switch to any day) moved from `fix` to `talk`: that switch is the only day selector in the check-in sleep part and turning it into a date pick is new UI, ask him first.
+
 - **Lead thread on the new Claude account (Opus), Dec 2 from ~03:00 UTC, claimed:** every waiting `review/*` branch: merging `main` into each (conflicts resolved on the branch), UI check and screenshots, and one new review page for all of them with codes (the old account's pages can't be opened). Leave the `review/*` branches and their notes to this claim; the routines keep to `main`.
 
 - **Dev loop 2 paused (Dec 2, ~03:15 UTC), owner's word, so another account can take over.** Its scheduled task on the old account is switched off. Run 294 found no new feedback, an empty `fix` queue and nothing untriaged; it began a tablet-evening UI check on `main` (88ed873) and stopped it partway, after 11 flows, with no errors reported in its log so far. Nothing built, nothing marked. The new account's dev loop picks up from here: next sweep is tablet evening, all flows.
