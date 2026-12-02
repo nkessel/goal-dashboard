@@ -12,7 +12,7 @@ import { AddFile } from "@/components/ui/AddFile";
 import type { FileRef } from "@/lib/file-refs";
 import { LinkOuts } from "@/components/ui/Linked";
 import { TimeWheels } from "@/components/ui/TimeWheels";
-import { CloseIcon } from "@/components/ui/Icons";
+import { CloseIcon, CoinIcon } from "@/components/ui/Icons";
 import { Fragment, memo, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -955,9 +955,7 @@ export function QuestEditorDialog({
   const toolbarButtons =
     create && !doingNow ? (
       <span className="flex items-center gap-1">
-        <button type="button" onClick={() => (setShowTemplates((v) => !v), setShowDrafts(false))} aria-expanded={showTemplates} title="Start from a template or a quick set" className={smallBtn} style={smallBtnStyle(showTemplates)}>
-          <span aria-hidden>📜</span> <span className={toolbarHost ? "" : "sr-only"}>Templates</span>
-        </button>
+        {/* The Templates button is out for now (owner, Nov 16: "take out the templates button for now on the quest editor - we can revisit later"). */}
         {otherDrafts.length > 0 && (
           <button type="button" onClick={() => (setShowDrafts((v) => !v), setShowTemplates(false))} aria-expanded={showDrafts} title="Quests you started and didn't finish" className={smallBtn} style={smallBtnStyle(showDrafts)}>
             <span aria-hidden>📝</span> <span className={toolbarHost ? "" : "sr-only"}>Drafts</span> <span className="tabular-nums opacity-70">{otherDrafts.length}</span>
@@ -1218,7 +1216,9 @@ export function QuestEditorDialog({
     // Templates are out of the editor (owner, Nov 3); the + sheet still has them.
     template: false,
   };
-  const foldedParts = layout.order.filter((k) => layout.folded.includes(k) && partShown[k]);
+  // A quest with progress on it shows its progress bar in the main list, even when Progress sits under the + pills (owner, Nov 17: "progress bar should show if has value =/= 0").
+  const folded = task && !isCompleted && initialProgress > 0 ? layout.folded.filter((k) => k !== "progress") : layout.folded;
+  const foldedParts = layout.order.filter((k) => folded.includes(k) && partShown[k]);
   // No "More" fold (owner, Nov 3): the extra parts are small pills in a row, each opening its own panel in place.
   const SCALE_PARTS: EditorPart[] = ["importance", "urgency", "difficulty", "energy"];
   const pillKeys: string[] = [...new Set<string>(foldedParts.filter((k) => k !== "stats" && k !== "template").map((k) => (SCALE_PARTS.includes(k) ? "scales" : k)))].concat(task ? ["file", "color"] : []);
@@ -1519,11 +1519,11 @@ export function QuestEditorDialog({
 
           {arranging && <EditorArrange layout={layout} shown={partShown} names={MORE_NAMES} previews={partNodes} onDone={() => setArranging(false)} />}
           {/* Shown parts first (in your order), then the Advanced settings fold with the rest. */}
-          {!arranging && layout.order.filter((k) => !layout.folded.includes(k)).map((k) => {
+          {!arranging && layout.order.filter((k) => !folded.includes(k)).map((k) => {
             // Where it shows, its time, its XP and its board: one calm row of chips, each opening its control.
             if (k === "board") return null;
             if (FACT_KEYS.includes(k)) {
-              const facts = layout.order.filter((x) => FACT_KEYS.includes(x) && !layout.folded.includes(x) && partShown[x]);
+              const facts = layout.order.filter((x) => FACT_KEYS.includes(x) && !folded.includes(x) && partShown[x]);
               if (facts[0] !== k) return null;
               return (
                 <PillTrays key="facts" open={!!factOpen}>
@@ -1540,6 +1540,13 @@ export function QuestEditorDialog({
                       >
                         {factIcon(f)}
                         <span className="max-w-[150px] truncate">{factLabel(f)}</span>
+                        {/* The coins it pays sit beside the XP on the pill (owner, Nov 16: "have coin also show in the preview pill"); while its tray is open the tray shows them, so typing XP doesn't make the pill jump. */}
+                        {f === "xp" && factOpen !== "xp" && coinsShown > 0 && (
+                          <span className="flex items-center gap-0.5 tabular-nums" aria-label={`${coinsShown} coins`}>
+                            <CoinIcon size={13} />
+                            {coinsShown}
+                          </span>
+                        )}
                         <svg width="9" height="9" viewBox="0 0 24 24" fill="none" aria-hidden className="opacity-60 transition-transform" style={{ transform: factOpen === f ? "rotate(180deg)" : undefined }}>
                           <path d="M5.5 9l6.5 6.5L18.5 9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
@@ -1596,7 +1603,7 @@ export function QuestEditorDialog({
                   </span>
                 ) : (
                 <span className={`${isAdventure ? "font-display text-[17px]" : "text-[15px] font-bold"}`} style={{ color: "#2f4a1c" }}>
-                  {isAdventure ? "Defeated!" : "Completed"}
+                  {isAdventure ? "Completed!" : "Completed"}
                   <span className="ml-1.5 text-[13px] font-semibold tabular-nums" style={{ color: "#6a4b0e" }}>
                     +{xp} XP
                   </span>
@@ -1638,7 +1645,8 @@ export function QuestEditorDialog({
             </p>
           )}
 
-          <div className="qe-actions flex flex-wrap items-center justify-between gap-2 pt-1">
+          {/* While arranging the editor, its own Done is the only button: no Save or Complete (owner, Nov 4). */}
+          <div className={`qe-actions ${arranging ? "hidden" : "flex"} flex-wrap items-center justify-between gap-2 pt-1`}>
             {task ? (
               !confirmingDelete ? (
                 // Rarely needed, so it waits in a ⋯ menu (right-click opens it too).

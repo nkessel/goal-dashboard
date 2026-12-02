@@ -85,7 +85,8 @@ export function BoardPicker({
     }
   }
 
-  const label = value === null ? "No board" : (current?.label ?? (options === null ? "Loading…" : "No board"));
+  // The pill says "Category" when no board is picked (owner, Nov 4).
+  const label = value === null ? "Category" : (current?.label ?? (options === null ? "Loading…" : "Category"));
   const parts = label.split(" › ");
 
   return (

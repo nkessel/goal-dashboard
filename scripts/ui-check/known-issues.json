@@ -126,5 +126,13 @@
   {
     "match": "^today\\|covered-by-bar\\|<aside .today-cal.*sits on .*<span \\.tr-label>",
     "reason": "Tablet: the bedtime/wake time ruler scrolls sideways inside its own box; the hour labels scrolled past its right edge are clipped by the ruler (see the screenshot) and only sit under Today's calendar geometrically."
+  },
+  {
+    "match": "^tour\\|covered\\|<div .tour-snooze-sheet",
+    "reason": "On purpose (owner, Nov 30, note 541eb830): the walkthrough's snooze choices cover the card's lower part instead of growing the card off the screen; ✕ closes them."
+  },
+  {
+    "match": "^today\\|clipped\\|.*\\|quest editor: arranging$",
+    "reason": "While arranging the quest editor, each part shows a short preview cut off at 72px under a fade (EditorArrange `Part`, inert). Controls in the preview are clipped by design; they work once arranging is done."
   }
 ]

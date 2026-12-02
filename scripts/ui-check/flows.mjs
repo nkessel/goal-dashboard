@@ -301,6 +301,12 @@ export const FLOWS = [
           await h.check("quest editor: board picker");
           await h.tap((p) => p.locator("[role=dialog] [data-board-chip]").first(), "editor: board picker shut", { optional: true, expectMove: true });
         }
+        // Arranging the editor: its own Done is the only button, no Save or Complete below (owner, Nov 4, note 1dbf8020).
+        if (await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^arrange the editor$/i }).first(), "editor: arrange", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.check("quest editor: arranging");
+          await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^done arranging$/i }).first(), "editor: done arranging", { optional: true, expectMove: true });
+        }
         // The XP amount: no box; tapping it selects and pulses the number, with a gold bar for a cursor (owner, Nov 9).
         if (await h.tap((p) => p.locator("[role=dialog] button", { hasText: /^\W*\d+ XP/ }).first(), "editor: XP pill", { optional: true, expectMove: true })) {
           if (await h.tap((p) => p.getByLabel("XP amount").first(), "editor: XP amount", { optional: true })) await h.check("quest editor: XP typed");
@@ -597,7 +603,7 @@ export const FLOWS = [
     name: "tabsinstant",
     timeoutMs: 300_000,
     async run(h) {
-      const slowDb = (ms) => fetch(`http://127.0.0.1:54329/__delay?ms=${ms}`, { method: "POST" }).catch(() => {});
+      const slowDb = (ms) => fetch(`http://127.0.0.1:${h.dbPort ?? 54329}/__delay?ms=${ms}`, { method: "POST" }).catch(() => {});
       const TABS = [["/calendar", "Calendar"], ["/boards", "Quests"], ["/insights", "Insights"], ["/feed", "Friends"], ["/", "Today"]];
       // Two passes. "cached": as the app runs, every tab but the Calendar is preloaded and opens at once (no
       // stand-in needed). "uncached": every preload is refused (as when they've gone stale), so each tab is
@@ -1126,10 +1132,14 @@ export const FLOWS = [
       // Snooze sits at the card's lower left and opens its choices in place.
       await h.tap((p) => p.getByRole("button", { name: /snooze or skip the walkthrough/i }), "tour: snooze choices", { expectMove: true });
       await h.check("tour: snooze choices");
-      await h.tap((p) => p.getByRole("button", { name: /snooze or skip the walkthrough/i }), "tour: snooze choices closed", { optional: true });
+      await h.tap((p) => p.getByRole("button", { name: /close the snooze choices/i }), "tour: snooze choices closed", { optional: true });
       await h.page.locator("#tour-name").fill("Robin").catch(() => {});
       await next("let's begin", "character");
       if (!(await h.page.locator("[data-tour-character]").count())) throw new Error("Character painter missing from the walkthrough");
+      // On a tall card low on the screen the choices cover its lower part and stay on screen (note 541eb830).
+      await h.tap((p) => p.getByRole("button", { name: /snooze or skip the walkthrough/i }), "tour: snooze on a tall card", { optional: true, expectMove: true });
+      await h.check("tour: snooze on a tall card");
+      await h.tap((p) => p.getByRole("button", { name: /close the snooze choices/i }), "tour: snooze on a tall card closed", { optional: true });
       await h.typeIn((p) => p.locator("[data-tour-character] textarea").first(), "tour character", "A calm monk with a lantern");
       await h.tap((p) => card(p).getByRole("radio", { name: /storybook/i }), "tour: art style", { optional: true });
       await h.tap((p) => card(p).getByRole("button", { name: /tips for a great portrait/i }), "tour: portrait tips", { optional: true, expectMove: true });
@@ -1617,7 +1627,7 @@ export const FLOWS = [
         await h.check("check-in: kept from earlier");
         await h.tap((p) => p.locator("[data-checkin-draft] button").first(), "start fresh", { optional: true, expectMove: true });
       }
-      // Spin the Wheel of Time by hand (owner, Nov 9): past halfway it sticks and asks what turned it.
+      // Spin the Wheel of Time by hand (owner, Nov 9; Nov 21): it spins freely and never asks or moves the count.
       {
         const wheel = h.page.locator("[data-wheel-spin]").first();
         if (await wheel.count()) {
@@ -1627,13 +1637,11 @@ export const FLOWS = [
             const cx = b.x + b.width / 2, cy = b.y + b.height * (207 / 440), r = b.width * 0.36;
             await h.page.mouse.move(cx + r, cy);
             await h.page.mouse.down();
-            for (const deg of [3, 6, 9, 12]) await h.page.mouse.move(cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180), { steps: 2 });
+            for (const deg of [20, 60, 100, 140, 180, 220]) await h.page.mouse.move(cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180), { steps: 3 });
             await h.page.mouse.up();
-            const stuck = await h.page.locator("[data-wheel-pulled]").first().waitFor({ timeout: 2500 }).then(() => true).catch(() => false);
-            await h.settle(600);
-            await h.check("wheel: spun by hand, stuck halfway");
-            if (!stuck) h.record({ kind: "wheel-spin", severity: "error", target: "wheel of time", detail: "Dragging the wheel past halfway didn't ask what turned it" });
-            else await h.tap((p) => p.locator("[data-wheel-pulled] button", { hasText: /roll back/i }).first(), "let it roll back", { optional: true, expectMove: true });
+            await h.settle(1500);
+            await h.check("wheel: spun by hand, free");
+            if (await h.page.locator("[data-wheel-pulled]").count()) h.record({ kind: "wheel-spin", severity: "error", target: "wheel of time", detail: "A spin by hand asked what turned it (it should spin freely and not count)" });
           }
         }
       }
