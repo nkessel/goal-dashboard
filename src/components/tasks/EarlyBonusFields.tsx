@@ -7,43 +7,84 @@ import { useEscape } from "@/lib/use-escape";
 import { useRouter } from "next/navigation";
 import { useClosing } from "@/components/ui/Fold";
 import { CloseIcon } from "@/components/ui/Icons";
+import { DateField } from "@/components/ui/DateField";
 
 /** A quest's early bonus: automatic (xp null), none (0), or your own XP, coins and extra XP per day early. */
-export type EarlyBonus = { xp: number | null; coins: number | null; perDay: number | null };
+export type EarlyBonus = { xp: number | null; coins: number | null; perDay: number | null; minDays?: number | null; by?: string | null };
 
+const pad = (n: number) => String(n).padStart(2, "0");
+/** The local calendar day of an ISO moment, as YYYY-MM-DD. */
+function localDay(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+/** The last minute of a YYYY-MM-DD day, local, as ISO. */
+function endOfDay(day: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(y, m - 1, d, 23, 59, 0).toISOString();
+}
 const INK = "var(--t-ink)";
 const SOFT = "var(--t-ink-soft)";
 
 /** The choices, shared by the quest editor and the card's little popup. */
 export function EarlyBonusFields({ value, onChange, chipBorder = "#b39a6a" }: { value: EarlyBonus; onChange: (v: EarlyBonus) => void; chipBorder?: string }) {
-  const own = value.xp !== null && (value.xp > 0 || (value.coins ?? 0) > 0 || (value.perDay ?? 0) > 0);
+  // WH-4: Automatic · None · Lump sum · Each day early. Lump sum = XP and coins once; each day early = XP per full day early (same fields as before).
+  const perDayMode = value.xp === 0 && (value.perDay ?? 0) > 0;
+  const lumpMode = value.xp !== null && !perDayMode && (value.xp > 0 || (value.coins ?? 0) > 0);
+  const [want, setWant] = useState<"lump" | "day" | null>(null);
+  const mode: "auto" | "none" | "lump" | "day" = value.xp === null ? "auto" : want === "lump" || lumpMode ? "lump" : want === "day" || perDayMode ? "day" : "none";
   const pick = (on: boolean) => ({ border: `1px solid ${chipBorder}`, color: INK, background: on ? "rgba(217,180,95,.45)" : "rgba(255,250,235,.35)" });
+  const chip = "h-8 rounded-full px-3 text-[13px] font-semibold";
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-1.5">
-        <button type="button" onClick={() => onChange({ xp: null, coins: null, perDay: null })} aria-pressed={value.xp === null} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={pick(value.xp === null)}>
+        <button type="button" onClick={() => (setWant(null), onChange({ xp: null, coins: null, perDay: null, minDays: null, by: null }))} aria-pressed={mode === "auto"} className={chip} style={pick(mode === "auto")}>
           Automatic
         </button>
-        <button type="button" onClick={() => onChange({ xp: 0, coins: 0, perDay: 0 })} aria-pressed={value.xp === 0 && !own} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={pick(value.xp === 0 && !own)}>
+        <button type="button" onClick={() => (setWant(null), onChange({ xp: 0, coins: 0, perDay: 0, minDays: null, by: null }))} aria-pressed={mode === "none"} className={chip} style={pick(mode === "none")}>
           None
         </button>
-        <button type="button" onClick={() => onChange({ xp: value.xp || 10, coins: value.coins ?? 0, perDay: value.perDay ?? 0 })} aria-pressed={own} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={pick(own)}>
-          My own
+        <button type="button" onClick={() => (setWant("lump"), onChange({ xp: value.xp || 10, coins: value.coins ?? 0, perDay: 0, minDays: value.by ? null : (value.minDays ?? 1), by: value.by ?? null }))} aria-pressed={mode === "lump"} className={chip} style={pick(mode === "lump")}>
+          Lump sum
+        </button>
+        <button type="button" onClick={() => (setWant("day"), onChange({ xp: 0, coins: value.coins ?? 0, perDay: value.perDay || 5, minDays: null, by: null }))} aria-pressed={mode === "day"} className={chip} style={pick(mode === "day")}>
+          Each day early
         </button>
       </div>
-      {own && (
+      {mode === "lump" && (
         <div className="reveal flex flex-col gap-1.5">
-          <Stepper label="XP" value={value.xp ?? 0} step={5} onChange={(xp) => onChange({ ...value, xp })} color="var(--t-xp)" />
+          <Stepper label="XP" value={value.xp ?? 0} step={5} onChange={(xp) => onChange({ ...value, xp, perDay: 0 })} color="var(--t-xp)" />
           <Stepper label="Coins" value={value.coins ?? 0} step={1} onChange={(coins) => onChange({ ...value, coins })} color="#8a6116" />
-          <Stepper label="Each extra day early" suffix="XP" value={value.perDay ?? 0} step={1} onChange={(perDay) => onChange({ ...value, perDay })} color="var(--t-xp)" />
+          {/* WH-4C: earned when done at least N days early, or by a chosen date. */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button type="button" onClick={() => onChange({ ...value, minDays: value.minDays ?? 1, by: null })} aria-pressed={!value.by} className={chip} style={pick(!value.by)}>
+              Days early
+            </button>
+            <button type="button" onClick={() => onChange({ ...value, minDays: null, by: value.by ?? new Date(Date.now() + 86_400_000).toISOString() })} aria-pressed={!!value.by} className={chip} style={pick(!!value.by)}>
+              By a date
+            </button>
+          </div>
+          {value.by ? (
+            <DateField value={localDay(value.by)} onChange={(d) => d && onChange({ ...value, minDays: null, by: endOfDay(d) })} ariaLabel="Earned if done by" className="h-8 min-w-0 rounded-lg border px-2 text-[15px]" style={{ borderColor: "#c8b38a", background: "rgba(255,250,238,.7)", color: INK }} />
+          ) : (
+            <Stepper label="At least this many days early" suffix="d" value={value.minDays ?? 1} step={1} onChange={(minDays) => onChange({ ...value, minDays: Math.max(0, minDays) })} color="var(--t-xp)" />
+          )}
+        </div>
+      )}
+      {mode === "day" && (
+        <div className="reveal flex flex-col gap-1.5">
+          <Stepper label="XP per day early" suffix="XP" value={value.perDay ?? 0} step={1} onChange={(perDay) => onChange({ ...value, xp: 0, perDay })} color="var(--t-xp)" />
+          <Stepper label="Coins" value={value.coins ?? 0} step={1} onChange={(coins) => onChange({ ...value, coins })} color="#8a6116" />
         </div>
       )}
       <span className="text-[12px]" style={{ color: SOFT }}>
-        {value.xp === null
+        {mode === "auto"
           ? "Automatic: half its XP when you finish 2 or more days early."
-          : own
-            ? `Finish before it's due: +${value.xp} XP${value.coins ? ` and ${value.coins} coins` : ""}${value.perDay ? `, plus ${value.perDay} XP for each full day early` : ""}.`
-            : "No bonus for finishing early."}
+          : mode === "lump"
+            ? `${value.by ? `Finish by ${localDay(value.by)}` : (value.minDays ?? 0) > 0 ? `Finish at least ${value.minDays} day${value.minDays === 1 ? "" : "s"} early` : "Finish before it's due"}: +${value.xp} XP${value.coins ? ` and ${value.coins} coins` : ""}.`
+            : mode === "day"
+              ? `+${value.perDay ?? 0} XP for each full day early${value.coins ? `, and ${value.coins} coins` : ""}.`
+              : "No bonus for finishing early."}
       </span>
     </div>
   );

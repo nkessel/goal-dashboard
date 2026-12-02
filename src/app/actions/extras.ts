@@ -7,7 +7,17 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import * as xp from "@/lib/data/xp";
 import { generateAndStoreImage } from "@/lib/ai-image";
 import * as tasksData from "@/lib/data/tasks";
+import { cleanAutoEarly } from "@/lib/next-action";
 import { requireProfileId, readExtras, assertFamilyFriendly } from "./_shared";
+
+/** WH-4S: Automatic's early bonus numbers (a share of the quest's XP, and how many full days early). */
+export async function saveAutoEarlyAction(raw: { pct: number; minDays: number }) {
+  const ownerId = await requireProfileId();
+  const clean = cleanAutoEarly(raw);
+  const { error } = await writeExtra(ownerId, "early_bonus_auto", clean);
+  if (error) throw new Error(`Couldn't save: ${error.message}`);
+  return clean;
+}
 
 // Streaks: things you're keeping away from (kept with your life wheel, private)
 /** Save the list of streaks. */
