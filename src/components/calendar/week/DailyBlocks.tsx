@@ -112,7 +112,7 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
     essentials === "hidden"
       ? []
       : mealsOn(day, settings).map((m) => {
-          const at = m.kept ? m.from : holdAt(m.from, m.to, m.minutes, taken, m.ideal);
+          const at = m.kept ? m.from : holdAt(m.from, m.to, m.minutes, taken, m.ideal, m.best);
           // Crowded out: it shows where it would best go, in red, until it's kept, moved or left out.
           const shown = at ?? m.ideal ?? m.from;
           taken.push({ start: shown, end: shown + m.minutes * 60_000 });
