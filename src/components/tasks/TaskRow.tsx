@@ -23,6 +23,7 @@ import { completeTaskAction, deleteTaskAction, archiveTaskAction, toggleManualPr
 import { TaskScheduleControl } from "./TaskScheduleControl";
 import { FloatingWindow } from "@/components/ui/FloatingWindow";
 import { EditTaskModal } from "./EditTaskModal";
+import { autoEarlyRaw, readAutoEarly, subscribeAutoEarly } from "@/lib/early-auto";
 import { earlyBirdBonus, earlyBirdCoins, roomToFinishEarly } from "@/lib/next-action";
 import { EarlyBonusPopup } from "./EarlyBonusFields";
 import { SnoozePicker, type SnoozeChoice } from "./SnoozePicker";
@@ -173,6 +174,9 @@ export function TaskRow({
   const [boardPeek, setBoardPeek] = useState<DOMRect | null>(null);
   // A quest with steps: a tap slides out its checklist instead of opening the editor.
   const [bonusOpen, setBonusOpen] = useState(false);
+  // Automatic's numbers from Settings (WH-4S), so the pill shows what the quest will pay.
+  const autoRaw = useSyncExternalStore(subscribeAutoEarly, autoEarlyRaw, () => "");
+  const auto = readAutoEarly(autoRaw);
   // Counted in pages (or anything) instead of percent, and the little stepper to log it from the card.
   const countUnit = useProgressUnit(task.id);
   const place = useQuestPlace(task.id);
@@ -785,7 +789,7 @@ export function TaskRow({
               // Get ahead of the deadline: finishing early pays a bonus. The pill opens its choices;
               // with none set (and time to spare), a quiet invitation to choose one.
               if (task.status !== "open" || !task.due_at) return null;
-              const bonus = earlyBirdBonus(task);
+              const bonus = earlyBirdBonus(task, undefined, auto);
               const coins = earlyBirdCoins(task);
               const roomy = roomToFinishEarly(task);
               if (bonus <= 0 && coins <= 0 && (!roomy || task.early_bonus_xp === 0)) return null;
@@ -804,7 +808,7 @@ export function TaskRow({
                 </button>
               );
             })()}
-            {bonusOpen && <EarlyBonusPopup taskId={task.id} initial={{ xp: task.early_bonus_xp ?? null, coins: task.early_bonus_coins ?? null, perDay: task.early_bonus_per_day ?? null }} onClose={() => setBonusOpen(false)} />}
+            {bonusOpen && <EarlyBonusPopup taskId={task.id} initial={{ xp: task.early_bonus_xp ?? null, coins: task.early_bonus_coins ?? null, perDay: task.early_bonus_per_day ?? null, minDays: task.early_bonus_min_days ?? null, by: task.early_bonus_by ?? null }} onClose={() => setBonusOpen(false)} />}
           </div>
           {((task.progress ?? 0) > 0 || (task.steps_total ?? 0) > 0 || !!countUnit) && (
             <div className="mt-2 flex items-center gap-2" title={countUnit ? unitLabel(countUnit) : `${task.progress ?? 0}% done`}>
@@ -1024,7 +1028,7 @@ function TinyCheckBox({ checked, disabled, isAdventure, label, onCheck }: { chec
       title="Tick it off"
       disabled={disabled}
       onClick={onCheck}
-      className="hover-glow flex h-[30px] w-[30px] items-center justify-center rounded-lg"
+      className="hover-glow flex h-[30px] w-[30px] items-center justify-center rounded-full"
       style={{
         border: `2px solid ${isAdventure ? "#8a6c2c" : "var(--t-card-border)"}`,
         background: isAdventure ? "radial-gradient(circle at 35% 30%, rgba(255,255,255,.6), rgba(255,255,255,.2))" : "var(--t-card)",

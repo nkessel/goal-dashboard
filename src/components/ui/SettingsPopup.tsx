@@ -24,7 +24,10 @@ const MenusSettings = dynamic(() => import("@/components/settings/MenuLayoutSett
 const PrepChipsSwitch = dynamic(() => import("@/components/prep/PrepChipsSwitch").then((m) => m.PrepChipsSwitch));
 const QuestEditorLayoutSettings = dynamic(() => import("@/components/settings/QuestEditorLayoutSettings").then((m) => m.QuestEditorLayoutSettings));
 
+const TodayCalendarSettings = dynamic(() => import("@/components/today/TodayCalendarSettings").then((m) => m.TodayCalendarSettings));
+
 const TITLES: Record<SettingsSpot, string> = {
+  "today-calendar": "Today's calendar",
   "welcome-screen": "Welcome Screen",
   "visual-effects.celebrations": "Celebrations",
   "visual-effects.victories": "Victories Today",
@@ -93,6 +96,7 @@ export function SettingsPopup({ spot, onClose, beforeLeave }: { spot: SettingsSp
       ) : (
         loading
       ),
+    "today-calendar": () => <TodayCalendarSettings isAdventure={isAdventure} />,
     "party-view": () => <PartyViewSettings isAdventure={isAdventure} />,
     notifications: () => (ctx ? <NotificationPrefs level={ctx.notifyLevel} email={ctx.notifyEmail} /> : loading),
     planning: () => (ctx ? <PlanningSettings isAdventure={isAdventure} withPair={ctx.admin} /> : loading),

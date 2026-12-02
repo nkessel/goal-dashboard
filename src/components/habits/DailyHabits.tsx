@@ -1081,7 +1081,7 @@ export function DailyHabits({
                 }
               >
                 <span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full text-[14px] leading-none" style={{ border: "1.5px solid var(--t-gold)", color: "var(--t-gold)" }}>
-                  +
+                  <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5h7M5 1.5v7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
                 </span>
                 Add a habit
               </button>

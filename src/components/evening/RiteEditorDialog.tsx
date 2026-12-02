@@ -495,11 +495,8 @@ export function RiteEditorDialog({
                 </button>
               </span>
               <span className="ml-auto text-[11.5px]" style={{ color: "var(--t-ink-soft)" }}>
-                {coinValue === null ? "coins follow XP (1 per 30)" : (
-                  <button type="button" onClick={() => setCoinValue(null)} className="underline">
-                    custom coins · reset to auto
-                  </button>
-                )}
+                {/* No "reset to auto" here (owner, Nov 16). */}
+                {coinValue === null ? "coins follow XP (1 per 30)" : "custom coins"}
               </span>
             </div>
           </div>

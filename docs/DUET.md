@@ -81,6 +81,7 @@ A list: `{id, name, sections:[{id, name, items:[{id, name, done:false, subs:[]}]
 4. `notes` carry things he should know (a stand-in was completed; the calendar block wasn't changed).
 5. Dates are New York. A bare date for `due` means the end of that day (the editor's 23:59).
 6. Bulk changes to his quests (many due dates at once) still need his confirmation first (HANDOFF section 4).
+7. **Importing quests (owner, Nov 30: "always have the AI ask if it should go into the today's quests section or somewhere else"):** before `add_quest`, ask him where each quest (or batch) goes: Today's Quests (`place: today` or `top`), Additional Quests, or only its board (`board_only`). Never leave it to the default (Additional) without asking, and never put a person's or a project's items in Additional on your own.
 
 ## Not done from here
 
