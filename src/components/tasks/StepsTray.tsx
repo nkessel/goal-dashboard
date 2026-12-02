@@ -2,7 +2,7 @@
 
 import { Linked } from "@/components/ui/Linked";
 import { progressWords } from "@/lib/progress-words";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { listQuestStepsAction, saveQuestStepsAction, setTaskProgressAction } from "@/app/actions";
 import { celebrateProgress } from "@/components/celebration/QuestCelebrationHost";
@@ -20,12 +20,25 @@ export function StepsTray({ task, isAdventure, onEdit, onComplete }: { task: Tas
   const [error, setError] = useState<string | null>(null);
   const [pop, setPop] = useState<number | null>(null);
   const [, start] = useTransition();
+  // Its own tick is still saving: a reload then would put back what the server had before it.
+  const saving = useRef(0);
+  // Reloads when the quest's step counts change from elsewhere (ticked in the quest editor, owner's
+  // note 367d6ccd: the tray kept showing them undone after the editor closed).
   useEffect(() => {
+    if (saving.current > 0) return;
+    let current = true;
     listQuestStepsAction(task.id).then(
-      (rows) => setSteps(treeOrder((rows ?? []).map((r) => ({ key: r.id, id: r.id, title: r.title, done: r.done, xp: r.xp ?? 0, coins: r.coins ?? 0, minutes: r.minutes ?? null, statSplit: r.stat_split ?? null, weight: r.weight ?? null, progress: r.progress ?? (r.done ? 100 : 0), state: r.state ?? null, parentKey: r.parent_id ?? null, slotStart: r.scheduled_start ?? null, slotEnd: r.scheduled_end ?? null })))),
-      () => setError("Couldn't load the sub-quests.")
+      (rows) => {
+        if (current && saving.current === 0) setSteps(treeOrder((rows ?? []).map((r) => ({ key: r.id, id: r.id, title: r.title, done: r.done, xp: r.xp ?? 0, coins: r.coins ?? 0, minutes: r.minutes ?? null, statSplit: r.stat_split ?? null, weight: r.weight ?? null, progress: r.progress ?? (r.done ? 100 : 0), state: r.state ?? null, parentKey: r.parent_id ?? null, slotStart: r.scheduled_start ?? null, slotEnd: r.scheduled_end ?? null }))));
+      },
+      () => {
+        if (current) setError("Couldn't load the sub-quests.");
+      }
     );
-  }, [task.id]);
+    return () => {
+      current = false;
+    };
+  }, [task.id, task.steps_done, task.steps_total]);
 
   const holders = steps ? parentKeys(steps) : new Set<string>();
   const live = (steps ?? []).filter((st) => !holders.has(st.key) && st.state !== "skipped");
@@ -36,9 +49,12 @@ export function StepsTray({ task, isAdventure, onEdit, onComplete }: { task: Tas
     const next = steps.map((st) => (st.key === key ? { ...st, done, progress: done ? 100 : 0, state: null } : st));
     setSteps(next);
     setError(null);
+    saving.current += 1;
     start(async () => {
       try {
-        const res = await saveQuestStepsAction(task.id, stepPayload(next));
+        const res = await saveQuestStepsAction(task.id, stepPayload(next)).finally(() => {
+          saving.current -= 1;
+        });
         let xp = res.xpEarned;
         // The steps carry the quest along: its progress rises to what they add up to (never down here).
         const share = stepsShare(next);
@@ -162,13 +178,17 @@ export function StepsTray({ task, isAdventure, onEdit, onComplete }: { task: Tas
             <span className={isAdventure ? "font-display text-[16px]" : "text-[12px] font-bold uppercase tracking-wide"} style={{ color: isAdventure ? "#6b4a12" : soft }}>
               Sub-quests
             </span>
-{pct > 0 ? (
-              <>
-            <span className="relative h-[8px] flex-1 overflow-hidden rounded-full" style={{ background: "rgba(90,64,20,.14)", boxShadow: "inset 0 1px 2px rgba(0,0,0,.2), 0 1px 0 rgba(255,255,255,.6)" }}>
-              <span className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out" style={{ width: `${pct}%`, background: "linear-gradient(90deg,#c99a3a,#f2d27e)", boxShadow: "0 0 6px rgba(242,210,126,.6)" }} />
-            </span>
+            {/* No bar or "0% done" until one is under way (UI standards: no 0%); "3 sub-quests" says what's there. */}
+            {pct > 0 ? (
+              <span className="relative h-[8px] flex-1 overflow-hidden rounded-full" style={{ background: "rgba(90,64,20,.14)", boxShadow: "inset 0 1px 2px rgba(0,0,0,.2), 0 1px 0 rgba(255,255,255,.6)" }}>
+                <span className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out" style={{ width: `${pct}%`, background: "linear-gradient(90deg,#c99a3a,#f2d27e)", boxShadow: "0 0 6px rgba(242,210,126,.6)" }} />
+              </span>
+            ) : (
+              <span className="flex-1" />
+            )}
             <span className="text-[12px] tabular-nums" style={{ color: soft }}>
-              {pct}% done · {progressWords(doneCount, live.length)}
+              {pct > 0 ? `${pct}% done · ` : ""}
+              {progressWords(doneCount, live.length)}
             </span>
               </>
             ) : (

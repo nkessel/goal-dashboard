@@ -19,7 +19,26 @@ const newId = () => Math.random().toString(36).slice(2, 10);
  * a ⋯ menu (right-click too) for Give XP, Give coins, Required to finish, and Remove.
  * A line at the bottom adds one.
  */
-export function SubHabitList({ list, onChange, autoFocus = false, noun = "sub-habit", coins = true }: { list: SubHabit[]; onChange: (next: SubHabit[]) => void; autoFocus?: boolean; noun?: string; /** False where a row pays XP only (a quest's sub-quests). */ coins?: boolean }) {
+export function SubHabitList({
+  list,
+  onChange,
+  autoFocus = false,
+  noun = "sub-habit",
+  coins = true,
+  done,
+  onTick,
+}: {
+  list: SubHabit[];
+  onChange: (next: SubHabit[]) => void;
+  autoFocus?: boolean;
+  noun?: string;
+  /** False where a row pays XP only (a quest's sub-quests). */
+  coins?: boolean;
+  /** Ticked today (a habit's editor): its round check shows done, as on the card. */
+  done?: (id: string) => boolean;
+  /** Tapping the round check ticks it, as on the card (saved rows only). */
+  onTick?: (id: string) => void;
+}) {
   const [draft, setDraft] = useState("");
   const [menu, setMenu] = useState<string | null>(null);
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }));
@@ -66,6 +85,8 @@ export function SubHabitList({ list, onChange, autoFocus = false, noun = "sub-ha
               sub={s}
               noun={noun}
               coins={coins}
+              ticked={done?.(s.id) ?? false}
+              onTick={onTick ? () => onTick(s.id) : undefined}
               menuOpen={menu === s.id}
               onMenu={() => setMenu((m) => (m === s.id ? null : s.id))}
               onChange={(patch) => set(s.id, patch)}
@@ -76,8 +97,9 @@ export function SubHabitList({ list, onChange, autoFocus = false, noun = "sub-ha
         </SortableContext>
       </DndContext>
       <div className="flex items-center gap-2 px-1.5">
-        <span aria-hidden className="flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed text-[11px]" style={{ borderColor: "#a58c66", color: "var(--t-ink-soft)" }}>
-          +
+        <span aria-hidden className="flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed" style={{ borderColor: "#a58c66", color: "var(--t-ink-soft)" }}>
+          {/* A drawn +, so it sits in the middle of the circle (a typed + rides high: owner, Nov 16). */}
+          <svg width="8" height="8" viewBox="0 0 10 10"><path d="M1.5 5h7M5 1.5v7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
         </span>
         <input
           value={draft}
@@ -92,7 +114,7 @@ export function SubHabitList({ list, onChange, autoFocus = false, noun = "sub-ha
           autoFocus={autoFocus}
           placeholder={list.length ? `Another ${noun}` : noun === "sub-habit" ? "Add a sub-habit (e.g. Food and water)" : `Add a ${noun}`}
           aria-label={`Add a ${noun}`}
-          className="bare-input h-8 min-w-0 flex-1 border-0 bg-transparent px-1 text-[16px] sm:text-[15px]"
+          className="bare-input h-8 min-w-0 flex-1 border-0 bg-transparent focus:outline-none focus:shadow-[inset_0_-1px_0_rgba(138,108,44,.45)] px-1 text-[16px] sm:text-[15px]"
           style={{ color: "var(--t-ink)" }}
         />
       </div>
@@ -100,7 +122,7 @@ export function SubHabitList({ list, onChange, autoFocus = false, noun = "sub-ha
   );
 }
 
-function Row({ sub, noun, coins, menuOpen, onMenu, closeMenu, onChange, onRemove }: { sub: SubHabit; noun: string; coins: boolean; menuOpen: boolean; onMenu: () => void; closeMenu: () => void; onChange: (patch: Partial<SubHabit>) => void; onRemove: () => void }) {
+function Row({ sub, noun, coins, ticked, onTick, menuOpen, onMenu, closeMenu, onChange, onRemove }: { sub: SubHabit; noun: string; coins: boolean; ticked: boolean; onTick?: () => void; menuOpen: boolean; onMenu: () => void; closeMenu: () => void; onChange: (patch: Partial<SubHabit>) => void; onRemove: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: sub.id });
   const whole = noun === "sub-habit" ? "the habit" : "the rite";
   const hold = (e: React.SyntheticEvent) => e.stopPropagation();
@@ -122,17 +144,37 @@ function Row({ sub, noun, coins, menuOpen, onMenu, closeMenu, onChange, onRemove
         className={`flex min-h-9 items-center gap-2 rounded-lg px-1.5 transition-colors ${isDragging ? "cursor-grabbing" : "cursor-grab hover:bg-black/[.035]"}`}
         style={isDragging ? { background: "rgba(255,248,228,.92)", boxShadow: "0 8px 18px rgba(0,0,0,.18)" } : undefined}
       >
-        {/* The round check it gets on its card, drawn empty here; dashed when it isn't needed to finish. */}
-        <span aria-hidden className="h-[16px] w-[16px] shrink-0 rounded-full" style={{ border: `1.5px ${sub.optional ? "dashed" : "solid"} #a58c66` }} />
+        {/* The round check it gets on its card, ticked as it is today (owner's note 7ba2172e); dashed when it isn't needed to finish. */}
+        {onTick ? (
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={ticked}
+            aria-label={ticked ? `Untick ${sub.title}` : `Tick ${sub.title}`}
+            onClick={onTick}
+            onPointerDown={hold}
+            onMouseDown={hold}
+            onTouchStart={hold}
+            className="-m-2 flex shrink-0 items-center justify-center p-2"
+          >
+            <SubCheck ticked={ticked} optional={!!sub.optional} />
+          </button>
+        ) : (
+          <SubCheck ticked={ticked} optional={!!sub.optional} />
+        )}
         <input
           value={sub.title}
           onChange={(e) => onChange({ title: e.target.value.slice(0, 120) })}
           onKeyDown={hold}
           onPointerDown={hold}
           onMouseDown={hold}
-          onTouchStart={hold}
+          // On a phone the name fills the row, so holding it drags the row (owner, Nov 18: "There's no way to reorder
+          // the sub-habits", 06630eea); a quick tap still types. Once you're typing, a hold selects words instead.
+          onTouchStart={(e) => {
+            if (document.activeElement === e.currentTarget) e.stopPropagation();
+          }}
           aria-label={noun === "sub-habit" ? "Sub-habit" : `Name of this ${noun}`}
-          className="bare-input h-8 min-w-0 flex-1 cursor-text border-0 bg-transparent px-1 text-[16px] sm:text-[15px]"
+          className="bare-input h-8 min-w-0 flex-1 cursor-text border-0 bg-transparent focus:outline-none focus:shadow-[inset_0_-1px_0_rgba(138,108,44,.45)] px-1 text-[16px] sm:text-[15px]"
           style={{ color: "var(--t-ink)" }}
         />
         {sub.optional && (
@@ -224,5 +266,21 @@ function Row({ sub, noun, coins, menuOpen, onMenu, closeMenu, onChange, onRemove
         </span>
       </div>
     </div>
+  );
+}
+
+function SubCheck({ ticked, optional }: { ticked: boolean; optional: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className="flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full transition-colors"
+      style={ticked ? { background: "radial-gradient(circle at 35% 30%, #a8d88a, #58a04a 60%, #3d7a32)", border: "1.5px solid #2f5a26" } : { border: `1.5px ${optional ? "dashed" : "solid"} #a58c66` }}
+    >
+      {ticked && (
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
+          <path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+    </span>
   );
 }

@@ -5,8 +5,9 @@ import Link from "next/link";
 import type { Task } from "@/lib/data/types";
 import type { ScheduledStep } from "./SubQuestBlock";
 import type { GoogleCalendarEvent } from "@/lib/google-calendar";
-import { addDays, formatDateParam, isSameDay, parseDateParam, startOfWeek } from "@/lib/calendar-dates";
-import { WeekView, useNowMinute } from "./WeekView";
+import { addDays, formatDateParam, formatLocal, isSameDay, parseDateParam, startOfWeek } from "@/lib/calendar-dates";
+import { WeekView } from "./WeekView";
+import { useNowMinute } from "@/lib/use-now-minute";
 import type { CardShow } from "./CalendarLayers";
 import type { DailyLayer, EssentialsLook, HabitLook } from "./CalendarLayers";
 
@@ -63,7 +64,7 @@ export function DayView({
                   opacity: isAdventure && !selected ? 0.7 : 1,
                 }}
               >
-                {day.toLocaleDateString(undefined, { weekday: "narrow" })}
+                {formatLocal(day, { weekday: "narrow" })}
               </span>
               <span
                 className="flex h-8 w-8 items-center justify-center rounded-full text-[14px] tabular-nums"
