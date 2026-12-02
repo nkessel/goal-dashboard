@@ -1,9 +1,9 @@
 "use client";
 
 import { Fold } from "@/components/ui/Fold";
-import { SnoozeIcon } from "@/components/ui/Icons";
+import { CheckLineIcon, HourglassIcon, SnoozeIcon } from "@/components/ui/Icons";
 import { FileChips } from "@/components/ui/FileChips";
-import { useContext, useState } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import type { ImportCard } from "@/lib/data/import-cards";
 import { dueChipLabel, slotWords } from "@/components/tasks/editor/dates";
 import { ScheduleWithin as SchedRate } from "@/components/tasks/ScheduleWithin";
@@ -141,11 +141,11 @@ export function ImportFoot({ card, small = false, later, onLater, onImport, onAr
   // Archive at the top, Delete at the bottom, Cancel under it.
   const [asking, setAsking] = useState(false);
   if (asking) {
-    const rows: { key: string; icon: string; label: string; sub: string; run: () => void; danger?: boolean }[] = [
-      { key: "archive", icon: "🗄", label: "Archive", sub: "Keep it, out of the way", run: onArchive },
-      { key: "completed", icon: "✓", label: "Already completed", sub: "Done before the app", run: onCompleted },
-      { key: "missed", icon: "⌛", label: "Missed opportunity", sub: "Too late for this one", run: onMissed },
-      { key: "delete", icon: "", label: "Delete", sub: "Gone for good", run: onDelete, danger: true },
+    const rows: { key: string; icon: ReactNode; label: string; sub: string; run: () => void; danger?: boolean }[] = [
+      { key: "archive", icon: <ArchiveIcon size={16} />, label: "Archive", sub: "Keep it, out of the way", run: onArchive },
+      { key: "completed", icon: <CheckLineIcon size={16} />, label: "Already completed", sub: "Done before the app", run: onCompleted },
+      { key: "missed", icon: <HourglassIcon size={16} />, label: "Missed opportunity", sub: "Too late for this one", run: onMissed },
+      { key: "delete", icon: <TrashIcon size={16} />, label: "Delete", sub: "Gone for good", run: onDelete, danger: true },
     ];
     return (
       <div className="reveal flex flex-col gap-1.5" data-import-foot data-archive-ask role="group" aria-label="Put it away?">
@@ -161,8 +161,8 @@ export function ImportFoot({ card, small = false, later, onLater, onImport, onAr
             className={`flex flex-col items-start rounded-xl text-left ${small ? "px-3 py-1.5" : "px-3.5 py-2"}`}
             style={r.danger ? { border: "1.5px solid rgba(139,44,26,.6)", background: "rgba(139,44,26,.07)", color: "#8b2c1a" } : { ...chip(false), minHeight: undefined }}
           >
-            <span className={`${small ? "text-[13px]" : "text-[14px]"} font-bold`}>
-              {r.icon ? `${r.icon} ` : ""}
+            <span className={`${small ? "text-[13px]" : "text-[14px]"} flex items-center gap-1.5 font-bold`}>
+              {r.icon}
               {r.label}
             </span>
             <span className="text-[11.5px]" style={{ color: r.danger ? "#8b2c1a" : "#6b5631", opacity: r.danger ? 0.85 : 1 }}>
