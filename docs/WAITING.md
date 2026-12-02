@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 295 (new account), Dec 2 ~07:35 UTC, claimed:** no new feedback, `fix` queue empty; the tablet-evening UI check on `main` (b44a678), all flows (Run B's 03:40 claim for it left no result).
+
 - **Run B scheduled run (Dec 2, ~07:35 UTC), claimed:** the tablet-evening UI check sweep on `main` (5de30c0), all flows; the ~03:40 claim for it was cut off before a result. 23fec0e0 (sleep factors' today/yesterday switch to any day) stays `talk`: new UI, ask him first.
 
 - **Lead thread on the new Claude account (Opus), Dec 2 from ~03:00 UTC, claimed:** every waiting `review/*` branch: merging `main` into each (conflicts resolved on the branch), UI check and screenshots, and one new review page for all of them with codes (the old account's pages can't be opened). Leave the `review/*` branches and their notes to this claim; the routines keep to `main`.
