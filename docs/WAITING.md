@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 2, ~01:30 UTC):** `main` has only docs commits since 7b9732b, nothing untriaged, `fix` queue empty, newest note Dec 1 22:43. Run 292's UI-check claim is fresh; rest of Run F is new UI or waits on the owner (see the Dec 1 09:30 note). Nothing built, nothing marked.
+
 - **Dev loop 2 run 292 (Dec 2, ~00:56 UTC, claim):** full UI check on `main` after runs 290-291 (events-as-quests, sub-habit name box); no new feedback, `fix` queue empty.
 
 - **Dev loop 2 run 291 note (Dec 1, ~23:57 to Dec 2 ~00:15 UTC):** no new feedback, `fix` queue empty. Checked the last 10 `check` notes (offset 144): shipped 7f59826a (no dark focus box on sub-habit names, see SHIPPED); marked built e456366e ("See more at once" in the portrait picker) and 71a6b505 (the picker scrolls; its uploader ask is b73ddd14, `design`). The other 7 stay `check` (need his iPhone or a screenshot: d65d2563, b5a50abf, 07d0466e, 6134c212, d9865e08, 18a22b59; 7ca674a8 the new sub-quest row has a round box and ⋯ but no XP-share button yet). Every `check` note has now been looked at once; 151 left, all needing a look on his devices.
