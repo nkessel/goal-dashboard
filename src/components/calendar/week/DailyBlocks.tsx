@@ -62,13 +62,31 @@ function setLook(key: string, look: "quest" | "hold" | null) {
 
 type HoldTarget = { key: string; label: string; at: number; minutes: number; kept: boolean; crowded: boolean; meal: boolean };
 
+/** A meal or habit in a narrow week: only its icon; a tap shows its name (owner, Nov 22 CAL-1). */
+function IconBlock({ hold, top, height, label, quest, look, raised, children }: { hold: Record<string, string>; top: number; height: number; label: string; quest: boolean; look: React.CSSProperties; raised: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      {...hold}
+      data-icon-only=""
+      aria-label={label}
+      title={label}
+      className={`${quest ? "quest-card " : ""}absolute inset-x-0.5 flex justify-center overflow-hidden pt-[3px]`}
+      style={{ top: top + 1, height, zIndex: raised ? 3 : 1, borderRadius: quest ? 10 : 6, ...(quest ? {} : look) }}
+    >
+      <span aria-hidden className="flex items-center justify-center" style={{ width: Math.min(22, height - 6), height: Math.min(22, height - 6), fontSize: Math.min(16, height - 8), lineHeight: 1 }}>
+        {children}
+      </span>
+    </div>
+  );
+}
+
 /**
  * The day's non-negotiables: meals and the like float inside their ranges around everything else, and a
  * timed habit (Gym 7–10) takes the first free stretch of its window. When there's no room left in the range,
  * it shows in a muted red (owner, Nov 4). Right-click or double-tap one for its menu: keep it where it is
  * (the red goes), move it or change its length, or leave it out today.
  */
-export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, isAdventure }: { day: Date; daily: DailyLayer; essentials: EssentialsLook; habitLook: HabitLook; busy: { start: number; end: number }[]; topOf: (d: Date) => number; isAdventure: boolean }) {
+export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, isAdventure, narrow = false, onPeek }: { day: Date; daily: DailyLayer; essentials: EssentialsLook; habitLook: HabitLook; busy: { start: number; end: number }[]; topOf: (d: Date) => number; isAdventure: boolean; narrow?: boolean; onPeek?: (el: HTMLElement, key: string, title: string, label: string) => void }) {
   const router = useRouter();
   const dayKey = localDayKey(day);
   const looks = useSyncExternalStore(subscribeLooks, readLooks, () => noLooks);
@@ -144,6 +162,8 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
       const last = lastTap.current;
       if (!(last && last.key === t.key && d.t - last.at < 360)) {
         lastTap.current = { key: t.key, at: d.t };
+        // Icon only (a narrow week, owner Nov 22 CAL-1): a tap shows what it is.
+        if (narrow && el && onPeek) onPeek(el, `d:${t.key}`, t.label, new Date(t.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
         return;
       }
       lastTap.current = null;
@@ -194,6 +214,7 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
               : { border: `1.5px ${h.kept ? "solid" : "dashed"} rgba(139,112,64,.6)`, borderRadius: 6 };
         const t: HoldTarget = { key: h.key, label: h.name, at: h.at, minutes: h.minutes, kept: !!h.kept, crowded: h.crowded, meal: true };
         const asQuest = (looks[h.key] ?? (essentials === "quest" ? "quest" : "hold")) === "quest";
+        if (narrow) return <IconBlock key={h.key} hold={handlers(t)} top={top} height={height} label={h.name} quest={asQuest} look={look} raised={menu?.key === h.key}>{h.icon}</IconBlock>;
         if (asQuest) {
           // Like a quest: a storybook card with its emoji.
           return (
@@ -242,6 +263,17 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
         const quest = (looks[`h:${b.habit.id}`] ?? (habitLook === "quest" ? "quest" : "hold")) === "quest";
         const t: HoldTarget = { key: `h:${b.habit.id}`, label: b.habit.title, at: b.start, minutes: Math.round((b.end - b.start) / 60_000), kept: !!b.kept, crowded: !!b.crowded, meal: false };
         const crowdedLook: React.CSSProperties = b.crowded ? { background: "linear-gradient(rgba(178,84,66,.2), rgba(178,84,66,.2)), linear-gradient(180deg,#f6e8c4,#e8d29c)", border: "1.5px dashed rgba(160,70,52,.7)" } : {};
+        if (narrow)
+          return (
+            <IconBlock key={b.habit.id} hold={handlers(t)} top={top} height={height} label={b.habit.title} quest={quest} look={b.crowded ? crowdedLook : { border: `1.5px ${b.kept ? "solid" : "dashed"} rgba(139,112,64,.6)` }} raised={menu?.key === t.key}>
+              {b.habit.icon_key ? (
+                // eslint-disable-next-line @next/next/no-img-element -- habit portrait
+                <img src={b.habit.icon_key} alt="" className="h-full w-full rounded object-cover" draggable={false} />
+              ) : (
+                "🌱"
+              )}
+            </IconBlock>
+          );
         if (quest && isAdventure) {
           // Like a quest: a storybook card with the habit's portrait beside its name (owner's mockup, Nov 3).
           // Tall enough: the portrait stands above the name (so a narrow week column still shows both); else beside it.
