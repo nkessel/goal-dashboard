@@ -6,7 +6,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Lead thread on the new Claude account (Opus), Dec 2 from ~03:00 UTC, claimed:** every waiting `review/*` branch: merging `main` into each (conflicts resolved on the branch), UI check and screenshots, and one new review page for all of them with codes (the old account's pages can't be opened). Leave the `review/*` branches and their notes to this claim; the routines keep to `main`.
 
-- **Dev loop 2 run 294 (Dec 2, ~02:56 UTC):** no new feedback, `fix` queue empty, nothing untriaged. Running the UI check on `main` (88ed873), tablet evening, all flows. Touches only `ui-check-out/` and, if errors turn up, the screens they point at.
+- **Dev loop 2 paused (Dec 2, ~03:15 UTC), owner's word, so another account can take over.** Its scheduled task on the old account is switched off. Run 294 found no new feedback, an empty `fix` queue and nothing untriaged; it began a tablet-evening UI check on `main` (88ed873) and stopped it partway, after 11 flows, with no errors reported in its log so far. Nothing built, nothing marked. The new account's dev loop picks up from here: next sweep is tablet evening, all flows.
 
 - **Dev loop 2 run 293 note (Dec 2, ~01:56 UTC):** `main` has only docs commits since run 291, no new feedback (newest Dec 1 22:43), nothing untriaged, `fix` queue empty. Run 292's UI-check claim (00:56) is under 2 hours old, so not repeated. BUILD-PLAN items left are on review branches or new UI. Nothing built, nothing marked.
 
