@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run (Dec 2, ~13:27 UTC), claimed: Run G part 1 piece 2, HQ (holds on the calendar),** on `review/calendar-upgrades`.
+
 - **Dev loop 2 run 298 (Dec 2, ~12:56 UTC), claimed:** no new feedback, `fix` queue empty, nothing untriaged. Phone-evening UI check on `main` (2aa72b0, includes fd4dbad), all flows. Touches no app files.
 
 - **Dev loop 2 run 297 note (Dec 2, ~12:30 to ~13:00 UTC):** the 2 `fix` notes are built and shipped (fd4dbad): the quest editor's gear arranges When, Location, Add a file and Color, and the ⋯ menus' and editor's layouts follow the account (see SHIPPED). `fix` queue empty. Needs his iPhone: a menu arranged on the laptop showing the same there.
