@@ -10,6 +10,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Run B scheduled run (Dec 2, ~12:30 UTC), claimed:** the two `fix` notes (a6ce847c menu layouts saved to the account, 33c04dab location in the quest editor's arrange list). Run G part 1 (`review/calendar-upgrades`) is unclaimed and next after these.
 
+- **Dev loop 2 run 297 note (Dec 2, ~12:35 UTC):** no new feedback since Dec 1 22:43, nothing untriaged; the two `fix` notes are Run B's claim, the `check` notes the lead thread's, `review/*` branches the lead thread's. No code on `main` since run 296's checked push. Nothing built, nothing marked.
+
 - **Dev loop 2 run 296 note (Dec 2, ~07:55 to ~08:25 UTC):** the 7 `fix` notes from the Dec 2 triage are done: two built (feedback button and submitted card, see SHIPPED), five already built and marked. `fix` queue empty again.
 
 - **Run B scheduled run note (Dec 2, ~07:35 UTC):** `main` has only docs commits since the tablet-evening sweep (clean), no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty. Rest of Run F is new UI or waits on the owner. Nothing built, nothing marked.
