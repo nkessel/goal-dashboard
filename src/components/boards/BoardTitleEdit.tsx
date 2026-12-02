@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import { renameBoardAction } from "@/app/actions";
 
 /**
@@ -16,6 +16,14 @@ export function BoardTitleEdit({ boardId, title }: { boardId: string; title: str
   const [shown, setShown] = useState(title);
   const [, start] = useTransition();
   const cancelled = useRef(false);
+  const area = useRef<HTMLTextAreaElement>(null);
+  // Wraps like the title at rest: the box grows with its text.
+  useLayoutEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [editing, value]);
 
   function save() {
     setEditing(false);
@@ -44,22 +52,27 @@ export function BoardTitleEdit({ boardId, title }: { boardId: string; title: str
 
   if (editing) {
     return (
-      <input
+      <textarea
+        ref={area}
         autoFocus
+        rows={1}
         value={value}
         aria-label="Board title"
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => setValue(e.target.value.replace(/\n/g, " "))}
         onFocus={(e) => e.currentTarget.select()}
         onBlur={save}
         onKeyDown={(e) => {
-          if (e.key === "Enter") e.currentTarget.blur();
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
           if (e.key === "Escape") {
             cancelled.current = true;
             e.currentTarget.blur();
           }
         }}
-        className="bare-input m-0 w-full min-w-0 bg-transparent p-0 outline-none"
-        style={{ font: "inherit", color: "inherit", letterSpacing: "inherit", borderBottom: "1px solid rgba(217,180,95,.7)" }}
+        className="bare-input board-title-edit m-0 block w-full min-w-0 resize-none overflow-hidden bg-transparent p-0 outline-none"
+        style={{ font: "inherit", color: "inherit", letterSpacing: "inherit", lineHeight: "inherit", borderBottom: "1px solid rgba(217,180,95,.7)" }}
       />
     );
   }
