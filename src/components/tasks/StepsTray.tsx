@@ -190,10 +190,6 @@ export function StepsTray({ task, isAdventure, onEdit, onComplete }: { task: Tas
               {pct > 0 ? `${pct}% done · ` : ""}
               {progressWords(doneCount, live.length)}
             </span>
-              </>
-            ) : (
-              <span className="text-[12px]" style={{ color: soft }}>{progressWords(doneCount, live.length)}</span>
-            )}
           </div>
         )}
         {steps === null && !error && (
