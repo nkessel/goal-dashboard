@@ -48,7 +48,10 @@ export const DAILY_LINES = [
   "You've survived every hard day so far. That's a perfect record.",
   "Finish one thing, and the rest will feel lighter.",
   "The hero rests at the inn and still reaches the castle.",
-  "Choose the quest that makes tomorrow kinder.",
+  // The owner's own variations (Nov 6, in place of "…makes tomorrow kinder").
+  "Choose the quest that makes you wiser.",
+  "Choose the quest that makes you better.",
+  "Choose the quest that leads to you thriving.",
   "Breathe. Then the next small thing.",
   "Done is a spell more powerful than perfect.",
   "Your attention is treasure. Spend it on what matters.",
