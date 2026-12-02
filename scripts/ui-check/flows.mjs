@@ -1345,6 +1345,14 @@ export const FLOWS = [
     async run(h) {
       await h.goto("/import", { name: "import" });
       await h.check("one by one");
+      // AR-1A/AR-4A (owner, Nov 28): the card's Archive button opens a sheet: Archive, Already completed, Missed opportunity, Delete, Cancel.
+      if (await h.tap((p) => p.locator("[data-import-foot]").getByRole("button", { name: /^archive or delete/i }).first(), "card: archive sheet", { optional: true, expectMove: true })) {
+        await h.settle(400);
+        await h.page.locator("[data-archive-ask]").first().evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+        await h.settle(300);
+        await h.check("archive sheet on the card");
+        await h.tap((p) => p.locator("[data-archive-ask]").getByRole("button", { name: /^cancel$/i }).first(), "card: archive sheet cancel", { optional: true, expectMove: true });
+      }
       // Sub-quests as in the quest editor: the label folds them, rows rename in place, XP on the row, ⋯ for Remove, + Add (owner, Nov 12).
       if (await h.tap((p) => p.locator("[data-import-steps]").getByRole("button", { name: /^sub-quests/i }).first(), "sub-quests: fold", { optional: true, expectMove: true })) {
         await h.check("sub-quests folded");
@@ -1430,6 +1438,27 @@ export const FLOWS = [
           }
         }
         if (await h.find((p) => p.getByPlaceholder(/search/i).first()).isVisible().catch(() => false)) await h.typeIn((p) => p.getByPlaceholder(/search/i).first(), "import search");
+        // Archive choices from a List row (AR-1A), the toast after Already completed (AR-2A), the Archive fold's three tabs (AR-3A).
+        if (await h.tap((p) => p.locator("[data-import-foot]").getByRole("button", { name: /^archive or delete/i }).first(), "list: archive sheet", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.page.locator("[data-archive-ask]").first().evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+          await h.settle(300);
+          await h.check("archive sheet in the list");
+          if (await h.tap((p) => p.locator("[data-archive-choice=completed]").first(), "list: already completed", { optional: true, expectMove: true })) {
+            await h.settle(700);
+            await h.check("toast: already completed");
+          }
+        }
+        if (await h.tap((p) => p.locator("[data-archive-section]").getByRole("button", { name: /^archive \(/i }).first(), "archive fold: open", { optional: true, expectMove: true })) {
+          await h.settle(500);
+          await h.check("archive fold: archived");
+          for (const tab of ["Already completed", "Missed"]) {
+            if (await h.tap((p) => p.locator("[data-archive-section]").getByRole("tab", { name: new RegExp(`^${tab}`) }).first(), `archive fold: ${tab}`, { optional: true, expectMove: true })) {
+              await h.settle(400);
+              await h.check(`archive fold: ${tab}`);
+            }
+          }
+        }
       }
     },
   },

@@ -127,6 +127,12 @@ export function makeFixtures() {
     card("Groceries: oat milk, lentils, lemons, rice, tea", "shopping", { steps: ["Oat milk", "Lentils", "Lemons", "Rice", "Tea"] }),
     card("Couples covenant", "ritual"),
     card("A long weekend away somewhere with a lake and no phone signal at all", "reward"),
+    // Done things waiting (the green "marked as done" line) and cards already filed under Archive's three lists.
+    card("Renewed the car registration", "done"),
+    card("Booked the dentist", "done"),
+    card("Old idea: build a treehouse", "quest", { status: "skipped", decided_at: inHours(-30) }),
+    card("Passport renewal, finished in the spring", "quest", { status: "skipped", archived_as: "completed", decided_at: inHours(-52) }),
+    card("Early-bird concert tickets", "quest", { status: "skipped", archived_as: "missed", decided_at: inHours(-76) }),
   ];
 
   const check_ins = [

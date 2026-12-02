@@ -617,7 +617,7 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
       )}
 
       {toast && (
-        <div role="status" className="card-pop-in fixed inset-x-0 bottom-24 z-[60] mx-auto flex w-fit max-w-[92vw] items-center gap-3 rounded-full px-4 py-2 text-[14px]" style={{ background: "rgba(28,26,16,.95)", color: "#f6e7c1", border: "1px solid #8d7642", boxShadow: "0 6px 18px rgba(0,0,0,.4)" }}>
+        <div role="status" className="card-pop-in fixed inset-x-0 bottom-40 z-[60] mx-auto flex w-fit max-w-[92vw] items-center gap-3 rounded-full px-4 py-2 text-[14px]" style={{ background: "rgba(28,26,16,.95)", color: "#f6e7c1", border: "1px solid #8d7642", boxShadow: "0 6px 18px rgba(0,0,0,.4)" }}>
           <span className="min-w-0 truncate">{toast.text}</span>
           {toast.act && (
             <button type="button" onClick={toast.act.run} className="shrink-0 font-semibold underline underline-offset-2" style={{ color: "#f2d27e" }}>
