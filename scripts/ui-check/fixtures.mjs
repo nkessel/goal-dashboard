@@ -83,6 +83,8 @@ export function makeFixtures() {
   const gym1 = task("Gym with Sam", { ...at(2.5, 60), google_calendar_event_id: "ev-gym-1" });
   const gym2 = task("Gym with Sam", { ...at(2.5 + 24 * 7, 60), google_calendar_event_id: "ev-gym-2" });
   tasks.push(gym1, gym2);
+  // A daily calendar event made into a quest that belongs with a habit (owner, Dec 2: the vitamins quest and habit).
+  tasks.push(task("Take vitamins (by 10 AM)", { ...at(0.75, 30), google_calendar_event_id: "ev-vit-1" }));
   // One quest in two calendar spots (owner, Nov 5): the registration continues tomorrow.
   const goblin = tasks.find((t) => t.title.startsWith("Goblin paperwork"));
   const task_sessions = [{ id: randomUUID(), owner_id: OWNER_ID, task_id: goblin.id, starts_at: inHours(26.5), ends_at: inHours(27.5), google_calendar_event_id: null }];

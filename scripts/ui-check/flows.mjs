@@ -20,6 +20,46 @@ const esc = async (h) => {
 
 export const FLOWS = [
   {
+    // Mockup shots for the vitamins quest linked to its habit (Dec 2, VL review).
+    name: "vlmock",
+    async run(h) {
+      const fs = await import("node:fs");
+      const dir = `ui-check-out/vl/${h.device}`;
+      fs.mkdirSync(dir, { recursive: true });
+      await h.goto("/calendar?view=day", { name: "calendar" });
+      await h.settle(1800);
+      const chip = h.page.locator("[data-cal-days] [title^='Edit \"Take vitamins']").first();
+      if (await chip.count()) { await chip.evaluate((el) => el.scrollIntoView({ block: "center" })); await h.settle(500); }
+      await h.page.screenshot({ path: `${dir}/cal-day.png` });
+      if (await chip.count()) { const b = await chip.boundingBox(); fs.writeFileSync(`${dir}/chip.json`, JSON.stringify(b)); }
+      await h.check("vl: calendar day");
+      if (await chip.count()) {
+        await chip.locator("text=Take vitamins").first().click().catch(() => chip.click().catch(() => {}));
+        await h.settle(1200);
+        await h.page.screenshot({ path: `${dir}/cal-preview.png` });
+        await h.page.keyboard.press("Escape").catch(() => {});
+        await h.settle(500);
+      }
+      await h.goto("/", { name: "today", reset: true });
+      await h.settle(1500);
+      let vit = h.page.locator(".habit-row", { hasText: "Vitamins before 12pm" }).first();
+      await h.page.locator("button[aria-expanded='false']", { hasText: /Daily Habits/ }).first().click({ timeout: 3000 }).catch(() => {}); await h.settle(1500);
+      vit = h.page.locator(".habit-row", { hasText: "Vitamins before 12pm" }).first();
+      const btn = vit.getByRole("button", { name: /Vitamins before 12pm/ }).first();
+      if (await btn.count()) {
+        await btn.evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+        await btn.click({ timeout: 3000 }).catch(() => btn.evaluate((el) => el.click()).catch(() => {}));
+        await h.settle(900);
+        await h.page.screenshot({ path: `${dir}/today-habit-open.png` });
+        const b = await vit.boundingBox(); fs.writeFileSync(`${dir}/habit.json`, JSON.stringify(b));
+        await vit.screenshot({ path: `${dir}/habit-open.png` }).catch(() => {});
+        await vit.getByRole("checkbox", { name: /^B12/ }).first().evaluate((el) => el.click()).catch(() => {});
+        await h.settle(900);
+        await vit.screenshot({ path: `${dir}/habit-one-ticked.png` }).catch(() => {});
+      }
+    },
+  },
+  {
     // Paused by default (owner, Nov 17): the day's first visit opens no welcome screen; Settings can turn it back on.
     name: "welcomeoff",
     async run(h) {

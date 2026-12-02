@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Vitamins quest linked to its habit, VL-1..4 (Dec 2, thread "Link calendar vitamins quest to daily habit"):** waiting on the owner's design review: https://claude.ai/artifact/KS9DHXT1Zw9hmXAPBonuJ1 (picks: VL-1A box under the calendar card, VL-2A any one sub-habit completes the quest, VL-3A only the habit's XP, VL-4A a Habit pill in the quest editor with the series ask). Not built. Plan: `habitId` on the series look (`lib/series-look.ts`), the tray from `CalendarTaskChip`'s check, ticks through `tickRiteStepAction`. Mockup shots: flow `vlmock` and fixture "Take vitamins (by 10 AM)" on branch `claude/project-thread-mi1dr2`.
+
 - **Run B scheduled run note (Dec 2, ~15:25 UTC):** Run G part 1 is built and waits on the review page (lead thread). No new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; Dev loop 2 run 300 has the phone-morning UI check. The rest of Run B/F is new UI or waits on the owner. Nothing built, nothing marked.
 
 - **Dev loop 2 run 300 note (Dec 2, ~15:00 to ~15:40 UTC):** no new feedback, `fix` queue empty, nothing untriaged. Phone-morning UI check on `main` (code as fd4dbad), all flows: 0 errors (see SHIPPED). All four sweeps are clean on fd4dbad; nothing to re-sweep until code changes. Nothing built, nothing marked.
