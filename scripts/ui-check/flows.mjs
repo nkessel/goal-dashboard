@@ -305,7 +305,21 @@ export const FLOWS = [
         if (await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^arrange the editor$/i }).first(), "editor: arrange", { optional: true, expectMove: true })) {
           await h.settle(400);
           await h.check("quest editor: arranging");
+          // Location arranges like every part (owner, Nov 4, note 33c04dab): tuck it under More, open it there, bring it back.
+          const tuckedPlace = await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^tuck location under more$/i }).first(), "editor arrange: tuck location", { optional: true, expectMove: true });
           await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^done arranging$/i }).first(), "editor: done arranging", { optional: true, expectMove: true });
+          if (tuckedPlace) {
+            await h.settle(300);
+            if (await h.tap((p) => p.getByRole("group", { name: "More details" }).getByRole("button", { name: /^location$/i }).first(), "+ location under More", { optional: true, expectMove: true })) {
+              await h.settle(400);
+              await h.check("quest editor: location under More");
+              await h.tap((p) => p.getByRole("group", { name: "More details" }).getByRole("button", { name: /^location$/i }).first(), "+ location shut", { optional: true, expectMove: true });
+            }
+            if (await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^arrange the editor$/i }).first(), "editor: arrange again", { optional: true, expectMove: true })) {
+              await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^show location on the surface$/i }).first(), "editor arrange: location back", { optional: true, expectMove: true });
+              await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^done arranging$/i }).first(), "editor: done arranging again", { optional: true, expectMove: true });
+            }
+          }
         }
         // The XP amount: no box; tapping it selects and pulses the number, with a gold bar for a cursor (owner, Nov 9).
         if (await h.tap((p) => p.locator("[role=dialog] button", { hasText: /^\W*\d+ XP/ }).first(), "editor: XP pill", { optional: true, expectMove: true })) {
