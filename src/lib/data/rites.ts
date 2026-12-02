@@ -36,8 +36,11 @@ export type Rite = {
   timer_xp_per_minute?: number | null;
   /** A soft bell when a sit starts. */
   bell_start?: boolean | null;
-  /** A soft bell every N minutes while a sit runs; null = none. */
-  bell_every_minutes?: number | null;
+  /** A soft bell once when a sit reaches this many minutes (owner, Dec 2); null = no ending bell. */
+  bell_end_minutes?: number | null;
+  /** A sit pays `timer_coins` coins per `timer_coins_per_xp` XP; null = the default, 1 per 50. */
+  timer_coins?: number | null;
+  timer_coins_per_xp?: number | null;
   sort_order: number;
   archived: boolean;
   created_at: string;
@@ -228,7 +231,7 @@ export async function updateRite(
   if (error && /icon_source|coin_value|estimate_minutes/.test(error.message)) throw new Error("Habit avatars, coins and times need a quick database update first.");
   if (error && /repeat/.test(error.message)) throw new Error("Repeating every week, month or year needs a quick database update first.");
   if (error && /steps_any/.test(error.message)) throw new Error("\"Done after any one\" needs a quick database update first.");
-  if (error && /timer_xp_per_minute|bell_/.test(error.message)) throw new Error("The meditation timer needs a quick database update first.");
+  if (error && /timer_xp_per_minute|timer_coins|bell_/.test(error.message)) throw new Error("The meditation timer needs a quick database update first.");
   if (error) throw new Error(`Failed to update rite: ${error.message}`);
 }
 
@@ -315,7 +318,9 @@ export type HabitExtras = {
   /** XP per minute of a timed sit (only changed on a habit that already has the timer; the timer is switched on in the database for now). */
   timerXpPerMinute?: number;
   bellStart?: boolean;
-  bellEveryMinutes?: number | null;
+  bellEndMinutes?: number | null;
+  timerCoins?: number | null;
+  timerCoinsPerXp?: number | null;
 };
 
 function habitExtrasPatch(input: HabitExtras) {
@@ -331,7 +336,9 @@ function habitExtrasPatch(input: HabitExtras) {
   if (input.stepsAny !== undefined) out.steps_any = !!input.stepsAny;
   if (input.timerXpPerMinute !== undefined) out.timer_xp_per_minute = Math.max(0, Math.min(500, Math.round(input.timerXpPerMinute)));
   if (input.bellStart !== undefined) out.bell_start = !!input.bellStart;
-  if (input.bellEveryMinutes !== undefined) out.bell_every_minutes = input.bellEveryMinutes && input.bellEveryMinutes > 0 ? Math.min(240, Math.round(input.bellEveryMinutes)) : null;
+  if (input.bellEndMinutes !== undefined) out.bell_end_minutes = input.bellEndMinutes && input.bellEndMinutes > 0 ? Math.min(240, Math.round(input.bellEndMinutes)) : null;
+  if (input.timerCoins !== undefined) out.timer_coins = input.timerCoins === null ? null : Math.max(0, Math.min(100, Math.round(input.timerCoins)));
+  if (input.timerCoinsPerXp !== undefined) out.timer_coins_per_xp = input.timerCoinsPerXp === null ? null : Math.max(1, Math.min(5000, Math.round(input.timerCoinsPerXp)));
   if (input.estimateMinutes !== undefined) out.estimate_minutes = input.estimateMinutes && input.estimateMinutes > 0 ? Math.min(600, Math.round(input.estimateMinutes)) : null;
   return out;
 }

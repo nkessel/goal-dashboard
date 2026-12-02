@@ -118,3 +118,38 @@ export async function setHabitXpNowAction(riteId: string, day: string, xpValue: 
   revalidatePath("/");
   return { xp: next };
 }
+
+/**
+ * The coins changed on a habit's completion card (owner, Dec 2): `coins` is what the latest completion that day should
+ * have paid in all. Stored the way a habit's own coin value is, as what it pays beyond the automatic coins for its XP,
+ * so undoing it later takes back exactly this.
+ */
+export async function setHabitCoinsNowAction(riteId: string, day: string, coins: number) {
+  const ownerId = await requireProfileId();
+  assertDay(day);
+  if (!QUEST_ID.test(riteId)) throw new Error("Unknown habit.");
+  const want = Math.max(0, Math.min(1000, Math.round(Number(coins) || 0)));
+  const db = supabaseAdmin();
+  const extras = await readExtras(ownerId);
+  const ticks = cleanHabitTicks(extras.habitTicks);
+  const list = [...(ticks.days[day]?.[riteId] ?? [])];
+  let delta = 0;
+  if (list.length) {
+    const [x, adj] = list[list.length - 1];
+    const next = want - coinsForXp(x);
+    delta = next - adj;
+    list[list.length - 1] = [x, next];
+    ticks.days[day] = { ...(ticks.days[day] ?? {}), [riteId]: list };
+    await saveHabitTicks(ownerId, extras, ticks);
+  } else {
+    const { data } = await db.from("rite_completions").select("xp_awarded, coins_awarded").eq("owner_id", ownerId).eq("rite_id", riteId).eq("day", day).maybeSingle<{ xp_awarded: number; coins_awarded: number | null }>();
+    if (data) {
+      const next = want - coinsForXp(data.xp_awarded);
+      delta = next - (data.coins_awarded ?? 0);
+      await db.from("rite_completions").update({ coins_awarded: next }).eq("owner_id", ownerId).eq("rite_id", riteId).eq("day", day);
+    }
+  }
+  if (delta !== 0) await rewardsData.addCoins(ownerId, delta);
+  revalidatePath("/");
+  return { coins: want };
+}

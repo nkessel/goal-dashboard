@@ -100,7 +100,7 @@ export function makeFixtures() {
 
   const rite = (title, slot, extra = {}) => ({ id: randomUUID(), owner_id: OWNER_ID, title, slot, sort_order: sort++, xp_value: 5, ...extra });
   // The meditation timer (owner, Nov 28): 10 XP a minute, a bell to start and one every 10 minutes (set in the fake database only).
-  const meditate = rite("Meditate (1 minute counts) 🧘", "day", { kind: "habit", is_core: true, timer_xp_per_minute: 10, bell_start: true, bell_every_minutes: 10 });
+  const meditate = rite("Meditate (1 minute counts) 🧘", "day", { kind: "habit", is_core: true, timer_xp_per_minute: 10, bell_start: true, bell_end_minutes: 10 });
   const rites = [
     meditate,
     rite("Gym 🏋️", "day", { kind: "habit", estimate_minutes: 60, due_time: "07:00", window_to: "10:00" }),

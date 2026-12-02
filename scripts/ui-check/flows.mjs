@@ -2691,12 +2691,18 @@ export const FLOWS = [
       await h.check("meditation: still sitting after a reload");
       await card(h.page).getByRole("button", { name: /^save$/i }).first().evaluate((el) => el.click()).catch(() => {});
       await h.settle(2200);
-      await h.check("meditation: completion card (time, XP to change, faces, Undo this sit)");
-      if (!(await h.page.locator(".pc-card").getByRole("button", { name: /^undo this sit$/i }).count())) h.record({ kind: "sit-undo", severity: "error", target: "completion card", detail: "no Undo this sit" });
+      await h.check("meditation: completion card (Habit completed, time and date, XP and coins, faces, Undo)");
+      if (!(await h.page.locator(".pc-card").getByRole("button", { name: /^undo$/i }).count())) h.record({ kind: "sit-undo", severity: "error", target: "completion card", detail: "no Undo" });
+      if (/tap the XP|Done for today|bar/i.test((await h.page.locator(".pc-card").textContent()) || "")) h.record({ kind: "sit-celebration", severity: "error", target: "completion card", detail: "a habit's completion card still has the bar caption or the tap-the-XP line" });
+      await h.page.locator("[data-habit-edit]").first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(600);
+      await h.check("meditation: completion card, ✎ open (XP row and coins)");
+      await h.page.locator("[data-habit-edit]").first().evaluate((el) => el.click()).catch(() => {});
+      await h.settle(400);
       await h.page.locator(".pc-card").getByRole("button", { name: /^close$/i }).first().evaluate((el) => el.click()).catch(() => {});
       await h.settle(600);
       await card(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
-      await h.check("meditation: card after a sit (Today line, the day's XP, play stays)");
+      await h.check("meditation: card after a sit (minutes today, the day's XP, play stays)");
       // The ⋯ menu's Focus mode: the same sit, full screen.
       await card(h.page).getByRole("button", { name: /more for meditate/i }).first().evaluate((el) => el.click()).catch(() => {});
       await h.settle(400);
@@ -2723,7 +2729,8 @@ export const FLOWS = [
       } else h.record({ kind: "step-skipped", severity: "error", target: "sit", detail: "no XP / min pill in the editor" });
       if (await h.tap((p) => p.getByRole("button", { name: /^Bells/ }).first(), "Bells pill", { optional: true, expectMove: true })) {
         await h.settle(500);
-        await h.check("meditation: editor, Bells drawer");
+        // The fixture's habit has the ending bell on (after 10 min): the tray shows it with its minutes.
+        await h.check("meditation: editor, Bells drawer (Ending bell on, sit record)");
       } else h.record({ kind: "step-skipped", severity: "error", target: "sit", detail: "no Bells pill in the editor" });
     },
   },

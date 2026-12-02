@@ -24,14 +24,13 @@ import { CleaningCheckIn } from "@/components/habits/CleaningCheckIn";
 import { openLanguageWindow } from "@/components/xp/LearnLanguage";
 import { setHabitTicks, useHabitTicks } from "@/lib/use-habit-ticks";
 import type { HabitTicksSeed } from "@/lib/habit-ticks";
-import { setHabitManyAction, setHabitXpNowAction, tickHabitAgainAction, undoHabitTickAction } from "@/app/actions";
+import { setHabitCoinsNowAction, setHabitManyAction, setHabitXpNowAction, tickHabitAgainAction, undoHabitTickAction } from "@/app/actions";
 import { SwipeReveal } from "@/components/ui/SwipeReveal";
 import { xpGained } from "@/lib/xp-live";
 import { Fold } from "@/components/ui/Fold";
 import { SIT_DONE, SitCardXp, SitPanelSlot, SitPlay } from "@/components/habits/SitTimer";
 import { setHabitSits, useHabitSits } from "@/lib/use-habit-sits";
 import type { HabitSitsSeed } from "@/lib/habit-sits";
-import { sitClock } from "@/lib/habit-sits";
 import { startSit } from "@/lib/sit-timer";
 
 /**
@@ -378,17 +377,17 @@ export function DailyHabits({
   const isMany = (id: string) => ticks.many.includes(id);
   const timesToday = (id: string, isDone: boolean) => (isDone ? 1 + (isMany(id) ? (ticks.today[id] ?? 0) : 0) : 0);
   /** The small celebration for a tick, with the XP changeable right on it. */
-  function celebrateTick(h: RiteView, xp: number, coinsEarned: number, times: number) {
+  function celebrateTick(h: RiteView, xp: number, coinsEarned: number) {
     if (!day) return;
     celebrateProgress({
       title: h.title,
-      heading: times > 1 ? "Done again!" : "Habit complete!",
+      habit: true,
       xp,
       coinsEarned,
       fromPct: 0,
       toPct: 100,
-      barCaption: times > 1 ? `${times} times today` : "First one today",
-      onXp: (n) => void setHabitXpNowAction(h.id, day, n, { todayOnly: true }).catch(() => setError("Couldn't change the XP.")),
+      onXp: (n) => setHabitXpNowAction(h.id, day, n, { todayOnly: true }).catch(() => setError("Couldn't change the XP.")),
+      onCoins: (n) => setHabitCoinsNowAction(h.id, day, n).catch(() => setError("Couldn't change the coins.")),
     });
   }
   function toggleMany(h: RiteView) {
@@ -406,7 +405,7 @@ export function DailyHabits({
       try {
         const r = await tickHabitAgainAction(h.id, day);
         setHabitTicks({ today: { ...ticks.today, [h.id]: r.extra } });
-        celebrateTick(h, r.xp, r.coinsEarned, r.extra + 1);
+        celebrateTick(h, r.xp, r.coinsEarned);
       } catch (e) {
         setHabitTicks({ today: { ...ticks.today, [h.id]: before } });
         xpGained(-h.xp_value);
@@ -436,12 +435,12 @@ export function DailyHabits({
   function toggle(h: RiteView, undo = false) {
     if (!day) return;
     // A timer habit isn't ticked flat (it pays by the minute): ticking starts a sit; unticking takes back the day's sits.
-    if (isTimer(h) && !undo && !done(h.id)) return startSit(h.id, { bellStart: !!h.bell_start, every: h.bell_every_minutes ?? null });
+    if (isTimer(h) && !undo && !done(h.id)) return startSit(h.id, { bellStart: !!h.bell_start, end: h.bell_end_minutes ?? null });
     if (isTimer(h) && undo) setHabitSits({ today: { ...sitsNow.today, [h.id]: { n: 0, seconds: 0, xp: 0 } } });
     // Already done and it counts every tick: this is one more.
     if (!undo && done(h.id) && isMany(h.id)) return tickAgain(h);
     const next = !done(h.id);
-    if (next && isMany(h.id)) celebrateTick(h, h.xp_value, h.coin_value ?? coinsForXp(h.xp_value), 1);
+    if (next && isMany(h.id)) celebrateTick(h, h.xp_value, h.coin_value ?? coinsForXp(h.xp_value));
     setError(null);
     setOptimistic((o) => ({ ...o, [h.id]: next }));
     // The XP on screen moves now, not when the page's refresh lands (owner's note 2983ab5d).
@@ -464,17 +463,17 @@ export function DailyHabits({
             celebrateProgress({
               title: h.title,
               xp: paid,
+              coinsEarned: h.coin_value ?? coinsForXp(paid),
               fromPct: 0,
               toPct: 100,
-              heading: "Habit kept!",
-              barCaption: "Done for today",
+              habit: true,
               felt: { kind: "habit", riteId: h.id, day },
               onXp: (n) => {
                 xpGained(n - paid);
                 paid = n;
-                void setHabitXpNowAction(h.id, day, n, { todayOnly: true }).catch(() => setError("Couldn't change the XP."));
+                return setHabitXpNowAction(h.id, day, n, { todayOnly: true }).catch(() => setError("Couldn't change the XP."));
               },
-              undoLabel: "Undo this habit",
+              onCoins: (n) => setHabitCoinsNowAction(h.id, day, n).catch(() => setError("Couldn't change the coins.")),
               onUndo: () => toggle(h, true),
             });
           }
@@ -827,8 +826,9 @@ export function DailyHabits({
                       const count = !subs.length ? "" : n >= subs.length ? "✓ all done" : n === 0 ? `${subs.length} habit${subs.length === 1 ? "" : "s"}` : `${subs.length - n} of ${subs.length} left`;
                       // Not up today: when it's next due, or that it was done today anyway.
                       const sat = isTimer(h) ? sitsNow.today[h.id] : undefined;
-                      // "Today 10:40 in 2 sits" (owner, Nov 28: MT-6A); one sit is just "Today 7:40".
-                      const sitsLine = sat && sat.n > 0 ? `Today ${sitClock(sat.seconds)}${sat.n > 1 ? ` in ${sat.n} sits` : ""}` : null;
+                      // The day's sitting time in whole minutes (owner, Dec 2): "10 minutes today".
+                      const sitMin = sat ? Math.floor(sat.seconds / 60) : 0;
+                      const sitsLine = sat && sat.n > 0 ? (sitMin < 1 ? "Under a minute today" : `${sitMin} ${sitMin === 1 ? "minute" : "minutes"} today`) : null;
                       const rest = additional ? (d ? "Done today" : nextLabel(h, day)) : [sitsLine, !isTimer(h) && timesToday(h.id, d) > 1 ? `Done ${timesToday(h.id, d)} times today` : null, scheduleLabel(h), h.description].filter(Boolean).join(" · ");
                       if (!count && !rest) return null;
                       return (
@@ -1138,6 +1138,7 @@ export function DailyHabits({
         <RiteEditorDialog
           rite={editing === "new" ? undefined : editing}
           slot="day"
+          sitBest={editing !== "new" ? (sitsNow.best[editing.id] ?? 0) : 0}
           startWithSub={editSub}
           stepDone={editing !== "new" ? (id) => ticked(editing, id) : undefined}
           onTickStep={editing !== "new" ? (id) => tickStep(editing, id) : undefined}

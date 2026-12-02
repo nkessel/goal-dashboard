@@ -75,7 +75,9 @@ export type RiteView = {
   /** Habits: the meditation timer (owner, Nov 28): XP per minute of a sit; null = no timer. */
   timer_xp_per_minute?: number | null;
   bell_start?: boolean;
-  bell_every_minutes?: number | null;
+  bell_end_minutes?: number | null;
+  timer_coins?: number | null;
+  timer_coins_per_xp?: number | null;
 };
 
 const CORE_ZONE = "zone:core";

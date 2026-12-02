@@ -12,7 +12,7 @@ import { useEscape } from "@/lib/use-escape";
 import { usePortalTarget } from "@/components/ui/EmbedHost";
 import { IconPicker } from "@/components/tasks/IconPicker";
 import { BellIcon, CoinIcon, CloseIcon } from "@/components/ui/Icons";
-import { sitXp } from "@/lib/habit-sits";
+import { DEFAULT_SIT_COINS, DEFAULT_SIT_COINS_PER_XP, sitClock, sitXp } from "@/lib/habit-sits";
 import { SettingsGear } from "@/components/ui/SettingsGear";
 import { coinsForXp } from "@/lib/coins";
 import { RiteGlyph, glyphFor } from "./RiteGlyph";
@@ -35,8 +35,11 @@ export function RiteEditorDialog({
   extraSubs,
   stepDone,
   onTickStep,
+  sitBest = 0,
   onClose,
 }: {
+  /** A timer habit's longest single sit, in seconds (the Bells tray shows it as the record). */
+  sitBest?: number;
   /** Today's ticks on its saved sub-habits, shown on their rows (owner's note 7ba2172e); a tap ticks one. */
   stepDone?: (stepId: string) => boolean;
   onTickStep?: (stepId: string) => void;
@@ -58,7 +61,13 @@ export function RiteEditorDialog({
   const isTimer = rite?.timer_xp_per_minute != null;
   const [rate, setRate] = useState(rite?.timer_xp_per_minute ?? 10);
   const [bellStart, setBellStart] = useState(!!rite?.bell_start);
-  const [bellEvery, setBellEvery] = useState<number | null>(rite?.bell_every_minutes ?? null);
+  // The ending bell: on or off, and the minutes it rings after (it keeps its minutes while off).
+  const [bellEndOn, setBellEndOn] = useState(rite?.bell_end_minutes != null);
+  const [bellEnd, setBellEnd] = useState(rite?.bell_end_minutes ?? 10);
+  // Coins a sit pays: [N] coin per [M] XP (default 1 per 50).
+  const [sitCoinsN, setSitCoinsN] = useState(rite?.timer_coins ?? DEFAULT_SIT_COINS);
+  const [sitCoinsPer, setSitCoinsPer] = useState(rite?.timer_coins_per_xp ?? DEFAULT_SIT_COINS_PER_XP);
+  const bellEndSaved = bellEndOn ? bellEnd : null;
   const [isCore, setIsCore] = useState(rite?.is_core ?? defaultCore);
   const [days, setDays] = useState<number[]>(rite?.days ?? [0, 1, 2, 3, 4, 5, 6]);
   const [dueTime, setDueTime] = useState(rite?.due_time ?? "");
@@ -88,7 +97,7 @@ export function RiteEditorDialog({
     title !== rite.title ||
     description !== (rite.description ?? "") ||
     xp !== rite.xp_value ||
-    (isTimer && (rate !== rite.timer_xp_per_minute || bellStart !== !!rite.bell_start || bellEvery !== (rite.bell_every_minutes ?? null))) ||
+    (isTimer && (rate !== rite.timer_xp_per_minute || bellStart !== !!rite.bell_start || bellEndSaved !== (rite.bell_end_minutes ?? null) || sitCoinsN !== (rite.timer_coins ?? DEFAULT_SIT_COINS) || sitCoinsPer !== (rite.timer_coins_per_xp ?? DEFAULT_SIT_COINS_PER_XP))) ||
     isCore !== rite.is_core ||
     JSON.stringify(days) !== JSON.stringify(rite.days ?? [0, 1, 2, 3, 4, 5, 6]) ||
     dueTime !== (rite.due_time ?? "") ||
@@ -128,7 +137,7 @@ export function RiteEditorDialog({
         if (isHabit && !repeat && days.length === 0) throw new Error("Pick at least one day.");
         if (rite && !dirty) return close();
         const picture = { iconKey: icon?.url ?? null, iconSource: icon?.source ?? null };
-        const schedule = isHabit ? { days: repeat ? null : days.length === 7 ? null : days, repeat, dueTime: dueTime || null, windowTo: windowTo || null, ...picture, coinValue: isTimer ? null : coinValue, estimateMinutes: minutes, ...(isTimer ? { timerXpPerMinute: rate, bellStart, bellEveryMinutes: bellEvery } : {}) } : picture;
+        const schedule = isHabit ? { days: repeat ? null : days.length === 7 ? null : days, repeat, dueTime: dueTime || null, windowTo: windowTo || null, ...picture, coinValue: isTimer ? null : coinValue, estimateMinutes: minutes, ...(isTimer ? { timerXpPerMinute: rate, bellStart, bellEndMinutes: bellEndSaved, timerCoins: sitCoinsN === DEFAULT_SIT_COINS && sitCoinsPer === DEFAULT_SIT_COINS_PER_XP ? null : sitCoinsN, timerCoinsPerXp: sitCoinsN === DEFAULT_SIT_COINS && sitCoinsPer === DEFAULT_SIT_COINS_PER_XP ? null : sitCoinsPer } : {}) } : picture;
         const pending = subs;
         if (rite) {
           await updateRiteAction(rite.id, { title, description, isCore: isHabit ? true : isCore, xpValue: xp, ...schedule });
@@ -160,6 +169,8 @@ export function RiteEditorDialog({
   // The XP pill's tray edits the rate per minute on a timer habit, else the flat XP.
   const amount = isTimer ? rate : xp;
   const setAmount = isTimer ? setRate : setXp;
+  // Per minute the rate moves by 1 (owner, Dec 2); a flat XP amount by 5.
+  const step = isTimer ? 1 : 5;
 
   const portalTarget = usePortalTarget();
   return createPortal(
@@ -283,7 +294,7 @@ export function RiteEditorDialog({
                 // eslint-disable-next-line @next/next/no-img-element -- card glyph
                 ["takes", <img key="t" src="/design/ui-clock.png" alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />, minutes ? (minutes >= 60 && minutes % 60 === 0 ? `${minutes / 60}h` : `${minutes} min`) : "Time"],
                 ["reward", <span key="x" className="text-[13px] leading-none" style={{ color: "var(--t-xp, #6a4b0e)" }}>✦</span>, isTimer ? `${rate} XP / min` : `${xp} XP${(coinValue ?? coinsForXp(xp)) ? ` · ${coinValue ?? coinsForXp(xp)} 🪙` : ""}`],
-                ...(isTimer ? [["bells", <BellIcon key="b" size={15} />, bellsLabel(bellStart, bellEvery)] as const] : []),
+                ...(isTimer ? [["bells", <BellIcon key="b" size={15} />, bellsLabel(bellStart, bellEndSaved)] as const] : []),
                 // eslint-disable-next-line @next/next/no-img-element -- card glyph
                 ["due", <img key="d" src="/design/ui-calendar.png" alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />, dueTime ? (windowTo ? spanWords(dueTime, windowTo) : `At ${shortClock(dueTime)}`) : windowTo ? `Before ${shortClock(windowTo)}` : "When"],
               ] as const
@@ -468,12 +479,12 @@ export function RiteEditorDialog({
           <div data-pill-tray data-mi="xp" className="reveal qe-fact-panel pill-tray-box relative z-[1] flex flex-col gap-2 rounded-xl p-3">
             {/* The quest editor's own XP row: −5 and +5 either side of the bar, the amount to its right. */}
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setAmount(Math.max(0, amount - 5))} aria-label="5 XP less" title="−5 XP" className="xp-nudge flex h-9 shrink-0 items-center justify-center rounded-full px-2 text-[13px] font-bold tabular-nums">
-                −5
+              <button type="button" onClick={() => setAmount(Math.max(0, amount - step))} aria-label={`${step} XP less`} title={`−${step} XP`} className="xp-nudge flex h-9 shrink-0 items-center justify-center rounded-full px-2 text-[13px] font-bold tabular-nums">
+                −{step}
               </button>
-              <input type="range" min={0} max={100} step={5} value={Math.min(100, amount)} onChange={(e) => setAmount(Number(e.target.value))} aria-label={isTimer ? "XP per minute" : "XP reward"} className="h-8 min-w-0 flex-1" style={{ accentColor: "var(--t-xp)" }} />
-              <button type="button" onClick={() => setAmount(Math.min(500, amount + 5))} aria-label="5 XP more" title="+5 XP" className="xp-nudge flex h-9 shrink-0 items-center justify-center rounded-full px-2 text-[13px] font-bold tabular-nums">
-                +5
+              <input type="range" min={0} max={100} step={step} value={Math.min(100, amount)} onChange={(e) => setAmount(Number(e.target.value))} aria-label={isTimer ? "XP per minute" : "XP reward"} className="h-8 min-w-0 flex-1" style={{ accentColor: "var(--t-xp)" }} />
+              <button type="button" onClick={() => setAmount(Math.min(500, amount + step))} aria-label={`${step} XP more`} title={`+${step} XP`} className="xp-nudge flex h-9 shrink-0 items-center justify-center rounded-full px-2 text-[13px] font-bold tabular-nums">
+                +{step}
               </button>
               <span className="flex h-9 shrink-0 items-center gap-0.5">
                 <span className="xp-type flex h-full items-center pr-px">
@@ -533,8 +544,12 @@ export function RiteEditorDialog({
             </div>
             )}
             {isTimer && (
-              <p className="m-0 text-[11.5px]" style={{ color: "var(--t-ink-soft)" }}>
-                coins follow XP (1 per 30)
+              <p className="m-0 flex flex-wrap items-center gap-x-1.5 text-[14px]" style={{ color: "var(--t-ink)" }} data-sit-coins>
+                <CoinIcon size={15} />
+                <BareNumber value={sitCoinsN} onChange={setSitCoinsN} min={0} max={100} label="Coins" />
+                {sitCoinsN === 1 ? "coin" : "coins"} per
+                <BareNumber value={sitCoinsPer} onChange={setSitCoinsPer} min={1} max={5000} label="XP per coin rate" width={52} />
+                XP
               </p>
             )}
           </div>
@@ -557,28 +572,31 @@ export function RiteEditorDialog({
                 <span className="absolute left-[2px] top-1/2 h-[22px] w-[22px] rounded-full bg-white shadow transition-transform duration-200" style={{ transform: `translate(${bellStart ? 20 : 0}px, -50%)` }} />
               </button>
             </div>
-            <label className="flex min-h-9 items-center gap-2 text-[14.5px] font-semibold">
-              Ring every
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={240}
-                value={bellEvery ?? ""}
-                placeholder="—"
-                onFocus={(e) => e.currentTarget.select()}
-                onChange={(e) => {
-                  const n = Math.round(Number(e.target.value) || 0);
-                  setBellEvery(n > 0 ? Math.min(240, n) : null);
-                }}
-                aria-label="Ring every this many minutes"
-                className="h-9 w-[64px] rounded-full border px-1.5 text-center text-[16px] font-semibold tabular-nums"
-                style={{ borderColor: "#b39a6a" }}
-              />
-              min
-            </label>
-            <p className="m-0 text-[12.5px]" style={{ color: "var(--t-ink-soft)" }}>
-              Leave it empty for no repeating bell
+            <div className="flex min-h-9 items-center justify-between gap-3">
+              <span className="flex items-center gap-2 text-[14.5px] font-semibold">
+                Ending bell
+                {bellEndOn && (
+                  <span className="flex items-center gap-1 text-[13.5px] font-normal" style={{ color: "var(--t-ink-soft)" }}>
+                    after
+                    <BareNumber value={bellEnd} onChange={setBellEnd} min={1} max={240} label="Ending bell after this many minutes" />
+                    min
+                  </span>
+                )}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={bellEndOn}
+                aria-label="Ending bell"
+                onClick={() => setBellEndOn((v) => !v)}
+                className="relative block h-7 w-12 shrink-0 rounded-full p-0"
+                style={{ background: bellEndOn ? "var(--t-gold)" : "rgba(0,0,0,.18)", border: "1px solid var(--t-panel-border)" }}
+              >
+                <span className="absolute left-[2px] top-1/2 h-[22px] w-[22px] rounded-full bg-white shadow transition-transform duration-200" style={{ transform: `translate(${bellEndOn ? 20 : 0}px, -50%)` }} />
+              </button>
+            </div>
+            <p className="m-0 text-[12.5px]" style={{ color: "var(--t-ink-soft)" }} data-sit-record>
+              {sitBest > 0 ? `Your sit record: ${sitClock(sitBest)}` : "No sit record yet"}
             </p>
           </div>
         )}
@@ -748,8 +766,26 @@ function spanWords(from: string, to: string) {
   return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)}–${b}` : `${a}–${b}`;
 }
 
-/** The Bells pill: what's set, e.g. "Bells · start, every 10". */
-function bellsLabel(start: boolean, every: number | null) {
-  const parts = [start ? "start" : null, every ? `every ${every}` : null].filter(Boolean);
+/** The Bells pill: what's set, e.g. "Bells · start, end 10". */
+function bellsLabel(start: boolean, end: number | null) {
+  const parts = [start ? "start" : null, end ? `end ${end}` : null].filter(Boolean);
   return parts.length ? `Bells · ${parts.join(", ")}` : "Bells";
+}
+
+/** A number written in place (the app's bare-input look: no box, a thin gold line under it), selected on focus. */
+function BareNumber({ value, onChange, min, max, label, width = 40 }: { value: number; onChange: (n: number) => void; min: number; max: number; label: string; width?: number }) {
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min={min}
+      max={max}
+      value={value}
+      onFocus={(e) => e.currentTarget.select()}
+      onChange={(e) => onChange(Math.max(min, Math.min(max, Math.round(Number(e.target.value) || 0))))}
+      aria-label={label}
+      className="bare-input h-8 bg-transparent px-1 text-center text-[16px] font-bold tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+      style={{ width, borderBottom: "1.5px solid var(--t-gold)", color: "var(--t-ink)" }}
+    />
+  );
 }

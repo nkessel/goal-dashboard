@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { saveSitAction, setSitXpAction, undoSitAction } from "@/app/actions";
+import { saveSitAction, setSitCoinsAction, setSitXpAction, undoSitAction } from "@/app/actions";
 import { celebrateProgress } from "@/components/celebration/QuestCelebrationHost";
 import { PlayIcon } from "@/components/ui/Icons";
 import type { RiteView } from "@/components/evening/EveningRites";
@@ -17,7 +17,7 @@ import { xpGained } from "@/lib/xp-live";
  */
 
 /** The habit's timer settings, as the store wants them. */
-const cfgOf = (h: RiteView) => ({ bellStart: !!h.bell_start, every: h.bell_every_minutes ?? null });
+const cfgOf = (h: RiteView) => ({ bellStart: !!h.bell_start, end: h.bell_end_minutes ?? null });
 
 /** A clock that ticks while `on`. */
 function useNow(on: boolean) {
@@ -40,8 +40,7 @@ function celebrateSit(h: RiteView, day: string, res: Awaited<ReturnType<typeof s
   let paid = res.xp;
   celebrateProgress({
     title: h.title,
-    heading: "Habit kept!",
-    barCaption: "Done for today",
+    habit: true,
     fromPct: 0,
     toPct: 100,
     xp: res.xp,
@@ -54,14 +53,14 @@ function celebrateSit(h: RiteView, day: string, res: Awaited<ReturnType<typeof s
       const before = paid;
       paid = n;
       xpGained(n - before);
-      void setSitXpAction(h.id, day, res.id, n)
+      return setSitXpAction(h.id, day, res.id, n)
         .then((r) => {
           const cur = habitSitsNow().today[h.id];
           if (cur) setHabitSits({ today: { ...habitSitsNow().today, [h.id]: { ...cur, xp: r.dayXp } } });
         })
         .catch(() => {});
     },
-    undoLabel: "Undo this sit",
+    onCoins: (n) => setSitCoinsAction(h.id, day, res.id, n).catch(() => {}),
     onUndo: () => {
       xpGained(-paid);
       const left = (habitSitsNow().today[h.id]?.n ?? 1) - 1;

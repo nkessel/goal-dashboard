@@ -28,3 +28,11 @@ export async function setSitXpAction(riteId: string, day: string, sitId: string,
   if (!QUEST_ID.test(riteId)) throw new Error("Unknown habit.");
   return sitsData.setSitXpForOwner(ownerId, riteId, day, String(sitId).slice(0, 40), xpValue);
 }
+
+/** Change the coins a sit paid (the coins on its completion card). */
+export async function setSitCoinsAction(riteId: string, day: string, sitId: string, coins: number) {
+  const ownerId = await requireProfileId();
+  assertDay(day);
+  if (!QUEST_ID.test(riteId)) throw new Error("Unknown habit.");
+  return sitsData.setSitCoinsForOwner(ownerId, riteId, day, String(sitId).slice(0, 40), coins);
+}

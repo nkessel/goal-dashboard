@@ -6,7 +6,8 @@ import * as ritesData from "@/lib/data/rites";
 import * as xp from "@/lib/data/xp";
 import * as rewardsData from "@/lib/data/rewards";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { cleanHabitSits, sitXp, type HabitSits, type Sit } from "@/lib/habit-sits";
+import { coinsForXp } from "@/lib/coins";
+import { cleanHabitSits, sitCoins, sitXp, type HabitSits, type Sit } from "@/lib/habit-sits";
 
 async function load(ownerId: string): Promise<HabitSits> {
   const { data } = await supabaseAdmin().from("profiles").select("life_wheel").eq("id", ownerId).maybeSingle<{ life_wheel: Record<string, unknown> | null }>();
@@ -33,11 +34,17 @@ export async function saveSitForOwner(ownerId: string, riteId: string, day: stri
   const list = [...(sits.days[day]?.[riteId] ?? [])];
   const prevBest = sits.best[riteId] ?? 0;
   const newBest = prevBest > 0 && secs > prevBest;
-  const sit: Sit = { id: randomUUID(), s: secs, xp: earned, at: new Date().toISOString(), ...(secs > prevBest ? { prev: prevBest } : {}) };
+  // Coins follow this habit's own rate (1 per 50 XP unless set); kept as what it pays beyond the automatic coins, as habits do.
+  const adj = sitCoins(earned, rite.timer_coins, rite.timer_coins_per_xp) - coinsForXp(earned);
+  const sit: Sit = { id: randomUUID(), s: secs, xp: earned, at: new Date().toISOString(), ...(adj !== 0 ? { a: adj } : {}), ...(secs > prevBest ? { prev: prevBest } : {}) };
   let coinsEarned = 0;
   // The first sit of the day is the habit's completion.
-  if (list.length === 0) await ritesData.addRiteCompletion(ownerId, riteId, day, earned, 0);
+  if (list.length === 0) await ritesData.addRiteCompletion(ownerId, riteId, day, earned, adj);
   if (earned > 0) coinsEarned = (await xp.awardXp(ownerId, earned, "task_completed")).coinsEarned;
+  if (adj !== 0) {
+    await rewardsData.addCoins(ownerId, adj);
+    coinsEarned += adj;
+  }
   list.push(sit);
   sits.days[day] = { ...(sits.days[day] ?? {}), [riteId]: list };
   if (secs > prevBest) sits.best[riteId] = secs;
@@ -61,8 +68,9 @@ export async function undoSitForOwner(ownerId: string, riteId: string, day: stri
     delete sits.days[day]?.[riteId];
   } else {
     if (gone.xp > 0) await xp.awardXp(ownerId, -gone.xp, "task_completed").catch(() => {});
-    // The completion keeps the first sit's XP.
-    if (at === 0) await db.from("rite_completions").update({ xp_awarded: list[0].xp }).eq("owner_id", ownerId).eq("rite_id", riteId).eq("day", day);
+    if (gone.a) await rewardsData.addCoins(ownerId, -gone.a).catch(() => {});
+    // The completion keeps the first sit's XP and coins.
+    if (at === 0) await db.from("rite_completions").update({ xp_awarded: list[0].xp, coins_awarded: list[0].a ?? 0 }).eq("owner_id", ownerId).eq("rite_id", riteId).eq("day", day);
     sits.days[day] = { ...(sits.days[day] ?? {}), [riteId]: list };
   }
   // A sit that set the best takes it back with it.
@@ -92,12 +100,33 @@ export async function setSitXpForOwner(ownerId: string, riteId: string, day: str
   return { xp: next, dayXp: list.reduce((a, x) => a + x.xp, 0) };
 }
 
+/** Change the coins one sit paid (the coins on its completion card): `coins` is what it should have paid in all. */
+export async function setSitCoinsForOwner(ownerId: string, riteId: string, day: string, sitId: string, coins: number) {
+  const want = Math.max(0, Math.min(1000, Math.round(Number(coins) || 0)));
+  const sits = await load(ownerId);
+  const list = [...(sits.days[day]?.[riteId] ?? [])];
+  const at = list.findIndex((x) => x.id === sitId);
+  if (at < 0) throw new Error("That sit is gone.");
+  const next = want - coinsForXp(list[at].xp);
+  const delta = next - (list[at].a ?? 0);
+  list[at] = { ...list[at], a: next !== 0 ? next : undefined };
+  sits.days[day] = { ...(sits.days[day] ?? {}), [riteId]: list };
+  if (at === 0) await supabaseAdmin().from("rite_completions").update({ coins_awarded: next }).eq("owner_id", ownerId).eq("rite_id", riteId).eq("day", day);
+  if (delta !== 0) await rewardsData.addCoins(ownerId, delta);
+  await store(ownerId, sits);
+  revalidatePath("/");
+  return { coins: want };
+}
+
 /** Un-ticking the habit: the day's sits after the first go too (the first was the completion itself, taken back by the caller). */
 export async function clearSitsForOwner(ownerId: string, riteId: string, day: string) {
   const sits = await load(ownerId);
   const list = sits.days[day]?.[riteId] ?? [];
   if (!list.length) return;
-  for (const x of list.slice(1)) if (x.xp > 0) await xp.awardXp(ownerId, -x.xp, "task_completed").catch(() => {});
+  for (const x of list.slice(1)) {
+    if (x.xp > 0) await xp.awardXp(ownerId, -x.xp, "task_completed").catch(() => {});
+    if (x.a) await rewardsData.addCoins(ownerId, -x.a).catch(() => {});
+  }
   for (const x of list) {
     if (x.prev === undefined || sits.best[riteId] !== x.s) continue;
     if (x.prev > 0) sits.best[riteId] = x.prev;

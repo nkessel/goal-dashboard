@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import type { Task } from "@/lib/data/types";
 import { useRouter } from "next/navigation";
 import { readMenuLayout, serverMenuLayout, subscribeMenuLayout } from "@/lib/quest-menu-layout";
-import { completeRiteAction, setHabitXpNowAction, uncompleteRiteAction, completeTaskAction, listQuestStepsAction, saveQuestStepsAction, updateTaskAction } from "@/app/actions";
+import { completeRiteAction, setHabitCoinsNowAction, setHabitXpNowAction, uncompleteRiteAction, completeTaskAction, listQuestStepsAction, saveQuestStepsAction, updateTaskAction } from "@/app/actions";
 import { IconPicker } from "@/components/tasks/IconPicker";
 import { IconScale } from "@/components/tasks/IconScale";
 import { celebrateProgress, celebrateQuest } from "@/components/celebration/QuestCelebrationHost";
@@ -232,7 +232,7 @@ function OneThingView({
       try {
         if (t.habit) {
           const res = await completeRiteAction(t.habit.riteId, t.habit.day);
-          if (res.xp > 0) celebrateProgress({ title: t.title, xp: res.xp, coinsEarned: res.coinsEarned, fromPct: 0, toPct: 100, heading: "Habit done!", barCaption: "Done for today", felt: { kind: "habit", riteId: t.habit.riteId, day: t.habit.day }, onXp: (n) => void setHabitXpNowAction(t.habit!.riteId, t.habit!.day, n, { todayOnly: true }).catch(() => {}), undoLabel: "Undo this habit", onUndo: () => void uncompleteRiteAction(t.habit!.riteId, t.habit!.day).then(() => router.refresh()).catch(() => {}) });
+          if (res.xp > 0) celebrateProgress({ title: t.title, xp: res.xp, coinsEarned: res.coinsEarned, fromPct: 0, toPct: 100, habit: true, felt: { kind: "habit", riteId: t.habit.riteId, day: t.habit.day }, onXp: (n) => setHabitXpNowAction(t.habit!.riteId, t.habit!.day, n, { todayOnly: true }).catch(() => {}), onCoins: (n) => setHabitCoinsNowAction(t.habit!.riteId, t.habit!.day, n).catch(() => {}), onUndo: () => void uncompleteRiteAction(t.habit!.riteId, t.habit!.day).then(() => router.refresh()).catch(() => {}) });
           if (getFocusTimer().task?.id === t.id) resetFocusTimer();
           router.refresh();
           onClose();

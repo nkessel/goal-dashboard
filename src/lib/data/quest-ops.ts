@@ -541,7 +541,9 @@ export async function updateRiteForOwner(ownerId: string, riteId: string, input:
     stepsAny: input.stepsAny,
     timerXpPerMinute: input.timerXpPerMinute,
     bellStart: input.bellStart,
-    bellEveryMinutes: input.bellEveryMinutes,
+    bellEndMinutes: input.bellEndMinutes,
+    timerCoins: input.timerCoins,
+    timerCoinsPerXp: input.timerCoinsPerXp,
     ...(input.repeat !== undefined ? { repeat: cleanRepeatInput(input.repeat) } : {}),
   });
   revalidatePath("/");

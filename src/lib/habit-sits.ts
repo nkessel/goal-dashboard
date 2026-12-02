@@ -14,6 +14,8 @@ export type Sit = {
   xp: number;
   /** When it was saved (ISO). */
   at: string;
+  /** Coins it paid beyond the automatic ones for its XP (can be below zero); kept so an undo takes back exactly what it paid. */
+  a?: number;
   /** Set when it beat the best: the best it beat (so an undo puts that back). */
   prev?: number;
 };
@@ -24,6 +26,17 @@ export type HabitSitsSeed = { best: Record<string, number>; today: Record<string
 /** XP counted to the second at `rate` XP a minute: a 7:40 sit at 10 a minute is 76. */
 export function sitXp(seconds: number, ratePerMinute: number) {
   return Math.max(0, Math.round((Math.max(0, seconds) / 60) * Math.max(0, ratePerMinute)));
+}
+
+/** A timer habit's coin rate when none is set: 1 coin per 50 XP. */
+export const DEFAULT_SIT_COINS = 1;
+export const DEFAULT_SIT_COINS_PER_XP = 50;
+
+/** Coins a sit of `xp` pays at `coins` per `per` XP, rounded down. */
+export function sitCoins(xp: number, coins: number | null | undefined, per: number | null | undefined) {
+  const c = coins ?? DEFAULT_SIT_COINS;
+  const p = Math.max(1, per ?? DEFAULT_SIT_COINS_PER_XP);
+  return Math.floor((Math.max(0, xp) * Math.max(0, c)) / p);
 }
 
 /** "7:40", "12:30", "1:02:05". */
@@ -56,6 +69,7 @@ export function cleanHabitSits(raw: unknown): HabitSits {
           s: Math.max(0, Math.min(86_400, Math.round(x.s as number))),
           xp: Math.max(0, Math.min(5000, Math.round(x.xp as number))),
           at: typeof x.at === "string" ? x.at.slice(0, 30) : "",
+          ...(typeof x.a === "number" && Number.isFinite(x.a) && x.a !== 0 ? { a: Math.max(-5000, Math.min(5000, Math.round(x.a))) } : {}),
           ...(typeof x.prev === "number" && x.prev >= 0 ? { prev: Math.round(x.prev) } : {}),
         }));
       if (sits.length) row[k] = sits;

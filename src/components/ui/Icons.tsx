@@ -176,3 +176,23 @@ export function BellIcon({ size = 16 }: { size?: number }) {
     </svg>
   );
 }
+
+/** A small pencil, in the same line style as the quest screen's edit button: the ✎ beside a completion's XP and coins. */
+export function PencilIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+      <path d="M13.5 7l3 3" stroke="currentColor" strokeWidth="1.9" />
+    </svg>
+  );
+}
+
+/** Undo: a counter-clockwise arrow in a single line colour. */
+export function UndoIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <path d="M4.5 9.5H15a5 5 0 0 1 0 10h-3.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8.5 5.5l-4 4 4 4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
