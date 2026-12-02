@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { Task } from "@/lib/data/types";
 import type { GoogleCalendarEvent } from "@/lib/google-calendar";
 import { WeekView } from "@/components/calendar/WeekView";
@@ -43,6 +43,19 @@ export function TodayDayCalendar({ dayKey, tasks, events, daily, theme }: { dayK
       }
     });
   }
+  // Tell the panel's header which day this is (it offers "Back to today" on any other) and hear its tap on it.
+  const onToday = shown.dayKey === dayKey;
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("today-cal-day", { detail: { onToday } }));
+  }, [onToday]);
+  useEffect(() => {
+    const back = () => {
+      want.current = dayKey;
+      setOther(null);
+    };
+    window.addEventListener("today-cal-back", back);
+    return () => window.removeEventListener("today-cal-back", back);
+  }, [dayKey]);
   // A quick sideways swipe (not a card drag, not mostly up or down) pans a day.
   const touch = useRef<{ x: number; y: number; t: number } | null>(null);
   const shownTasks = layers.quests ? shown.tasks.filter((t) => layers.done || t.status !== "completed") : [];

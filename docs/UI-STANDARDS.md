@@ -1,50 +1,172 @@
-# UI standards: one way to do each thing
+# UI standards: the app's design rulebook
 
-**Read this before you change any screen** (owner, Nov 22: "What do we need to get some standards for our UI elements that are high and consistent among all the elements on the app?"; he OK'd STD-1 to STD-3). Each entry: the rule, the owner's words, the one component to use. If a screen does it differently, move it onto the standard when you touch it. A new kind of element goes on the design-system page for his OK first (STD-4), then here.
+**Every session, routine and mockup reads this before changing or drawing any screen.** It is the complete set of the owner's design principles, gathered on Dec 2 from every source: the project's threads, the in-app feedback notes (`journal_entries`, kind `feedback`), `CLAUDE.md`, `docs/HANDOFF.md` section 5 and `docs/REPEAT-ASKS.md`. The standards started Nov 22 (owner: "What do we need to get some standards for our UI elements that are high and consistent among all the elements on the app?"; STD-1 to STD-3 OK'd).
 
-The UI check enforces the rules marked **[checked]** (`scripts/ui-check/audit.mjs`); a push that breaks one fails.
+How to use it:
+- Each rule says what to do and, where there is one, the one component to use. If a screen does it differently, move it onto the standard when you touch it.
+- A new kind of element goes on the design-system page for his OK first (STD-4), then here.
+- The UI check enforces the rules marked **[checked]** (`scripts/ui-check/audit.mjs`). A push that breaks one fails.
+- Asks he has made 3+ times are in `docs/REPEAT-ASKS.md` (keyboard, QA, no 0%, inline over popups, drag not arrows, cards that don't grow, feedback box…). Work that touches one is done at higher effort.
+- When he gives a new design principle, add it here in the same push, in its topic.
 
-## Layout and surfaces
+**The overall feel:** intuitive, beautiful, elegant, simple, enjoyable and pleasing. Form and function together, with balanced, symmetrical layouts and beautiful spacing. "Make not overwhelming the user a design priority (and also not hindering the user with too many button walls) — balance is key."
 
-- **One surface, not nested cards.** A popup (the quest editor, the habit editor) is the card; what's inside it sits flat on it. Never more than one framed box inside a popup, and never a frame inside a frame (owner, Nov 22: "four nested cards here which is terrible UI/UX … the habit editor (like the quest editor) is a popup, not a drawer"). Pass `bare` to parts that draw their own frame (`WhenPicker bare`).
-- **Use screen space wisely:** compact, 32px controls inside trays and panels, 44px only for primary actions, short labels, one line where one will do.
-- **No unnecessary popups:** choices that fit in a line or two open in place. Popups only for long content.
-- **Everything that opens, slides** (opening and closing): `.drawer-body[data-open] > .drawer-inner`, `reveal`, `card-pop-in`.
+---
 
-## Pills and their drawers
+## 1. One design language
 
-- **Pill → drawer, one way everywhere.** Tapping a `.qe-fact` pill opens a drawer that **slides down right under the pill's own row**, with its **point touching that pill** (`.pill-tray-box`, `--tray-x` at the pill's centre). No floating trays, no tray below all the other pills, no tray far from its pill (owner, Nov 19: "weird to have a button that reveals a section so far away from the button"; Nov 22: "a drawer sliding down, with a carat pointing to the pill of the drawer … No floating drawers far away from pills").
+- **Reuse what exists; never reinvent the UI.** Before drawing or building a control, look in `src/components/ui/` and HANDOFF section 5: `SettingsGear` → `SettingsPopup`, the gold `role="switch"`, `LevelScales`, `DateField`, `TimeRangePick`, the drawers, `card-pop-in`, `Icons.tsx`. Use it, or say on the review page why it can't fit, with its own decision code (owner, Nov 28: "What do I need to do to get you to use a consistent design language throughout the app?").
+- **Matching things match.** The habit editor follows the quest editor; import cards follow quest cards; sub-quests follow the quest layout; a sequence or list editor looks like a quest list; rites, timers and sessions follow quests.
+- **View and display settings always sit behind the settings gear** (`ui/SettingsGear.tsx`): never a "View" button, an eye, or a menu of our own. One gear icon for the whole app.
+- **XP amounts are set with the XP pill** (`tasks/editor/EditorXp.tsx`), never a new field or stepper. **Stats are assigned with `tasks/StatSplitEditor.tsx`** everywhere. **Times on the calendar are picked with `calendar/WhenPicker.tsx`.** **Scales use `ui/LevelScales.tsx`.**
+- **Every completion screen has the same three things:** Undo (takes it back, XP and coins out), edit the XP, and the "How do you feel?" faces (`FeltAsk`), modelled on `celebration/QuestComplete.tsx`.
+- **One shared meter.** Cleaning chores, spaces, plants and Keep in touch friends share one drag meter and fill rule. Ask him before changing it whether the change is for all of them or one list.
+- **Same word, same thing.** One name per concept across screens (the snooze icon, "Completed", "Category").
+
+## 2. Look and theme
+
+- **RPG / storybook:** parchment, gold, dark forest green, `font-display` serif headings, `--t-*` variables (8 palettes, `src/lib/palettes.ts`). New interactive elements get the matching custom cursor.
+- **Nothing white, boxy, inorganic or out of context.** Nothing that looks like Windows: no grey title bars, no grip dots. Input fields are parchment, rounded and elegant, never dark or stark (owner, Oct 28: "as with anything in this entire app… Nothing should look inorganic or out of context").
+- **No white sub-backgrounds and no dotted trays.** A dashed outline means draft or tentative only. Sub-quests don't get a dashed line.
+- **Button backgrounds match their surface:** no off-colour patches behind buttons or back arrows. Sliders are gilded.
+- **Highlights stay subtle:** a selected pill's gold or red is soft; hover brightens a little, never glares.
+- **Icons:** flat, single-colour line icons in the surrounding ink or gold, from `Icons.tsx`. No colour emoji (📅 ✨ 🖼 📷 🎨) or coloured circles behind ✓/↻ in anything new or touched (owner, Nov 14: "why are you shipping colored icons still?"). Faces and scales use one ink colour.
+- **Icons are symmetrical and standard:** the gear, the + centred in its circle. Snooze is a timer with a z everywhere, never a moon.
+- **Pictured objects point the right way:** the toucan flies forward; an arrow is struck into its target, feathers at its tail.
+- **Off-theme words and icons get replaced** with ones that fit the storybook (as the cheer and toast icons were).
+- **The default avatar is a blank circle**, not letters or a random icon.
+- **Checkboxes are circles everywhere:** the gilded `GoldCheck` (`xp/WelcomeArrange.tsx`), never a browser checkbox.
+- **Calendar look:**
+  - Events are quieter than quests.
+  - Daily rituals and meals are dashed and quieter.
+  - Tentative events have no colour and a dashed outline.
+  - Card text scales to fit inside its card.
+  - Daily events keep their size and can sit side by side.
+- **Overdue reddening is gradual,** and starts only after 2 reschedules.
+- **An evening option** with lower contrast and darker tones is part of the theme, not a different style.
+
+## 3. Wording
+
+- **Plain, user-friendly labels; no cute names.** Use the owner's exact words for options when he has given them.
+- **A label says what the button does:** "Import as quest", "Delete item", "Save journal", "Snooze" (not "Not now"), "Completed" (not "defeated").
+- **No ambiguous "Done"** where it could read as marking the chore or quest done.
+- **Explain each option** in a short line, so the user can choose knowingly.
+- **One line where it fits:** no needless line breaks; long names truncate cleanly with an ellipsis.
+- **The Great Toucan Spirit** is a wise, compassionate guide: never "coach", never clinical terms.
+
+## 4. Simple, never overwhelming
+
+- **No walls of buttons.** Extra options go behind one "More" button, with full editing kept.
+- **Prefer one integrated control over two.**
+- **A few choices plus "Custom" or "Other"** that reveals the rest (snooze lengths, times, amounts).
+- **Show things visually rather than in text:** the auto-scheduler shows the calendar slots; ratings show bars; progress shows a bar.
+- **Guided steps are always skippable,** with a way to enter everything at once.
+- **Fold the rarely needed.** Settings sections fold, closed by default. A collapsed section shows its current value.
+- **Free-text fields open only when the user chooses to write their own.** Quizzes and pick-lists get a write-in option.
+- **Pills shown by default are chosen behind the gear;** the rest sit behind one button.
+- **Hide empty sections** (they can hide themselves).
+- **The user can hide anything:** right-click or long-press → Hide, for a chosen time.
+- **The user can answer back:** the app's requests (the toucan's promise, a suggestion) can be countered or changed, not just accepted.
+
+## 5. Respect screen space
+
+- **Compact by default:** 32px controls inside trays and panels, 44px only for primary actions, tight spacing, short labels.
+- **Most space to the most used options;** the least used are condensed.
+- **Show what's useful straight away** (upcoming chores) instead of folding it.
+- **Cards don't grow for extras** (REPEAT-ASKS #8): extra facts sit in a tray or behind ✎, not in a taller card.
+- **Controls appear on hover** (faint on touch screens): gears on headers show on hover and only while the section is open. No drag-handle icons.
+- **Rating bars fill only to their level.** A card shows a progress bar once there is progress.
+
+## 6. Layout and placement
+
+- **One surface, not nested cards.** A popup (the quest editor, the habit editor) is the card; what's inside sits flat on it. Never more than one framed box inside a popup, never a frame inside a frame (owner, Nov 22: "four nested cards here which is terrible UI/UX"). Pass `bare` to parts that draw their own frame (`WhenPicker bare`).
+- **Controls sit right next to what they affect.** ✎ and buttons stay close to their text; a tray opens by the button that opened it (owner, Nov 19: "weird to have a button that reveals a section so far away from the button").
+- **Balanced and symmetrical:** even spacing, centred icons, equal gutters on both sides.
+- **Action rows:** secondary actions bottom left, the one primary action bottom right (the import card: trash and snooze left, the green ✓ / Import right). The primary save looks compelling; Complete is gold but not the first choice.
+- **"Add all" sits at the top of a list; Confirm sits at its end.**
+
+## 7. Pills and their drawers
+
+- **Pill → drawer, one way everywhere.** Tapping a `.qe-fact` pill opens a drawer that **slides down right under the pill's own row**, with its **point touching that pill** (`.pill-tray-box`, `--tray-x` at the pill's centre). No floating trays, no tray below all the other pills (owner, Nov 22: "No floating drawers far away from pills").
   - In a wrapping row of pills: `ui/PillTrays.tsx`.
   - In a single row (a sub-quest's card): the drawer right after the row, as `tasks/StepCardEditor.tsx` does.
-  - A drawer may run wider than the row (the When calendar does) but its point still sits on its pill.
-- **Pills show only when editing.** A list item shows its name and its key facts; its pills (time, XP, stats, when, …) appear only after its ✎ (owner, Nov 22: "the fields should be editable when you click the edit button for the sub-quest, not an ever-present pill cluttering up the UI").
-- Use the owner's exact words for options.
+  - A drawer may run wider than the row (the When calendar does), but its point still sits on its pill.
+- **Pills show only when editing.** A list item shows its name and key facts; its pills appear after its ✎ (owner, Nov 22: "not an ever-present pill cluttering up the UI").
+- **Tapping a selected pill again clears it.**
 
-## Editing
+## 8. Direct manipulation
 
-- **✎ edit buttons:** 24px, no border, the soft gold pencil (`#a88a3f`), beside the text it edits; a light gold wash while open.
-- **Settings in context:** a screen's gear turns on editing on that screen; anything that isn't part of the screen sits in a panel above it; every component gets a ✎ beside it; its hide button sits at its top-right; order changes by dragging the item itself (no grips, no arrows). Reference: `xp/WelcomeArrange.tsx`, `tasks/EditorArrange.tsx`, `calendar/CalMenuArrange.tsx`.
-- **Editing text in place:** same look while typing (`bare-input`, no wash, at most a thin gold underline).
-- **One stat assigner:** `tasks/StatSplitEditor.tsx` everywhere stats are assigned (quests, sub-quests, and any future habit, rite or reward). No second picker (owner, Nov 21).
-- **One time picker on the calendar:** `calendar/WhenPicker.tsx`, drawn like the calendar screen (parchment, serif hours, dashed events, the item as a calendar card).
+- **Edit in place by tapping the title or text:** no separate edit buttons or edit mode where tapping will do; long-press on mobile. Any time can be typed by tapping it.
+- **Editing text in place keeps its look:** `bare-input`, no background wash, no box, at most a thin gold underline (owner, Nov 5).
+- **✎ edit buttons:** 24px, no border, the soft gold pencil (`#a88a3f`), beside the text it edits (never dropped below it); a light gold wash while open.
+- **Settings in context:** a screen's gear turns on editing on that screen. Anything that isn't part of the screen sits in a panel above it. Every component gets a ✎ beside it and its hide button at its top-right. Reference: `xp/WelcomeArrange.tsx`, `tasks/EditorArrange.tsx`, `calendar/CalMenuArrange.tsx`. The same controls also stay listed in Settings.
+- **Drag to reorder, never arrows** (REPEAT-ASKS #7). Every list drags by the item itself: cards, sub-items, menu rows, settings sections, the navbar. No grips, no ↑/↓. Use dnd-kit with a small distance or delay so taps still work. Text never selects while dragging. The one exception is the scheduling priority list.
+- **The dragged thing stays under the finger,** and lists scroll at the edges while dragging.
+- **Prefer sliders, drag bars and swipes over more icons.** Swipe left on an item reveals Snooze (icon only, beside the item). Swipe changes days. Charts pinch to zoom (REPEAT-ASKS #17). Calendars take drags to move and resize.
+- **Tap a header to collapse or expand.** A bar that opens a tray is one big button; its chips (✎, gear) sit on it as siblings, never as the only target.
+- **Long-press on mobile, right-click on desktop** open the item's menu or editing, never the browser's own menu. The edit controls appear on long-press, not always showing.
+- **A first tap shows a preview card; a second opens the full editor** (calendar items).
+- **Popups can be dragged and resized;** a long panel resizes by dragging its bottom edge instead of Show more / Show less.
+- **Cards don't move on hover,** they only highlight. Buttons don't depress while the page scrolls.
 
-## Menus
+## 9. Inline over pop-ups
 
-- Every ⋯ menu also opens on right-click (and long-press on touch); it closes on outside clicks. Menus with more than a few rows get the gear → drag, eye, rename arrangement (`CalMenuArrange`).
-- A hold or right-click on a small thing (a quote, a chip) opens its own small menu next to it (`useLongPress`).
+- **No pop-up when inline would work** (REPEAT-ASKS #6). Choices that fit in a line or two open in place. Popups are for long content worth keeping open (the language sheet, the snooze picker's "Other…").
+- **Every overlay has an ×** at its top right. Bubbles close with ×; "definitely not a box that isn't exitable". The toucan's × closes only the bubble (REPEAT-ASKS #4).
+- **Snooze opens quick choices inline;** only "Other" opens a picker. Snooze also offers Archive and Delete.
+- **Deleting confirms inline,** on the same line.
+- **Exiting with unsaved edits asks Save or Discard.** Close turns into Save once something changed. Ctrl/⌘+Enter and Ctrl/⌘+S save any dialog; the quest editor autosaves.
+- **Popups and drafts never forget their content.** A half-done check-in or note is kept and comes back.
+- **No background scroll behind a popup** (the feedback box excepted).
 
-## Progress and numbers
+## 10. Menus
 
-- **No 0% anywhere [checked]:** no bar, number or "0% done" until there is progress; show what's there instead ("3 sub-quests") or nothing (owner, 4 times: "the 0% indicators are demotivating and need to stop"). A real setting that can be 0 (a share, see-through) is marked `data-allow-zero`.
-- **Motivating, never shaming:** no "0/3" counters; celebrate what's done and what's next (`lib/progress-words.ts`).
+- **Every ⋯ menu also opens on right-click and long-press,** and closes on outside clicks, except on the feedback box (`[data-feedback-root]`). Right-click menus are popup menus, not inline trays.
+- **Menus are never cut off:** they stay fully on screen, may draw over the navbar, and long menus sit as low as they can.
+- **Menus can be arranged:** menus with more than a few rows get the gear → drag, eye, rename arrangement (`CalMenuArrange`).
+- **Delete sits at the bottom** of every item menu.
+- **A hold or right-click on a small thing** (a quote, a chip) opens its own small menu next to it (`useLongPress`).
 
-## Look
+## 11. Progress, numbers and tone
 
-- RPG / storybook: parchment, gold, dark forest green, `font-display` serif headings, `--t-*` variables. Nothing that looks like Windows.
-- **Icons:** flat, single-colour line icons in the surrounding ink or gold; no colour emoji or coloured circles in anything new or touched. Pictured objects point the right way (an arrow is struck into a target, feathers at its tail).
-- **Checkboxes:** the gilded `GoldCheck`; sub-quest and quest checks are circles.
-- **Scales:** `ui/LevelScales.tsx`.
+- **No 0% anywhere [checked]:** no bar, number or "0% done" until there is progress; show what's there ("3 sub-quests") or nothing (owner, 4 times: "the 0% indicators are demotivating and need to stop"). A real setting that can be 0 (a share, see-through) is marked `data-allow-zero`.
+- **Motivating, never shaming:** no "0/3" or fractions (REPEAT-ASKS #5); celebrate what's done and what's next (`lib/progress-words.ts`).
+- **XP and coins show at once** after an action, before the server answers.
+- **Sharing is a choice:** anything can be shared or invited, but victories are never shared automatically.
 
-## Decisions for the owner
+## 12. Stability and speed
 
-- Every decision on a review page has a code (`SQ-1`, `TQ-2`) in an orange badge beside its marked spot, with an anchor; messages name the same codes with their links.
+- **No resizing, jumping, flashes or lag,** including when the keyboard opens or pages change. The page never resizes when the iPhone keyboard opens (REPEAT-ASKS #1).
+- **Optimistic and immediate:** a new item appears at once (a blank circle stands in for a portrait not ready yet), and the server catches up behind it. The feedback box never lags or glitches (REPEAT-ASKS #14, #16).
+- **No flash of the wrong state:** never show the old screen or the default view before the saved one; no data popping in after load (use a shaped loading stand-in).
+- **Remember the user's place per device:** the calendar view, list view, last open screen and scroll stay where they were, including after an action.
+- **Things stay open until the user closes them**, unless they are passing notes (below).
+- **Light in use:** lightweight animations that run well on weak devices; always-running animations on an HTML element or a whole `<svg>`, never a shape inside one (HANDOFF section 5).
+
+## 13. Motion and feedback
+
+- **Every change animates** (owner, Oct 31: "like all transitions in the entire app"). Things that appear slide or fade in (`.due-in`, `reveal`); things that leave fade out; nothing pops in or vanishes.
+- **Everything that opens, slides,** opening and closing: `.drawer-body[data-open] > .drawer-inner`, `reveal`, `card-pop-in`.
+- **Screen changes animate everywhere,** boards included ("All transitions need animations in this app").
+- **Weighty, real motion:** inertia, mist, things that slam and settle. Smooth and purposeful, about 150 to 300 ms. Respect reduced-motion settings.
+- **Changes show in real time:** a removed quest slides left and fades; a new one drops in from above.
+- **Completion:** the check slams in from above; Undo lifts it back up at once. Celebrations come fast.
+- **Passing notes leave on their own** after a natural reading time; a tap dismisses them early. Inputs confirm with a quiet "Saved".
+
+## 14. The feedback box
+
+- **The feedback button shows on every screen,** above popups.
+- **Opening feedback never changes anything else on screen**, and it never closes other menus or popups.
+
+## 15. Decisions and process
+
+- **"Brainstorm" means design options reported back for approval before anything is built.** Show options before building.
+- **Mockups in context, on phone and tablet,** reusing the live app's components. Check every control on a review page against the live app before it goes out; a new pattern gets its own code.
+- **Every decision has a code** (`SQ-1`, `TQ-2`) in an orange badge beside its marked spot, with an anchor, and its question written beside the spot. A box at the top lists the codes. Messages name the same codes with direct links (review page URL plus `#anchor`).
+- **Be the liaison:** ask decisions in plain messages, and never send him to another screen or thread to find what you mean.
+- **Links go to goal-dashboard-kappa.vercel.app,** never tinyquest.win.
+- **Read the screen's feedback notes first** (`docs/FEEDBACK-BY-SCREEN.md`). The owner shouldn't give the same note twice.
+- **For bigger changes, run the three UX teams** (`.claude/agents/ux-team-*`) and fix what they agree on.
+- **Quality:** the owner should never be the one who finds a layout bug. Test at real phone size with the UI check, and audit every screen it touches before calling something fixed.
+- **Reports are brief, bulleted and grouped by topic.**
+- **Personal content stays out of git** (the repo is public): private files go in the `attachments` table.
