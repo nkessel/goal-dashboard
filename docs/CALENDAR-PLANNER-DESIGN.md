@@ -14,7 +14,7 @@ Everything here was found by reading the code on `main` (after pull request 6). 
 6. Undo's reach (not answered, default stands): any change to a time, from any screen, can be undone from the calendar during the same visit.
 7. Still his to pick: the look of the "add to Google Calendar" check, from the three UX teams (step 9).
 
-**His Nov 16 notes on daily events are part of step 7:** drag daily non-negotiables and habits [1ecfbf74]; a dragged one becomes a calendar appointment at the time it was moved to, with "Turn into quest card" kept [d2caf0ac]; right-click "Add a different quest here" lets him drag the new quest's block and moves the daily event to another spot by itself [1ecfbf74]; one day's event (today's lunch) can become a quest without all of them becoming quests [f7f0f274]; the menu's two edit buttons become one editor, reusing the existing one (XP, coins, avatar) [d2caf0ac]. Editor polish in the same step: the sleep tracker's time picker for the range and a simpler length picker [f7f0f274, 9599ee19], a save button at the lower right [cdfda496], edit buttons on hover and an up caret to close the section [aafd005c], room for the full name "Clean up & breakfast prep" [93b843eb].
+**His Nov 16 notes on daily events are part of step 7:** drag daily non-negotiables and habits [1ecfbf74]; a dragged one becomes a calendar appointment at the time it was moved to, with "Turn into quest card" kept [d2caf0ac]; right-click "Add a different quest here" lets him drag the new quest's block and moves the daily event to another spot by itself [1ecfbf74]; one day's event (today's lunch) can become a quest without all of them becoming quests [f7f0f274]; the menu's two edit buttons become one editor, reusing the existing one (XP, coins, avatar) [d2caf0ac]. Editor polish in the same step: the sleep tracker's time picker for the range and a simpler length picker [f7f0f274, 9599ee19], a save button at the lower right [cdfda496, done Dec 1: Close], edit buttons on hover and an up caret to close the section [aafd005c], room for the full name "Clean up & breakfast prep" [93b843eb, done Dec 1: wraps].
 
 ## 1. Causes found
 
@@ -147,7 +147,7 @@ Small steps, each its own `review/<topic>` branch and review page unless marked 
 | 1b | Cards, essentials and now-line drawn only in the browser (`useHydrated`) | Sonnet 5.5 | `WeekView.tsx`, `MonthView.tsx` (check its day placing too). |
 | 1c | Only the visible days until measured | Sonnet 5.5 | `WeekView.tsx` lines 392–424, 1212, 1252. |
 | 1d | `cal-ui` cookie for span, hour zoom, early/late, layers; page passes starting values | Sonnet 5.5 | `RememberView.tsx`, `calendar/page.tsx`, `CalendarLayers.tsx`. |
-| 1e | No full prefetch of `/calendar` from the bottom bar | Haiku 5.5 | `BottomNav.tsx` line 182. |
+| 1e | No full prefetch of `/calendar` from the bottom bar | Haiku 5.5 | `BottomNav.tsx` line 182. **Done (Run C, Nov 22):** the idle loop skips `/calendar`; its link still fetches on pointer down. |
 | 2a | Picker: day chips keep the time of day; label from the pick; no hidden pick | Haiku 5.5 | `WhenPicker.tsx`. Add a UI-check step: pick, switch day, place, read the time. |
 | 2b | Move the app's time first, Google after | Haiku 5.5 | `attachCalendarEvent` in `actions.ts`. Nothing visible. |
 | 2c | A time outside the shown hours opens early/late and scrolls to it | Sonnet 5.5 | `WeekView.tsx` `outside`, `offset`. |

@@ -349,14 +349,6 @@ export function IconPicker({
               ✨ Paint a new one
             </span>
             <span className="ml-auto flex items-center gap-2">
-              {shownIcon && (
-                <button type="button" onClick={clear} disabled={isPending} title="Take the portrait off: the quest shows just its check box" className="flex h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-semibold disabled:opacity-60" style={{ border: "1px solid var(--t-panel-border, rgba(139,112,64,.45))", color: "var(--t-ink)" }}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
-                    <path d="M5 7h14M10 4h4M7 7l1 13h8l1-13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  {clearLabel}
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -427,7 +419,7 @@ export function IconPicker({
                   </button>
                 ))}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={generateIcon}
@@ -437,6 +429,15 @@ export function IconPicker({
                 >
                   {isGeneratingIcon ? "Painting…" : "Paint portrait"}
                 </button>
+                {/* Beside Paint portrait (owner, Nov 16), not up by the ×. */}
+                {shownIcon && (
+                  <button type="button" onClick={clear} disabled={isPending} title="Take the portrait off: the quest shows just its check box" className="flex h-9 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-semibold disabled:opacity-60" style={{ border: "1px solid var(--t-panel-border, rgba(139,112,64,.45))", color: "var(--t-ink)" }}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
+                      <path d="M5 7h14M10 4h4M7 7l1 13h8l1-13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {clearLabel}
+                  </button>
+                )}
                 {suggestedPrompt && aiPrompt !== suggestedPrompt && (
                   <button
                     type="button"

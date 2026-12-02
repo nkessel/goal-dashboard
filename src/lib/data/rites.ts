@@ -30,6 +30,8 @@ export type Rite = {
   repeat?: unknown;
   /** Sub-habits: a checklist ticked off each day (the last tick completes the habit). */
   steps?: RiteStep[] | null;
+  /** Done after any one sub-habit is ticked, not all of them (owner, Nov 28). */
+  steps_any?: boolean | null;
   sort_order: number;
   archived: boolean;
   created_at: string;
@@ -219,6 +221,7 @@ export async function updateRite(
   if (error && /days|due_time/.test(error.message)) throw new Error("Weekly habits need a quick database update first.");
   if (error && /icon_source|coin_value|estimate_minutes/.test(error.message)) throw new Error("Habit avatars, coins and times need a quick database update first.");
   if (error && /repeat/.test(error.message)) throw new Error("Repeating every week, month or year needs a quick database update first.");
+  if (error && /steps_any/.test(error.message)) throw new Error("\"Done after any one\" needs a quick database update first.");
   if (error) throw new Error(`Failed to update rite: ${error.message}`);
 }
 
@@ -300,6 +303,8 @@ export type HabitExtras = {
   estimateMinutes?: number | null;
   /** End of a time window ("10:00"): it floats from its time until then on the calendar. */
   windowTo?: string | null;
+  /** Done after any one sub-habit (owner, Nov 28). */
+  stepsAny?: boolean;
 };
 
 function habitExtrasPatch(input: HabitExtras) {
@@ -312,6 +317,7 @@ function habitExtrasPatch(input: HabitExtras) {
   if (input.coinValue !== undefined) out.coin_value = input.coinValue === null ? null : Math.max(0, Math.min(1000, Math.round(input.coinValue)));
   if (input.repeat !== undefined) out.repeat = input.repeat;
   if (input.windowTo !== undefined) out.window_to = input.windowTo && /^[0-2][0-9]:[0-5][0-9]$/.test(input.windowTo) ? input.windowTo : null;
+  if (input.stepsAny !== undefined) out.steps_any = !!input.stepsAny;
   if (input.estimateMinutes !== undefined) out.estimate_minutes = input.estimateMinutes && input.estimateMinutes > 0 ? Math.min(600, Math.round(input.estimateMinutes)) : null;
   return out;
 }

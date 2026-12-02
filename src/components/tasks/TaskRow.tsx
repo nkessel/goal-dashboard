@@ -23,6 +23,7 @@ import { completeTaskAction, deleteTaskAction, archiveTaskAction, toggleManualPr
 import { TaskScheduleControl } from "./TaskScheduleControl";
 import { FloatingWindow } from "@/components/ui/FloatingWindow";
 import { EditTaskModal } from "./EditTaskModal";
+import { autoEarlyRaw, readAutoEarly, subscribeAutoEarly } from "@/lib/early-auto";
 import { earlyBirdBonus, earlyBirdCoins, roomToFinishEarly } from "@/lib/next-action";
 import { EarlyBonusPopup } from "./EarlyBonusFields";
 import { SnoozePicker, type SnoozeChoice } from "./SnoozePicker";
@@ -172,6 +173,9 @@ export function TaskRow({
   const [boardPeek, setBoardPeek] = useState<DOMRect | null>(null);
   // A quest with steps: a tap slides out its checklist instead of opening the editor.
   const [bonusOpen, setBonusOpen] = useState(false);
+  // Automatic's numbers from Settings (WH-4S), so the pill shows what the quest will pay.
+  const autoRaw = useSyncExternalStore(subscribeAutoEarly, autoEarlyRaw, () => "");
+  const auto = readAutoEarly(autoRaw);
   // Counted in pages (or anything) instead of percent, and the little stepper to log it from the card.
   const countUnit = useProgressUnit(task.id);
   const place = useQuestPlace(task.id);
@@ -197,7 +201,6 @@ export function TaskRow({
   const [scheduling, setScheduling] = useState(false);
   const [doneEarlier, setDoneEarlier] = useState(false);
   // Completing from the card asks when first: Just now, or another day and time (owner, Nov 21).
-  const [askWhen, setAskWhen] = useState(false);
   const [sequencing, setSequencing] = useState(false);
   // A sequence fans out into all its quests on a tap, and stacks back on the next (owner, Nov 9–10).
   const [fanned, setFanned] = useState(false);
@@ -352,10 +355,9 @@ export function TaskRow({
     });
   }
 
-  function pick(action: QuestAction, fromMenu = true, sure = false) {
+  function pick(action: QuestAction, fromMenu = true) {
     setMenu(null);
     setError(null);
-    if (action === "complete" && !sure) return setAskWhen(true);
     if (action === "edit") return setEditing(true);
     if (action === "calendar") return setScheduling(true);
     if (action === "focus") return openFocusMode({ ...task, categoryLabel });
@@ -786,7 +788,7 @@ export function TaskRow({
               // Get ahead of the deadline: finishing early pays a bonus. The pill opens its choices;
               // with none set (and time to spare), a quiet invitation to choose one.
               if (task.status !== "open" || !task.due_at) return null;
-              const bonus = earlyBirdBonus(task);
+              const bonus = earlyBirdBonus(task, undefined, auto);
               const coins = earlyBirdCoins(task);
               const roomy = roomToFinishEarly(task);
               if (bonus <= 0 && coins <= 0 && (!roomy || task.early_bonus_xp === 0)) return null;
@@ -805,7 +807,7 @@ export function TaskRow({
                 </button>
               );
             })()}
-            {bonusOpen && <EarlyBonusPopup taskId={task.id} initial={{ xp: task.early_bonus_xp ?? null, coins: task.early_bonus_coins ?? null, perDay: task.early_bonus_per_day ?? null }} onClose={() => setBonusOpen(false)} />}
+            {bonusOpen && <EarlyBonusPopup taskId={task.id} initial={{ xp: task.early_bonus_xp ?? null, coins: task.early_bonus_coins ?? null, perDay: task.early_bonus_per_day ?? null, minDays: task.early_bonus_min_days ?? null, by: task.early_bonus_by ?? null }} onClose={() => setBonusOpen(false)} />}
           </div>
           {((task.progress ?? 0) > 0 || (task.steps_total ?? 0) > 0 || !!countUnit) && (
             <div className="mt-2 flex items-center gap-2" title={countUnit ? unitLabel(countUnit) : `${task.progress ?? 0}% done`}>
@@ -894,7 +896,7 @@ export function TaskRow({
           />
           {(task.due_at || (task.is_on_calendar && task.scheduled_start)) && (
             <span
-              className="flex items-center gap-1 whitespace-nowrap text-[12px] font-semibold leading-none"
+              className="flex flex-wrap items-center gap-x-1 gap-y-0.5 whitespace-nowrap text-[12px] font-semibold leading-none"
               style={{ color: isOverdue ? "var(--t-warn)" : isAdventure ? "#5a4a30" : metaColor }}
               title={isOverdue ? `Overdue · ${new Date((task.due_at ?? task.scheduled_start)!).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: onDevice ? undefined : FIRST_ZONE })}` : dueLabel((task.due_at ?? task.scheduled_start)!, onDevice ? undefined : FIRST_ZONE)}
             >
@@ -904,7 +906,12 @@ export function TaskRow({
               ) : (
                 "📅"
               )}
-              {isOverdue ? overdueWords((task.due_at ?? task.scheduled_start)!, onDevice ? undefined : FIRST_ZONE) : dueShort((task.due_at ?? task.scheduled_start)!, onDevice ? undefined : FIRST_ZONE)}
+              {/* "Overdue · Nov 24" is wider than the 66px column: the day goes on its own line under "Overdue". */}
+              {isOverdue
+                ? overdueWords((task.due_at ?? task.scheduled_start)!, onDevice ? undefined : FIRST_ZONE)
+                    .split(" · ")
+                    .map((w) => <span key={w}>{w}</span>)
+                : dueShort((task.due_at ?? task.scheduled_start)!, onDevice ? undefined : FIRST_ZONE)}
             </span>
           )}
         </div>
@@ -939,20 +946,6 @@ export function TaskRow({
         />
       )}
       {sequencing && <SequenceDialog taskId={task.id} title={task.title} isAdventure={isAdventure} onClose={() => setSequencing(false)} />}
-      {askWhen && (
-        <DoneEarlierDialog
-          title={task.title}
-          isAdventure={isAdventure}
-          askNow
-          onNow={() => (setAskWhen(false), pick("complete", true, true))}
-          onPick={(when) => (setAskWhen(false), completeEarlier(when))}
-          onEdit={() => {
-            setAskWhen(false);
-            setEditing(true);
-          }}
-          onClose={() => setAskWhen(false)}
-        />
-      )}
       {doneEarlier && (
         <DoneEarlierDialog
           title={task.title}
@@ -1032,7 +1025,7 @@ function TinyCheckBox({ checked, disabled, isAdventure, label, onCheck }: { chec
       title="Tick it off"
       disabled={disabled}
       onClick={onCheck}
-      className="hover-glow flex h-[30px] w-[30px] items-center justify-center rounded-lg"
+      className="hover-glow flex h-[30px] w-[30px] items-center justify-center rounded-full"
       style={{
         border: `2px solid ${isAdventure ? "#8a6c2c" : "var(--t-card-border)"}`,
         background: isAdventure ? "radial-gradient(circle at 35% 30%, rgba(255,255,255,.6), rgba(255,255,255,.2))" : "var(--t-card)",

@@ -144,7 +144,20 @@ function onTab(item: { href: string; also?: string[] }, pathname: string) {
   return [item.href, ...(item.also ?? [])].some((h) => pathname.startsWith(h));
 }
 
-export function BottomNav({ theme, name = null, toucan = null, navOrder = null }: { theme: Theme; name?: string | null; toucan?: unknown; navOrder?: unknown }) {
+type NavProps = { theme: Theme; name?: string | null; toucan?: unknown; navOrder?: unknown };
+// The bar's props as last drawn, so a tab's stand-in can show the very same bar (same look, same
+// order) at once, before the real screen has told it anything.
+let lastNavProps: NavProps | null = null;
+
+/** The bar for a stand-in screen: as last drawn, or nothing until a real screen has drawn one. */
+export function StandInNav() {
+  return lastNavProps ? <BottomNav {...lastNavProps} /> : null;
+}
+
+export function BottomNav({ theme, name = null, toucan = null, navOrder = null }: NavProps) {
+  useEffect(() => {
+    lastNavProps = { theme, name, toucan, navOrder };
+  }, [theme, name, toucan, navOrder]);
   const pathname = usePathname();
   const chosen = useSyncExternalStore(subscribeOrder, () => chosenOrder, () => null);
   const order = chosen ?? normalizeNavOrder(navOrder);
@@ -179,7 +192,9 @@ export function BottomNav({ theme, name = null, toucan = null, navOrder = null }
     const later = () => {
       const busy = document.documentElement.hasAttribute("data-welcome-open") || document.documentElement.hasAttribute("data-fog");
       if (busy) return void (t = window.setTimeout(later, 1500));
-      for (const it of ITEMS) if (it.href !== pathname) router.prefetch(it.href, { kind: "full" } as Parameters<typeof router.prefetch>[1]);
+      // The calendar is not prefetched here: its copy would carry the view from before the person last changed it.
+      // Its link fetches on pointer down instead, when the view cookie is read (Cal 1e).
+      for (const it of ITEMS) if (it.href !== pathname && it.href !== "/calendar") router.prefetch(it.href, { kind: "full" } as Parameters<typeof router.prefetch>[1]);
     };
     t = window.setTimeout(later, 2500);
     return () => window.clearTimeout(t);
