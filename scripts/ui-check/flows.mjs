@@ -1854,7 +1854,11 @@ export const FLOWS = [
       const spot = await h.page.evaluate(() => {
         for (const el of document.querySelectorAll("[data-icon-only] .cal-chip")) {
           const r = el.getBoundingClientRect();
-          if (r.width > 8 && r.left >= 0 && r.right <= innerWidth && r.top >= 80 && r.bottom <= innerHeight - 120) return { x: r.left + r.width / 2, y: r.top + Math.min(12, r.height / 2) };
+          if (r.width > 8 && r.left >= 72 && r.right <= innerWidth && r.top >= 80 && r.bottom <= innerHeight - 120) {
+            const x = r.left + r.width / 2, y = r.top + Math.min(12, r.height / 2);
+            // Only one that is really under the finger (not behind the hours bar or another card).
+            if (el.closest("[data-icon-only]")?.contains(document.elementFromPoint(x, y))) return { x, y };
+          }
         }
         return null;
       });
