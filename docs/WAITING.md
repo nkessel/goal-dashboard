@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 293 note (Dec 2, ~01:56 UTC):** `main` has only docs commits since run 291, no new feedback (newest Dec 1 22:43), nothing untriaged, `fix` queue empty. Run 292's UI-check claim (00:56) is under 2 hours old, so not repeated. BUILD-PLAN items left are on review branches or new UI. Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 2, ~01:30 UTC):** `main` has only docs commits since 7b9732b, nothing untriaged, `fix` queue empty, newest note Dec 1 22:43. Run 292's UI-check claim is fresh; rest of Run F is new UI or waits on the owner (see the Dec 1 09:30 note). Nothing built, nothing marked.
 
 - **Dev loop 2 run 292 (Dec 2, ~00:56 UTC, claim):** full UI check on `main` after runs 290-291 (events-as-quests, sub-habit name box); no new feedback, `fix` queue empty.
