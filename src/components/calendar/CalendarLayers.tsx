@@ -181,7 +181,7 @@ export function CalendarLayers({
   return (
     <AgendaContext.Provider value={agenda}>
     <div className="flex flex-col gap-2">
-      <div ref={panel} className={`relative ${open ? "z-[45]" : "z-[25]"} -mt-1 flex min-w-0 items-center justify-end gap-1.5 sm:gap-2`}>
+      <div ref={panel} className={`relative ${open ? "z-[45]" : "z-[25]"} -mt-1 flex min-w-0 items-center justify-end gap-1 sm:gap-2`}>
         {/* Top-left: the scheduling list, as a calendar button with its count. */}
         <button
           type="button"
@@ -190,8 +190,9 @@ export function CalendarLayers({
           aria-label={`Auto-scheduler (${toSchedule})`}
           title="Auto-scheduler: today's quests first, then everything waiting for a time"
           // A labelled pill that sticks out over the calendar's top-left corner.
-          // Stays inside the edge on every screen (on tablets it stuck out and its left was cut off: ui-check, Nov 2).
-          className={`hover-glow relative ${open ? "z-[1]" : "z-[30]"} mr-auto flex h-11 shrink-0 translate-y-5 items-center gap-1.5 whitespace-nowrap rounded-full pl-3 pr-4 text-[14.5px] font-bold touch-manipulation`}
+          // Stays inside the edge on every screen (on tablets it stuck out and its left was cut off: ui-check, Nov 2;
+          // on a phone with Google calendars the row was 10px too wide and cut its left: tighter there, Dec 2).
+          className={`hover-glow relative ${open ? "z-[1]" : "z-[30]"} mr-auto flex h-11 shrink-0 translate-y-5 items-center gap-1.5 whitespace-nowrap rounded-full pl-2.5 pr-3 sm:pl-3 sm:pr-4 text-[14.5px] font-bold touch-manipulation`}
           style={{
             ...(isAdventure ? { background: "radial-gradient(circle at 35% 25%, #f6e3a8, #d9b45f 60%, #a88a3f)", border: "2px solid #4a3913", color: "#2a1c10" } : { ...chip, color: "var(--t-ink)" }),
             boxShadow: "0 6px 14px rgba(0,0,0,.4)",

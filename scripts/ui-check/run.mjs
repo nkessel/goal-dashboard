@@ -135,7 +135,11 @@ const env = {
   ...(existsSync("/root/.ccr/ca-bundle.crt") ? { NODE_EXTRA_CA_CERTS: "/root/.ccr/ca-bundle.crt" } : {}),
 };
 // `next start` gets the same frozen clock (the build doesn't: it would bake the fixed date into static pages).
-const serverEnv = SNAP ? { NODE_OPTIONS: `${process.env.NODE_OPTIONS || ""} --require ${new URL("frozen.cjs", import.meta.url).pathname}`.trim() } : {};
+// --google: `next start` also loads fake-google.cjs, which answers every googleapis.com call locally (four calendars,
+// a few events today and tomorrow, 200 for writes), and the session carries a made-up Google token so the app asks.
+const GOOGLE = flag("google");
+const preload = [SNAP && "frozen.cjs", GOOGLE && "fake-google.cjs"].filter(Boolean).map((f) => `--require ${new URL(f, import.meta.url).pathname}`);
+const serverEnv = preload.length ? { NODE_OPTIONS: `${process.env.NODE_OPTIONS || ""} ${preload.join(" ")}`.trim() } : {};
 
 function run(cmd, cmdArgs, extraEnv = {}, { quiet = false } = {}) {
   return new Promise((resolve, reject) => {
@@ -521,7 +525,8 @@ if (!flag("no-build")) {
 }
 
 const cookie = await encode({
-  token: { name: "Robin Tester", email: "ui-check@example.com", picture: null, sub: OWNER_ID, googleSub: "ui-check-owner", profileId: OWNER_ID },
+  // With --google the token carries a made-up access token (no refresh token, so nothing is refreshed): auth.ts hands it to pages.
+  token: { name: "Robin Tester", email: "ui-check@example.com", picture: null, sub: OWNER_ID, googleSub: "ui-check-owner", profileId: OWNER_ID, ...(GOOGLE ? { accessToken: "ui-check-google" } : {}) },
   secret: SECRET,
   salt: "authjs.session-token",
 });

@@ -1,9 +1,19 @@
-// Mock-only: answers the Google Calendar API from a local server so a branch build can be drawn with
-// calendars in its lists. Loaded with NODE_OPTIONS=--require in the mock's `next start`. Nothing leaves the box.
+/* eslint-disable @typescript-eslint/no-require-imports -- loaded with node --require, CommonJS on purpose */
+// UI check only (`--google`): answers the Google Calendar API from a local server inside `next start`, so the
+// calendar screens can be drawn with calendars and events in their lists. Loaded with NODE_OPTIONS=--require
+// (as frozen.cjs is). Every googleapis.com request goes to 127.0.0.1; nothing reaches Google, writes get a 200.
 const http = require("node:http");
 const https = require("node:https");
 const HOSTS = new Set(["www.googleapis.com", "calendar-json.googleapis.com", "oauth2.googleapis.com", "content.googleapis.com"]);
-const day = (d, t) => `2026-12-${String(d).padStart(2, "0")}T${t}:00-05:00`;
+// Events follow the run's clock: day 0 is today in the zone the run gives the app (APP_TIMEZONE, an Etc/GMT±N zone).
+const zone = process.env.APP_TIMEZONE || "UTC";
+const zm = zone.match(/^Etc\/GMT([+-])(\d+)$/);
+const offH = zm ? (zm[1] === "+" ? -1 : 1) * Number(zm[2]) : 0; // Etc/GMT+5 is UTC-5
+const offStr = `${offH < 0 ? "-" : "+"}${String(Math.abs(offH)).padStart(2, "0")}:00`;
+const day = (d, t) => {
+  const local = new Date(Date.now() + offH * 3600_000 + d * 86400_000);
+  return `${local.toISOString().slice(0, 10)}T${t}:00${offStr}`;
+};
 const CALS = [
   { id: "robin@example.com", summary: "Robin Tester", backgroundColor: "#4986e7", primary: true, accessRole: "owner", selected: true },
   { id: "family@group.calendar.google.com", summary: "Family", backgroundColor: "#f691b2", accessRole: "writer", selected: true },
@@ -12,14 +22,14 @@ const CALS = [
 ];
 const EVENTS = {
   "robin@example.com": [
-    { id: "ev-dentist", summary: "Dentist", start: { dateTime: day(3, "14:00") }, end: { dateTime: day(3, "15:00") } },
-    { id: "ev-haircut", summary: "Haircut", start: { dateTime: day(2, "11:00") }, end: { dateTime: day(2, "11:45") } },
+    { id: "ev-dentist", summary: "Dentist", start: { dateTime: day(1, "14:00") }, end: { dateTime: day(1, "15:00") } },
+    { id: "ev-haircut", summary: "Haircut", start: { dateTime: day(0, "11:00") }, end: { dateTime: day(0, "11:45") } },
   ],
   "family@group.calendar.google.com": [
-    { id: "ev-dinner", summary: "Dinner with Sam", start: { dateTime: day(2, "18:30") }, end: { dateTime: day(2, "20:00") }, organizer: { self: false, email: "sam@example.com" } },
+    { id: "ev-dinner", summary: "Dinner with Sam", start: { dateTime: day(0, "18:30") }, end: { dateTime: day(0, "20:00") }, organizer: { self: false, email: "sam@example.com" } },
   ],
   "work@group.calendar.google.com": [
-    { id: "ev-standup", summary: "Team call", start: { dateTime: day(2, "09:30") }, end: { dateTime: day(2, "10:00") } },
+    { id: "ev-standup", summary: "Team call", start: { dateTime: day(0, "09:30") }, end: { dateTime: day(0, "10:00") } },
   ],
   "en.usa#holiday@group.v.calendar.google.com": [],
 };

@@ -44,6 +44,10 @@ If the build fails in `next/font` ("Cannot read properties of null (reading '1')
 
 `--server-tz <zone>` runs `next start` in that zone (default: UTC, as on Vercel, while the browser is in the morning or evening zone). It catches server/browser mismatches: the calendar flow's `first-picture` check fetches the server's HTML for day and week view and flags more day columns than show, or cards drawn before the browser takes over.
 
+## Google Calendar (`--google`)
+
+`--google` gives the run a fake Google Calendar: `next start` also loads `scripts/ui-check/fake-google.cjs` (through `NODE_OPTIONS=--require`, like `frozen.cjs`), which sends every `googleapis.com` request to a small local server, and the session carries a made-up access token (`ui-check-google`, no refresh token). The fake has four calendars (a main one, Family, Work, a read-only Holidays) and a few events today and tomorrow in the run's zone, and answers every write with 200, so nothing ever reaches Google. Use it for anything that shows or edits Google calendars or events (the calendars list, events as quests, holds written to Google, editing an event): e.g. `npm run ui-check -- --only calendar,todaycal --devices phone --google`. Without the flag the run has no Google at all, as before.
+
 ## How it works
 
 - `scripts/ui-check/fake-db.mjs`: an in-memory stand-in for Supabase's REST API. It reads the tables' columns and defaults from `supabase/migrations/*.sql` and answers what supabase-js sends (selects with simple embeds, the filters the app uses, order/limit/range, single, count, insert/upsert/update/delete; rpc returns null). Anything it can't answer is listed under "Check limitations" in the report. Writes stay in memory; `POST /__reset` reseeds (each flow starts fresh).
