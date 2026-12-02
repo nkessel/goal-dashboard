@@ -14,6 +14,7 @@ export type SettingsSpot =
   | "visual-effects.victories"
   | "toucan-spirit"
   | "party-view"
+  | "today-calendar"
   | "notifications"
   | "planning"
   | "menus.quest-editor"

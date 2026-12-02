@@ -84,21 +84,21 @@ ui-check: today.
 pick before painting); Bring from home movable and wider (`FloatingWindow`); the seam is a visible button.
 ui-check: inventory.
 
-### 9. Language window — S
+### 9. Language window — S (built Nov 22 on `review/language-window`, waiting on the owner's review: https://claude.ai/artifact/2RJaybfEsaYxSEWrfjeYkg#l1; next: 11 is shipped, so 12)
 [c084cb95, d6ad55e1, 34a34b07] Read the three notes; `xp/LearnLanguage.tsx`. ui-check: language.
 
 ### 10. Party — S (shipped Nov 14 night)
 Remove a party member (with a confirm inline) [d9a74c0f]; XP confirmation after the emotional check-in [b5b83086].
 ui-check: pages.
 
-### 11. Undo completion problems — O
+### 11. Undo completion problems — O (all three notes marked shipped; nothing left)
 [8f515d40, a8cbfbe4, 013f5984] Read all three; reproduce in the ui-check fake DB first (`today` flow: complete,
 then Undo). Touches `settleCompletion` in `lib/offline.ts`, `reopenTaskAction`, rewards/XP reversal.
 
 ### 12. Insights batch — O
 [388c0f4e] a log of today's check-ins with a range drop-down; the check-in section's gear and the page's gear
 in the right shape and place; [10a509a0, f3cca214] sleep/wake times and notes on the chart; [a4df137c] thumbs-up a
-check-in; [bb5ca474] Wheel of Time spun by dragging, no turn count; [565812ea, 61806de0] read first.
+check-in; [bb5ca474] Wheel of Time spun by dragging, no turn count; [565812ea] read first; [61806de0] See all link on `review/journal-see-all`, waiting on review (Nov 23).
 ui-check: insights (phone and tablet).
 
 ### 13. Boards batch — O
@@ -106,11 +106,11 @@ ui-check: insights (phone and tablet).
 [aadeefd1] view transitions; [0c79cf53] show the sort being used; [b289b823] past-due filter.
 ui-check: pages, plus a new boards flow.
 
-### 14. Right-click / long-press menus as popups, app-wide — O
+### 14. Right-click / long-press menus as popups, app-wide — O (done: checked Nov 22, every ⋯ / right-click menu already opens as a floating popup; 841971c2 marked)
 [841971c2] Quest card ⋯ / right-click, habits, rites open as a floating popup menu at the pointer, not an inline
 tray. One shared component; then switch each caller. Check every caller with ui-check today, evening, pages.
 
-### 15. Anti-habits and streaks — O
+### 15. Anti-habits and streaks — O (built Nov 22 on `review/anti-habits`, waiting on the owner: https://claude.ai/artifact/6Kj96QUQ8jJmN8dEmkAJbd#s1)
 [b07ee9eb, 3d5ccb0e, 2388f419, 57384f3c] Log without the word "slip", show them like habits, edit the habits in
 Streaks, add one in the past simply, tracked-event options shown. Read all four first; data lives in
 `life_wheel` (tracked events, streaks).
@@ -128,7 +128,7 @@ Streaks, add one in the past simply, tracked-event options shown. Read all four 
   instead of "Keep it as it was" [a5453c54]. **O** if it touches the box's placement code in `FeedbackDock.tsx`.
 - Welcome section headers and the Habits part [29018ed3] (read first).
 
-### 18. Load speed, measured — O
+### 18. Load speed, measured — O (Nov 22: not measurable from a cloud session, see `docs/WAITING.md` run 21)
 After the Nov 14 fix (forest background + "Opening your quest log…" instead of a black screen; the day's
 first welcome opens from the last data the device saw after 1.5s), measure the first open of the day in Safari
 on the live app if any signed-in browser is available; otherwise look for the next server wait on `/` and

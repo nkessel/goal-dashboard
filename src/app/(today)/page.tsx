@@ -202,7 +202,7 @@ export default async function Home() {
       .map(([k, r]) => [k, r.level])
   ) as Record<string, number>;
   const tomorrow = tomorrowRows?.map((r) => openTasks.find((t) => t.id === r.id) ?? r) ?? null;
-  const riteView = (r: NonNullable<typeof rites>[number]) => ({ id: r.id, title: r.title, description: r.description, is_core: r.is_core, xp_value: r.xp_value, slot: r.slot ?? "evening", days: r.days ?? null, due_time: r.due_time ?? null, window_to: r.window_to ?? null, kind: r.kind ?? null, icon_key: r.icon_source ? r.icon_key : null, icon_source: r.icon_source ?? null, coin_value: r.coin_value ?? null, estimate_minutes: r.estimate_minutes ?? null, steps: cleanRiteSteps(r.steps), repeat: cleanRepeat(r.repeat) });
+  const riteView = (r: NonNullable<typeof rites>[number]) => ({ id: r.id, title: r.title, description: r.description, is_core: r.is_core, xp_value: r.xp_value, slot: r.slot ?? "evening", days: r.days ?? null, due_time: r.due_time ?? null, window_to: r.window_to ?? null, kind: r.kind ?? null, icon_key: r.icon_source ? r.icon_key : null, icon_source: r.icon_source ?? null, coin_value: r.coin_value ?? null, estimate_minutes: r.estimate_minutes ?? null, steps: cleanRiteSteps(r.steps), steps_any: !!r.steps_any, repeat: cleanRepeat(r.repeat) });
   const habits = rites?.filter((r) => r.slot === "day").map(riteView) ?? null;
   // The day's habits (owner, Nov 14): core ones plus the ones picked in Prioritize sit in Today's Quests.
   const habitPlanRaw = (profile?.life_wheel as { habitPlan?: { core?: unknown; days?: Record<string, unknown> } } | null | undefined)?.habitPlan;
@@ -314,11 +314,20 @@ export default async function Home() {
                   theme={theme}
                   between={
                     habits && rites?.some((r) => "slot" in r) ? (
-                      // Daily Habits, then the habits not up today as their own section, like Additional Quests (owner, Nov 18).
-                      <div className="flex flex-col gap-6">
-                        <DailyHabits ticks={ticksSeed} listenHref={listenBoard ? `/boards/${listenBoard.id}` : null} habits={habits} completions={habitHistory} skips={habitSkips} stepChecks={stepChecks ?? []} cleaning={profile?.life_wheel?.cleaning ?? null} theme={theme} planned={plannedHabits} core={habitPlan.core} />
-                        <DailyHabits additional ticks={ticksSeed} listenHref={listenBoard ? `/boards/${listenBoard.id}` : null} habits={habits} completions={habitHistory} skips={habitSkips} stepChecks={stepChecks ?? []} cleaning={profile?.life_wheel?.cleaning ?? null} theme={theme} planned={plannedHabits} core={habitPlan.core} />
-                      </div>
+                      // Daily Habits, with the habits not up today nested in its tray as Additional Habits (owner, Nov 18 and Nov 25).
+                      <DailyHabits
+                        ticks={ticksSeed}
+                        listenHref={listenBoard ? `/boards/${listenBoard.id}` : null}
+                        habits={habits}
+                        completions={habitHistory}
+                        skips={habitSkips}
+                        stepChecks={stepChecks ?? []}
+                        cleaning={profile?.life_wheel?.cleaning ?? null}
+                        theme={theme}
+                        planned={plannedHabits}
+                        core={habitPlan.core}
+                        nested={<DailyHabits additional ticks={ticksSeed} listenHref={listenBoard ? `/boards/${listenBoard.id}` : null} habits={habits} completions={habitHistory} skips={habitSkips} stepChecks={stepChecks ?? []} cleaning={profile?.life_wheel?.cleaning ?? null} theme={theme} planned={plannedHabits} core={habitPlan.core} />}
+                      />
                     ) : null
                   }
                   habitsInToday={

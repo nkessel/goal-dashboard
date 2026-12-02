@@ -6,7 +6,7 @@
 // picked time = scheduled_start/end + task_sessions. Setting Fixed clears Flexible and the other way round.
 // whenFromImportCard is left for step 4 (it needs the import card's attrs shape).
 
-export type EarlyBonus = { xp: number | null; coins: number | null; perDay: number | null };
+export type EarlyBonus = { xp: number | null; coins: number | null; perDay: number | null; minDays?: number | null; by?: string | null };
 export type TimeRange =
   | { kind: "after"; from: string }
   | { kind: "before"; to: string }
@@ -39,6 +39,8 @@ export type WhenTaskInput = {
   early_bonus_xp?: number | null;
   early_bonus_coins?: number | null;
   early_bonus_per_day?: number | null;
+  early_bonus_min_days?: number | null;
+  early_bonus_by?: string | null;
   scheduled_start?: string | null;
   scheduled_end?: string | null;
 };
@@ -100,7 +102,7 @@ export function whenFromTask(t: WhenTaskInput, sessions: { starts_at: string; en
     const hasTime = hhmm !== "00:00" && hhmm !== "23:59";
     const early: EarlyBonus | undefined =
       t.early_bonus_xp != null || t.early_bonus_coins != null || t.early_bonus_per_day != null
-        ? { xp: t.early_bonus_xp ?? null, coins: t.early_bonus_coins ?? null, perDay: t.early_bonus_per_day ?? null }
+        ? { xp: t.early_bonus_xp ?? null, coins: t.early_bonus_coins ?? null, perDay: t.early_bonus_per_day ?? null, minDays: t.early_bonus_min_days ?? null, by: t.early_bonus_by ?? null }
         : undefined;
     by = { firm: true, date: ymd(d), ...(hasTime ? { time: hhmm } : {}), ...(early ? { early } : {}) };
   } else if (t.plan_by) {
