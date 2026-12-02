@@ -1,6 +1,6 @@
 "use client";
 
-import { EventQuestsSwitch } from "./EventQuestsSwitch";
+import { useEventQuestCalendars } from "./EventQuestsSwitch";
 import { MagicCalendarIcon } from "@/components/ui/Icons";
 import { PaintTodayArt } from "./PaintTodayArt";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -140,6 +140,7 @@ export function CalendarLayers({
   const shownEvents = events.filter((e) => !layers.hidden.includes(e.calendarId ?? "primary") && (layers.allDay || !e.isAllDay));
   const set = (patch: Partial<Layers>) => write({ ...layers, ...patch });
   const toggleCal = (id: string) => set({ hidden: layers.hidden.includes(id) ? layers.hidden.filter((x) => x !== id) : [...layers.hidden, id] });
+  const eventQuests = useEventQuestCalendars(calendars.find((c) => c.primary)?.id ?? null);
   const hiddenCount = layers.hidden.filter((id) => !layers.archived.includes(id)).length + (layers.quests ? 0 : 1);
   // Calendars unticked in Google (subscriptions you keep but don't look at) start hidden here, once.
   // Calendars that aren't yours (other people's, even ones shared for editing; subscriptions; holidays) start hidden too, and,
@@ -302,8 +303,10 @@ export function CalendarLayers({
         )}
         {open === "calendars" && (
           <div className="reveal absolute right-0 top-11 z-[35] max-h-[min(78vh,640px)] w-[270px] max-w-[calc(100vw-24px)] overflow-y-auto rounded-2xl p-2.5" style={popup}>
-            <p className="m-0 px-2 pb-1 text-[11.5px] font-bold uppercase tracking-[.14em]" style={{ color: "var(--t-ink-soft)" }}>
-              Calendars{hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ""}
+            <p className="m-0 flex items-baseline gap-2 px-2 pb-1 text-[11.5px] font-bold uppercase tracking-[.14em]" style={{ color: "var(--t-ink-soft)" }}>
+              <span className="min-w-0 flex-1">Calendars{hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ""}</span>
+              {/* Over the column of switches that turn a calendar's events into quests (EQ-1B). */}
+              {calendars.length > 0 && <span className="mr-7 w-11 shrink-0 text-center text-[10.5px] tracking-[.08em]">As quests</span>}
             </p>
             {row("Quests you scheduled", layers.quests, () => set({ quests: !layers.quests }))}
             <CalendarList
@@ -314,6 +317,7 @@ export function CalendarLayers({
               isAdventure={isAdventure}
               onToggle={toggleCal}
               onOrder={(order) => set({ order })}
+              quests={eventQuests}
               onArchive={(id, archive) =>
                 set(
                   archive
@@ -323,6 +327,11 @@ export function CalendarLayers({
               }
             />
             {layers.archived.length > 0 && <p className="m-0 px-2 text-[11.5px]" style={{ color: "var(--t-ink-soft)" }}>Restoring one loads it on the next visit.</p>}
+            {!!eventQuests.ids?.length && (
+              <p className="reveal m-0 px-2 pb-1 text-[11.5px] leading-snug" style={{ color: "var(--t-ink-soft)" }}>
+                Upcoming events on calendars switched to quests become quests with their time kept, 15 XP per half hour. Past ones and [maybes] stay as they are.
+              </p>
+            )}
             <button type="button" onClick={() => set({ quests: true, hidden: calendars.map((c) => c.id) })} className="mx-2 mt-1 text-[13px] underline underline-offset-2" style={{ color: "var(--t-ink-soft)" }}>
               Just my quests
             </button>
@@ -338,7 +347,6 @@ export function CalendarLayers({
             <PaintTodayArt />
             {row("Finished quests", layers.done, () => set({ done: !layers.done }))}
             {row("All-day events", layers.allDay, () => set({ allDay: !layers.allDay }))}
-            {calendars.length > 0 && <EventQuestsSwitch />}
             <LookPicker
               label="Daily events (meals, wind-down…)"
               value={layers.essentials}

@@ -1904,11 +1904,16 @@ export const FLOWS = [
       await h.page.locator("[title^='Edit \"Goblin']").first().evaluate((el) => el.scrollIntoView({ block: "start" })).catch(() => {});
       await h.settle(400);
       await h.check("week: the cards");
+      // The calendars list, with a switch per calendar that turns its events into quests (EQ-1B). It shows
+      // only with Google calendars, which the fake run has none of: the step is skipped until it has some.
+      if (await h.tap((p) => p.getByRole("button", { name: /^choose which calendars show$/i }).first(), "calendars list", { optional: true, expectMove: true })) {
+        await h.check("calendars list");
+        if (await h.page.locator("[data-event-quests]").count()) await h.check("calendars: events as quests switches");
+        await esc(h);
+      }
       // Display settings: what quest cards show (creature, time, XP, coins).
       if (await h.tap((p) => p.getByRole("button", { name: /display settings|calendar settings/i }).first(), "calendar display", { optional: true, expectMove: true })) {
         await h.check("display settings");
-        // Calendar events as quests (owner, Nov 18–19): shows only with Google calendars, which the fake run has none of.
-        if (await h.page.locator("[data-event-quests]").count()) await h.check("display: calendar events as quests");
         await h.tap((p) => p.getByRole("button", { name: /^creature$/i }).first(), "hide creature", { optional: true });
         await h.check("cards without creatures");
         await h.tap((p) => p.getByRole("button", { name: /^creature$/i }).first(), "show creature", { optional: true });
