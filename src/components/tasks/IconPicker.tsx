@@ -8,6 +8,7 @@ import {
   pickTaskIconFromLibraryAction,
   generateQuestIconImageAction,
   removeTaskIconFromLibraryAction,
+  hidePortraitAction,
 } from "@/app/actions";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -168,7 +169,10 @@ export function IconPicker({
   function removeEntry(entry: TaskIconLibraryEntry) {
     setConfirmRemove(null);
     setLibrary((prev) => prev?.filter((e) => e.id !== entry.id) ?? prev);
-    if (!entry.id.startsWith("new-") && !entry.id.includes(":")) void removeTaskIconFromLibraryAction(entry.id).catch(() => {});
+    if (entry.id.startsWith("new-")) return;
+    // Listed only (used by a quest or reward, built in, a character): off this person's list, not deleted.
+    if (entry.id.includes(":")) void hidePortraitAction(entry.image_url).catch(() => {});
+    else void removeTaskIconFromLibraryAction(entry.id).catch(() => {});
   }
 
   useEffect(() => {
@@ -345,14 +349,6 @@ export function IconPicker({
               ✨ Paint a new one
             </span>
             <span className="ml-auto flex items-center gap-2">
-              {shownIcon && (
-                <button type="button" onClick={clear} disabled={isPending} title="Take the portrait off: the quest shows just its check box" className="flex h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-semibold disabled:opacity-60" style={{ border: "1px solid var(--t-panel-border, rgba(139,112,64,.45))", color: "var(--t-ink)" }}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
-                    <path d="M5 7h14M10 4h4M7 7l1 13h8l1-13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  {clearLabel}
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -423,7 +419,7 @@ export function IconPicker({
                   </button>
                 ))}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={generateIcon}
@@ -433,6 +429,15 @@ export function IconPicker({
                 >
                   {isGeneratingIcon ? "Painting…" : "Paint portrait"}
                 </button>
+                {/* Beside Paint portrait (owner, Nov 16), not up by the ×. */}
+                {shownIcon && (
+                  <button type="button" onClick={clear} disabled={isPending} title="Take the portrait off: the quest shows just its check box" className="flex h-9 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-semibold disabled:opacity-60" style={{ border: "1px solid var(--t-panel-border, rgba(139,112,64,.45))", color: "var(--t-ink)" }}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
+                      <path d="M5 7h14M10 4h4M7 7l1 13h8l1-13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {clearLabel}
+                  </button>
+                )}
                 {suggestedPrompt && aiPrompt !== suggestedPrompt && (
                   <button
                     type="button"
@@ -527,7 +532,7 @@ export function IconPicker({
                         disabled={isPending}
                         current={currentImageUrl === entry.image_url}
                         onPick={() => pickLibraryEntry(entry.image_url)}
-                        onLong={entry.id.includes(":") ? undefined : () => setConfirmRemove(entry)}
+                        onLong={() => setConfirmRemove(entry)}
                       />
                       {/* Delete: a small menu right on the tile (owner, Nov 3: "a much smaller context menu"). */}
                       {confirmRemove?.id === entry.id && (
@@ -540,7 +545,6 @@ export function IconPicker({
                           </button>
                         </div>
                       )}
-                      {!entry.id.includes(":") && (
                       <button
                         type="button"
                         onClick={() => setConfirmRemove(entry)}
@@ -551,7 +555,6 @@ export function IconPicker({
                       >
                         <CloseIcon size={9} />
                       </button>
-                      )}
                     </div>
                   ))}
                   {filteredLibrary?.length === 0 && (

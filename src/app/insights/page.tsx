@@ -3,11 +3,12 @@ import { buildCheckInInit, DRAFT_COOKIE } from "@/lib/checkin-init";
 import { requireSession } from "@/lib/session";
 import { listBoardsForOwner } from "@/lib/data/boards";
 import { wheelAreasFrom } from "@/lib/wheel-areas";
-import { AppShell } from "@/components/layout/AppShell";
+import { AppShell, preloadShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CreateFab } from "@/components/create/CreateFab";
 import { InsightsView } from "@/components/insights/InsightsView";
 import { ScreenArrange } from "@/components/ui/ScreenArrange";
+import { layoutCookie, parseLayoutCookie } from "@/lib/screen-layout";
 import { CheckInHub, InsightsChart } from "@/components/insights/CheckInHub";
 import { getProfileById } from "@/lib/data/profiles";
 import { getCheckMetrics, listCheckInsSince, listCheckNotesSince, listEnergySince } from "@/lib/data/energy";
@@ -26,9 +27,11 @@ import { cleanWheel } from "@/lib/wheel-of-time";
 
 export default async function InsightsPage() {
   const session = await requireSession();
+  preloadShell(session.user.id);
   const since = new Date(Date.now() - 92 * 86_400_000).toISOString();
   // Everything at once (these used to wait one after another).
   const uid = session.user.id;
+  const chartCookie = (await cookies()).get("insights-chart")?.value;
   const profileP = getProfileById(uid);
   const habitRowsP = listRites(uid).catch(() => null).then((rs) => (rs ?? []).filter((r) => r.slot === "day"));
   const since120 = new Date(Date.now() - 120 * 86_400_000).toISOString().slice(0, 10);
@@ -100,6 +103,7 @@ export default async function InsightsPage() {
         <ScreenArrange
           screen="insights"
           name="Insights"
+          saved={parseLayoutCookie((await cookies()).get(layoutCookie("insights"))?.value)}
           parts={[
             {
               key: "checkin",
@@ -136,7 +140,7 @@ export default async function InsightsPage() {
               key: "chart",
               label: "Insights chart",
               hint: "Your check-ins, quests and events over time",
-              node: <InsightsChart readings={readings} metrics={["Energy", ...metrics]} wins={chartWins} nights={cleanWheel((profile?.life_wheel as Record<string, unknown> | null | undefined)?.wheelOfTime).log} />,
+              node: <InsightsChart readings={readings} metrics={["Energy", ...metrics]} wins={chartWins} nights={cleanWheel((profile?.life_wheel as Record<string, unknown> | null | undefined)?.wheelOfTime).log} chartOpen={chartCookie?.startsWith("open") ? true : chartCookie === "shut" ? false : undefined} chartHeight={Number(chartCookie?.split(":")[1]) || undefined} />,
             },
             {
               key: "wheel",

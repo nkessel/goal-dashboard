@@ -148,6 +148,10 @@ export type Task = {
   early_bonus_coins?: number | null;
   /** Extra XP for each full day early (with your own bonus). */
   early_bonus_per_day?: number | null;
+  /** A lump-sum bonus needs this many full days early (null = any time before due). */
+  early_bonus_min_days?: number | null;
+  /** Or it must be done by this moment. */
+  early_bonus_by?: string | null;
   /** Off Today until then (a short snooze). */
   snoozed_until?: string | null;
   /** Put on the calendar by then (a soft deadline for the auto-scheduler). */

@@ -11,7 +11,7 @@ import { StoneWheel, WHEEL_STEP } from "@/components/insights/StoneWheel";
 import { DateField } from "@/components/ui/DateField";
 import { MAX_WEIGHT, weightOf, clockFromNight, minutesLabel, nightMinutes, prettyTime, recentAverages, shiftDay, turnings, wheelTurns, type NightLog, type WheelState } from "@/lib/wheel-of-time";
 import { Fold } from "@/components/ui/Fold";
-import { CloseIcon } from "@/components/ui/Icons";
+import { CloseIcon, GearIcon, SpeakerIcon } from "@/components/ui/Icons";
 
 const CREAM = "#efe6cc";
 const SOFT = "rgba(239,230,204,.7)";
@@ -125,7 +125,6 @@ export function WheelOfTime({ initial, today }: { initial: WheelState; today: st
 
   // Today's doings belong to tonight, which is logged on tomorrow's morning;
   // yesterday's belong to last night (this morning's check-in).
-  const [pulled, setPulled] = useState<1 | -1 | null>(null);
   const pressKey = pressDay === "today" ? shiftDay(today, 1) : today;
   const pressNight = state.log[pressKey];
   const turned = wheelTurns(state);
@@ -267,42 +266,25 @@ export function WheelOfTime({ initial, today }: { initial: WheelState; today: st
       {/* The stone wheel, and what turns it. */}
       <div className="flex flex-col gap-2.5">
         <div className="relative">
-          <StoneWheel angle={turned.net * WHEEL_STEP} sound={sound} held={pulled !== null} onPull={(d) => setPulled(d)} />
+          {/* Forward turns it anticlockwise (owner, Nov 21: "reverse the direction of the wheel"). */}
+          <StoneWheel angle={-turned.net * WHEEL_STEP} sound={sound} spinnable />
           <button
             type="button"
             onClick={toggleSound}
             aria-pressed={sound}
             aria-label={sound ? "Mute the wheel" : "Let the wheel be heard"}
             title={sound ? "Mute the wheel" : "Let the wheel be heard"}
-            className="absolute right-0 top-0 flex h-9 w-9 items-center justify-center rounded-full text-[16px] hover:bg-white/10"
+            className="absolute right-0 top-0 flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/10"
             style={{ color: SOFT }}
           >
-            {sound ? "🔊" : "🔇"}
+            <SpeakerIcon on={sound} />
           </button>
         </div>
-        {/* No count of turns (owner, Nov 9). Spun by hand past halfway, it waits for what turned it. */}
-        {pulled !== null ? (
-          <div className="reveal flex flex-col items-center gap-1.5 rounded-xl px-3 py-2" style={{ background: "rgba(0,0,0,.25)", border: `1px solid ${pulled > 0 ? "rgba(217,180,95,.55)" : "rgba(242,160,140,.5)"}` }} data-wheel-pulled>
-            <span className="text-center text-[13.5px]" style={{ color: CREAM }}>
-              {pulled > 0 ? "It's stuck halfway forward. What turned it?" : "It's stuck halfway back. What held it back?"}
-            </span>
-            <div className="flex flex-wrap justify-center gap-1.5">
-              {(pulled > 0 ? state.effort : state.hindrances).map((n) => (
-                <button key={n} type="button" onClick={() => (press(pulled > 0 ? "effort" : "hindrance", n), setPulled(null))} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={{ border: `1px solid ${pulled > 0 ? "rgba(217,180,95,.6)" : "rgba(242,160,140,.55)"}`, color: pulled > 0 ? GOLD : ROSE }}>
-                  {n}
-                </button>
-              ))}
-            </div>
-            <button type="button" onClick={() => setPulled(null)} className="text-[12.5px] underline" style={{ color: SOFT }}>
-              Let it roll back
-            </button>
-          </div>
-        ) : (
-          <span className="text-center text-[12px]" style={{ color: SOFT }}>
-            <span aria-hidden className="mr-1 text-[14px]" style={{ color: GOLD }}>☸</span>
-            Spin it by hand, or press what you did
-          </span>
-        )}
+        {/* No count of turns (owner, Nov 9). A spin by hand never moves the count (owner, Nov 21). */}
+        <span className="text-center text-[12px]" style={{ color: SOFT }}>
+          <span aria-hidden className="mr-1 text-[14px]" style={{ color: GOLD }}>☸</span>
+          Spin it by hand, or press what you did
+        </span>
         <div className="mx-auto flex rounded-full p-0.5" role="group" aria-label="Which day" style={{ background: "rgba(0,0,0,.3)", border: "1px solid rgba(217,180,95,.35)" }}>
           {(["today", "yesterday"] as const).map((d) => (
             <button
@@ -332,8 +314,9 @@ export function WheelOfTime({ initial, today }: { initial: WheelState; today: st
           </div>
         </div>
         {/* The button keeps its words; Done sits at the end of the lists it closes (owner, Nov 20, c63a6861). */}
-        <button type="button" onClick={() => setEditing((v) => !v)} aria-expanded={editing} className="mx-auto h-8 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid rgba(217,180,95,.6)", background: editing ? "rgba(217,180,95,.18)" : undefined }}>
-          ⚙ Edit what&apos;s on the wheel
+        <button type="button" onClick={() => setEditing((v) => !v)} aria-expanded={editing} className="mx-auto flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid rgba(217,180,95,.6)", background: editing ? "rgba(217,180,95,.18)" : undefined }}>
+          {/* The app's one gear, not the ⚙ character (owner, Nov 16: gears the same and symmetrical everywhere). */}
+          <GearIcon size={14} /> Edit what&rsquo;s on the wheel
         </button>
         <Fold open={!!editing}>
           <div className="grid gap-2 sm:grid-cols-2">

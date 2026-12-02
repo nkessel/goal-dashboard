@@ -287,7 +287,7 @@ function UpNext({ step, onFocus, onDone }: { step: Step; onFocus: () => void; on
       className="flex min-h-11 cursor-grab touch-pan-y items-center gap-2.5 rounded-xl px-2.5 py-1.5"
       style={{ transform: CSS.Translate.toString(transform), transition, opacity: isDragging ? 0.5 : 1, background: "rgba(255,250,235,.55)", border: "1px solid rgba(139,112,64,.3)", position: "relative", zIndex: isDragging ? 5 : undefined }}
     >
-      <button type="button" onClick={onDone} onPointerDown={(e) => e.stopPropagation()} role="checkbox" aria-checked={false} aria-label={`Complete ${step.title}`} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md" style={{ border: "2px solid #8a6c2c", background: "rgba(255,255,255,.5)" }} />
+      <button type="button" onClick={onDone} onPointerDown={(e) => e.stopPropagation()} role="checkbox" aria-checked={false} aria-label={`Complete ${step.title}`} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full" style={{ border: "2px solid #8a6c2c", background: "rgba(255,255,255,.5)" }} />
       <span className="min-w-0 flex-1 truncate text-[15px]" style={{ color: "var(--t-ink)" }}>
         {step.title}
         {step.progress > 0 && <span className="ml-1.5 text-[12px]" style={{ color: "var(--t-ink-soft)" }}>{step.progress}%</span>}
