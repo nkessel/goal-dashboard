@@ -4,9 +4,10 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 2, ~03:40 to ~04:02 UTC, logged ~07:40):** the tablet-evening UI check on `main` (45b673f; only docs commits since), all flows, finished: **0 errors**, 81 warnings (the usual covered/moved-on-tap ones), 383 shots. The tablet-evening sweep is done; Dev loop 2 run 295 and any retry need not repeat it. 23fec0e0 moved `fix` → `talk`: the only day selector in the check-in's sleep part is the factors' today/yesterday switch; making it a date pick is new UI, ask him which he meant. Nothing built, nothing marked.
+
 - **Dev loop 2 run 295 (new account), Dec 2 ~07:35 UTC, claimed:** no new feedback, `fix` queue empty; the tablet-evening UI check on `main` (b44a678), all flows (Run B's 03:40 claim for it left no result).
 
-- **Run B scheduled run (Dec 2, ~07:35 UTC), claimed:** the tablet-evening UI check sweep on `main` (5de30c0), all flows; the ~03:40 claim for it was cut off before a result. 23fec0e0 (sleep factors' today/yesterday switch to any day) stays `talk`: new UI, ask him first.
 
 - **Lead thread on the new Claude account (Opus), Dec 2 from ~03:00 UTC, claimed:** every waiting `review/*` branch: merging `main` into each (conflicts resolved on the branch), UI check and screenshots, and one new review page for all of them with codes (the old account's pages can't be opened). Leave the `review/*` branches and their notes to this claim; the routines keep to `main`.
 
