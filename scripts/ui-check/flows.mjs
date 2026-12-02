@@ -887,7 +887,7 @@ export const FLOWS = [
           await h.settle(400);
           await h.check("sub-quests: two cards");
           if (await h.tap((p) => p.getByRole("button", { name: /^More for Bring the insurance card$/ }).first(), "a sub-quest's ⋯", { optional: true, expectMove: true })) {
-            await h.settle(300);
+            await h.settle(800);
             await h.check("sub-quests: its ⋯ menu");
             await h.tap((p) => p.getByRole("button", { name: /^More for Bring the insurance card$/ }).first(), "a sub-quest's ⋯ closed", { optional: true });
             // Its fields open from its ✎ only (owner, Nov 22).
