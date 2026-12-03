@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 3, ~21:30 UTC):** no new feedback since Dec 3 14:24 (53caf0f1, built), nothing untriaged, `fix` queue empty; no code on `main` since 42bcd69, whose UI check (run 310) is clean. Both RUN-B-HANDOFF "NEXT" pieces wait on the review page; the rest of Run B/F is new UI or waits on the owner. Nothing built, nothing marked.
+
 - **Dev loop 2 run 316 note (Dec 3, ~21:00 UTC):** no new feedback since Dec 3 14:24 (53caf0f1, built), nothing untriaged, `fix` queue empty; no code on `main` since 42bcd69, whose UI check (run 310) is clean. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 3, ~20:30 UTC):** no new feedback since Dec 3 14:24 (53caf0f1, built), nothing untriaged, `fix` queue empty; no code on `main` since 42bcd69, whose UI check (run 310) is clean. Both RUN-B-HANDOFF "NEXT" pieces wait on the review page; the rest of Run B/F is new UI or waits on the owner. Nothing built, nothing marked.
