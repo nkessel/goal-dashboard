@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 308 note (Dec 3, ~13:55 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since fbb1122, whose `--google` sweeps are clean. Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 3, ~13:25 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since the clean `--google` sweeps. Both RUN-B-HANDOFF "NEXT" pieces are done and wait on the review page; the rest of Run B/F is new UI or waits on the owner. Nothing built, nothing marked.
 
 - **Dev loop 2 run 307 note (Dec 3, ~12:55 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since fbb1122, whose `--google` sweeps are clean. Nothing built, nothing marked.
