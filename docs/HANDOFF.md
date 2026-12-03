@@ -38,7 +38,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 - Calendar marks for done, failed and skipped quests, CM-1..5 (mockups, design round 1, Dec 2).
 - A penalty for missing a habit, chosen per habit (Nothing, coins, XP or his own words), MP-1..4 (mockups, his TK-2 answer, Dec 2).
 - Celebration sound: the app's own fanfare (pick A, B or C by ear), Your own YouTube links or a sound file, CS-1..4 (mockups, his TK-7 answer, Dec 3).
-- His answers TK-6 and TK-7 (Dec 2): a new email to Daniel drafted in the lead thread, sent only on his Send; an original fanfare he can change or swap for YouTube links, designs next. TK-3 (edit his Google events in the quest editor) is queued for Run B on a review branch.
+- His answers TK-6 and TK-7 (Dec 2): a new email to Daniel drafted in the lead thread, sent only on his Send; an original fanfare he can change or swap for YouTube links, designs next. TK-3 (edit his Google events in the quest editor) is built on `review/google-event-edit` (Dec 3), for the review page.
 - Completion-screen editor opens its XP tray, portrait tips and backdrop, PT-1..3, AV-1/AV-2 (`review/portrait-tips-xp-open`, Dec 1).
 - Boards: a settings gear top right and a quieter, flat roller "N more", BG-1/BG-2 (`review/boards-gear`, Nov 30, BG-1 flattened Dec 2).
 - The meditation timer: his Dec 2 notes built; the timer on the card redrawn as MT-1B with MT-3B, MT-7B, MT-9 (mockups) for his pick before merging (`review/meditation-timer`, Nov 28).
