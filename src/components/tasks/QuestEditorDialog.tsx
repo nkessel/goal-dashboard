@@ -1,5 +1,6 @@
 "use client";
 
+import { questLeaving } from "@/lib/quest-leave";
 import { PillTrays } from "@/components/ui/PillTrays";
 import { sessionRef } from "@/lib/calendar-task-window";
 import { CardLookPicker } from "@/components/calendar/CardLookPicker";
@@ -900,6 +901,8 @@ export function QuestEditorDialog({
     if (!task) return;
     setError(null);
     deleted.current = true;
+    // Its card glides out and the list closes the gap before it redraws without it.
+    questLeaving(task.id, true);
     startSaving(async () => {
       try {
         if (archive) await archiveTaskAction(task.id);
@@ -907,6 +910,7 @@ export function QuestEditorDialog({
         setPhase("closing");
         setTimeout(onClose, 180);
       } catch (e) {
+        questLeaving(task.id, false);
         deleted.current = false;
         setError(e instanceof Error ? e.message : "Couldn't delete.");
       }

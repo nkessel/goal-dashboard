@@ -1,6 +1,7 @@
 "use client";
 
 import { useLongPress } from "@/lib/use-long-press";
+import { QUEST_LEAVE_EVENT, QUEST_STAY_EVENT } from "@/lib/quest-leave";
 
 import { useQuestPlace } from "@/lib/use-quest-places";
 import { driveWords, useCalCardLook, useQuestDrive } from "@/lib/use-quest-cal";
@@ -209,6 +210,17 @@ export function TaskRow({
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const liRef = useRef<HTMLLIElement | null>(null);
+  // The quest editor deleting or archiving this quest: glide out and close the gap, or come back if it failed.
+  useEffect(() => {
+    const leave = (e: Event) => { if ((e as CustomEvent<string>).detail === task.id) void slideOut(liRef.current); };
+    const stay = (e: Event) => { if ((e as CustomEvent<string>).detail === task.id) resetSlide(liRef.current); };
+    window.addEventListener(QUEST_LEAVE_EVENT, leave);
+    window.addEventListener(QUEST_STAY_EVENT, stay);
+    return () => {
+      window.removeEventListener(QUEST_LEAVE_EVENT, leave);
+      window.removeEventListener(QUEST_STAY_EVENT, stay);
+    };
+  }, [task.id]);
   // Due soon has no drag, so a held finger opens the menu there (iOS sends no right-click for a hold).
   const holdMenu = useLongPress(() => {
     const dots = liRef.current?.querySelector<HTMLElement>(".quest-dots");
@@ -409,10 +421,16 @@ export function TaskRow({
           await toggleManualPriorityAction(task.id, !task.is_manual_priority);
         } else if (action === "offtoday") {
           await setTaskPlacementAction(task.id, "none");
-        } else if (action === "delete") {
-          await deleteTaskAction(task.id);
-        } else if (action === "archive") {
-          await archiveTaskAction(task.id);
+        } else if (action === "delete" || action === "archive") {
+          // Glide out and close the gap before the list redraws without it (no jump).
+          await slideOut(liRef.current);
+          try {
+            if (action === "delete") await deleteTaskAction(task.id);
+            else await archiveTaskAction(task.id);
+          } catch (e) {
+            resetSlide(liRef.current);
+            throw e;
+          }
         } else {
           setDone(true);
           // Save in the background; celebrate as soon as the check has landed

@@ -2602,6 +2602,27 @@ export const FLOWS = [
           await h.settle(500);
           await h.check("board: by due date");
         }
+        // Deleting a quest: its card glides out and the gap closes, no jump (owner, Dec 3 [53caf0f1]).
+        const rows = h.page.locator("li").filter({ has: h.page.getByRole("button", { name: /^quest actions$/i }) });
+        const n = await rows.count();
+        if (n > 1) {
+          const row = rows.nth(n - 1);
+          await row.scrollIntoViewIfNeeded().catch(() => {});
+          if (await h.tap(() => row.getByRole("button", { name: /^quest actions$/i }).last(), "board: quest menu for delete", { optional: true })) {
+            if (await h.tap((p) => p.getByRole("menuitem", { name: /^archive/i }).first(), "board: archive choices", { optional: true, expectMove: true })) {
+              const handle = await row.elementHandle().catch(() => null);
+              const del = h.page.getByRole("button", { name: /^delete permanently$/i }).first();
+              if (await del.click({ timeout: 2000 }).then(() => true, () => false)) {
+                await h.page.waitForTimeout(260);
+                // Mid-glide the card is still there, fading (inline opacity 0) as its gap closes.
+                const mid = handle ? await handle.evaluate((el) => (!el.isConnected ? "gone" : el.style.opacity === "0" ? "gliding" : "still")).catch(() => "gone") : "gone";
+                if (mid !== "gliding") h.record({ kind: "delete-jump", severity: "error", target: "board quest delete", detail: mid === "gone" ? "the deleted quest's card vanished at once instead of gliding out" : "the deleted quest's card didn't glide out" });
+                await h.settle(900);
+                await h.check("board: after deleting a quest");
+              }
+            }
+          }
+        }
       }
     },
   },
