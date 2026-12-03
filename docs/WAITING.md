@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B claim (Dec 3, ~15:30 UTC):** new note 53caf0f1 (boards: a deleted quest's gap closes with an animation, not a jump), triaged `fix`, building on `main`.
+
 - **Dev loop 2 run 309 note (Dec 3, ~14:55 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since fbb1122, whose `--google` sweeps are clean. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 3, ~14:25 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since the clean `--google` sweeps. Both RUN-B-HANDOFF "NEXT" pieces wait on the review page; the rest of Run B/F is new UI or waits on the owner. Nothing built, nothing marked.
