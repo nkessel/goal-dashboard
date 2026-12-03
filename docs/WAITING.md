@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 3, ~11:05 UTC):** TK-3 was claimed by the other Run B two minutes earlier, so not repeated. No new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; the rest of Run B/F is new UI or waits on the owner. Nothing built, nothing marked.
+
 - **CLAIM Run B (Dec 3, ~11:05 UTC): TK-3, Google event editing in the quest editor, on `review/google-event-edit`.**
 
 - **Run B (Dec 2, ~18:30 to ~22:40 UTC; the 22:35 takeover claim is covered by it, nothing left to do):** piece 1 of the RUN-B-HANDOFF "NEXT" list is shipped: the UI check's fake Google Calendar, `--google` (see SHIPPED). Its first run found the Auto-scheduler pill cut 10px on a phone with Google calendars, fixed in the same push. Next is piece 2, TK-3 (`review/google-event-edit`), unclaimed.
