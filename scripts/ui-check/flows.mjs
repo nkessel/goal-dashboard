@@ -1823,6 +1823,48 @@ export const FLOWS = [
     },
   },
   {
+    // His own Google event in the quest editor's frame (TK-3 A, Dec 3): ✎ in its popup, the When pill's small
+    // calendar, the Location pill, Save to Google (the fake's 200). Needs --google; without it there are no events.
+    name: "gevent",
+    async run(h) {
+      await h.goto("/calendar?view=day", { name: "calendar" });
+      await h.settle(1500);
+      const chip = h.page.locator(".cal-chip", { hasText: "Haircut" }).first();
+      if (!(await chip.count())) return h.record({ kind: "step-skipped", severity: "info", target: "gevent", detail: "no Haircut event (run with --google)" });
+      await chip.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await h.settle(300);
+      if (!(await h.tap(() => chip, "event: open its popup", { expectMove: true }))) return;
+      await h.check("event popup with its pencil");
+      if (!(await h.tap((p) => p.getByRole("button", { name: /^edit event$/i }).first(), "event: ✎ edit", { expectMove: true }))) return;
+      await h.settle(600);
+      await h.check("event editor");
+      const ed = (p) => p.locator("[data-event-editor]");
+      if (await h.tap((p) => ed(p).getByRole("button", { name: /^when: /i }).first(), "event editor: When", { expectMove: true })) {
+        await h.find((p) => p.locator("[data-event-editor] [data-mini-calendar] [data-cal-hit]").first()).waitFor({ timeout: 8000 }).catch(() => h.note?.("event editor: no mini calendar grid"));
+        await h.settle(400);
+        await h.check("event editor: When open");
+        if (await h.tap((p) => p.locator("[data-event-editor] [data-mini-calendar] [data-cal-hit]").first(), "event editor: tap a time", { optional: true, expectMove: true })) await h.check("event editor: moved");
+        await h.tap((p) => ed(p).getByRole("button", { name: /^done$/i }).first(), "event editor: When done", { optional: true, expectMove: true });
+      }
+      if (await h.tap((p) => ed(p).getByRole("button", { name: /location/i }).first(), "event editor: Location", { expectMove: true })) {
+        await h.page.keyboard.type("Main St barber");
+        await h.settle(300);
+        await h.check("event editor: location typed");
+        await h.page.keyboard.press("Enter");
+        await h.settle(300);
+      }
+      // Closing with changes asks first; Keep editing goes back.
+      if (await h.tap((p) => ed(p).getByRole("button", { name: /^close$/i }).first(), "event editor: close with changes", { expectMove: true })) {
+        await h.check("event editor: leave without saving?");
+        await h.tap((p) => p.getByRole("button", { name: /^keep editing$/i }).first(), "event editor: keep editing", { optional: true });
+      }
+      await h.tap((p) => ed(p).locator(".qe-actions").getByRole("button", { name: /^save$/i }).first(), "event editor: Save", { expectMove: true });
+      await h.settle(2000);
+      if (await h.page.locator("[data-event-editor]").count()) h.record({ kind: "not-saved", severity: "error", target: "event editor", detail: `still open after Save: ${(await h.page.locator("[data-event-editor] [role=alert]").first().textContent().catch(() => "")) || "no error shown"}` });
+      await h.check("event editor: saved");
+    },
+  },
+  {
     // Completing a quest from its calendar menu (owner, Nov 19: "The completed screen should show before the check
     // goes onto the quest card"): the celebration first, the card still open behind it; the check once it closes.
     name: "calcomplete",
