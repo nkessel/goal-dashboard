@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Dev loop 2 run 310 (Dec 3, ~15:55 UTC):** UI check `pages`, `today`, `today2` on the flows Run B's board delete-glide (42bcd69) left: tablet `today`/`today2`, evening everywhere. No code yet.
+- **Dev loop 2 run 310 note (Dec 3, ~15:20 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty. UI check after Run B's board delete-glide (42bcd69): `pages`, `today`, `today2` phone and tablet evening, and `today`, `today2` tablet morning, 0 errors. Nothing built, nothing marked.
 
 - **Dev loop 2 run 309 note (Dec 3, ~14:55 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since fbb1122, whose `--google` sweeps are clean. Nothing built, nothing marked.
 
