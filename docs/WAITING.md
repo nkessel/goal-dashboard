@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 3, ~15:30 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since 42bcd69, whose UI check (run 310) is clean. Both RUN-B-HANDOFF "NEXT" pieces wait on the review page; the rest of Run B/F is new UI or waits on the owner. Nothing built, nothing marked.
+
 - **Dev loop 2 run 310 note (Dec 3, ~15:20 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty. UI check after Run B's board delete-glide (42bcd69): `pages`, `today`, `today2` phone and tablet evening, and `today`, `today2` tablet morning, 0 errors. Nothing built, nothing marked.
 
 - **Dev loop 2 run 309 note (Dec 3, ~14:55 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since fbb1122, whose `--google` sweeps are clean. Nothing built, nothing marked.
