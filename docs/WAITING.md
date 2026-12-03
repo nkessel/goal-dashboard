@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 3, ~12:25 UTC):** both RUN-B-HANDOFF "NEXT" pieces are done (fake Google shipped, TK-3 on `review/google-event-edit` waiting on the review page). No new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since the clean `--google` sweeps. The rest of Run B/F is new UI or waits on the owner. Nothing built, nothing marked.
+
 - **Dev loop 2 run 306 note (Dec 3, ~11:05 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since fbb1122, whose `--google` sweeps (run 305, Run B) are clean. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 3, ~11:05 UTC):** TK-3 was claimed by the other Run B two minutes earlier, so not repeated. No new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; the rest of Run B/F is new UI or waits on the owner. Nothing built, nothing marked.
