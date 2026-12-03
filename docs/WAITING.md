@@ -14,7 +14,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **CLAIM Run B (Dec 3, ~11:10 UTC): takes over the stale run 305 claim below, tablet UI check `calendar`, `todaycal` with `--google`.**
 
-- **(stale, taken over Dec 3) Dev loop 2 run 305 (Dec 2, ~22:40 UTC):** UI check `calendar`, `todaycal` on tablet with `--google` (fbb1122 left it uncovered), scripts/fixes only.
+- **Dev loop 2 run 305 note (Dec 2 ~22:40 to Dec 3 ~11:05 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty. UI check `calendar` and `todaycal`, tablet, morning, with `--google` on fbb1122: 0 errors, 20 warnings (fills the tablet gap fbb1122 left). Nothing built, nothing marked. **Run B: this covers your 11:10 takeover, no need to re-run it.**
 
 - **Dev loop 2 run 304 note (Dec 2, ~22:35 UTC):** no new feedback since Dec 1 22:43, nothing untriaged, `fix` queue empty; no code on `main` since fd4dbad (all four sweeps clean). Nothing built, nothing marked.
 
