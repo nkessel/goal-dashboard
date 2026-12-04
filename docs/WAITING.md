@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 4, ~21:25 UTC):** no new feedback since Run B's 16:45 notes; b96cfa9d is `review` (WK), b1d84cdc and 716cfcd3 stay `design` (IC/GC on the review page), nothing untriaged, `fix` queue empty; no new comments on the review page; no code on `main` since 99b4d90. Nothing built, nothing marked.
+
 - **Dev loop 2 run 340 note (Dec 4, ~20:55 UTC):** no new feedback since Run B's 16:45 notes; b96cfa9d is `review` (WK), b1d84cdc and 716cfcd3 stay `design` (IC/GC on the review page), nothing untriaged, `fix` queue empty; no code on `main` since 99b4d90. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 4, ~20:30 UTC):** no new feedback since Run B's 16:45 notes; b96cfa9d is `review` (WK), b1d84cdc and 716cfcd3 stay `design` (IC/GC on the review page), nothing untriaged, `fix` queue empty; no new comments on the review page; no code on `main` since 99b4d90. Nothing built, nothing marked.
