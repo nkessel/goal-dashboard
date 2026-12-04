@@ -13,7 +13,7 @@ const split = (b: string) => {
 /**
  * Your latest notes, to read again or change (owner, Nov 3). Tap one to edit its words; Save puts them back.
  */
-export function RecentNotes({ isAdventure, draft, onBack }: { isAdventure: boolean; /** The note being written now: shown on top, a tap goes back to it (owner, Nov 9). */ draft?: string; onBack: () => void }) {
+export function RecentNotes({ isAdventure, draft, onBack, onSaved }: { isAdventure: boolean; /** An edit saved: the same "Feedback submitted" card as a new note (owner, Dec 4). */ onSaved?: () => void; /** The note being written now: shown on top, a tap goes back to it (owner, Nov 9). */ draft?: string; onBack: () => void }) {
   const [notes, setNotes] = useState<Note[] | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [text, setText] = useState("");
@@ -38,6 +38,7 @@ export function RecentNotes({ isAdventure, draft, onBack }: { isAdventure: boole
       setNotes((l) => (l ?? []).map((x) => (x.id === n.id ? { ...x, body } : x)));
       setEditing(null);
       setMsg("✓ Saved");
+      onSaved?.();
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Couldn't save.");
     } finally {
