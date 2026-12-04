@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 338 note (Dec 4, ~18:55 UTC):** no new feedback since Run B's 18:40 note; b96cfa9d is `review` (WK on the review page), b1d84cdc and 716cfcd3 stay `design` (drawn as IC/GC), nothing untriaged, `fix` queue empty; no code on `main` since 99b4d90. Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 4, ~18:40 UTC):** no new feedback. Drew b96cfa9d (pick which welcome screen opens from the welcome screen's own gear) on the real screen and added it to the review page as "Welcome screen: pick which one opens, from the screen itself" (https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa#welcome-kind): WK-1A/B/C where the Full · The toucan's question · Off pills sit (pick A, first line of the Opens fold), WK-2A the same pills in the toucan's question gear, WK-3A the screen stays with a quiet "From your next visit…" line. Built on `review/welcome-kind` (334a37a; `WelcomeKindPills.tsx`, localStorage `wk-mock` b/c draws WK-1B/C, ui-check flow `wkmock`; phone evening `wkmock`, `welcome`, `toucanask` 0 errors). On his OK: drop the mock switch and the B/C code, tablet UI check, merge. Note b96cfa9d set to `review`.
 
 - **Dev loop 2 run 337 note (Dec 4, ~17:55 UTC):** no new feedback since Run B's 16:45 note; b96cfa9d, b1d84cdc and 716cfcd3 stay `design` (the inventory two are now drawn on the review page as IC/GC), nothing untriaged, `fix` queue empty; no code on `main` since 99b4d90. Nothing built, nothing marked.
