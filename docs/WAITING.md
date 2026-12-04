@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B claim (Dec 4, ~18:30 UTC):** drawing the inventory mockups the owner asked for (b1d84cdc car section, "Priority 1", and 716cfcd3 green check on stocked items) for the review page. Don't start the same.
+
 - **Dev loop 2 run 336 note (Dec 4, ~17:55 UTC):** no new feedback since Run B's 16:45 note; the three newest notes (b96cfa9d, b1d84cdc, 716cfcd3) are triaged `design` and wait for mockups on the review page, nothing untriaged, `fix` queue empty. Code on `main` since run 310 (8f31297, 99b4d90) was UI-checked by the runs that shipped it. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 4, ~16:45 UTC):** three new inventory notes. 952a694d (refilling reloads the screen) built and shipped. b1d84cdc (a new inventory section for his car, "Priority 1", "Give some design ideas", with spoon, napkins, night and day pill backups) and 716cfcd3 (mock up options for a little green checkmark in the bottom left of stocked items) triaged `design`: both need mockups on the review page before building.
