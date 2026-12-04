@@ -2440,6 +2440,32 @@ export const FLOWS = [
     },
   },
   {
+    // MOCKUP ONLY (review/inventory-car): each option of the car bag (IC-1) and the stocked check (GC-1).
+    name: "invmock",
+    async run(h) {
+      const shots = [
+        ["IC-1 now", {}],
+        ["IC-1A third pocket", { car: "A", check: "C" }],
+        ["IC-1B bag pills backpack", { car: "B", check: "C" }],
+        ["IC-1B bag pills car", { car: "B", view: "car", check: "C" }],
+        ["IC-1C its own bag", { car: "C", check: "C" }],
+        ["GC-1A", { check: "A" }],
+        ["GC-1B", { check: "B" }],
+        ["GC-1C", { check: "C" }],
+        ["GC-1D", { check: "D" }],
+      ];
+      for (const [name, m] of shots) {
+        await h.goto("/settings/inventory", { name: "inventory" });
+        await h.page.evaluate((v) => window.localStorage.setItem("inv-mock", v), JSON.stringify(m)).catch(() => {});
+        await h.page.reload({ waitUntil: "load" }).catch(() => {});
+        await h.settle(900);
+        if (m.car === "C" || m.car === "A") await h.page.locator("[data-mock-car]").first().scrollIntoViewIfNeeded().catch(() => {});
+        await h.settle(300);
+        await h.check(name);
+      }
+    },
+  },
+  {
     // Inventory (owner, Nov 6): settings gear beside the title/×, ☰ on the pack opens packing lists (pills, copy, rename),
     // pockets fold from their title, − / + 4 slots by the title, the bottom seam drags the pocket's height.
     name: "inventory",

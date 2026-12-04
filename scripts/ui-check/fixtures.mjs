@@ -162,6 +162,21 @@ export function makeFixtures() {
         life_wheel: {
           // The walkthrough is finished for the test account (its own flow, "tour", starts it again).
           tour: { step: "end", done: true, at: 1 },
+          inventory: {
+            slots: { top: 4, main: 4 },
+            items: [
+              { id: "k1", name: "Keys", pocket: "top", slot: 0, icon: "/mock-inv/keys.svg", status: "full" },
+              { id: "k2", name: "Wallet", pocket: "top", slot: 1, icon: "/mock-inv/wallet.svg", status: "full" },
+              { id: "k3", name: "Phone charger", pocket: "top", slot: 2, icon: "/mock-inv/charger.svg", status: "full" },
+              { id: "k4", name: "Lip balm", pocket: "top", slot: 3, icon: "/mock-inv/balm.svg", status: "low" },
+              { id: "k5", name: "Water bottle", pocket: "main", slot: 0, icon: "/mock-inv/bottle.svg", status: "full" },
+              { id: "k6", name: "Notebook", pocket: "main", slot: 1, icon: "/mock-inv/notebook.svg", status: "full" },
+              { id: "k7", name: "Umbrella", pocket: "main", slot: 2, icon: "/mock-inv/umbrella.svg", status: "empty" },
+              { id: "k8", name: "Snacks", pocket: "main", slot: 3, icon: "/mock-inv/snacks.svg", status: "full" },
+            ],
+            bring: { place: "", items: [] },
+            packing: [],
+          },
           cleaning: {
             spaces: [
               { id: "kitchen", name: "Kitchen", mess: 7 },

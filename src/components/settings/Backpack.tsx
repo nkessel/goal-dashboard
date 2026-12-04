@@ -25,7 +25,7 @@ const REFILL_ALPHA = 0.6;
 const ALPHA_KEY = "inv-refill-alpha";
 
 /** One slot: an item's portrait, or an empty leather square to fill. */
-function Slot({ item, painting, failed = false, onTap, moving, at, onGrab, lifted = false, refillAlpha = REFILL_ALPHA }: { item: InventoryItem | null; painting: boolean; failed?: boolean; onTap: (rect: DOMRect) => void; moving: boolean; at: string; onGrab?: (e: React.PointerEvent) => void; lifted?: boolean; refillAlpha?: number }) {
+function Slot({ item, painting, failed = false, onTap, moving, at, onGrab, lifted = false, refillAlpha = REFILL_ALPHA, check }: { check?: string; item: InventoryItem | null; painting: boolean; failed?: boolean; onTap: (rect: DOMRect) => void; moving: boolean; at: string; onGrab?: (e: React.PointerEvent) => void; lifted?: boolean; refillAlpha?: number }) {
   const empty = item?.status === "empty";
   return (
     <button
@@ -64,6 +64,7 @@ function Slot({ item, painting, failed = false, onTap, moving, at, onGrab, lifte
               ↻ Refill
             </span>
           )}
+          {item.status === "full" && check && <StockedCheck look={check} />}
           {item.status === "low" && <span aria-hidden className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full" style={{ background: "#e8a33c", boxShadow: "0 0 0 2px rgba(42,26,16,.8)" }} />}
         </>
       ) : (
@@ -111,6 +112,12 @@ export function Backpack({ initial }: { initial: Inventory }) {
   // The view's own settings, opened from its gear (above the pack).
   const [arranging, setArranging] = useState(false);
   const [refillAlpha, setRefillAlpha] = useState(REFILL_ALPHA);
+  // MOCKUP ONLY (review/inventory-car): which option the review page's screenshot shows.
+  const [mock, setMock] = useState<{ car?: string; check?: string; view?: string }>({});
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mockup switch read from browser storage
+    try { setMock(JSON.parse(window.localStorage.getItem("inv-mock") ?? "{}")); } catch { /* none */ }
+  }, []);
   useEffect(() => {
     const v = Number(window.localStorage.getItem(ALPHA_KEY));
     // eslint-disable-next-line react-hooks/set-state-in-effect -- browser storage is only readable after hydration
@@ -416,6 +423,25 @@ export function Backpack({ initial }: { initial: Inventory }) {
       </Fold>
 
       {/* The pack, with the gilded bring-from-home tab tucked against its right edge (no column of its own) */}
+      {mock.car === "B" && (
+        <div role="radiogroup" aria-label="Which bag" className="mx-auto -mb-1 flex w-full max-w-[300px] rounded-full p-1" style={{ background: "rgba(120,90,40,.12)" }}>
+          {["Backpack", "Car", "+"].map((b) => {
+            const on = (mock.view === "car" ? "Car" : "Backpack") === b;
+            return (
+              <button key={b} type="button" role="radio" aria-checked={on} className={`h-9 rounded-full text-[14px] font-semibold ${b === "+" ? "w-10 shrink-0" : "flex-1"}`} style={on ? { background: "var(--t-gold)", color: "#2a1c10", border: "1px solid #8a6116" } : { color: "var(--t-ink-soft)" }}>
+                {b === "+" ? <span aria-label="Add a bag">+</span> : b}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {mock.car === "B" && mock.view === "car" ? (
+        <div className="relative mx-auto w-full max-w-[460px]">
+          <div className="backpack min-w-0" style={{ paddingTop: 16 }}>
+            <MockCarPocket label="Glovebox" check={mock.check} flap={false} />
+          </div>
+        </div>
+      ) : (
       <div className="relative mx-auto w-full max-w-[460px]">
       <div className="backpack min-w-0">
         <span aria-hidden className="backpack-strap backpack-strap-l" />
@@ -470,6 +496,7 @@ export function Backpack({ initial }: { initial: Inventory }) {
                       onGrab={(e) => grab(e, item)}
                       onTap={(r) => tapSlot(p.key, slot, r)}
                       refillAlpha={refillAlpha}
+                      check={mock.check}
                     />
                     {/* The whole name, on up to three short lines (tap for the full menu). */}
                     <span title={item?.name} className="line-clamp-3 block w-full break-words text-center text-[10.5px] leading-[1.15]" style={{ color: item ? "rgba(246,236,210,.85)" : "transparent", hyphens: "auto" }}>
@@ -482,7 +509,13 @@ export function Backpack({ initial }: { initial: Inventory }) {
             </Fold>
           </section>
         ))}
+        {mock.car === "A" && <MockCarPocket label="Car" check={mock.check} flap={false} />}
       </div>
+        {mock.car === "C" && (
+          <div className="backpack mt-6 min-w-0" style={{ paddingTop: 16 }}>
+            <MockCarPocket label="Car" check={mock.check} flap={false} />
+          </div>
+        )}
         <button
           type="button"
           onClick={() => setBringOpen(true)}
@@ -496,6 +529,7 @@ export function Backpack({ initial }: { initial: Inventory }) {
           Bring from home
         </button>
       </div>
+      )}
 
       <p className="m-0 text-center text-[12px]" style={{ color: "var(--t-ink-soft)" }}>
         Tap an item for its menu · hold and drag to move it
@@ -1028,5 +1062,67 @@ function PocketWindow({ height, onHeight, label, children }: { height?: number; 
         data-dragging={live != null ? "true" : undefined}
       />
     </>
+  );
+}
+
+/** MOCKUP ONLY (review/inventory-car): the car's four items, as the owner listed them (Dec 4). */
+const CAR_ITEMS: InventoryItem[] = [
+  { id: "c1", name: "Spoon", pocket: "top", slot: 0, icon: "/mock-inv/spoon.svg", status: "full" },
+  { id: "c2", name: "Napkins", pocket: "top", slot: 1, icon: "/mock-inv/napkins.svg", status: "full" },
+  { id: "c3", name: "Night pill backups (3 nights)", pocket: "top", slot: 2, icon: "/mock-inv/night.svg", status: "full" },
+  { id: "c4", name: "Day pill backups (3 days)", pocket: "top", slot: 3, icon: "/mock-inv/day.svg", status: "low" },
+];
+
+function MockCarPocket({ label, check, flap }: { label: string; check?: string; flap: boolean }) {
+  return (
+    <section aria-label={label} data-mock-car className={`backpack-pocket ${flap ? "backpack-flap" : "backpack-main"} ${label === "Car" ? "mt-3" : ""}`}>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="font-display -ml-1 flex min-h-8 min-w-0 items-center gap-1 px-1 text-[15px]" style={{ color: "#f2d27e" }}>
+          <span className="truncate">{label}</span>
+          <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden className="shrink-0" style={{ opacity: 0.7 }}>
+            <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <span className="flex shrink-0 items-center gap-1">
+          <SlotButton label="− slot" aria="Remove a slot" disabled={false} onClick={() => {}} />
+          <SlotButton label="+ slot" aria="Add a slot" disabled={false} onClick={() => {}} />
+        </span>
+      </div>
+      <div className="grid grid-cols-4 gap-2">
+        {CAR_ITEMS.map((item) => (
+          <div key={item.id} className="flex min-w-0 flex-col items-center gap-1">
+            <Slot item={item} at={`car:${item.slot}`} painting={false} moving={false} onTap={() => {}} check={check} />
+            <span className="line-clamp-3 block w-full break-words text-center text-[10.5px] leading-[1.15]" style={{ color: "rgba(246,236,210,.85)", hyphens: "auto" }}>
+              {item.name}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** MOCKUP ONLY: the little green check on a stocked item, bottom left (owner, Dec 4, note 716cfcd3). */
+function StockedCheck({ look }: { look: string }) {
+  const tick = (c: string, w = 2.4) => (
+    <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden>
+      <path d="M2.5 6.4 5 8.8l4.6-5.4" fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+  if (look === "A")
+    return <span data-mock-check aria-hidden className="absolute bottom-1 left-1 flex h-4 w-4 items-center justify-center rounded-full" style={{ background: "#3f7a2e", boxShadow: "0 0 0 2px rgba(42,26,16,.8)" }}>{tick("#fff")}</span>;
+  if (look === "B")
+    return (
+      <span data-mock-check aria-hidden className="absolute bottom-0.5 left-1" style={{ filter: "drop-shadow(0 1px 1.5px rgba(0,0,0,.9))" }}>
+        <svg width="15" height="15" viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8l4.6-5.4" fill="none" stroke="#7fd45a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </span>
+    );
+  if (look === "C")
+    return <span data-mock-check aria-hidden className="absolute bottom-1 left-1 flex h-[18px] w-[18px] items-center justify-center rounded-full" style={{ background: "radial-gradient(circle at 40% 35%, #4f9a3a, #2c5a20)", boxShadow: "0 0 0 1.5px #f2d27e, 0 1px 3px rgba(0,0,0,.6)" }}>{tick("#f6ecd2")}</span>;
+  // D: a green corner, folded like a page's dog-ear, with the tick in it.
+  return (
+    <span data-mock-check aria-hidden className="absolute bottom-0 left-0 h-6 w-6" style={{ background: "linear-gradient(45deg, #3f7a2e 50%, transparent 50%)", borderBottomLeftRadius: 8 }}>
+      <span className="absolute bottom-[2px] left-[2px]">{tick("#fff", 2.2)}</span>
+    </span>
   );
 }
