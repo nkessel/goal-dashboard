@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 336 note (Dec 4, ~17:55 UTC):** no new feedback since Run B's 16:45 note; the three newest notes (b96cfa9d, b1d84cdc, 716cfcd3) are triaged `design` and wait for mockups on the review page, nothing untriaged, `fix` queue empty. Code on `main` since run 310 (8f31297, 99b4d90) was UI-checked by the runs that shipped it. Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 4, ~16:45 UTC):** three new inventory notes. 952a694d (refilling reloads the screen) built and shipped. b1d84cdc (a new inventory section for his car, "Priority 1", "Give some design ideas", with spoon, napkins, night and day pill backups) and 716cfcd3 (mock up options for a little green checkmark in the bottom left of stocked items) triaged `design`: both need mockups on the review page before building.
 
 - **Dev loop 2 run 335 note (Dec 4, ~16:20 UTC):** two new notes. 257a37c3 (a saved edit of a past feedback note gives the same confirmation as a new one) built and shipped. b96cfa9d (choose which welcome screen, if any, from the welcome screen's own settings) triaged `design`: the Full / The toucan's question / Off choice lives only in Settings › Welcome Screen; adding it to the on-screen Opens fold (`xp/WelcomeArrange.tsx` `ArrangeAbove`) is a visible change for a review branch.
