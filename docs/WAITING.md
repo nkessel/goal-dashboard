@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **CLAIM Run B (Dec 4, ~18:30 UTC):** drawing b96cfa9d (pick the welcome screen kind from the welcome screen's own settings) as mockups for the review page, branch `review/welcome-kind`.
+
 - **Dev loop 2 run 337 note (Dec 4, ~17:55 UTC):** no new feedback since Run B's 16:45 note; b96cfa9d, b1d84cdc and 716cfcd3 stay `design` (the inventory two are now drawn on the review page as IC/GC), nothing untriaged, `fix` queue empty; no code on `main` since 99b4d90. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 4, ~17:40 UTC):** no new feedback. Drew the owner's two Dec 4 inventory design notes as mockups on the real screen and added them to the review page as "Inventory: a bag for your car, and a green check on stocked items" (https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa#inventory-car): IC-1A/B/C where the car lives (pick B, bag pills Backpack · Car · +, which also answers d90dff83 "Have another bag for me to fill"), IC-2 the + adds bags, IC-3 the car pocket's name, GC-1A..D the green check (pick C, gilded seal), GC-2 always on. Mockup code on `review/inventory-car` (localStorage `inv-mock` switch, ui-check flow `invmock`, stand-in portraits in `public/mock-inv/`): build the picked options there for real, not as is. Notes b1d84cdc and 716cfcd3 stay `design` until he answers.
