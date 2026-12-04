@@ -10,6 +10,8 @@ Related: `docs/BUILD-PLAN.md` (tasks for lighter models), `docs/REPEAT-ASKS.md`,
 
 **Bugs first (owner, Nov 21):** the live app is buggy after the Nov 20–21 merges (welcome screen opens and vanishes on the first tap, so sleep can't be checked in; more he hasn't listed). Every session takes these before anything else: details in `docs/RUN-B-HANDOFF.md` item 0. Nov 22: the UI check is clean on a phone and a tablet, morning and evening, for every flow (tablet evening finished in run 27). (Insights #418 in the evening fixed Nov 22, run 8.) Nov 28: clean again on every flow, phone and tablet, morning and evening, after the tabs-instant merge (run 198). Dec 2: phone morning clean on every flow (run 292).
 
+**Inventory for his car (owner, Dec 4, note b1d84cdc: "Priority 1. Give some design ideas"):** a new inventory section with spoon, napkins, night pill backups (3 nights), day pill backups (3 days). Design ideas first, on the review page, with the green check for stocked items (716cfcd3). See `docs/WAITING.md`.
+
 **Lighter-model sessions: work from `docs/BUILD-PLAN.md` (Nov 14), top to bottom.**
 
 ## 0. Start here: top dev priorities (owner, Nov 11: "save our top dev priorities to continue with another account")

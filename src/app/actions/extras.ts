@@ -68,7 +68,9 @@ export async function saveInventoryAction(inventory: unknown) {
   if (stored !== undefined) (clean as { packing: unknown }).packing = stored;
   const { error } = await writeExtra(ownerId, "inventory", clean);
   if (error) throw new Error(`Couldn't save: ${error.message}`);
-  revalidatePath("/settings");
+  // No revalidatePath here: it made the open backpack refetch and redraw after every refill (owner, Dec 4:
+  // "when refilling an inventory item, the screen reloads after it's refilled"). The backpack already shows
+  // its own change, and Today and Settings are dynamic pages that read the saved copy when you go back to them.
   return clean;
 }
 

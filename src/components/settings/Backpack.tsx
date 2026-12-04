@@ -3,6 +3,7 @@
 import { GearIcon, CloseIcon } from "@/components/ui/Icons";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import { paintInventoryItemAction } from "@/app/actions";
 import { isOffline, pendingFor, saveOrQueue } from "@/lib/offline";
 import { POCKETS, type BringList, type Inventory, type InventoryItem, type ItemStatus, type PocketKey } from "@/lib/inventory";
@@ -255,6 +256,13 @@ export function Backpack({ initial }: { initial: Inventory }) {
     window.addEventListener("pointercancel", cancel);
   }
 
+  // Saving no longer redraws the open backpack (owner, Dec 4: "the screen reloads after it's refilled"), so the
+  // screen beneath (Today's bag badge) is brought up to date once, when the backpack closes.
+  const router = useRouter();
+  const saved = useRef(false);
+  useEffect(() => () => {
+    if (saved.current) setTimeout(() => router.refresh(), 0);
+  }, [router]);
   function persist(next: Inventory) {
     const prev = inv;
     setInv(next);
@@ -262,6 +270,7 @@ export function Backpack({ initial }: { initial: Inventory }) {
     start(async () => {
       try {
         await saveOrQueue("saveInventory", next, "inventory");
+        saved.current = true;
         setSending((n) => Math.max(0, n - 1));
       } catch (e) {
         setSending((n) => Math.max(0, n - 1));
@@ -322,6 +331,7 @@ export function Backpack({ initial }: { initial: Inventory }) {
     setPainting((p) => new Set(p).add(item.id));
     paintInventoryItemAction(item.name, description ?? null)
       .then((url) => {
+        saved.current = true;
         setInv((cur) => {
           const next = { ...cur, items: cur.items.map((i) => (i.id === item.id ? { ...i, icon: url } : i)) };
           void saveOrQueue("saveInventory", next, "inventory").catch(() => {});
