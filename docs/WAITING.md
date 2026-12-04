@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **CLAIM Run B (Dec 4, ~16:26 UTC):** inventory refill reloads the screen (note 952a694d), bug fix.
+
 - **Dev loop 2 run 335 note (Dec 4, ~16:20 UTC):** two new notes. 257a37c3 (a saved edit of a past feedback note gives the same confirmation as a new one) built and shipped. b96cfa9d (choose which welcome screen, if any, from the welcome screen's own settings) triaged `design`: the Full / The toucan's question / Off choice lives only in Settings › Welcome Screen; adding it to the on-screen Opens fold (`xp/WelcomeArrange.tsx` `ArrangeAbove`) is a visible change for a review branch.
 
 - **Run B scheduled run note (Dec 4, ~15:30 UTC):** no new feedback since Dec 3 14:24 (53caf0f1, built), nothing untriaged, `fix` queue empty; no code on `main` since 42bcd69, whose UI check (run 310) is clean. Both RUN-B-HANDOFF "NEXT" pieces wait on the review page; the rest of Run B/F is new UI or waits on the owner. Nothing built, nothing marked.
