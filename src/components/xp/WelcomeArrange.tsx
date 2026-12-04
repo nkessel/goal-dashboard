@@ -15,6 +15,7 @@ import { CastleArt } from "./CastleArt";
 import { CheckinIcon } from "./CheckinIcon";
 import { OwnWordsPill, PhraseList, WiseLines } from "@/components/settings/LineLists";
 import { Fold, useLinger } from "@/components/ui/Fold";
+import { KIND_LABEL, WelcomeKindPills, kindOf } from "./WelcomeKindPills";
 
 /*
  * Settings in context (the app-wide pattern; see docs/HANDOFF.md, Product
@@ -38,22 +39,64 @@ const set = (patch: Partial<FxSettings>) => patchFx(patch);
  * one folded line at the top of the card while arranging (it was a big panel above
  * the card that pushed Done off a phone's screen; owner's recordings, Nov 2).
  */
+/** Review mockups only (`review/welcome-kind`): localStorage wk-mock = "b" or "c" draws WK-1B or WK-1C. */
+function useWkMock(): string | null {
+  const [m, setM] = useState<string | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- review mockup switch, read once in the browser
+    setM(localStorage.getItem("wk-mock"));
+  }, []);
+  return m;
+}
+
 export function ArrangeAbove({ fx, castleHidden }: { fx: FxSettings; castleHidden: boolean }) {
   const h = backHours(fx);
   const [open, setOpen] = useState(false);
+  const [kindOpen, setKindOpen] = useState(false);
+  const mock = useWkMock();
+  const kind = kindOf(fx);
   return (
     <div className="flex w-full flex-col rounded-xl text-left" style={PANEL} onClick={(e) => e.stopPropagation()}>
+      {mock === "c" && (
+        <div className="px-2.5 pt-2" data-wk-mock="c">
+          <WelcomeKindPills fx={fx} here="full" />
+        </div>
+      )}
+      {mock === "b" && (
+        <>
+          <button type="button" onClick={() => setKindOpen((v) => !v)} aria-expanded={kindOpen} className="flex min-h-9 w-full items-center gap-1.5 px-2.5 text-[12.5px]" style={{ color: INK }} data-wk-mock="b">
+            <span className="font-bold uppercase tracking-[.1em]" style={{ color: GOLD }}>
+              Shows
+            </span>
+            <span className="min-w-0 flex-1 truncate">{KIND_LABEL[kind]}</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0 transition-transform" style={{ transform: kindOpen ? "rotate(180deg)" : undefined }}>
+              <path d="M5.5 9l6.5 6.5L18.5 9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <Fold open={kindOpen}>
+            <div className="px-2.5 pb-2.5">
+              <WelcomeKindPills fx={fx} here="full" />
+            </div>
+          </Fold>
+          <div className="mx-2.5 h-px" style={{ background: "rgba(139,112,64,.3)" }} />
+        </>
+      )}
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex min-h-9 w-full items-center gap-1.5 px-2.5 text-[12.5px]" style={{ color: INK }}>
         <span className="font-bold uppercase tracking-[.1em]" style={{ color: GOLD }}>
           Opens
         </span>
-        <span className="min-w-0 flex-1 truncate">{h ? `First visit, then after ${h} ${h === 1 ? "hr" : "hrs"} away` : "First visit of the day only"}{fx.welcomeConfetti !== false ? " · 🎉" : ""}</span>
+        <span className="min-w-0 flex-1 truncate">
+          {!mock && kind !== "full" ? `${KIND_LABEL[kind]} next time` : h ? `First visit, then after ${h} ${h === 1 ? "hr" : "hrs"} away` : "First visit of the day only"}
+          {fx.welcomeConfetti !== false ? " · 🎉" : ""}
+        </span>
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0 transition-transform" style={{ transform: open ? "rotate(180deg)" : undefined }}>
           <path d="M5.5 9l6.5 6.5L18.5 9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
       <Fold open={open}>
         <div className="flex flex-col gap-2 px-2.5 pb-2.5">
+          {/* WK-1A: the kind is the first choice in the Opens fold. */}
+          {!mock && <WelcomeKindPills fx={fx} here="full" />}
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[14px]" style={{ color: INK }}>
             <span>{h ? "First visit of the day, then again after" : "Only the day's first visit"}</span>
             <span className="inline-flex h-8 items-center rounded-full" style={CHIP}>

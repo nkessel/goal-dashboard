@@ -7,6 +7,7 @@ import { ToucanArt } from "@/components/toucan/ToucanArt";
 import { AskBackground } from "@/components/settings/ToucanSettings";
 import { GearIcon } from "@/components/ui/Icons";
 import { loadFx, subscribeFx } from "@/lib/celebration-fx";
+import { WelcomeKindPills } from "@/components/xp/WelcomeKindPills";
 import { keepImportant } from "@/lib/toucan-kept";
 
 /**
@@ -19,6 +20,7 @@ import { keepImportant } from "@/lib/toucan-kept";
 export function ToucanQuestion({ onClose, preview = false }: { onClose: () => void; preview?: boolean }) {
   const bg = useSyncExternalStore(subscribeFx, () => loadFx().toucanAskBg ?? "mist", () => "mist");
   const mist = useSyncExternalStore(subscribeFx, () => loadFx().toucanAskMist ?? 0.7, () => 0.7);
+  const welcomeMode = useSyncExternalStore(subscribeFx, () => loadFx().welcomeMode, () => undefined);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +90,10 @@ export function ToucanQuestion({ onClose, preview = false }: { onClose: () => vo
         <div className="drawer-body w-full" data-open={tuning ? "true" : undefined}>
           <div className="drawer-inner">
             <div className="parchment mb-3 rounded-2xl px-4 py-3" data-toucan-ask-tune style={{ border: "1px solid #b39a6a", color: "var(--t-ink)" }}>
+              {/* WK-2A: which welcome screen opens, the same pills as the full screen's Opens fold (owner, Dec 4, b96cfa9d). */}
+              <div className="mb-2.5">
+                <WelcomeKindPills fx={{ welcomeMode }} here="toucan" />
+              </div>
               <AskBackground />
             </div>
           </div>

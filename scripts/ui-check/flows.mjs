@@ -42,6 +42,33 @@ export const FLOWS = [
     },
   },
   {
+    // Review mockups (`review/welcome-kind`, owner Dec 4, note b96cfa9d): pick which welcome screen opens from the
+    // welcome screen's own gear. WK-1A pills in the Opens fold, WK-1B a "Shows" line of its own, WK-1C pills always out.
+    name: "wkmock",
+    async run(h) {
+      for (const m of ["", "b", "c"]) {
+        await h.goto("/", { welcome: true, name: "welcome" });
+        await h.page.evaluate((v) => (v ? localStorage.setItem("wk-mock", v) : localStorage.removeItem("wk-mock")), m);
+        await h.goto("/", { welcome: true, name: "welcome" });
+        await h.tap(/welcome screen settings/i, "arrange welcome", { expectMove: true });
+        await h.settle(500);
+        const code = `WK-1${m ? m.toUpperCase() : "A"}`;
+        await h.check(`${code} closed`);
+        if (m === "b") await h.tap((p) => p.getByRole("button", { name: /^shows/i }).first(), "open Shows", { optional: true, expectMove: true });
+        else if (!m) await h.tap((p) => p.getByRole("button", { name: /^opens/i }).first(), "open Opens", { optional: true, expectMove: true });
+        await h.settle(500);
+        await h.check(`${code} open`);
+        if (!m) {
+          await h.tap((p) => p.locator("[data-welcome-kind]").getByRole("button", { name: /^off$/i }).first(), "pick Off", { expectMove: true });
+          await h.settle(500);
+          await h.check("WK-3A Off picked");
+          await h.tap((p) => p.locator("[data-welcome-kind]").getByRole("button", { name: /^full$/i }).first(), "pick Full again", { expectMove: true });
+        }
+      }
+      await h.page.evaluate(() => localStorage.removeItem("wk-mock"));
+    },
+  },
+  {
     // The toucan's question (owner, Nov 19): just the toucan, over a grey mist, asking what's most important.
     name: "toucanask",
     timeoutMs: 300_000,
