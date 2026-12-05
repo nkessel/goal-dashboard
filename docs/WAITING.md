@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 5, ~00:30 UTC):** two new notes from Dec 5 00:12, both triaged `design` (new UI, mockups on the review page before building): 228f37f6 (minimize a quest or other editor into a bubble like the feedback draft bubble; screens quest-editor, feedback-tool) and e2d76b8e (drag a quest inside a board onto one of its sub-boards; `BoardBody` has no drag today; goes with cf7d7970; screens boards). `fix` queue empty, no new comments on the review page, no code on `main` since 99b4d90. Nothing built, nothing marked.
+
 - **Dev loop 2 run 343 note (Dec 4, ~23:55 UTC):** no new feedback since Run B's 16:45 notes; b96cfa9d is `review` (WK), b1d84cdc and 716cfcd3 stay `design` (IC/GC on the review page), nothing untriaged, `fix` queue empty; no code on `main` since 99b4d90. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 4, ~23:25 UTC):** no new feedback since Run B's 16:45 notes; b96cfa9d is `review` (WK), b1d84cdc and 716cfcd3 stay `design` (IC/GC on the review page), nothing untriaged, `fix` queue empty; no new comments on the review page; no code on `main` since 99b4d90. Nothing built, nothing marked.
