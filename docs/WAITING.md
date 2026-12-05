@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 5, ~03:30 UTC):** no new feedback since the Dec 5 00:12 notes (228f37f6 `design`, e2d76b8e `review` on `review/drag-into-subboard`), nothing untriaged, `fix` queue empty, no new comments on the review page, no code on `main` since 99b4d90. Nothing built, nothing marked.
+
 - **Dev loop 2 run 346 note (Dec 5, ~02:55 UTC):** no new feedback since the two Dec 5 00:12 notes (228f37f6 `design`, e2d76b8e `review` on `review/drag-into-subboard`), nothing untriaged, `fix` queue empty; no code on `main` since 99b4d90. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 5, ~02:30 UTC):** no new feedback since the Dec 5 00:12 notes, nothing untriaged, `fix` queue empty, no new comments on the review page, no code on `main` since 99b4d90. 228f37f6 (minimize an editor into a bubble) joins the "Draggable, resizable popups" topic in the design-topics list (`/mnt/project-files/plans/design-topics-2026-12-02.md`, now 6 notes, a repeat ask with an open question: one window frame everywhere or per popup), so it is drawn with that topic in a design round, not alone. Nothing built, nothing marked.
