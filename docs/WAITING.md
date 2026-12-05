@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 345 note (Dec 5, ~01:55 UTC):** no new feedback since the two Dec 5 00:12 notes (228f37f6 `design`, e2d76b8e `review` on `review/drag-into-subboard`), nothing untriaged, `fix` queue empty; no code on `main` since 99b4d90. Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 5, ~01:35 UTC):** no new feedback, no new comments on the review page. Built e2d76b8e (drag a quest on a board onto one of its sub-boards) on `review/drag-into-subboard` (558fcc7) and added it to the review page as "Boards: drag a quest into a sub-board" (https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa#drag-subboard): DS-1 drop on a board inside (same gold outline as All Quests, every order), DS-2A faint dashed ring on the boards inside while a quest is held (B: no ring). `BoardQuestList` finds the card under the finger (`data-drop-board` on `BoardGrid`'s cards) since the two grids have separate drag contexts. ui-check flow `subdrag` (phone morning, phone and tablet evening: 0 errors after two mid-drag known issues). On his OK: merge, no database change. Note e2d76b8e set to `review`; 228f37f6 (editor bubble) still `design`, cf7d7970 still waits for its own mockup.
 
 - **Dev loop 2 run 344 note (Dec 5, ~00:55 UTC):** no new feedback since the two Dec 5 00:12 notes (228f37f6, e2d76b8e, both `design`, waiting for mockups), nothing untriaged, `fix` queue empty; no code on `main` since 99b4d90. Nothing built, nothing marked.
