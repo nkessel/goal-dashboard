@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { DndContext, DragOverlay, MouseSensor, TouchSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { saveBoardOrderAction, setBoardMistAction } from "@/app/actions";
+import { moveTaskToBoardAction, saveBoardOrderAction, setBoardMistAction } from "@/app/actions";
 import { BOARD_ORDERS, normalizeBoardOrder, orderQuests, type BoardOrder } from "@/lib/board-order";
 import { Fold } from "@/components/ui/Fold";
 import { nextActionOf } from "@/lib/next-action";
@@ -27,7 +28,10 @@ export function BoardQuestList({
   theme,
   mist = true,
   order: savedOrder,
+  subBoards = false,
 }: {
+  /** The board has boards inside it: a quest can be dragged onto one of their cards (owner, Dec 5). */
+  subBoards?: boolean;
   /** How this board lists its quests (lib/board-order.ts). */
   order?: unknown;
   tasks: Task[];
@@ -49,7 +53,9 @@ export function BoardQuestList({
     setOrder(next);
     if (boardId) startOrder(() => void saveBoardOrderAction(boardId, next).catch(() => setOrder(before)));
   };
-  const open = orderQuests(tasks.filter((t) => t.status === "open" && !t.is_aspiration), order);
+  // Quests just dragged into a sub-board leave this list at once; the refresh brings the rest.
+  const [gone, setGone] = useState<string[]>([]);
+  const open = orderQuests(tasks.filter((t) => t.status === "open" && !t.is_aspiration && !gone.includes(t.id)), order);
   const dreams = tasks.filter((t) => t.status === "open" && t.is_aspiration);
   const done = tasks.filter((t) => t.status === "completed");
   const [editing, setEditing] = useState<Task | null>(null);
@@ -91,9 +97,70 @@ export function BoardQuestList({
     useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
-  const dragOn = order.by === "mine" && !!boardId && rest.length > 1;
+  const reorderOn = order.by === "mine" && rest.length > 1;
+  const dragOn = !!boardId && (reorderOn || (subBoards && rest.length > 0));
+  // Into a sub-board (owner, Dec 5: "Should be able to drag a quest in this board into a sub-board"):
+  // the sub-board cards sit in their own grid, so the finger's spot finds the card under it.
+  const router = useRouter();
+  const point = useRef<{ x: number; y: number } | null>(null);
+  const overBoard = useRef<HTMLElement | null>(null);
+  const stopTracking = useRef<(() => void) | null>(null);
+  const [moveError, setMoveError] = useState<string | null>(null);
+  const [, startMove] = useTransition();
+  function markOver(el: HTMLElement | null) {
+    if (overBoard.current === el) return;
+    overBoard.current?.removeAttribute("data-quest-over");
+    el?.setAttribute("data-quest-over", "");
+    overBoard.current = el;
+  }
+  function trackPointer(on: boolean) {
+    const onMove = (ev: MouseEvent | TouchEvent) => {
+      const p = "touches" in ev ? ev.touches[0] : ev;
+      if (p) point.current = { x: p.clientX, y: p.clientY };
+    };
+    if (on) {
+      window.addEventListener("mousemove", onMove, { passive: true });
+      window.addEventListener("touchmove", onMove, { passive: true });
+      document.body.setAttribute("data-quest-drag", "");
+      stopTracking.current = () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("touchmove", onMove);
+      };
+    } else {
+      stopTracking.current?.();
+      stopTracking.current = null;
+      document.body.removeAttribute("data-quest-drag");
+      markOver(null);
+      point.current = null;
+    }
+  }
+  function boardUnderFinger(): HTMLElement | null {
+    const p = point.current;
+    if (!p || !subBoards) return null;
+    for (const el of document.elementsFromPoint(p.x, p.y)) {
+      const hit = (el as HTMLElement).closest?.("[data-drop-board]");
+      if (hit) return hit as HTMLElement;
+    }
+    return null;
+  }
   function onDragEnd(e: DragEndEvent) {
-    if (!e.over || e.active.id === e.over.id) return;
+    const into = overBoard.current?.getAttribute("data-drop-board");
+    if (into) {
+      const questId = String(e.active.id);
+      setGone((g) => [...g, questId]);
+      setMoveError(null);
+      startMove(async () => {
+        try {
+          await moveTaskToBoardAction(questId, into);
+          router.refresh();
+        } catch (err) {
+          setGone((g) => g.filter((x) => x !== questId));
+          setMoveError(err instanceof Error ? err.message : "Couldn't move that quest.");
+        }
+      });
+      return;
+    }
+    if (!reorderOn || !e.over || e.active.id === e.over.id) return;
     const ids = rest.map((t) => t.id);
     const moved = arrayMove(ids, ids.indexOf(String(e.active.id)), ids.indexOf(String(e.over.id)));
     saveOrder({ by: "mine", ids: foggy ? [next!.id, ...moved] : moved });
@@ -180,11 +247,23 @@ export function BoardQuestList({
           </Fold>
         </div>
       )}
+      {moveError && (
+        <p className="m-0 rounded-lg px-3 py-2 text-[14px] font-semibold" style={{ background: "var(--t-warn-bg)", color: "var(--t-warn)" }}>
+          {moveError}
+        </p>
+      )}
       {open.length > 0 ? (
         (!foggy || revealed) &&
         (dragOn ? (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={(e) => (window.getSelection()?.removeAllRanges(), setDragId(String(e.active.id)))} onDragCancel={() => setDragId(null)} onDragEnd={(e) => (setDragId(null), onDragEnd(e))}>
-            <SortableContext items={rest.map((t) => t.id)} strategy={verticalListSortingStrategy}>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragStart={(e) => (window.getSelection()?.removeAllRanges(), setDragId(String(e.active.id)), trackPointer(true))}
+            onDragMove={() => markOver(boardUnderFinger())}
+            onDragCancel={() => (setDragId(null), trackPointer(false))}
+            onDragEnd={(e) => (setDragId(null), onDragEnd(e), trackPointer(false))}
+          >
+            <SortableContext items={rest.map((t) => t.id)} strategy={reorderOn ? verticalListSortingStrategy : stayPut}>
               <ul className={`flex flex-col gap-3 ${foggy ? "fade-in" : ""}`}>
                 {rest.map((t) => (
                   <SortableQuest key={t.id} task={t} theme={theme} categoryLabel={linkTag(t)} />
@@ -262,6 +341,9 @@ export function BoardQuestList({
     </div>
   );
 }
+
+/** Cards keep their places while a quest is dragged toward a sub-board (any order but "My order"). */
+const stayPut = () => null;
 
 /** A quest card that can be held and dragged into place (a board in "My order"). */
 function SortableQuest({ task, theme, categoryLabel }: { task: Task; theme: "calm" | "adventure"; categoryLabel?: string }) {

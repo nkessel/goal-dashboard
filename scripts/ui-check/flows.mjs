@@ -684,6 +684,40 @@ export const FLOWS = [
     },
   },
   {
+    // Drag a quest on a board into one of its sub-boards (owner, Dec 5: "Should be able to drag a quest
+    // in this board into a sub-board"): the sub-board cards ring gold while a quest is held.
+    name: "subdrag",
+    async run(h) {
+      await h.goto("/boards", { name: "subdrag" });
+      const href = await h.page.locator("main a[href^='/boards/']", { hasText: "Home & garden" }).first().getAttribute("href").catch(() => null);
+      if (!href) return h.record({ kind: "no-board", severity: "error", target: "subdrag", detail: "no Home & garden board link" });
+      await h.goto(href.split("?")[0], { name: "subdrag" });
+      await h.settle(900);
+      await h.check("board with sub-boards");
+      const quest = h.page.locator("main [data-task-id]", { hasText: "Repot the fiddle-leaf fig" }).first();
+      const target = h.page.locator("main [data-drop-board]", { hasText: "Garden beds" }).first();
+      await target.scrollIntoViewIfNeeded().catch(() => {});
+      const a = await quest.boundingBox().catch(() => null);
+      const b = await target.boundingBox().catch(() => null);
+      if (!a || !b) return h.record({ kind: "no-drag", severity: "error", target: "subdrag", detail: `no ${a ? "" : "quest "}${b ? "" : "sub-board"}` });
+      await h.page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+      await h.page.mouse.down();
+      await h.page.mouse.move(a.x + a.width / 2, a.y + a.height / 2 - 14, { steps: 3 });
+      await h.settle(200);
+      await h.check("holding a quest: sub-boards ringed", { scroll: false });
+      await h.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 14 });
+      await h.settle(250);
+      const over = await h.page.locator("[data-drop-board][data-quest-over]").count();
+      if (!over) h.record({ kind: "subdrag", severity: "error", target: "subdrag", detail: "Garden beds didn't light up under the quest" });
+      await h.check("quest over Garden beds", { scroll: false });
+      await h.page.mouse.up();
+      await h.settle(1500);
+      const left = await h.page.locator("main [data-task-id]", { hasText: "Repot the fiddle-leaf fig" }).count();
+      if (left) h.record({ kind: "subdrag", severity: "error", target: "subdrag", detail: "the quest is still on Home & garden after the drop" });
+      await h.check("quest moved into Garden beds");
+    },
+  },
+  {
     // The bottom bar's tabs reorder by dragging a tab (owner, Nov 14); the screen slide follows the new order.
     name: "navorder",
     async run(h) {

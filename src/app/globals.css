@@ -1508,6 +1508,12 @@ html[data-fog-lift]::after { animation: fog-lift 0.9s ease forwards; }
   user-select: none;
 }
 
+/* A quest dragged on a board: its sub-boards' cards show a faint gold ring as places it can go,
+   and the one under the finger takes the same gold outline as a board on All Quests (owner, Dec 5). */
+[data-drop-board] { transition: outline-color 160ms ease; outline: 2px dashed transparent; outline-offset: 2px; }
+body[data-quest-drag] [data-drop-board] { outline-color: rgba(242,201,76,.55); }
+body[data-quest-drag] [data-drop-board][data-quest-over] { outline: 3px solid rgba(242,201,76,.9); }
+
 /* Board peek: opens rising from below; going into a sub-board zooms in, up zooms out.
    `backwards`, not `both`: a transform animation that keeps filling after it ends makes the
    box the frame for everything `position: fixed` inside it, so a dragged quest card drew
