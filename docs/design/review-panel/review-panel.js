@@ -91,7 +91,7 @@
       cnt.textContent = picks + (picks === 1 ? " pick" : " picks") + (notes ? " · " + notes + (notes === 1 ? " note" : " notes") : "") + " ready to send";
       btn.disabled = false; btn.textContent = "Send all";
     } else {
-      cnt.textContent = "All sent. Claude picks them up within the hour.";
+      cnt.textContent = "All sent. The next Claude session on the app picks them up.";
       btn.disabled = true; btn.textContent = "Sent";
     }
     document.querySelectorAll(".ask[id]").forEach(function (a) {
