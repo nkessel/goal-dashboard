@@ -35,7 +35,8 @@
   var TOKEN = /\b([A-Z]{2,3}-\d+[A-Z]?)\b/g;
   function relabelText(root) {
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [], t;
-    while ((t = walker.nextNode())) if (TOKEN.test(t.nodeValue)) nodes.push(t);
+    // TOKEN is global, so test() carries lastIndex from one text node to the next: reset it for each node.
+    while ((t = walker.nextNode())) { TOKEN.lastIndex = 0; if (TOKEN.test(t.nodeValue)) nodes.push(t); }
     TOKEN.lastIndex = 0;
     nodes.forEach(function (node) { node.nodeValue = node.nodeValue.replace(TOKEN, function (m) { return mapCode(m) || m; }); });
   }
