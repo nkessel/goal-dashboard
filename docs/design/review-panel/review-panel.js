@@ -1,8 +1,75 @@
 (function () {
+  // Owner, Dec 6: every mockup has a one-word name, each decision a number, lettered options, and the full code on every
+  // option ("Fullscreen 2A"), never a nested code. The page's ids keep the old short codes, so every link still works.
+  var WORDS = { "questions": "Ask", "editor-full-screen": "Fullscreen", "drag-subboard": "Subboard", "welcome-kind": "Welcome",
+    "inventory-car": "Inventory", "missed-penalty": "Penalty", "celebration-sound": "Fanfare", "calendar-upgrades": "Holds",
+    "calendar-marks": "Marks", "portrait-tips": "Portrait", "editor-pills": "Pills", "boards-gear": "Gear", "meditation-timer": "Timer",
+    "steps-any": "Anyone", "import-archive": "Archive", "prep-lists": "Prep", "settings-nov26": "Settings", "tour-back": "Walkthrough",
+    "sleep-faces": "Sleep", "xp-totals": "Totals", "journal-see-all": "Journal", "insights-nov21": "Insights", "anti-habits": "Streaks",
+    "leaf-why": "Leaf", "board-title": "Rename", "walkthrough-intro": "Greeting", "language-window": "Language", "subquests": "Subquests",
+    "calendar-icons": "Icons" };
+  var LABEL = {}, PREFIX_WORD = {};
+  document.querySelectorAll("section.review").forEach(function (sec) {
+    var word = sec.getAttribute("data-word") || WORDS[sec.id];
+    if (!word) return;
+    var n = 0, asks = [].slice.call(sec.querySelectorAll(".ask[id]"));
+    var ids = asks.map(function (a) { return a.id.toUpperCase(); });
+    var prefixes = {}; ids.forEach(function (i) { prefixes[i.split("-")[0]] = 1; });
+    // Keep the numbers already used when they can't collide; otherwise number the decisions in page order.
+    var keep = Object.keys(prefixes).length === 1 && ids.every(function (i) { return /^[A-Z]{2,3}-\d+$/.test(i); });
+    asks.forEach(function (a) {
+      var old = a.id.toUpperCase();
+      if (LABEL[old]) return;
+      LABEL[old] = word + " " + (keep ? old.split("-")[1] : ++n);
+      var pre = old.split("-")[0];
+      PREFIX_WORD[pre] = PREFIX_WORD[pre] || {};
+      PREFIX_WORD[pre][sec.id] = word;
+    });
+  });
+  function mapCode(tok) {
+    if (LABEL[tok]) return LABEL[tok];
+    var base = tok.slice(0, -1), letter = tok.slice(-1);
+    if (/[A-Z]/.test(letter) && LABEL[base]) return LABEL[base] + letter;
+    return null;
+  }
+  var TOKEN = /\b([A-Z]{2,3}-\d+[A-Z]?)\b/g;
+  function relabelText(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [], t;
+    while ((t = walker.nextNode())) if (TOKEN.test(t.nodeValue)) nodes.push(t);
+    TOKEN.lastIndex = 0;
+    nodes.forEach(function (node) { node.nodeValue = node.nodeValue.replace(TOKEN, function (m) { return mapCode(m) || m; }); });
+  }
+  function letterOptions(ask) {
+    // "A the matrix's axes (my pick), or B the flame" -> "Pills 1A the matrix's axes (my pick), or Pills 1B the flame"
+    var p = ask.querySelector(".ask-body p"); if (!p || p.querySelector("b")) return;
+    var label = LABEL[ask.id.toUpperCase()]; if (!label) return;
+    var re = /(^|[:?.,;]\s+|\bor\s+)([A-D])(\s+)(?=\S)/g, letters = [], m, txt = p.textContent;
+    while ((m = re.exec(txt))) if (letters.indexOf(m[2]) < 0) letters.push(m[2]);
+    if (letters[0] !== "A" || letters[1] !== "B") return;
+    var walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), t, list = [];
+    while ((t = walker.nextNode())) list.push(t);
+    list.forEach(function (node) {
+      node.nodeValue = node.nodeValue.replace(re, function (all, lead, l, sp) { return lead + label + l + sp; })
+        .replace(/My pick is ([A-D])\b/, function (all, l) { return "My pick is " + label + l; });
+    });
+  }
+  function relabelAccepts() {
+    document.querySelectorAll("section.review").forEach(function (sec) {
+      var word = sec.getAttribute("data-word") || WORDS[sec.id]; if (!word) return;
+      sec.querySelectorAll(".accept b").forEach(function (b) {
+        // "WI, WB and WR OK", "PR and CB OK", "FL HQ EQ OK", "MP OK" -> "Leaf: OK"
+        b.textContent = b.textContent.replace(/^(?:[A-Z]{2,3}(?:,\s*|\s+and\s+|\s+))*[A-Z]{2,3}:?\s+OK$/, word + ": OK");
+      });
+    });
+  }
+  document.querySelectorAll(".ask[id]").forEach(letterOptions);
+  relabelText(document.querySelector("main") || document.body);
+  relabelAccepts();
+
   // Codes that are already settled (Done, Answered, You picked) get no controls.
   var SETTLED = /^(done|answered|on merge|you picked)/i;
-  var CODE = /^[A-Z]{1,3}-\d+[A-Z]?$/;
-  var state = { picks: {}, notes: {}, sent: {} };
+  var CODE = /^[A-Z][a-z]+ \d+[A-Z]?$/;
+  var state = { picks: {}, notes: {}, sent: {} }, ID_OF = {};
   var db = null, timer = null;
   var bar = document.querySelector(".sendbar");
   var LS = "tq-review-draft";
@@ -17,24 +84,23 @@
       if (CODE.test(t) && t !== code && t.indexOf(code) === 0 && opts.indexOf(t) < 0) opts.push(t);
     });
     var txt = ask.querySelector(".ask-body p") ? ask.querySelector(".ask-body p").textContent : "";
-    var m = txt.match(/My pick is\s+([A-Z]{1,3}-\d+[A-Z]?)/);
+    var m = txt.match(/My pick is\s+([A-Z][a-z]+ \d+[A-Z]?)/);
     if (m) mine = m[1];
     if (!opts.length) {
-      // Letter choices written plainly: "A the matrix's axes (my pick), or B the flame."
-      var re = /(?:^|[:?.,;]\s+|\bor\s+)([A-D])\s+(?=\S)/g, mm, letters = [];
-      while ((mm = re.exec(txt))) if (letters.indexOf(mm[1]) < 0) letters.push(mm[1]);
-      if (letters[0] === "A" && letters[1] === "B") {
-        opts = letters.map(function (l) { return code + l; });
-        var pm = txt.match(/\b([A-D])\s[^,;]*?\(my pick\)/) || txt.match(/My pick is\s+([A-D])\b/);
-        if (pm) mine = code + pm[1];
-      }
+      // Plain letter options, already given their full codes above: "Pills 1A the matrix's axes (my pick), or Pills 1B the flame."
+      var esc = code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), re = new RegExp(esc + "([A-D])\\b", "g"), mm;
+      while ((mm = re.exec(txt))) if (opts.indexOf(code + mm[1]) < 0) opts.push(code + mm[1]);
+      if (opts.length < 2) opts = [];
+      var pm = txt.match(new RegExp(esc + "([A-D])[^,;]*?\\(my pick\\)"));
+      if (pm) mine = code + pm[1];
     }
     if (!opts.length) opts = ["OK", "Not this"]; // a yes/no question; anything else goes in the note
     return { opts: opts, mine: mine };
   }
 
   function build(ask) {
-    var code = ask.id.toUpperCase();
+    var code = LABEL[ask.id.toUpperCase()] || ask.id.toUpperCase();
+    ask._code = code; ID_OF[code] = ask.id;
     var st = ask.querySelector(".st");
     if (st && SETTLED.test(st.textContent.trim())) return;
     var body = ask.querySelector(".ask-body");
@@ -74,8 +140,8 @@
     Object.keys(state.picks).forEach(function (c) { codes[c] = 1; });
     Object.keys(state.notes).forEach(function (c) { codes[c] = 1; });
     return Object.keys(codes).map(function (c) {
-      var el = document.getElementById(c.toLowerCase());
-      return { code: c, pick: state.picks[c] || null, note: state.notes[c] || null, section: el ? sectionTitle(el) : "" };
+      var id = ID_OF[c] || c.toLowerCase(), el = document.getElementById(id);
+      return { code: c, was: id.toUpperCase(), pick: state.picks[c] || null, note: state.notes[c] || null, section: el ? sectionTitle(el) : "" };
     });
   }
   function unsent() { return items().filter(function (it) { var s = state.sent[it.code]; return !s || s.pick !== it.pick || s.note !== it.note; }); }
@@ -96,7 +162,7 @@
     }
     document.querySelectorAll(".ask[id]").forEach(function (a) {
       if (!a._sent) return;
-      var c = a.id.toUpperCase(), s = state.sent[c];
+      var c = a._code, s = state.sent[c];
       a._sent.textContent = s && s.pick === (state.picks[c] || null) && s.note === (state.notes[c] || null) ? "Sent" : "";
     });
   }
@@ -129,7 +195,10 @@
     });
   });
 
-  window.__buildPicks = function () { document.querySelectorAll(".ask[id]").forEach(build); render(); };
+  window.__buildPicks = function () {
+    document.querySelectorAll(".ask[id]").forEach(build); render();
+    window.dispatchEvent(new Event("resize")); // the questions beside each screenshot re-measure their places
+  };
   window.__buildPicks();
 
   // Shared store, so Claude can read what was sent (and drafts come back on any device).
