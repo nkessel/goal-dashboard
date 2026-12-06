@@ -1,14 +1,17 @@
 "use client";
 
-import { GearIcon, CloseIcon } from "@/components/ui/Icons";
+import { GearIcon, CloseIcon, FullScreenIcon } from "@/components/ui/Icons";
 
 /** The bar that stays put at the top while the editor scrolls: the quest's own title, the templates and drafts buttons (when they are not in the + sheet), the gear that arranges the editor in place, and close. */
-export function EditorHeader({ isAdventure, heading, toolbar, arranging, setArranging, requestClose }: {
+export function EditorHeader({ isAdventure, heading, toolbar, arranging, setArranging, full, setFull, requestClose }: {
   isAdventure: boolean;
   heading: React.ReactNode;
   toolbar: React.ReactNode;
   arranging: boolean;
   setArranging: (b: boolean) => void;
+  /** Full screen: the editor fills the whole screen and hides everything behind it. */
+  full: boolean;
+  setFull: (b: boolean) => void;
   requestClose: () => void;
 }) {
   return (
@@ -17,13 +20,30 @@ export function EditorHeader({ isAdventure, heading, toolbar, arranging, setArra
       <div
         data-embed-hide
         className="sticky -top-4 z-20 -mx-4 -mb-1.5 -mt-4 flex items-center justify-between px-4 pb-1 pt-1.5"
-        style={{ background: `linear-gradient(180deg, ${isAdventure ? "var(--t-panel)" : "var(--t-card)"} 70%, transparent)` }}
+        style={{
+          background: `linear-gradient(180deg, ${isAdventure ? "var(--t-panel)" : "var(--t-card)"} 70%, transparent)`,
+          // Full screen: the bar still runs edge to edge while the editor sits in its centred column.
+          ...(full ? { marginInline: "calc(-1 * var(--qe-pad))", paddingInline: "var(--qe-pad)" } : null),
+        }}
       >
         {/* The quest's own title stays at the top while you scroll. */}
         <h3 className={`m-0 min-w-0 flex-1 truncate pr-2 text-[15px] ${isAdventure ? "font-display" : "font-bold"}`} style={{ color: "var(--t-ink-soft)" }}>
           {heading}
         </h3>
         {toolbar}
+        {/* Full screen, just left of the gear: the editor fills the screen; tap again to shrink back to the popup. */}
+        <button
+          type="button"
+          onClick={() => setFull(!full)}
+          aria-pressed={full}
+          aria-label={full ? "Leave full screen" : "Full screen"}
+          title={full ? "Leave full screen" : "Full screen"}
+          data-qe-full
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-black/5"
+          style={{ color: "var(--t-ink-soft)" }}
+        >
+          <FullScreenIcon on={full} />
+        </button>
         {/* The gear arranges the editor right here: which parts show, and in what order. */}
         <button
           type="button"

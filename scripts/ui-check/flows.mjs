@@ -1247,6 +1247,27 @@ export const FLOWS = [
     },
   },
   {
+    // Full screen quest editor (owner, Dec 6: "a simple full screen icon button to the left of the setting cog").
+    name: "qefull",
+    async run(h) {
+      await h.goto("/", { name: "qefull" });
+      await h.page.evaluate(() => localStorage.removeItem("qe-full"));
+      if (await h.tap("text=Pick up medication", "open quest editor", { optional: true, expectMove: true })) {
+        await h.settle(900);
+        await h.check("qefull: popup");
+        if (await h.tap((p) => p.locator("[data-qe-full]").first(), "full screen", { expectMove: true })) {
+          await h.settle(600);
+          await h.check("qefull: full screen");
+          await h.tap((p) => p.locator("[data-qe-full]").first(), "leave full screen", { expectMove: true });
+          await h.settle(600);
+          await h.check("qefull: back to popup");
+        }
+        await esc(h);
+      }
+      await h.page.evaluate(() => localStorage.removeItem("qe-full"));
+    },
+  },
+  {
     // Ctrl/⌘+S and Ctrl/⌘+Enter save a quest (owner, Nov 2: "neither works"): a miss fails the check.
     name: "savekeys",
     async run(h) {

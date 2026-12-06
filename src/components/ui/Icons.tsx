@@ -124,6 +124,21 @@ function CloseIconBase({ size = 14, strokeWidth = 2.4 }: { size?: number; stroke
 
 export const CloseIcon = memo(CloseIconBase);
 
+/** Full screen: four corner arrows, out to fill the screen or in to shrink back (the board popup's own icon). */
+export function FullScreenIcon({ on, size = 17 }: { on: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden style={{ display: "block", flexShrink: 0 }}>
+      <path
+        d={on ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"}
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /** The magic calendar (owner's pick, Nov 9: "Bd"): a calendar with a star and a dot of time. For Auto-schedule and Plan my day. */
 export function MagicCalendarIcon({ size = 16 }: { size?: number }) {
   return (

@@ -209,6 +209,20 @@ export function QuestEditorDialog({
   const layout = useSyncExternalStore(subscribeEditorLayout, readEditorLayout, serverEditorLayout);
   // Arranging the editor in place (its gear).
   const [arranging, setArranging] = useState(false);
+  // Full screen (QF-1): remembered on this device, so it opens the way you left it (QF-3A).
+  const [full, setFullState] = useState(() => {
+    try {
+      return typeof window !== "undefined" && localStorage.getItem("qe-full") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const setFull = (b: boolean) => {
+    setFullState(b);
+    try {
+      localStorage.setItem("qe-full", b ? "1" : "0");
+    } catch {}
+  };
   const coarsePointer = useSyncExternalStore(noSubscribe, () => window.matchMedia("(pointer: coarse)").matches, () => false);
   // Which of the extra pills (what used to sit under "More") is open.
   const [morePick, setMorePick] = useState<string | null>(null);
@@ -1278,7 +1292,7 @@ export function QuestEditorDialog({
   );
   return createPortal(
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${phase === "closing" ? "overlay-fade-out" : "overlay-fade-in"}`}
+      className={`fixed inset-0 z-50 flex items-center justify-center ${full ? "p-0" : "p-4"} ${phase === "closing" ? "overlay-fade-out" : "overlay-fade-in"}`}
       style={{ background: "var(--t-overlay)" }}
       onClick={(e) => {
         e.stopPropagation();
@@ -1311,12 +1325,15 @@ export function QuestEditorDialog({
             t.blur();
           }
         }}
-        className={`relative flex max-h-[94dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl parchment parchment-framed shadow-2xl ${
+        data-qe-fullscreen={full ? "" : undefined}
+        className={`relative flex w-full flex-col overflow-hidden parchment shadow-2xl transition-[max-width,max-height,border-radius] duration-300 ease-out motion-reduce:transition-none ${
+          full ? "h-[100dvh] max-h-[100dvh] max-w-[100vw] rounded-none" : "max-h-[94dvh] max-w-md rounded-2xl parchment-framed"
+        } ${
           phase === "closing" ? exitCls : enterCls
         }`}
         style={{
           background: isAdventure ? "var(--t-panel)" : "var(--t-card)",
-          border: `2px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}`,
+          border: full ? "none" : `2px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}`,
           color: "var(--t-ink)",
         }}
       >
@@ -1344,8 +1361,12 @@ export function QuestEditorDialog({
             )}
           </div>
         )}
-        <div className="qe-body relative z-[1] flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4">
-          <EditorHeader isAdventure={isAdventure} heading={heading} toolbar={!toolbarHost && toolbarButtons} arranging={arranging} setArranging={setArranging} requestClose={requestClose} />
+        <div
+          className="qe-body relative z-[1] flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4"
+          // Full screen on a wide screen: the editor stays a readable column in the middle (QF-2A), and clears the iPhone's notch.
+          style={full ? { ["--qe-pad" as string]: "max(16px, calc((100vw - 640px) / 2))", paddingInline: "var(--qe-pad)", paddingTop: "max(16px, env(safe-area-inset-top))", paddingBottom: "max(16px, env(safe-area-inset-bottom))" } : undefined}
+        >
+          <EditorHeader isAdventure={isAdventure} heading={heading} toolbar={!toolbarHost && toolbarButtons} arranging={arranging} setArranging={setArranging} full={full} setFull={setFull} requestClose={requestClose} />
 
           {altAction && (
             <button type="button" onClick={altAction.onClick} className="-mt-1.5 self-start text-[13.5px] underline underline-offset-2" style={{ color: "var(--t-ink-soft)" }}>
