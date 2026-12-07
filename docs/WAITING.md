@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 391 note (Dec 7, ~06:55 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 7, ~06:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty); no code on `main` since the sub-board drag merge; rocks and the other builds wait on his review. Nothing built, nothing marked.
 
 - **Dev loop 2 run 390 note (Dec 7, ~05:55 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
