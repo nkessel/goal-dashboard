@@ -5,6 +5,7 @@ import { DndContext, DragOverlay, MouseSensor, TouchSensor, pointerWithin, useDr
 import type { ImportCard, Tier } from "@/lib/data/import-cards";
 import { QuestMonogram } from "@/components/tasks/QuestMonogram";
 import { TIER_LIST } from "./Tier";
+import { atBottom } from "@/lib/import-order";
 
 const PANEL: React.CSSProperties = { background: "linear-gradient(180deg,#f6ead0,#ecdab4)", boxShadow: "inset 0 0 0 1.5px #c7a96f" };
 const PANEL_OVER: React.CSSProperties = { background: "linear-gradient(180deg,#fff4d6,#f3e2b6)", boxShadow: "inset 0 0 0 2.5px #e2bb5c, 0 0 14px rgba(242,210,126,.7)" };
@@ -21,7 +22,8 @@ export function ColumnsView({ cards, selected, onSelect, onTier, detail }: { car
   const [dragging, setDragging] = useState<ImportCard | null>(null);
   // Just dropped: it lands with a little settle.
   const [landed, setLanded] = useState<string | null>(null);
-  const loose = cards.filter((c) => !c.tier).sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0));
+  // Newest first; a card put at the bottom (Rocks 7) goes after them, in the order it was put there.
+  const loose = cards.filter((c) => !c.tier).sort((a, b) => (atBottom(a) !== atBottom(b) ? (atBottom(a) ? 1 : -1) : atBottom(a) ? a.sort - b.sort : a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0));
   const inTier = (t: Tier) => cards.filter((c) => c.tier === t);
   function start(e: DragStartEvent) {
     setDragging(cards.find((c) => c.id === e.active.id) ?? null);

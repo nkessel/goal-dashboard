@@ -1,6 +1,7 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { cleanFileRefs, type FileRef } from "@/lib/file-refs";
+import { BOTTOM_SORT } from "@/lib/import-order";
 
 export type Tier = "rock" | "pebble" | "sand";
 export const TIERS: Tier[] = ["rock", "pebble", "sand"];
@@ -104,6 +105,24 @@ export async function editImportCard(ownerId: string, id: string, patch: { title
   if (!Object.keys(row).length) return;
   const { error } = await supabaseAdmin().from("import_cards").update(row).eq("owner_id", ownerId).eq("id", id);
   if (error) throw new Error("Couldn't save that change.");
+}
+
+/**
+ * "Put at bottom of list" (Rocks 7): after every card still waiting. Gives the old place back for Undo.
+ * A number puts it back there.
+ */
+export async function setImportCardSort(ownerId: string, id: string, to: number | "bottom"): Promise<{ prev: number; sort: number }> {
+  const db = supabaseAdmin();
+  const { data: row } = await db.from("import_cards").select("sort").eq("owner_id", ownerId).eq("id", id).maybeSingle();
+  if (!row) throw new Error("That card is gone.");
+  let sort = typeof to === "number" ? Math.round(to) : 0;
+  if (to === "bottom") {
+    const { data: last } = await db.from("import_cards").select("sort").eq("owner_id", ownerId).in("status", ["new", "snoozed"]).order("sort", { ascending: false }).limit(1).maybeSingle();
+    sort = Math.max(BOTTOM_SORT, ((last?.sort as number | undefined) ?? 0) + 1);
+  }
+  const { error } = await db.from("import_cards").update({ sort }).eq("owner_id", ownerId).eq("id", id);
+  if (error) throw new Error("Couldn't move that card.");
+  return { prev: row.sort as number, sort };
 }
 
 export async function deleteImportCard(ownerId: string, id: string): Promise<void> {

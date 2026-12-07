@@ -65,6 +65,14 @@ export async function editImportCardAction(id: string, patch: { title?: string; 
   revalidatePath("/import");
 }
 
+/** "Put at bottom of list" (Rocks 7), or back where it was (Undo). */
+export async function setImportCardSortAction(id: string, to: number | "bottom"): Promise<{ prev: number; sort: number }> {
+  const ownerId = await requireProfileId();
+  const out = await importCardsData.setImportCardSort(ownerId, id, to === "bottom" ? "bottom" : Number(to) || 0);
+  revalidatePath("/import");
+  return out;
+}
+
 export async function markImportCardImportedAction(id: string, taskId: string | null) {
   const ownerId = await requireProfileId();
   await importCardsData.setImportCardStatus(ownerId, id, { status: "imported", task_id: taskId });

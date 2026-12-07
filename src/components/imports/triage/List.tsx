@@ -11,7 +11,7 @@ import { SubQuests } from "./SubQuests";
 import { AttrPills } from "./AttrPills";
 import { ImportFoot, InlineCardText, KindBadge, KindPicker, LandsLine, LaterRow } from "./Card";
 
-export function ListRow({ card, first, onTier, onEdit, onRetag, onRate, attrs, shownAttrs, onAttrs, onImport, onDone, onSnooze, onQuick, onSkip, onDelete }: { card: ImportCard; first: boolean; onTier?: (t: Tier | null) => void; onRate: (days: number | null) => void; attrs: Attrs; shownAttrs: AttrKey[]; onAttrs: (a: Attrs) => void; onQuick: (until: Date, label: string) => void; onEdit: (p: { title: string; description: string }) => void; onRetag: (k: Kind) => void; onImport: () => void; onDone: () => void; onSnooze: () => void; onSkip: () => void; onDelete: () => void }) {
+export function ListRow({ card, first, onTier, onEdit, onRetag, onRate, attrs, shownAttrs, onAttrs, onImport, onDone, onBottom, onQuick, onSkip, onDelete, foot = true }: { card: ImportCard; first: boolean; onTier?: (t: Tier | null) => void; onRate: (days: number | null) => void; attrs: Attrs; shownAttrs: AttrKey[]; onAttrs: (a: Attrs) => void; onQuick: (until: Date, label: string) => void; onEdit: (p: { title: string; description: string }) => void; onRetag: (k: Kind) => void; onImport: () => void; onDone: () => void; /** Put at bottom of list. */ onBottom: () => void; onSkip: () => void; onDelete: () => void; /** Its Import and Snooze here (off: they sit in the List bar, Rocks 6B). */ foot?: boolean }) {
   const [picking, setPicking] = useState(false);
   const [more, setMore] = useState(false);
   const [boarding, setBoarding] = useState(false);
@@ -65,8 +65,12 @@ export function ListRow({ card, first, onTier, onEdit, onRetag, onRate, attrs, s
       <span className="text-[11.5px] leading-snug" style={{ color: "#6b5631" }}>
         <LandsLine card={card} attrs={attrs} />
       </span>
-      <ImportFoot card={card} small later={more} onLater={() => setMore((v) => !v)} onImport={onImport} onDone={onDone} onArchive={onSkip} onDelete={onDelete} />
-      <LaterRow open={more} small done={card.kind === "done"} onSnooze={onSnooze} onSkip={onSkip} onDelete={onDelete} onQuick={onQuick} />
+      {foot && (
+        <>
+          <ImportFoot card={card} small later={more} onLater={() => setMore((v) => !v)} onImport={onImport} onDone={onDone} onArchive={onSkip} onDelete={onDelete} />
+          <LaterRow open={more} small done={card.kind === "done"} onBottom={onBottom} onSkip={onSkip} onDelete={onDelete} onQuick={onQuick} />
+        </>
+      )}
     </li>
   );
 }

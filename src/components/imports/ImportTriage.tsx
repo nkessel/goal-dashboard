@@ -4,21 +4,22 @@ import { GearIcon } from "@/components/ui/Icons";
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { decideImportCardAction, editImportCardAction, importCardAction, markImportCardImportedAction, scheduleTaskAction, applyAutoScheduleAction, unscheduleTaskAction } from "@/app/actions";
+import { decideImportCardAction, editImportCardAction, setImportCardSortAction, importCardAction, markImportCardImportedAction, scheduleTaskAction, applyAutoScheduleAction, unscheduleTaskAction } from "@/app/actions";
 import { findSlot } from "@/components/calendar/place-next";
 import { localDayKey } from "@/lib/auto-schedule";
 import type { ImportCard, Tier } from "@/lib/data/import-cards";
 import { useEscape } from "@/lib/use-escape";
-import { SnoozePicker, type SnoozeChoice } from "@/components/tasks/SnoozePicker";
 import { dueChipLabel, slotWords } from "@/components/tasks/editor/dates";
 import { QuestEditorDialog } from "@/components/tasks/LazyQuestEditorDialog";
 import type { Task } from "@/lib/data/types";
-import { ATTRS, ATTRS_KEY, ATTR_LAYOUT_KEY, ATTR_SHOWN_DEFAULT, AttrKey, Attrs, BoardOpt, BoardsCtx, Draft, GOLD, INK, KINDS, Kind, SERVER_KIND, SOFT, Step, addLabel, chip, draftFor, findBoard, inDays, now, questExtras, readJSON, withAttrs, writeJSON } from "./triage/types";
+import { ATTRS, ATTRS_KEY, ATTR_LAYOUT_KEY, ATTR_SHOWN_DEFAULT, AttrKey, Attrs, BoardOpt, BoardsCtx, Draft, GOLD, INK, KINDS, Kind, SERVER_KIND, SOFT, Step, addLabel, chip, draftFor, findBoard, inDays, questExtras, readJSON, withAttrs, writeJSON } from "./triage/types";
 import { BoardStep } from "./triage/Boards";
 import { AttrLayout, firmOf } from "./triage/AttrPills";
 import { CardView, withinWords } from "./triage/Card";
 import { ListRow, SetAside } from "./triage/List";
 import { ColumnsView } from "./triage/Columns";
+import { FootBar } from "./triage/FootBar";
+import { BOTTOM_SORT } from "@/lib/import-order";
 import { AllAtOnce, MattersStep, OftenStep, PlanStep, Review, TimeStep } from "./triage/Wizard";
 
 /*
@@ -41,8 +42,6 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
   const [mode, setMode] = useState<"card" | "guided" | "all">("card");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [stepAt, setStepAt] = useState(0);
-  const [snoozing, setSnoozingFor] = useState<ImportCard | null>(null);
-  const setSnoozing = (on: boolean, c: ImportCard | null = card) => setSnoozingFor(on ? c : null);
   const [menu, setMenu] = useState(false);
   const [editor, setEditor] = useState(false);
   const [toast, setToast] = useState<{ text: string; undo?: () => void; act?: { label: string; run: () => void } } | null>(null);
@@ -133,6 +132,9 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
   // The card opened in the columns (tap it): its full row shows under them.
   const [openId, setOpenId] = useState<string | null>(null);
   const openCard = visible.find((x) => x.id === openId) ?? null;
+  // The List bar keeps showing the last card while it slides away (Rocks 6B).
+  const [barCard, setBarCard] = useState<ImportCard | null>(null);
+  if (openCard && openCard !== barCard) setBarCard(openCard);
   // ✎ on a card: its name and notes, kept before you sort it.
   function rename(id: string, patch: { title: string; description: string }) {
     setQueue((q) => q.map((c) => (c.id === id ? { ...c, title: patch.title.trim() || c.title, description: patch.description.trim() || null } : c)));
@@ -145,7 +147,7 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
     editImportCardAction(id, { steps }).catch((e: unknown) => setError(e instanceof Error ? e.message : "Couldn't save that change."));
   }
 
-  useEscape(() => (mode === "guided" && stepAt > 0 ? setStepAt(stepAt - 1) : setMode("card")), mode !== "card" && !snoozing && !editor);
+  useEscape(() => (mode === "guided" && stepAt > 0 ? setStepAt(stepAt - 1) : setMode("card")), mode !== "card" && !editor);
 
   function say(text: string, undo?: () => void, act?: { label: string; run: () => void }) {
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -209,15 +211,32 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
     say(choice.kind === "snooze" ? `Snoozed ${choice.label}` : `Archived “${c.title}”`, restore);
   }
 
-  function snoozeTo(choice: SnoozeChoice) {
-    const target = snoozing;
-    setSnoozing(false);
-    if ("tomorrow" in choice) {
-      const d = now();
-      d.setDate(d.getDate() + 1);
-      d.setHours(8, 0, 0, 0);
-      decide({ kind: "snooze", until: d.toISOString(), label: "until tomorrow" }, target);
-    } else decide({ kind: "snooze", until: choice.until.toISOString(), label: choice.label }, target);
+  /**
+   * "Put at bottom of list" (owner, Dec 6, Rocks 7): last in its column, the To sort strip and the one-by-one
+   * line, no time. Undo puts it back where it was.
+   */
+  function bottom(c: ImportCard) {
+    const at = queue.findIndex((x) => x.id === c.id);
+    if (at < 0) return;
+    const was = queue[at];
+    const sort = Math.max(BOTTOM_SORT, ...queue.map((x) => x.sort)) + 1;
+    setQueue((q) => [...q.filter((x) => x.id !== c.id), { ...was, sort }]);
+    setOpenId(null);
+    if (focusId === c.id) setFocusId(null);
+    setMode("card");
+    setDraft(null);
+    let prev: number | null = null;
+    setImportCardSortAction(c.id, "bottom")
+      .then((r) => (prev = r.prev))
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : "Couldn't move that card."));
+    say("Moved to the bottom", () => {
+      setQueue((q) => {
+        const rest = q.filter((x) => x.id !== c.id);
+        return [...rest.slice(0, at), was, ...rest.slice(at)];
+      });
+      setToast(null);
+      setImportCardSortAction(c.id, prev ?? was.sort).catch(() => null);
+    });
   }
 
   /** Already done: logged at once (XP, nothing left open), no questions. */
@@ -539,13 +558,13 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
               <div className="mt-2">{flowNode}</div>
             ) : openCard ? (
               <ul key={openCard.id} className="card-pop-in parchment m-0 mt-2 flex list-none flex-col rounded-3xl p-1.5" style={frame} data-import-open>
-                <ListRow card={openCard} first onTier={(t) => setTier(openCard.id, t)} onQuick={(u, l) => decide({ kind: "snooze", until: u.toISOString(), label: l }, openCard)} onEdit={(p) => rename(openCard.id, p)} onRetag={(k) => retag(k, openCard.id)} onRate={(d) => rate(openCard.id, d)} attrs={attrsOf(openCard.id)} shownAttrs={shownAttrs} onAttrs={(a) => setAttrs(openCard.id, a)} onImport={() => (openCard.kind === "done" ? logDone(openCard) : begin(false, openCard))} onDone={() => logDone(openCard)} onSnooze={() => setSnoozing(true, openCard)} onSkip={() => decide({ kind: "skip" }, openCard)} onDelete={() => decide({ kind: "delete" }, openCard)} />
+                <ListRow card={openCard} first onTier={(t) => setTier(openCard.id, t)} onQuick={(u, l) => decide({ kind: "snooze", until: u.toISOString(), label: l }, openCard)} onEdit={(p) => rename(openCard.id, p)} onRetag={(k) => retag(k, openCard.id)} onRate={(d) => rate(openCard.id, d)} attrs={attrsOf(openCard.id)} shownAttrs={shownAttrs} onAttrs={(a) => setAttrs(openCard.id, a)} onImport={() => (openCard.kind === "done" ? logDone(openCard) : begin(false, openCard))} onDone={() => logDone(openCard)} onBottom={() => bottom(openCard)} foot={false} onSkip={() => decide({ kind: "skip" }, openCard)} onDelete={() => decide({ kind: "delete" }, openCard)} />
               </ul>
             ) : null
           }
         />
       ) : mode === "card" ? (
-        <CardView key={card.id} card={card} frame={frame} onTier={(t) => setTier(card.id, t)} onQuick={(u, l) => decide({ kind: "snooze", until: u.toISOString(), label: l })} onRetag={retag} onRate={(d) => rate(card.id, d)} attrs={attrsOf(card.id)} shownAttrs={shownAttrs} onAttrs={(a) => setAttrs(card.id, a)} onEdit={(p) => rename(card.id, p)} onImport={() => (card.kind === "done" ? logDone(card) : begin(false))} onDone={() => logDone(card)} onSnooze={() => setSnoozing(true)} onSkip={() => decide({ kind: "skip" })} menu={menu} setMenu={setMenu} onDelete={() => (setMenu(false), decide({ kind: "delete" }))} />
+        <CardView key={card.id} card={card} frame={frame} onTier={(t) => setTier(card.id, t)} onQuick={(u, l) => decide({ kind: "snooze", until: u.toISOString(), label: l })} onRetag={retag} onRate={(d) => rate(card.id, d)} attrs={attrsOf(card.id)} shownAttrs={shownAttrs} onAttrs={(a) => setAttrs(card.id, a)} onEdit={(p) => rename(card.id, p)} onImport={() => (card.kind === "done" ? logDone(card) : begin(false))} onDone={() => logDone(card)} onBottom={() => bottom(card)} onSkip={() => decide({ kind: "skip" })} menu={menu} setMenu={setMenu} onDelete={() => (setMenu(false), decide({ kind: "delete" }))} />
       ) : draft ? (
         flowNode
       ) : null}
@@ -557,7 +576,21 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
       )}
       {aside.length > 0 && <SetAside cards={aside} onBack={(c) => (putBack(c), decideImportCardAction(c.id, { kind: "restore" }).catch(() => null))} isAdventure={isAdventure} />}
 
-      {snoozing && <SnoozePicker title={snoozing.title} tomorrowHint="back on this list tomorrow" onPick={snoozeTo} onClose={() => setSnoozing(false)} />}
+      {/* Room for the bar, so the open card's last lines can scroll above it. */}
+      {view === "list" && <div aria-hidden style={{ height: openCard && mode === "card" ? 150 : 0, transition: "height 280ms ease" }} />}
+      {view === "list" && (
+        <FootBar
+          card={barCard}
+          open={!!openCard && mode === "card"}
+          onClose={() => setOpenId(null)}
+          onImport={() => barCard && (barCard.kind === "done" ? logDone(barCard) : begin(false, barCard))}
+          onDone={() => barCard && logDone(barCard)}
+          onSkip={() => barCard && decide({ kind: "skip" }, barCard)}
+          onDelete={() => barCard && decide({ kind: "delete" }, barCard)}
+          onQuick={(u, l) => barCard && decide({ kind: "snooze", until: u.toISOString(), label: l }, barCard)}
+          onBottom={() => barCard && bottom(barCard)}
+        />
+      )}
       {editor && card && draft && (
         <QuestEditorDialog
           mode={{ kind: "create", boardId: draft.boardId ?? null, prefill: { title: draft.title, description: draft.description, estimateMinutes: draft.minutes ?? null, importance: draft.importance ?? undefined } }}

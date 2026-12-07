@@ -12,8 +12,9 @@ import { BoardFold, PortraitBoard } from "./Boards";
 import { SubQuests } from "./SubQuests";
 import { AttrPills, firmOf, rangeLabel } from "./AttrPills";
 import { AddMeters, TierRow, tiered } from "./Tier";
+import { SnoozeChoices } from "./Snooze";
 
-export function CardView({ card, frame, onTier, onEdit, onRetag, onRate, attrs, shownAttrs, onAttrs, onImport, onDone, onSnooze, onQuick, onSkip, menu, setMenu, onDelete }: { card: ImportCard; frame: React.CSSProperties; /** Rock, pebble or sand (Rocks 2A). */ onTier: (t: Tier | null) => void; onRate: (days: number | null) => void; attrs: Attrs; shownAttrs: AttrKey[]; onAttrs: (a: Attrs) => void; onQuick: (until: Date, label: string) => void; onEdit: (p: { title: string; description: string }) => void; onRetag: (k: Kind) => void; onImport: () => void; onDone: () => void; onSnooze: () => void; onSkip: () => void; menu: boolean; setMenu: (v: boolean) => void; onDelete: () => void }) {
+export function CardView({ card, frame, onTier, onEdit, onRetag, onRate, attrs, shownAttrs, onAttrs, onImport, onDone, onBottom, onQuick, onSkip, menu, setMenu, onDelete }: { card: ImportCard; frame: React.CSSProperties; /** Rock, pebble or sand (Rocks 2A). */ onTier: (t: Tier | null) => void; onRate: (days: number | null) => void; attrs: Attrs; shownAttrs: AttrKey[]; onAttrs: (a: Attrs) => void; onQuick: (until: Date, label: string) => void; onEdit: (p: { title: string; description: string }) => void; onRetag: (k: Kind) => void; onImport: () => void; onDone: () => void; /** Put at bottom of list. */ onBottom: () => void; onSkip: () => void; menu: boolean; setMenu: (v: boolean) => void; onDelete: () => void }) {
   const [source, setSource] = useState(false);
   const [picking, setPicking] = useState(false);
   const [later, setLater] = useState(false);
@@ -94,7 +95,7 @@ export function CardView({ card, frame, onTier, onEdit, onRetag, onRate, attrs, 
         <LandsLine card={card} attrs={attrs} />
       </span>
       <ImportFoot card={card} later={later} onLater={() => setLater((v) => !v)} onImport={onImport} onDone={onDone} onArchive={onSkip} onDelete={onDelete} />
-      <LaterRow open={later} done={card.kind === "done"} onSnooze={onSnooze} onSkip={onSkip} onDelete={onDelete} onQuick={onQuick} />
+      <LaterRow open={later} done={card.kind === "done"} onBottom={onBottom} onSkip={onSkip} onDelete={onDelete} onQuick={onQuick} />
     </div>
   );
 }
@@ -205,35 +206,24 @@ export function TrashIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-/** "Snooze…": snooze it (quick picks here, Other… for the full picker), archive it, or delete it. */
-export function LaterRow({ open, small = false, done, onSnooze, onSkip, onDelete, onQuick }: { open: boolean; small?: boolean; done: boolean; onSnooze: () => void; onSkip: () => void; onDelete: () => void; onQuick: (until: Date, label: string) => void }) {
+/**
+ * "Snooze…": how long, with his four choices (owner, Dec 6, Rocks 7: 1hr, 1day, Put at bottom of list, Custom),
+ * opened right under the button. Already-done cards can't be snoozed: they get Archive or Delete here.
+ */
+export function LaterRow({ open, small = false, done, onSkip, onDelete, onQuick, onBottom }: { open: boolean; small?: boolean; done: boolean; onSkip: () => void; onDelete: () => void; onQuick: (until: Date, label: string) => void; /** Put at bottom of list. */ onBottom: () => void }) {
   const [sure, setSure] = useState(false);
   const h = small ? "h-8 px-3 text-[13px]" : "h-9 px-3.5 text-[13.5px]";
-  const at = (days: number) => {
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    d.setHours(8, 0, 0, 0);
-    return d;
-  };
+  if (!done)
+    return (
+      <Fold open={open}>
+        <div className="pt-1.5">
+          <SnoozeChoices small={small} onPick={(to) => ("bottom" in to ? onBottom() : onQuick(to.until, to.label))} />
+        </div>
+      </Fold>
+    );
   return (
     <Fold open={open}>
       <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
-        {!done && (
-          <>
-            <button type="button" onClick={() => onQuick(at(1), "until tomorrow")} className={`${h} rounded-full font-semibold`} style={chip(false)}>
-              Tomorrow
-            </button>
-            <button type="button" onClick={() => onQuick(at(7), "for a week")} className={`${h} rounded-full font-semibold`} style={chip(false)}>
-              Next week
-            </button>
-            <button type="button" onClick={() => onQuick(at(30), "for a month")} className={`${h} rounded-full font-semibold`} style={chip(false)}>
-              Next month
-            </button>
-            <button type="button" onClick={onSnooze} className={`${h} rounded-full font-semibold`} style={chip(false)}>
-              Other…
-            </button>
-          </>
-        )}
         <button type="button" onClick={onSkip} title="Into the Archived list at the bottom (bring it back any time)" className={`${h} rounded-full font-semibold`} style={chip(false)}>
           Archive (keep for later)
         </button>
