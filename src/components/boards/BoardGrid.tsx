@@ -573,6 +573,7 @@ function SortableBoard({ id, fixed, questTarget, children }: { id: string; fixed
       ref={setNodeRef}
       {...attributes}
       {...listeners}
+      data-drop-board={fixed || id === UNCATEGORIZED_ID ? undefined : id}
       className="board-sortable cursor-grab touch-manipulation rounded-2xl active:cursor-grabbing"
       style={{
         transform: CSS.Translate.toString(transform),

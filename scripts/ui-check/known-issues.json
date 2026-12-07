@@ -134,5 +134,9 @@
   {
     "match": "^today\\|clipped\\|.*\\|quest editor: arranging$",
     "reason": "While arranging the quest editor, each part shows a short preview cut off at 72px under a fade (EditorArrange `Part`, inert). Controls in the preview are clipped by design; they work once arranging is done."
+  },
+  {
+    "match": "^subdrag\\|(off-screen-edge|covered-by-bar)\\|.*(quest over Garden beds|holding a quest)",
+    "reason": "Mid-drag on purpose (Dec 5): the held quest card floats over the sub-board it's being dropped on and runs past the screen's edge with the finger. Gone once it's let go (see 'quest moved into Garden beds')."
   }
 ]
