@@ -555,9 +555,9 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
           onTier={(c, t) => setTier(c.id, t)}
           detail={
             mode !== "card" && card ? (
-              <div className="mt-2">{flowNode}</div>
+              <div>{flowNode}</div>
             ) : openCard ? (
-              <ul key={openCard.id} className="card-pop-in parchment m-0 mt-2 flex list-none flex-col rounded-3xl p-1.5" style={frame} data-import-open>
+              <ul key={openCard.id} className="card-pop-in parchment m-0 flex list-none flex-col rounded-3xl p-1.5" style={frame} data-import-open>
                 <ListRow card={openCard} first onTier={(t) => setTier(openCard.id, t)} onQuick={(u, l) => decide({ kind: "snooze", until: u.toISOString(), label: l }, openCard)} onEdit={(p) => rename(openCard.id, p)} onRetag={(k) => retag(k, openCard.id)} onRate={(d) => rate(openCard.id, d)} attrs={attrsOf(openCard.id)} shownAttrs={shownAttrs} onAttrs={(a) => setAttrs(openCard.id, a)} onImport={() => (openCard.kind === "done" ? logDone(openCard) : begin(false, openCard))} onDone={() => logDone(openCard)} onBottom={() => bottom(openCard)} foot={false} onSkip={() => decide({ kind: "skip" }, openCard)} onDelete={() => decide({ kind: "delete" }, openCard)} />
               </ul>
             ) : null
