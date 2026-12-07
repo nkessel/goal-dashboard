@@ -170,6 +170,9 @@ export function makeFixtures() {
             ],
           },
           rituals: [{ id: "r1", name: "Couples covenant", done: [day(-12), day(-40)] }],
+          // The check-in's one-tap row (owner, Dec 6 CK-1..3).
+          trackedEvents: ["Ejaculation", "Late medication"],
+          trackedEventIcons: { ejaculation: "drop", "late medication": "pill" },
           questSeries: { [gym1.id]: "g:ev-gym", [gym2.id]: "g:ev-gym" },
           eventQuests: { on: false, made: { "ev-gym-1": gym1.id, "ev-gym-2": gym2.id } },
           // Per-quest extras live in tasks columns (place, card_look, progress_unit; split plan D3); only the driving time is still a key.

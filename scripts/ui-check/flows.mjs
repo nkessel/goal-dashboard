@@ -1558,7 +1558,8 @@ export const FLOWS = [
       await h.check("top");
       // The check-in log (owner, Nov 10 and 18): today's by default, a longer range from its drop-down, and each one's
       // ⋯ with Star, Change and Remove.
-      if (await h.tap((p) => p.locator("[data-checkin-log] button[aria-label='Check-in options']").first(), "check-in ⋯", { optional: true, expectMove: true })) {
+      // Today is one row of chips now (owner, Dec 6 CK-5): a check-in's chip opens the same Star, Change and Remove.
+      if (await h.tap((p) => p.locator("[data-today-strip] button[aria-expanded]").first(), "check-in chip", { optional: true, expectMove: true })) {
         await h.settle(400);
         await h.check("check-in log: options");
         await h.tap((p) => p.locator("[data-checkin-log] [role=menuitem]", { hasText: /^Star$/ }).first(), "star a check-in", { optional: true });
@@ -1705,15 +1706,31 @@ export const FLOWS = [
         await h.check("wheel: its lists, dragged to reorder");
         await h.tap((p) => p.getByRole("button", { name: /^done$/i }).first(), "wheel lists done", { optional: true, expectMove: true });
       }
-      await h.toggle(/last night/i, "last night", {});
+      // Sleep sits behind one Sleep check-in button (owner, Dec 6 CK-4).
+      if (await h.tap((p) => p.locator("[data-sleep-checkin]").first(), "sleep check-in", { optional: true, expectMove: true })) {
+        await h.settle(600);
+        await h.check("sleep check-in open");
+        await h.tap((p) => p.locator("[data-sleep-checkin]").first(), "sleep check-in closed", { optional: true, expectMove: true });
+      }
       await h.tap(/did it/i, "ritual did it", { optional: true });
       await h.check("after ritual");
-      // The leaf button by the tracked events (owner, Nov 12): time wheels, now by default, then Log it.
-      if (await h.tap((p) => p.locator("[data-leaf-log]").first(), "leaf button", { optional: true, expectMove: true })) {
+      // The one-tap row (owner, Dec 6 CK-1..3): tap → Now / Earlier…, logged → gold halo and its time.
+      await h.goto("/insights", { name: "insights" });
+      if (await h.tap((p) => p.locator("[data-quick-event='Ejaculation']").first(), "quick: ejaculation", { optional: true, expectMove: true })) {
         await h.settle(500);
-        await h.check("leaf: time wheels");
-        // Tap the chosen hour to type the time (owner, Nov 17).
-        {
+        await h.check("quick: now or earlier");
+        await h.tap((p) => p.getByRole("button", { name: /^now$/i }).first(), "quick: now", { optional: true, expectMove: true });
+        await h.settle(1200);
+        await h.check("quick: logged, gold halo");
+        if (!(await h.page.locator("[data-quick-event='Ejaculation'][data-logged]").count())) h.record({ kind: "quick-log", severity: "error", target: "quick log", detail: "Logging Ejaculation didn't give its button the logged look" });
+      }
+      // Earlier…: time wheels, now by default, then Log it.
+      if (await h.tap((p) => p.locator("[data-quick-event='Cannabis']").first(), "quick: cannabis", { optional: true, expectMove: true })) {
+        await h.settle(400);
+        if (await h.tap((p) => p.getByRole("button", { name: /^earlier/i }).first(), "quick: earlier", { optional: true, expectMove: true })) {
+          await h.settle(500);
+          await h.check("quick: earlier, time wheels");
+          // Tap the chosen hour to type the time (owner, Nov 17).
           const hour = await h.page.locator("[data-time-wheels] [role=spinbutton][aria-label=Hour]").first().boundingBox().catch(() => null);
           if (hour) {
             await h.page.mouse.click(hour.x + hour.width / 2, hour.y + 34 * 1.5);
@@ -1727,10 +1744,35 @@ export const FLOWS = [
               await h.settle(400);
             }
           }
+          await h.tap((p) => p.getByRole("button", { name: /^log it$/i }).first(), "log it", { optional: true, expectMove: true });
+          await h.settle(1200);
+          await h.check("quick: cannabis logged earlier");
         }
-        await h.tap((p) => p.getByRole("button", { name: /^log it$/i }).first(), "log it", { optional: true, expectMove: true });
-        await h.settle(700);
-        await h.check("leaf: logged");
+      }
+      // Hold a button: its icon, or stop tracking it.
+      {
+        const b = await h.page.locator("[data-quick-event='Ejaculation']").first().boundingBox().catch(() => null);
+        if (b) {
+          await h.page.mouse.move(b.x + b.width / 2, b.y + 20);
+          await h.page.mouse.down();
+          await h.page.waitForTimeout(700);
+          await h.page.mouse.up();
+          await h.settle(500);
+          await h.check("quick: hold, its icon");
+          await h.tap((p) => p.getByRole("button", { name: /^done$/i }).first(), "quick: icon done", { optional: true, expectMove: true });
+        }
+      }
+      // + Add: a name and its icon.
+      if (await h.tap((p) => p.locator("[data-quick-log] button[title='Track something new']").first(), "quick: add", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        await h.page.keyboard.type("Coffee");
+        await h.check("quick: add, name and icon");
+        await h.tap((p) => p.getByRole("button", { name: /^cancel$/i }).first(), "quick: add cancel", { optional: true, expectMove: true });
+      }
+      // Today as one row of chips (CK-5); a tap opens what it can do.
+      if (await h.tap((p) => p.locator("[data-today-strip] button").last(), "today strip chip", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        await h.check("today strip: a chip open");
       }
       // Check in, then: Edit check-in opens the latest to change, and Check in again is a gold button (owner, Nov 18).
       await h.goto("/insights", { name: "insights" });

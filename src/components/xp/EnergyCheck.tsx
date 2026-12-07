@@ -49,6 +49,13 @@ function readMayOffer(): boolean {
   }
 }
 
+/** "01:15" → "1:15 AM". */
+function hm12(t: string) {
+  const [h, m] = t.split(":").map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return t;
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
 function clock(iso: string) {
   return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
@@ -87,7 +94,10 @@ export function EnergyCheck({
   simple = false,
   submit,
   init,
+  sleepButton = false,
 }: {
+  /** Insights (owner, Dec 6 CK-4): all of last night folds behind one "Sleep check-in" button. */
+  sleepButton?: boolean;
   /** What the server already knows (draft cookie, last night still to log), so the first paint is final. */
   init?: CheckInInit;
   /** Hands the screen around it a way to save what's entered (e.g. the welcome screen's Complete check-in); the save runs `after` once saved, or straight away if nothing was entered. */
@@ -354,6 +364,9 @@ export function EnergyCheck({
   const sleepFeelSet = !!wheel && !noSleep && (sleepQuality !== null || sleepNote.trim() !== "");
   const sleepDirty = nightTouched || sleepFeelSet;
   const [sleepSaved, setSleepSaved] = useState(false);
+  const [sleepOpen, setSleepOpen] = useState(false);
+  // What's in for last night, said under the closed Sleep check-in button.
+  const sleepSummary = night.bed && night.wake ? `${hm12(night.bed)} → ${hm12(night.wake)}${sleepQuality ? ` · ${["", "Bad", "Poor", "OK", "Good", "Great"][sleepQuality] ?? ""}` : ""}` : null;
   /** Last night's times, factors, face and note (whatever was entered), saved as their own entry. */
   async function saveSleepParts() {
     if (nightTouched) await saveNightToo(night);
@@ -646,19 +659,50 @@ export function EnergyCheck({
             {/* Last night arrives a moment after the page: it slides in rather than shoving everything down. */}
             {/* Last night only on the day's first check-in (owner, Nov 18); the Sleep log below has it any time. */}
             {!noSleep && !(savedAt && new Date(savedAt).toDateString() === new Date().toDateString()) && (
-              <Fold open={!!wheel} eager>
+              <>
+              {sleepButton && (
+                <div className="flex flex-col items-center gap-1 py-1">
+                  <button
+                    type="button"
+                    onClick={() => setSleepOpen((v) => !v)}
+                    aria-expanded={sleepOpen}
+                    data-sleep-checkin
+                    className="hover-glow font-display flex h-11 items-center gap-2.5 rounded-full px-6 text-[17px] font-semibold tracking-[.04em]"
+                    style={{ background: "linear-gradient(180deg,#24384f,#16253a)", border: "1.4px solid #8a6116", color: "#f6e7bd", boxShadow: `inset 0 1px 0 rgba(255,236,180,.35), 0 0 0 ${sleepOpen ? 4 : 3}px rgba(217,180,95,${sleepOpen ? 0.55 : 0.32}), 0 6px 14px rgba(0,0,0,.25)` }}
+                  >
+                    <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden fill="#f3d98a" stroke="#d9b45f" strokeWidth="1">
+                      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+                    </svg>
+                    Sleep check-in
+                  </button>
+                  {!sleepOpen && sleepSummary && (
+                    <span className="fade-in text-[12.5px]" style={{ color: "var(--ec-soft, rgba(239,230,204,.75))" }}>
+                      {sleepSummary}
+                    </span>
+                  )}
+                </div>
+              )}
+              <Fold open={!!wheel && (!sleepButton || sleepOpen)} eager>
                 <div className="flex flex-col gap-2">
                   <NightFields value={night} onChange={setNight} effort={wheel?.effort ?? []} hindrances={wheel?.hindrances ?? []} />
                   <SleepFeel quality={sleepQuality} onQuality={setSleepQuality} note={sleepNote} onNote={setSleepNote} />
-                  <Fold open={sleepDirty}>
-                    <div className="flex justify-center">
-                      <button type="button" onClick={saveSleep} disabled={isSaving} className="hover-glow h-8 rounded-full px-4 text-[13px] font-bold disabled:opacity-60" style={{ background: "var(--t-gold)", color: "#2a1c10" }}>
-                        {isSaving ? "Saving…" : "Save sleep"}
-                      </button>
+                  <Fold open={sleepDirty || sleepButton}>
+                    <div className="flex justify-center gap-2">
+                      {sleepDirty && (
+                        <button type="button" onClick={() => (saveSleep(), setSleepOpen(false))} disabled={isSaving} className="hover-glow h-8 rounded-full px-4 text-[13px] font-bold disabled:opacity-60" style={{ background: "var(--t-gold)", color: "#2a1c10" }}>
+                          {isSaving ? "Saving…" : "Save sleep"}
+                        </button>
+                      )}
+                      {sleepButton && !sleepDirty && (
+                        <button type="button" onClick={() => setSleepOpen(false)} className="h-8 rounded-full px-4 text-[13px] font-semibold" style={{ border: "1px solid var(--ec-line, rgba(217,180,95,.5))", color: "var(--t-cream)" }}>
+                          Done
+                        </button>
+                      )}
                     </div>
                   </Fold>
                 </div>
               </Fold>
+              </>
             )}
             <Fold open={sleepSaved}>
               <span className="confirm-pop block text-center text-[12.5px] font-semibold" style={{ color: "var(--ec-gold, #f2d27e)" }}>
