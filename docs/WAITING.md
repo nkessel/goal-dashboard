@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 7, ~04:30 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no new picks on the review page or the editor-pills page; no code on `main` since the sub-board drag merge. Rocks is on `review/rocks-pebbles-sand` waiting on him. Nothing built, nothing marked.
+
 - **Dev loop 2 run 388 note (Dec 7, ~04:00 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no code on `main` since run 387's clean UI check (docs only). Nothing built, nothing marked.
 
 - **Dev loop 2 run 387 note (Dec 7, ~03:30 UTC):** feedback: only the three Dec 6 20:50 notes, Run B triaged them `design`; nothing untriaged, `fix` queue empty. UI check `pages` and `subdrag`, phone and tablet, evening, after the drag-into-sub-board merge: 0 errors (SHIPPED). Nothing built, nothing marked.
