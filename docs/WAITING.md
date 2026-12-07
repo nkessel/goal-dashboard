@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 7, ~09:25 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
+
 - **Dev loop 2 run 393 note (Dec 7, ~08:55 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
 
 - **Dev loop 2 run 392 note (Dec 7, ~07:55 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no code on `main` since run 387 (docs only). The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
