@@ -1421,6 +1421,11 @@ export const FLOWS = [
       }
       if (await h.tap((p) => p.locator("[data-import-foot]").getByRole("button", { name: /^snooze…$/i }).first(), "foot: snooze", { optional: true, expectMove: true })) {
         await h.check("foot: snooze row");
+        // Rocks 7: Custom opens a day and the time wheels, ‹ goes back.
+        if (await h.tap((p) => p.locator("[data-snooze-choices] button", { hasText: /^Custom$/ }).first(), "snooze: custom", { optional: true, expectMove: true })) {
+          await h.check("snooze: custom");
+          await h.tap((p) => p.getByRole("button", { name: /back to the snooze choices/i }).first(), "snooze: custom back", { optional: true, expectMove: true });
+        }
         await h.tap((p) => p.locator("[data-import-foot]").getByRole("button", { name: /^snooze…$/i }).first(), "foot: snooze close", { optional: true, expectMove: true });
       }
       await h.find((p) => p.locator("[data-import-foot]").getByRole("button", { name: /^already done$/i }).first()).waitFor({ timeout: 3000 }).catch(() => h.note?.("import foot: no Already done check"));
@@ -1473,6 +1478,21 @@ export const FLOWS = [
         await h.check("list view");
         // The columns (Rocks 1A): tap a card to open it under them.
         if (await h.tap((p) => p.locator('[data-tier-zone="rock"] button').first(), "columns: open a rock", { optional: true, expectMove: true })) await h.check("columns: card open");
+        // Rocks 6B: the bar at the foot, its snooze choices (Rocks 7), Put at bottom of list, then open a card again.
+        if (await h.tap((p) => p.locator("[data-import-bar] [data-import-foot]").getByRole("button", { name: /^snooze…$/i }).first(), "bar: snooze", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.check("bar: snooze choices");
+          if (await h.tap((p) => p.locator("[data-import-bar] [data-snooze-choices] button", { hasText: /^Custom$/ }).first(), "bar: custom", { optional: true, expectMove: true })) {
+            await h.settle(400);
+            await h.check("bar: custom");
+            await h.tap((p) => p.locator("[data-import-bar]").getByRole("button", { name: /back to the snooze choices/i }).first(), "bar: custom back", { optional: true, expectMove: true });
+          }
+          if (await h.tap((p) => p.locator("[data-import-bar] [data-snooze-choices] button", { hasText: /^Put at bottom of list$/ }).first(), "bar: put at bottom", { optional: true, expectMove: true })) {
+            await h.settle(500);
+            await h.check("bar: moved to the bottom");
+          }
+          await h.tap((p) => p.locator('[data-tier-zone="none"] button').first(), "columns: open a card again", { optional: true, expectMove: true });
+        }
         if (await h.tap((p) => p.locator("[data-import-attrs]").getByRole("button", { name: /^(when|within|by |around)/i }).first(), "list: when", { optional: true })) {
           await h.tap((p) => p.locator("[data-import-attrs] button", { hasText: /^Within a week$/ }).first(), "list: within a week", { optional: true });
           await h.check("list: within a week");

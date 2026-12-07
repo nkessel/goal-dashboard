@@ -14,8 +14,11 @@ const BACK: React.CSSProperties = { color: "#6b5631" };
  * both the List bar and one by one. Four even buttons; Custom opens a day and a time in the app's own pickers
  * (the parchment month and the time wheels) with ‹ at the upper left to go back (his note, Dec 7).
  */
-export function SnoozeChoices({ onPick, small = false }: { onPick: (to: SnoozeTo) => void; small?: boolean }) {
-  const [custom, setCustom] = useState(false);
+export function SnoozeChoices({ onPick, small = false, custom: customIn, onCustom }: { onPick: (to: SnoozeTo) => void; small?: boolean; /** Custom open, when the holder draws the ‹ itself (the List bar). */ custom?: boolean; onCustom?: (on: boolean) => void }) {
+  const [customOwn, setCustomOwn] = useState(false);
+  const custom = customIn ?? customOwn;
+  const setCustom = onCustom ?? setCustomOwn;
+  const head = customIn === undefined;
   // Custom starts on tomorrow at 9am.
   const [day, setDay] = useState(() => {
     const d = new Date();
@@ -34,6 +37,7 @@ export function SnoozeChoices({ onPick, small = false }: { onPick: (to: SnoozeTo
     const ok = at.getTime() > new Date().getTime();
     return (
       <div key="custom" className="reveal flex flex-col gap-2" data-snooze-custom>
+        {head && (
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => setCustom(false)} aria-label="Back to the snooze choices" className="-ml-1.5 flex h-8 w-8 items-center justify-center rounded-full text-[20px] leading-none hover:bg-black/[.06]" style={BACK}>
             ‹
@@ -42,6 +46,7 @@ export function SnoozeChoices({ onPick, small = false }: { onPick: (to: SnoozeTo
             Snooze until
           </span>
         </div>
+        )}
         <div className="flex items-center justify-center gap-2.5">
           <DateField value={day} onChange={(v) => v && setDay(v)} min={keyOf(new Date())} ariaLabel="Snooze until which day" className="h-10 rounded-full px-3.5 text-[14px] font-semibold" style={chip(false)} />
           <TimeWheels value={mins} onChange={setMins} />

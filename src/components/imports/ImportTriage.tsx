@@ -576,8 +576,6 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
       )}
       {aside.length > 0 && <SetAside cards={aside} onBack={(c) => (putBack(c), decideImportCardAction(c.id, { kind: "restore" }).catch(() => null))} isAdventure={isAdventure} />}
 
-      {/* Room for the bar, so the open card's last lines can scroll above it. */}
-      {view === "list" && <div aria-hidden style={{ height: openCard && mode === "card" ? 150 : 0, transition: "height 280ms ease" }} />}
       {view === "list" && (
         <FootBar
           card={barCard}
