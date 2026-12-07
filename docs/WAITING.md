@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **To draw next (owner's review-page comment, Dec 6 21:38 UTC, on #drag-subboard):** "we need to mock up different sub-board view ideas. I specifically don't like the icon, but the whole section could look better." Mock up several looks for a board's "Boards inside" / "Sub-boards" section (`BoardBody.tsx` › `BoardGrid` with `parentBoardId`): a new icon in place of the stacked-pages sub-board icon on the cards, and new layouts for the section. Codes of their own on the review page next to #drag-subboard; DS-1/DS-2 (drag into a sub-board) must work with any of them. Also covers cf7d7970 (easier into sub-boards from the boards view). Same comment run: the DS tablet shot was shrunk to 420px.
+
 - **Dev loop 2 run 386 note (Dec 6, ~18:55 UTC):** no new feedback since the two Dec 5 00:12 notes (228f37f6 `design`, e2d76b8e `review` on `review/drag-into-subboard`), nothing untriaged, `fix` queue empty; no code on `main` since 99b4d90. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 6, ~18:25 UTC):** no new feedback since the Dec 5 00:12 notes (228f37f6 `design`, e2d76b8e `review` on `review/drag-into-subboard`), nothing untriaged, `fix` queue empty, no code on `main` since 99b4d90. Nothing built, nothing marked.
