@@ -34,7 +34,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 
 **All of it is on the review page https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa, each decision with its code** (rebuilt Dec 2 from the branches; his questions are TK-1..TK-7 there). Details, wording he has chosen and branches are in `docs/WAITING.md`. Read the topic's entry there before touching it. When something new waits on him (a design review, a pick), add it there with its branch, review page link and date, and add its name to this list.
 
-- Rocks, pebbles and sand: drag imports into three columns, a mark when importing one by one, rocks scheduled first, RS-1..5 (mockups, Dec 7).
+- Rocks, pebbles and sand: picks RS-1A, 2A, 3A, 4B, 5 being built on `review/rocks-pebbles-sand`; snooze in the list view RS-6/RS-7 (mockups, Dec 7).
 - Quest editor full screen: a button left of the gear, QF-1..3, his answers built Dec 7, waiting on his OK (`review/editor-full-screen`, Dec 6).
 - Welcome screen: pick Full, The toucan's question or Off from the welcome screen's own gear, WK-1..3 (`review/welcome-kind`, Dec 4).
 - Inventory: a bag for his car (his Dec 4 "Priority 1") and a green check on stocked items, IC-1..3 and GC-1..2 (mockups, `review/inventory-car`, Dec 4).
