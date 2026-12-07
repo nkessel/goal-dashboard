@@ -1,0 +1,161 @@
+<section class="review" id="errants" data-word="Errants"><header><p class="eyebrow">New design · your ask of Dec 7 · mockup, nothing built</p><h2>Errants: side-quests kept behind a gold tab on the inventory</h2><p class="meta">Live mockups in the inventory's own look · phone 390px, then a tablet · tap the gold tabs, the Medford row, its circle and its switch</p></header>
+<ul class=changes>
+<li>Your words (Dec 7): “Can we make a new class of foes/items called errants? It's like a side-quest, and gets stored in a special place-- errants include dropping off my key to the Medford house among other things.”</li>
+<li>And: “It can start as a gold tab on the side of the inventory, like the natick/Framingham list (which is an errant in itself. Errants can have the setting to show directly as a tab, or be within the errants tab. The key errant can be in the errants tab”</li>
+<li>Drawn here: a new gold Errants tab beside today's Bring from home tab. Bring from home (to Natick) becomes an errant that shows as its own tab. The Medford key lives inside the Errants tab, and one switch can give it its own tab.</li>
+<li>I kept your word “errants” as you wrote it, and drew them as items you keep in the inventory. The item portraits are stand-ins.</li>
+</ul>
+<style>
+#errants .mark{z-index:8;pointer-events:none;display:block;transition:all .25s ease}#errants .mark .tag{pointer-events:auto}
+#errants .er-scr{position:relative;width:100%;max-width:390px;margin:0 auto;padding:16px 10px 18px;background:radial-gradient(120% 80% at 50% 0%,#3d4a36,#1f281d 70%);font-family:"EB Garamond",Georgia,serif;line-height:1.25;color:#2a1c10;overflow:hidden}
+#errants .er-scr.tab{max-width:820px;padding:22px 26px 26px}
+#errants .er-card{position:relative;border-radius:22px;padding:12px 12px 12px;background:#ecdab4 url(img/tex-parchment.jpg) repeat;background-size:384px;box-shadow:inset 0 0 0 1.5px #c7a96f,0 8px 20px rgba(0,0,0,.4)}
+#errants .er-head{display:flex;align-items:center;gap:8px;margin:0 2px 16px}
+#errants .er-head h3{margin:0;flex:1;font:600 21px "Cinzel",Georgia,serif;color:#2a1c10}
+#errants .er-gear,#errants .er-x{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:999px;flex:none}
+#errants .er-gear{color:#f2d27e;background:radial-gradient(circle at 40% 35%,#3a3524,#1c1a10);box-shadow:0 0 0 1.5px #8d7642,0 2px 6px rgba(0,0,0,.5);opacity:.7}
+#errants .er-x{color:#6b5631}
+#errants .er-wrap{position:relative;max-width:460px;margin:0 auto}
+#errants .er-pack{position:relative;padding:34px 14px 16px;border-radius:28px 28px 22px 22px;background:radial-gradient(120% 80% at 50% 0%,#7a4f2c 0%,#5b3a20 55%,#3f2814 100%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,220,160,.18),0 14px 30px rgba(0,0,0,.45)}
+#errants .er-handle{position:absolute;left:50%;top:-14px;width:74px;height:30px;transform:translateX(-50%);border:6px solid #4a2e18;border-bottom:none;border-radius:40px 40px 0 0}
+#errants .er-strap{position:absolute;top:18px;bottom:18px;width:12px;background:linear-gradient(90deg,#3a2412,#5a3a1f,#3a2412);border-radius:6px;opacity:.55}
+#errants .er-menu{position:absolute;right:12px;top:6px;width:28px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#f2d27e;background:radial-gradient(circle at 40% 35%,#3a3524,#1c1a10);box-shadow:0 0 0 1.5px #8d7642,0 2px 6px rgba(0,0,0,.5);z-index:2}
+#errants .er-pocket{position:relative;padding:12px 12px 6px;border-radius:16px;background:linear-gradient(180deg,rgba(92,58,30,.96),rgba(70,44,22,.96));outline:2px dashed rgba(217,180,95,.5);outline-offset:-7px;box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,220,160,.15)}
+#errants .er-pocket+.er-pocket{margin-top:14px}
+#errants .er-ptitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font:600 15px "EB Garamond",Georgia,serif;color:#f2d27e}
+#errants .er-slots{display:flex;gap:8px}#errants .er-slot{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+#errants .er-sq{width:100%;aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;color:rgba(246,236,210,.85);box-shadow:inset 0 0 0 1.5px rgba(217,180,95,.35)}
+#errants .er-sq svg{width:46%;height:46%}
+#errants .er-nm{font-size:10.5px;line-height:1.15;color:rgba(246,236,210,.85);text-align:center}
+#errants .er-slotbtn{font:600 11.5px "EB Garamond",Georgia,serif;color:rgba(242,210,126,.75);border:1.5px solid rgba(242,210,126,.45);border-radius:999px;padding:3px 8px}
+#errants .er-hint{margin:10px 0 0;text-align:center;font-size:12px;color:#6b5631}
+/* The gold tabs on the pack's edge: today's Bring from home tab, and each errant shown as its own tab */
+#errants .er-tabs{position:absolute;top:40px;right:0;display:flex;flex-direction:column;gap:8px;z-index:3;align-items:flex-end}
+#errants .er-tabs.left{right:auto;left:0;align-items:flex-start}
+#errants .er-tab{display:flex;align-items:center;gap:4px;writing-mode:vertical-rl;white-space:nowrap;padding:10px 2px 10px 4px;border-radius:12px 0 0 12px;font:600 12.5px/1 "EB Garamond",Georgia,serif;color:#2a1c10;background:linear-gradient(270deg,#b8913f 0%,#e2bf63 55%,#f8e3a0 100%);border:1.5px solid #4a3913;border-right:none;box-shadow:inset 1px 0 0 rgba(255,250,230,.8),-2px 2px 6px rgba(0,0,0,.4);cursor:pointer;transition:padding .15s,box-shadow .15s,transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s}
+#errants .er-tab:hover{padding-left:6px;box-shadow:inset 1px 0 0 rgba(255,250,230,.8),-3px 2px 10px rgba(242,210,126,.45)}
+#errants .er-tabs.left .er-tab{border-radius:0 12px 12px 0;border-right:1.5px solid #4a3913;border-left:none;background:linear-gradient(90deg,#b8913f 0%,#e2bf63 55%,#f8e3a0 100%);padding:12px 4px 12px 2px;box-shadow:inset -1px 0 0 rgba(255,250,230,.8),2px 2px 6px rgba(0,0,0,.4)}
+#errants .er-tab svg{width:13px;height:13px;flex:none}
+#errants .er-tab.in{display:none}#errants .er-tab.come{animation:er-come .32s cubic-bezier(.2,.8,.2,1)}@keyframes er-come{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
+#errants .er-tab.open{padding-left:6px;box-shadow:inset 1px 0 0 rgba(255,250,230,.8),-3px 2px 10px rgba(242,210,126,.6)}
+/* The window (Errants 2A): the same parchment window as Bring from home */
+#errants .er-win{position:absolute;left:8px;right:8px;top:58px;z-index:5;border-radius:16px;padding:14px 14px 14px;background:#ecdab4 url(img/tex-parchment.jpg) repeat;background-size:384px;box-shadow:inset 0 0 0 2px #a88a3f,inset 0 0 0 4px rgba(236,218,180,.9),inset 0 0 0 5px rgba(168,138,63,.6),0 14px 34px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px;transform-origin:90% 30%;transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1)}
+#errants .er-win[hidden]{display:flex!important;opacity:0;transform:scale(.94);pointer-events:none}
+#errants .er-win h4{margin:0;font:500 20px "Cinzel",Georgia,serif;color:#2a1c10;cursor:grab}
+#errants .er-wtop{display:flex;align-items:flex-start;gap:8px}#errants .er-wtop>div{flex:1;min-width:0}
+#errants .er-wsub{margin:2px 0 0;font-size:14px;color:#6b5631}
+#errants .er-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+#errants .er-row{border-bottom:1px solid rgba(139,112,64,.2)}
+#errants .er-rline{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 0}
+#errants .er-circ{flex:none;width:22px;height:22px;border-radius:999px;border:2px solid #a88a3f;background:rgba(255,250,238,.6);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,box-shadow .2s}
+#errants .er-circ.on{background:radial-gradient(circle at 35% 30%,#f6dc8e,#c9a24a);box-shadow:0 0 8px rgba(242,210,126,.7)}
+#errants .er-circ.on::after{content:"";width:8px;height:4px;border:solid #2a1c10;border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+#errants .er-rname{flex:1;min-width:0;cursor:pointer;font-size:16px;color:#2a1c10;transition:opacity .25s}
+#errants .er-rname small{display:block;font-size:13px;color:#6b5631}
+#errants .er-row.done .er-rname{opacity:.55;text-decoration:line-through}
+#errants .er-badge{flex:none;display:inline-flex;align-items:center;gap:3px;font:600 11.5px "EB Garamond",Georgia,serif;color:#6b4d16;border:1px solid #c7a96f;border-radius:999px;padding:2px 7px;background:rgba(255,240,190,.55);white-space:nowrap}
+#errants .er-badge svg{width:11px;height:11px}
+#errants .er-fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.2,.8,.2,1)}
+#errants .er-fold.open{grid-template-rows:1fr}#errants .er-fold>div{overflow:hidden}
+#errants .er-det{display:flex;flex-direction:column;gap:10px;padding:2px 0 12px 32px}
+#errants .er-lbl{font:700 11px/1 "Manrope",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a6116}
+#errants .er-place{display:flex;align-items:center;gap:6px;font-size:15px;color:#6b5631}
+#errants .er-place b{font-weight:600;color:#2a1c10;border-bottom:1.5px solid #c7a96f}
+#errants .er-xp{display:flex;flex-direction:column;gap:4px}
+#errants .er-xprow{display:flex;align-items:center;gap:8px}
+#errants .er-track{position:relative;flex:1;height:8px;border-radius:999px;background:rgba(139,112,64,.2)}
+#errants .er-track i{position:absolute;inset:0 auto 0 0;width:18%;border-radius:999px;background:linear-gradient(180deg,#f6dc8e,#d9b45f 60%,#b8913f)}
+#errants .er-track b{position:absolute;left:18%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fff7dc,#e2bb5c);border:1.5px solid #8a6116}
+#errants .er-xpv{font:600 14px "EB Garamond",Georgia,serif;white-space:nowrap}
+#errants .er-xpn{font-size:11.5px;color:#6b5631}
+#errants .er-step{font-size:14.5px;color:#6b5631}
+#errants .er-sw{align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:32px;padding:0 4px 0 10px;border-radius:999px;border:1px solid #c7a96f;background:rgba(255,250,238,.55);font:600 14px "EB Garamond",Georgia,serif;color:#2a1c10;cursor:pointer}
+#errants .er-sw span{position:relative;width:36px;height:20px;border-radius:999px;background:rgba(139,112,64,.3);transition:background .2s}
+#errants .er-sw span::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:999px;background:#cfc6ae;transition:left .2s,background .2s}
+#errants .er-sw[aria-checked=true] span{background:#a88a3f}#errants .er-sw[aria-checked=true] span::after{left:18px;background:#f6dc8e}
+#errants .er-add{display:flex;gap:8px;align-items:center}
+#errants .er-add span{flex:1;height:40px;display:flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid #b39a6a;background:rgba(255,250,238,.75);font-size:15px;color:#8b7a5c}
+#errants .er-add b{height:40px;display:flex;align-items:center;padding:0 16px;border-radius:999px;font:600 14.5px "Cinzel",Georgia,serif;background:radial-gradient(circle at 35% 25%,#fff0bd,#e2bb5c 70%,#c9a04a);border:1px solid #8a6116}
+#errants .er-saved{font-size:12.5px;color:#3f5c33;opacity:0;transition:opacity .3s}#errants .er-saved.on{opacity:1}
+/* The drawer (Errants 2B): slides out from the tab across the pack */
+#errants .er-wrap.clip{clip-path:inset(-24px 0 -24px -24px)}#errants .er-drawer{position:absolute;top:44px;bottom:10px;right:0;width:84%;z-index:4;border-radius:16px 0 0 16px;padding:14px;background:#ecdab4 url(img/tex-parchment.jpg) repeat;background-size:384px;box-shadow:inset 0 0 0 1.5px #a88a3f,-10px 0 24px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#errants .er-drawer.shut{transform:translateX(100%)}
+#errants .er-drawer .er-tabs{top:48px;right:auto;left:0;transform:translateX(-100%)}
+#errants .er-drawer .er-det{padding-left:32px}
+@media (prefers-reduced-motion:reduce){#errants *{transition:none!important}}
+</style>
+
+<div class="pair"><figure class="shot"><div class="frame" data-er="closed"></div><figcaption><span>Errants 1A: the Errants tab under Bring from home, both on the pack's right edge · my pick · tap Errants</span></figcaption></figure><div class="asks">
+<div class="ask" id="er-1"><a class="code" href="#er-1">ER-1</a><div class="ask-body"><p>Where the gold Errants tab sits: <b>ER-1A</b> under Bring from home on the pack's right edge, the same gold tab (this mockup). <b>ER-1B</b> on the pack's left edge, opposite Bring from home (next mockup). My pick is <b>ER-1A</b>: every errant's tab lines up in one place, where your thumb already finds Bring from home.</p><span class="st st-q">Question</span></div></div>
+</div></div>
+<div class="pair"><figure class="shot"><div class="frame" data-er="left"></div><figcaption><span>Errants 1B: the Errants tab on the left edge, opposite Bring from home</span></figcaption></figure><div class="asks"></div></div>
+
+<div class="pair"><figure class="shot"><div class="frame" data-er="win"></div><figcaption><span>Errants 2A, 3A and 4A: Errants opens in the same window as Bring from home; the Medford key is a side-quest · my picks · tap its circle, its name and the Own tab switch, then × to see its new tab</span></figcaption></figure><div class="asks">
+<div class="ask" id="er-2"><a class="code" href="#er-2">ER-2</a><div class="ask-body"><p>What tapping the Errants tab opens: <b>ER-2A</b> a window like today's Bring from home, moved by its title, × to close (this mockup). <b>ER-2B</b> a drawer that slides out from the tab across the pack, and slides back when you tap the tab or × (fourth mockup). My pick is <b>ER-2A</b>: Bring from home already opens this way, so every errant opens the same, with its own tab or inside Errants.</p><span class="st st-q">Question</span></div></div>
+<div class="ask" id="er-3"><a class="code" href="#er-3">ER-3</a><div class="ask-body"><p>What an errant is: <b>ER-3A</b> a side-quest: its name, where, steps if you want them, and XP with coins on the quest editor's own XP slider. Ticking its circle gives the XP and opens Quest Complete, with Undo, edit XP and the “How do you feel?” faces (this mockup: tap the Medford row). <b>ER-3B</b> a plain list you tick off, like Bring from home today, with no XP (fifth mockup). My pick is <b>ER-3A</b>: you called it a side-quest, so it pays like one. Bring from home keeps its list of things to bring as its steps.</p><span class="st st-q">Question</span></div></div>
+<div class="ask" id="er-4"><a class="code" href="#er-4">ER-4</a><div class="ask-body"><p>The setting that shows an errant as its own tab: <b>ER-4A</b> a gold “Own tab” switch inside the opened errant; turning it on slides its tab onto the pack's edge, turning it off tucks it back into Errants (this mockup: try it on the Medford key). <b>ER-4B</b> drag the errant out of the list onto the pack's edge to give it a tab, and drag a tab back into Errants to tuck it away. My pick is <b>ER-4A</b>: one switch beside the thing it changes. 4B can come later as a shortcut.</p><span class="st st-q">Question</span></div></div>
+</div></div>
+
+<div class="pair"><figure class="shot"><div class="frame" data-er="drawer"></div><figcaption><span>Errants 2B: a drawer that slides out from the tab · tap the Errants tab to slide it in and out</span></figcaption></figure><div class="asks"></div></div>
+<div class="pair"><figure class="shot"><div class="frame" data-er="plain"></div><figcaption><span>Errants 3B: errants as a plain list you tick off, like Bring from home, no XP</span></figcaption></figure><div class="asks">
+<div class="ask" id="er-5"><a class="code" href="#er-5">ER-5</a><div class="ask-body"><p>Bring from home (to Natick) becomes an errant set to show as its own tab. Its tab and window look the same as today, and it is also listed inside Errants with a small “Own tab” mark. OK?</p><span class="st st-q">Question</span></div></div>
+<div class="ask" id="er-6"><a class="code" href="#er-6">ER-6</a><div class="ask-body"><p>Where errants show besides the inventory: <b>ER-6A</b> only the inventory, for now. <b>ER-6B</b> also on Today with your quests, once an errant has a date. My pick is <b>ER-6A</b>: you said it can start as a gold tab, and Today stays as it is.</p><span class="st st-q">Question</span></div></div>
+</div></div>
+
+<div class="pair wide" style="--w:820px"><figure class="shot"><div class="frame" data-er="tablet"></div><figcaption><span>Errants 1A, 2A and 4A on a tablet: the window opens beside the pack, and the Medford key has its own tab</span></figcaption></figure><div class="asks"></div></div>
+
+<p class="accept">To take my picks, answer <b>Errants: OK</b> (Errants 1A, 2A, 3A, 4A, 5 OK, 6A). Nothing is built until you say.</p>
+<script>
+(function(){
+  var root=document.getElementById('errants');if(!root)return;
+  function sv(d,w){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.5)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';}
+  var I={key:'<circle cx="8" cy="8" r="4.5"/><path d="M11.2 11.2 20 20M16.5 16.5l2-2M18.5 18.5l1.5-1.5"/>',wallet:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M15 12.5h6"/>',plug:'<path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0ZM12 16v5"/>',balm:'<rect x="8" y="9" width="8" height="12" rx="2"/><path d="M9.5 9V5h5v4"/>',bottle:'<path d="M10 3h4v3l2 3v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3Z"/>',book:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6"/>',umb:'<path d="M3 12a9 9 0 0 1 18 0ZM12 12v7a2 2 0 0 1-4 0"/>',cup:'<path d="M6 6h12l-1.5 14h-9ZM5.5 9h13"/>',flag:'<path d="M6 21V4M6 4h11l-3 4 3 4H6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',pin:'<path d="M12 21s-6-5.5-6-10.5a6 6 0 0 1 12 0C18 15.5 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2"/>',tab:'<path d="M4 5h12l4 7-4 7H4Z"/>',house:'<path d="M4 11 12 4l8 7v9H4Z"/>'};
+  var C=['linear-gradient(135deg,#c9a24a,#7a5a20)','linear-gradient(135deg,#8a5a3a,#4a2e18)','linear-gradient(135deg,#4a7a9a,#2a4a5e)','linear-gradient(135deg,#a04a6a,#5e2a3e)','linear-gradient(135deg,#3a8a9a,#1e4e5a)','linear-gradient(135deg,#6a4a9a,#3a2a5e)','linear-gradient(135deg,#5a6a5a,#2e382e)','linear-gradient(135deg,#c9852a,#7a4a14)'];
+  function slots(a){return '<div class="er-slots">'+a.map(function(s){return '<div class="er-slot"><span class="er-sq" style="background:'+C[s[2]]+'">'+sv(I[s[0]])+'</span><span class="er-nm">'+s[1]+'</span></div>';}).join('')+'</div>';}
+  function pocket(t,a){return '<section class="er-pocket"><div class="er-ptitle"><span>'+t+' ⌄</span><span style="display:flex;gap:4px"><span class="er-slotbtn" style="opacity:.5">− slot</span><span class="er-slotbtn">+ slot</span></span></div>'+slots(a)+'</section>';}
+  var POCK=pocket('Utility pocket',[['key','Keys',0],['wallet','Wallet',1],['plug','Phone charger',2],['balm','Lip balm',3]])+pocket('Main pocket',[['bottle','Water bottle',4],['book','Notebook',5],['umb','Umbrella',6],['cup','Snacks',7]]);
+  function tab(kind,label,extra){var ic=kind==='home'?'<span aria-hidden>🏠</span>':sv(kind==='flag'?I.flag:I.key,1.8);return '<button type="button" class="er-tab'+(extra||'')+'" data-t="'+kind+'">'+ic+label+'</button>';}
+  function pack(tabs){return '<div class="er-wrap"><div class="er-pack"><span class="er-strap" style="left:22%"></span><span class="er-strap" style="right:22%"></span><span class="er-handle"></span><span class="er-menu">'+sv(I.menu,1.8).replace('<svg','<svg width="14" height="14"')+'</span>'+POCK+'</div>'+tabs+'</div>';}
+  function head(){return '<div class="er-head"><h3>Inventory</h3><span class="er-gear">'+sv(I.gear,1.8).replace('<svg','<svg width="16" height="16"')+'</span><span class="er-x">'+sv(I.x,1.8).replace('<svg','<svg width="14" height="14"')+'</span></div>';}
+  function card(inner,extra){return '<div class="er-card">'+head()+inner+'<p class="er-hint">Tap an item for its menu · hold and drag to move it</p>'+(extra||'')+'</div>';}
+  var TABS_R='<div class="er-tabs">'+tab('home','Bring from home')+tab('flag','Errants')+tab('key','Medford',' in')+'</div>';
+  var XP='<div class="er-xp"><span class="er-lbl">XP reward</span><div class="er-xprow"><span class="er-track"><i></i><b></b></span><span class="er-xpv">20 XP</span></div><span class="er-xpn">coins follow XP (1 per 30)</span></div>';
+  function rows(plain){
+    var key='<li class="er-row" data-r="key"><div class="er-rline"><span class="er-circ" role="checkbox" aria-checked="false" aria-label="Done"></span><span class="er-rname">Drop off my key to the Medford house<small>'+(plain?'Medford':'Medford · 20 XP')+'</small></span><span class="er-badge" data-own hidden>'+sv(I.tab,1.8)+'Own tab</span></div>'+
+      (plain?'':'<div class="er-fold"><div><div class="er-det"><span class="er-place">'+sv(I.pin,1.6).replace('<svg','<svg width="15" height="15"')+'at <b>Medford</b></span>'+XP+'<span class="er-step">＋ Add a step</span><span style="display:flex;align-items:center;gap:10px"><button type="button" class="er-sw" role="switch" aria-checked="false">Own tab<span></span></button><span class="er-saved">Saved</span></span></div></div></div>')+'</li>';
+    var home='<li class="er-row"><div class="er-rline"><span class="er-circ" role="checkbox" aria-checked="false" aria-label="Done"></span><span class="er-rname">Bring from home<small>to Natick · coconut milk, energy tinctures</small></span><span class="er-badge">'+sv(I.tab,1.8)+'Own tab</span></div></li>';
+    return '<ul class="er-list">'+key+home+'</ul><div class="er-add"><span>Add an errant</span><b>Add</b></div>';
+  }
+  function win(open,plain){return '<div class="er-win"'+(open?'':' hidden')+' role="dialog" aria-label="Errants"><div class="er-wtop"><div><h4>Errants</h4><p class="er-wsub">Side-quests to do when you are out</p></div><span class="er-x" data-close>'+sv(I.x,1.8).replace('<svg','<svg width="14" height="14"')+'</span></div>'+rows(plain)+'</div>';}
+  function scr(html,cls){return '<div class="er-scr'+(cls?' '+cls:'')+'">'+html+'</div>';}
+  var M={
+    closed:scr(card(pack(TABS_R))+win(false)),
+    left:scr(card(pack('<div class="er-tabs">'+tab('home','Bring from home')+'</div><div class="er-tabs left">'+tab('flag','Errants')+'</div>'))),
+    win:scr(card(pack(TABS_R))+win(true)),
+    drawer:scr(card(pack('<div class="er-tabs">'+tab('home','Bring from home')+'</div><div class="er-drawer"><div class="er-tabs">'+tab('flag','Errants',' open')+'</div><div class="er-wtop"><div><h4 style="margin:0;font:500 20px Cinzel,Georgia,serif">Errants</h4></div><span class="er-x" data-close>'+sv(I.x,1.8).replace('<svg','<svg width="14" height="14"')+'</span></div>'+rows(false)+'</div>'))),
+    plain:scr(card(pack(TABS_R))+win(true,true)),
+    tablet:scr('<div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start">'+card(pack('<div class="er-tabs">'+tab('home','Bring from home')+tab('flag','Errants',' open')+tab('key','Medford')+'</div>'))+'<div style="position:relative">'+win(true).replace('class="er-win"','class="er-win" style="position:relative;left:0;right:0;top:40px"')+'</div></div>','tab')
+  };
+  var MARKS={closed:[['#er-1','ER-1A','.er-tabs','tl']],left:[['#er-1','ER-1B','.er-tabs.left']],win:[['#er-2','ER-2A','.er-win h4'],['#er-3','ER-3A','[data-r=key] .er-rline'],['#er-4','ER-4A','.er-sw']],drawer:[['#er-2','ER-2B','.er-drawer']],plain:[['#er-3','ER-3B','.er-list .er-row:first-child'],['#er-5','ER-5','.er-list .er-row:nth-child(2)']],tablet:[['#er-4','ER-4A','.er-wrap .er-tab[data-t=key]','tl']]};
+  root.querySelectorAll('[data-er]').forEach(function(fr){var k=fr.dataset.er;fr.style.lineHeight='normal';fr.innerHTML=M[k]+(MARKS[k]||[]).map(function(m){return '<a class="mark'+(m[3]?' '+m[3]:'')+'" href="'+m[0]+'" data-at="'+m[2]+'"><span class="tag">'+m[1]+'</span></a>';}).join('');
+    if(k==='win'){var r=fr.querySelector('[data-r=key]');r.querySelector('.er-fold').classList.add('open');}
+    wire(fr,k);});
+  function wire(fr,k){
+    var w=fr.querySelector('.er-win'),dr=fr.querySelector('.er-drawer');
+    fr.addEventListener('click',function(e){var t=e.target.closest('.er-tab,.er-circ,.er-rname,.er-sw,[data-close]');if(!t)return;
+      if(t.classList.contains('er-tab')&&t.dataset.t!=='home'){if(dr){dr.classList.toggle('shut');}else if(w){if(k==='tablet')return;w.hidden=!w.hidden;fr.querySelectorAll('.er-tab[data-t=flag]').forEach(function(x){x.classList.toggle('open',!w.hidden);});}}
+      else if(t.hasAttribute('data-close')){if(dr)dr.classList.add('shut');else if(w&&k!=='tablet')w.hidden=true;}
+      else if(t.classList.contains('er-circ')){var on=!t.classList.contains('on');t.classList.toggle('on',on);t.setAttribute('aria-checked',on);t.closest('.er-row').classList.toggle('done',on);}
+      else if(t.classList.contains('er-rname')){var f=t.closest('.er-row').querySelector('.er-fold');if(f)f.classList.toggle('open');}
+      else if(t.classList.contains('er-sw')){var v=t.getAttribute('aria-checked')!=='true';fr.querySelectorAll('.er-sw').forEach(function(s){s.setAttribute('aria-checked',v);});
+        fr.querySelectorAll('.er-wrap .er-tab[data-t=key]').forEach(function(x){x.classList.toggle('in',!v);x.classList.toggle('come',v);});fr.querySelectorAll('[data-own]').forEach(function(b){b.hidden=!v;});
+        var sd=t.parentNode.querySelector('.er-saved');if(sd){sd.classList.add('on');clearTimeout(sd._t);sd._t=setTimeout(function(){sd.classList.remove('on');},1400);}}
+      setTimeout(place,30);setTimeout(place,320);});
+    if(dr){dr.parentNode.classList.add('clip');var bt=fr.querySelector('.er-wrap>.er-tabs .er-tab'),dt=dr.querySelector('.er-tabs');var fix=function(){dt.style.top=(bt.offsetTop+40+bt.offsetHeight+8-dr.offsetTop)+'px';};fix();setTimeout(fix,300);}
+    if(k==='tablet'){fr.querySelectorAll('.er-sw').forEach(function(s){s.setAttribute('aria-checked','true');});fr.querySelectorAll('[data-own]').forEach(function(b){b.hidden=false;});var f=fr.querySelector('.er-fold');if(f)f.classList.add('open');}
+  }
+  function place(){root.querySelectorAll('[data-er]').forEach(function(fr){var fb=fr.getBoundingClientRect();fr.querySelectorAll('.mark[data-at]').forEach(function(m){var el=fr.querySelector(m.dataset.at);if(!el){m.style.display='none';return;}var x=el.getBoundingClientRect();if(!x.width||getComputedStyle(el).opacity==='0'||el.closest('[hidden]')||el.closest('.shut')){m.style.opacity='0';return;}m.style.opacity='';m.style.left=(x.left-fb.left-4)+'px';m.style.top=(x.top-fb.top-4)+'px';m.style.width=(x.width+8)+'px';m.style.height=(x.height+8)+'px';});});}
+  window.addEventListener('resize',place);setTimeout(place,60);setTimeout(place,600);setInterval(place,1500);
+})();
+</script>
+</section>
