@@ -18,7 +18,7 @@ How to use it:
 - **Reuse what exists; never reinvent the UI.** Before drawing or building a control, look in `src/components/ui/` and HANDOFF section 5: `SettingsGear` → `SettingsPopup`, the gold `role="switch"`, `LevelScales`, `DateField`, `TimeRangePick`, the drawers, `card-pop-in`, `Icons.tsx`. Use it, or say on the review page why it can't fit, with its own decision code (owner, Nov 28: "What do I need to do to get you to use a consistent design language throughout the app?").
 - **Matching things match.** The habit editor follows the quest editor; import cards follow quest cards; sub-quests follow the quest layout; a sequence or list editor looks like a quest list; rites, timers and sessions follow quests.
 - **View and display settings always sit behind the settings gear** (`ui/SettingsGear.tsx`): never a "View" button, an eye, or a menu of our own. One gear icon for the whole app.
-- **XP amounts are set with the XP pill** (`tasks/editor/EditorXp.tsx`), never a new field or stepper. **Stats are assigned with `tasks/StatSplitEditor.tsx`** everywhere. **Times on the calendar are picked with `calendar/WhenPicker.tsx`.** **Scales use `ui/LevelScales.tsx`.**
+- **XP amounts are set with the XP pill** (`tasks/editor/EditorXp.tsx`), never a new field or stepper. **Stats are assigned with `tasks/StatSplitEditor.tsx`** everywhere. **Times on the calendar are picked with `calendar/WhenPicker.tsx`.** **Scales use `ui/LevelScales.tsx`.** (Owner, Dec 7, on the sort card's meters: "give 3 redesigns for the horizontal importance/etc bar - more of a filled in bar instead of a line of icons": filled-bar options are `#rock-meters`, Meters 1A–1C, waiting on his pick.)
 - **Every completion screen has the same three things:** Undo (takes it back, XP and coins out), edit the XP, and the "How do you feel?" faces (`FeltAsk`), modelled on `celebration/QuestComplete.tsx`.
 - **One shared meter.** Cleaning chores, spaces, plants and Keep in touch friends share one drag meter and fill rule. Ask him before changing it whether the change is for all of them or one list.
 - **Same word, same thing.** One name per concept across screens (the snooze icon, "Completed", "Category").
@@ -76,9 +76,12 @@ How to use it:
 - **Cards don't grow for extras** (REPEAT-ASKS #8): extra facts sit in a tray or behind ✎, not in a taller card.
 - **Controls appear on hover** (faint on touch screens): gears on headers show on hover and only while the section is open. No drag-handle icons.
 - **Rating bars fill only to their level.** A card shows a progress bar once there is progress.
+- **Filter chips stay on one line** (owner, Dec 7: "Pills Above the search bar are not displaying efficiently-- pls keep them on one line / propose efficient layout"; "But do see if we can make the type selector at the top take less vertical space on mobile as well"; "The upper part of the sort screen on mobile should be more efficiently layed out"). A row of chips doesn't wrap: it scrolls sideways, cut off at the right edge so it reads as more. Options for the sort screen's top: review page `#sort-top` (Top 1–3).
+- **A list that scrolls sideways shows it** (owner, Dec 7, on Rocks 8: "one horizontal bar, cut off at the right so the user knows it's scrollable"): the row runs to the edge, the last item cut and faded, never ending on a clean edge.
 
 ## 6. Layout and placement
 
+- **Larger screens: the opened item before the lists it sorts into** (owner, Dec 7, Rocks 8: "the rocks/pebbles etc be below the quest editor, in 3 columns"). On the sort screen's List view: To sort as one row on top, the opened card under it, Rocks, Pebbles and Sand in three columns below.
 - **One surface, not nested cards.** A popup (the quest editor, the habit editor) is the card; what's inside sits flat on it. Never more than one framed box inside a popup, never a frame inside a frame (owner, Nov 22: "four nested cards here which is terrible UI/UX"). Pass `bare` to parts that draw their own frame (`WhenPicker bare`).
 - **Controls sit right next to what they affect.** ✎ and buttons stay close to their text; a tray opens by the button that opened it (owner, Nov 19: "weird to have a button that reveals a section so far away from the button").
 - **Balanced and symmetrical:** even spacing, centred icons, equal gutters on both sides.
@@ -87,6 +90,7 @@ How to use it:
 
 ## 7. Pills and their drawers
 
+- **Choice rows can be trimmed with their own gear** (owner, Dec 7: "Can we get a settings cog in the drop-down of the complete by section so that the user can customize what options show there? And for me, I can choose to save it for myself or for everyone when I save it, with the default being saved for just me."). Mockups `#complete-by-gear` (Choices 1–3). Saving for everyone is only on his account, Just me lit by default.
 - **Pill → drawer, one way everywhere.** Tapping a `.qe-fact` pill opens a drawer that **slides down right under the pill's own row**, with its **point touching that pill** (`.pill-tray-box`, `--tray-x` at the pill's centre). No floating trays, no tray below all the other pills (owner, Nov 22: "No floating drawers far away from pills").
   - In a wrapping row of pills: `ui/PillTrays.tsx`.
   - In a single row (a sub-quest's card): the drawer right after the row, as `tasks/StepCardEditor.tsx` does.
