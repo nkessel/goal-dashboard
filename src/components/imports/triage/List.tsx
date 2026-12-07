@@ -2,7 +2,8 @@
 
 import { FileChips } from "@/components/ui/FileChips";
 import { useRef, useState } from "react";
-import type { ImportCard } from "@/lib/data/import-cards";
+import type { ImportCard, Tier } from "@/lib/data/import-cards";
+import { AddMeters, TierRow, tiered } from "./Tier";
 import { ScheduleWithin as SchedRate } from "@/components/tasks/ScheduleWithin";
 import { AttrKey, Attrs, Kind, SOFT, chip, dayLabel, keyOf, rateable, withAttrs } from "./types";
 import { BoardFold, PortraitBoard } from "./Boards";
@@ -10,22 +11,7 @@ import { SubQuests } from "./SubQuests";
 import { AttrPills } from "./AttrPills";
 import { ImportFoot, InlineCardText, KindBadge, KindPicker, LandsLine, LaterRow } from "./Card";
 
-/** All of them at once: each row shows what it is and keeps Skip, Snooze… and Import. */
-export function ListView({ cards, frame, active, onEdit, onQuick, onRetag, onRate, attrsOf, shownAttrs, onAttrs, onImport, onDone, onSnooze, onSkip, onDelete }: { cards: ImportCard[]; frame: React.CSSProperties; /** The card being added: its import flow shows in its row's place. */ active: { id: string; node: React.ReactNode } | null; onQuick: (c: ImportCard, until: Date, label: string) => void; onEdit: (c: ImportCard, p: { title: string; description: string }) => void; onRetag: (c: ImportCard, k: Kind) => void; onRate: (c: ImportCard, days: number | null) => void; attrsOf: (id: string) => Attrs; shownAttrs: AttrKey[]; onAttrs: (id: string, a: Attrs) => void; onImport: (c: ImportCard) => void; onDone: (c: ImportCard) => void; onSnooze: (c: ImportCard) => void; onSkip: (c: ImportCard) => void; onDelete: (c: ImportCard) => void }) {
-  return (
-    <ul className="card-pop-in parchment m-0 flex list-none flex-col rounded-3xl p-1.5" style={frame}>
-      {cards.map((c, i) => (
-        active?.id === c.id ? (
-          <li key={c.id} className="list-none p-1">{active.node}</li>
-        ) : (
-        <ListRow key={c.id} card={c} first={i === 0} onQuick={(u, l) => onQuick(c, u, l)} onEdit={(p) => onEdit(c, p)} onRetag={(k) => onRetag(c, k)} onRate={(d) => onRate(c, d)} attrs={attrsOf(c.id)} shownAttrs={shownAttrs} onAttrs={(a) => onAttrs(c.id, a)} onImport={() => onImport(c)} onDone={() => onDone(c)} onSnooze={() => onSnooze(c)} onSkip={() => onSkip(c)} onDelete={() => onDelete(c)} />
-        )
-      ))}
-    </ul>
-  );
-}
-
-export function ListRow({ card, first, onEdit, onRetag, onRate, attrs, shownAttrs, onAttrs, onImport, onDone, onSnooze, onQuick, onSkip, onDelete }: { card: ImportCard; first: boolean; onRate: (days: number | null) => void; attrs: Attrs; shownAttrs: AttrKey[]; onAttrs: (a: Attrs) => void; onQuick: (until: Date, label: string) => void; onEdit: (p: { title: string; description: string }) => void; onRetag: (k: Kind) => void; onImport: () => void; onDone: () => void; onSnooze: () => void; onSkip: () => void; onDelete: () => void }) {
+export function ListRow({ card, first, onTier, onEdit, onRetag, onRate, attrs, shownAttrs, onAttrs, onImport, onDone, onSnooze, onQuick, onSkip, onDelete }: { card: ImportCard; first: boolean; onTier?: (t: Tier | null) => void; onRate: (days: number | null) => void; attrs: Attrs; shownAttrs: AttrKey[]; onAttrs: (a: Attrs) => void; onQuick: (until: Date, label: string) => void; onEdit: (p: { title: string; description: string }) => void; onRetag: (k: Kind) => void; onImport: () => void; onDone: () => void; onSnooze: () => void; onSkip: () => void; onDelete: () => void }) {
   const [picking, setPicking] = useState(false);
   const [more, setMore] = useState(false);
   const [boarding, setBoarding] = useState(false);
@@ -70,6 +56,12 @@ export function ListRow({ card, first, onEdit, onRetag, onRate, attrs, shownAttr
       {rateable(card.kind) && !withAttrs(card.kind) && <SchedRate days={card.plan_within_days} onRate={onRate} small />}
       {/* The pills get the row's whole width; Import sits under them at the right. */}
       {withAttrs(card.kind) && <AttrPills card={card} attrs={attrs} shown={shownAttrs} onChange={onAttrs} onRate={onRate} small />}
+      {onTier && tiered(card.kind) && (
+        <>
+          <TierRow tier={card.tier} onPick={onTier} small />
+          {withAttrs(card.kind) && <AddMeters attrs={attrs} onAttrs={onAttrs} small />}
+        </>
+      )}
       <span className="text-[11.5px] leading-snug" style={{ color: "#6b5631" }}>
         <LandsLine card={card} attrs={attrs} />
       </span>

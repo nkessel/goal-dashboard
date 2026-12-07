@@ -4,15 +4,16 @@ import { Fold } from "@/components/ui/Fold";
 import { SnoozeIcon } from "@/components/ui/Icons";
 import { FileChips } from "@/components/ui/FileChips";
 import { useContext, useState } from "react";
-import type { ImportCard } from "@/lib/data/import-cards";
+import type { ImportCard, Tier } from "@/lib/data/import-cards";
 import { dueChipLabel, slotWords } from "@/components/tasks/editor/dates";
 import { ScheduleWithin as SchedRate } from "@/components/tasks/ScheduleWithin";
 import { AttrKey, Attrs, BoardsCtx, GOLD, KINDS, KIND_ONE, Kind, chip, dayLabel, findBoard, importLabel, importWhere, minutesLabel, rateable, withAttrs } from "./types";
 import { BoardFold, PortraitBoard } from "./Boards";
 import { SubQuests } from "./SubQuests";
 import { AttrPills, firmOf, rangeLabel } from "./AttrPills";
+import { AddMeters, TierRow, tiered } from "./Tier";
 
-export function CardView({ card, frame, onEdit, onRetag, onRate, attrs, shownAttrs, onAttrs, onImport, onDone, onSnooze, onQuick, onSkip, menu, setMenu, onDelete }: { card: ImportCard; frame: React.CSSProperties; onRate: (days: number | null) => void; attrs: Attrs; shownAttrs: AttrKey[]; onAttrs: (a: Attrs) => void; onQuick: (until: Date, label: string) => void; onEdit: (p: { title: string; description: string }) => void; onRetag: (k: Kind) => void; onImport: () => void; onDone: () => void; onSnooze: () => void; onSkip: () => void; menu: boolean; setMenu: (v: boolean) => void; onDelete: () => void }) {
+export function CardView({ card, frame, onTier, onEdit, onRetag, onRate, attrs, shownAttrs, onAttrs, onImport, onDone, onSnooze, onQuick, onSkip, menu, setMenu, onDelete }: { card: ImportCard; frame: React.CSSProperties; /** Rock, pebble or sand (Rocks 2A). */ onTier: (t: Tier | null) => void; onRate: (days: number | null) => void; attrs: Attrs; shownAttrs: AttrKey[]; onAttrs: (a: Attrs) => void; onQuick: (until: Date, label: string) => void; onEdit: (p: { title: string; description: string }) => void; onRetag: (k: Kind) => void; onImport: () => void; onDone: () => void; onSnooze: () => void; onSkip: () => void; menu: boolean; setMenu: (v: boolean) => void; onDelete: () => void }) {
   const [source, setSource] = useState(false);
   const [picking, setPicking] = useState(false);
   const [later, setLater] = useState(false);
@@ -68,6 +69,12 @@ export function CardView({ card, frame, onEdit, onRetag, onRate, attrs, shownAtt
       )}
       {rateable(card.kind) && !withAttrs(card.kind) && <SchedRate days={card.plan_within_days} onRate={onRate} />}
       {withAttrs(card.kind) && <AttrPills card={card} attrs={attrs} shown={shownAttrs} onChange={onAttrs} onRate={onRate} />}
+      {tiered(card.kind) && (
+        <>
+          <TierRow tier={card.tier} onPick={onTier} />
+          {withAttrs(card.kind) && <AddMeters attrs={attrs} onAttrs={onAttrs} />}
+        </>
+      )}
       {(card.source_label || card.source_text) && (
         <div className="flex flex-col gap-1">
           <button type="button" onClick={() => setSource(!source)} disabled={!card.source_text} aria-expanded={source} className="flex items-center gap-1 self-start text-[12.5px]" style={{ color: "#7a6440" }}>

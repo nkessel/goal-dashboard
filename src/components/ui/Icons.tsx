@@ -157,3 +157,43 @@ export function SpeakerIcon({ on, size = 18 }: { on: boolean; size?: number }) {
     </svg>
   );
 }
+
+/** Rocks, pebbles and sand (owner, Dec 6): how much a thing matters, and so the order it's scheduled in. Flat line icons in the ink around them. */
+export function RockIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <path d="M3.5 17.5 6 9.5l5-4 6.5 2 3.5 6-2 4.5Z M6 9.5l5 3 6.5-5 M11 12.5l-2 5.5 M11 12.5l6.5 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function PebbleIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <ellipse cx="8" cy="15.5" rx="4.5" ry="3" stroke="currentColor" strokeWidth="1.5" />
+      <ellipse cx="16.5" cy="16.5" rx="3.5" ry="2.4" stroke="currentColor" strokeWidth="1.5" />
+      <ellipse cx="13" cy="9" rx="3.2" ry="2.3" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+export function SandIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <g fill="currentColor">
+        <circle cx="5" cy="17" r="1.1" />
+        <circle cx="9" cy="18.5" r="1" />
+        <circle cx="13" cy="17.2" r="1.1" />
+        <circle cx="17" cy="18.6" r="1" />
+        <circle cx="20" cy="16.8" r=".9" />
+        <circle cx="7" cy="14" r=".9" />
+        <circle cx="11" cy="14.6" r="1" />
+        <circle cx="15" cy="14" r=".9" />
+        <circle cx="18.5" cy="13.4" r=".8" />
+        <circle cx="9.5" cy="11.2" r=".8" />
+        <circle cx="13.5" cy="11" r=".8" />
+      </g>
+      <path d="M2.5 20.5h19" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  );
+}

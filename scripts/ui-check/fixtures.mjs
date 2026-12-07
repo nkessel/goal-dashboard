@@ -122,7 +122,11 @@ export function makeFixtures() {
   const card = (title, kind, extra = {}) => ({ id: randomUUID(), owner_id: OWNER_ID, title, kind, status: "new", sort: sort++, source_label: "Notes", ...extra });
   const import_cards = [
     card("Claim unclaimed money from the state treasurer", "quest", { description: "Form is in the files.", steps: ["Find the claim number", "Fill in the form", "Mail it"], board_hint: "Errands" }),
-    card("Apply for subway performer permit", "schedule", { plan_within_days: 14 }),
+    card("Apply for subway performer permit", "schedule", { plan_within_days: 14, tier: "rock" }),
+    // Rocks, pebbles and sand (owner, Dec 6): a few already sorted, so the List view's columns show.
+    card("Alliance Jiu Jitsu trial class", "quest", { tier: "rock" }),
+    card("Date night", "quest", { tier: "pebble" }),
+    card("Napkins for the car", "quest", { tier: "sand" }),
     card("Stretch every morning", "habit", { repeat: "daily", minutes: 10 }),
     card("Groceries: oat milk, lentils, lemons, rice, tea", "shopping", { steps: ["Oat milk", "Lentils", "Lemons", "Rice", "Tea"] }),
     card("Couples covenant", "ritual"),

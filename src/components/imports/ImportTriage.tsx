@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { decideImportCardAction, editImportCardAction, importCardAction, markImportCardImportedAction, scheduleTaskAction, applyAutoScheduleAction, unscheduleTaskAction } from "@/app/actions";
 import { findSlot } from "@/components/calendar/place-next";
 import { localDayKey } from "@/lib/auto-schedule";
-import type { ImportCard } from "@/lib/data/import-cards";
+import type { ImportCard, Tier } from "@/lib/data/import-cards";
 import { useEscape } from "@/lib/use-escape";
 import { SnoozePicker, type SnoozeChoice } from "@/components/tasks/SnoozePicker";
 import { dueChipLabel, slotWords } from "@/components/tasks/editor/dates";
@@ -17,7 +17,8 @@ import { ATTRS, ATTRS_KEY, ATTR_LAYOUT_KEY, ATTR_SHOWN_DEFAULT, AttrKey, Attrs, 
 import { BoardStep } from "./triage/Boards";
 import { AttrLayout, firmOf } from "./triage/AttrPills";
 import { CardView, withinWords } from "./triage/Card";
-import { ListView, SetAside } from "./triage/List";
+import { ListRow, SetAside } from "./triage/List";
+import { ColumnsView } from "./triage/Columns";
 import { AllAtOnce, MattersStep, OftenStep, PlanStep, Review, TimeStep } from "./triage/Wizard";
 
 /*
@@ -124,6 +125,14 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
     setQueue((q) => q.map((c) => (c.id === id ? { ...c, plan_within_days: days } : c)));
     editImportCardAction(id, { planWithinDays: days }).catch((e: unknown) => setError(e instanceof Error ? e.message : "Couldn't save that."));
   }
+  // Rock, pebble or sand (owner, Dec 6): picked on the card or by dragging it into its column; kept on the card.
+  function setTier(id: string, tier: Tier | null) {
+    setQueue((q) => q.map((c) => (c.id === id ? { ...c, tier } : c)));
+    editImportCardAction(id, { tier }).catch((e: unknown) => setError(e instanceof Error ? e.message : "Couldn't save that."));
+  }
+  // The card opened in the columns (tap it): its full row shows under them.
+  const [openId, setOpenId] = useState<string | null>(null);
+  const openCard = visible.find((x) => x.id === openId) ?? null;
   // ✎ on a card: its name and notes, kept before you sort it.
   function rename(id: string, patch: { title: string; description: string }) {
     setQueue((q) => q.map((c) => (c.id === id ? { ...c, title: patch.title.trim() || c.title, description: patch.description.trim() || null } : c)));
@@ -519,9 +528,24 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
           )}
         </div>
       ) : view === "list" ? (
-        <ListView cards={visible} frame={frame} active={mode !== "card" && card ? { id: card.id, node: flowNode } : null} onQuick={(c, u, l) => decide({ kind: "snooze", until: u.toISOString(), label: l }, c)} onEdit={(c, p) => rename(c.id, p)} onRetag={(c, k) => retag(k, c.id)} onRate={(c, d) => rate(c.id, d)} attrsOf={attrsOf} shownAttrs={shownAttrs} onAttrs={setAttrs} onImport={(c) => (c.kind === "done" ? logDone(c) : begin(false, c))} onDone={logDone} onSnooze={(c) => setSnoozing(true, c)} onSkip={(c) => decide({ kind: "skip" }, c)} onDelete={(c) => decide({ kind: "delete" }, c)} />
+        // List: rocks, pebbles and sand (Rocks 1A, 3A, 5). Tap a card to open it under the columns.
+        <ColumnsView
+          cards={visible}
+          selected={mode !== "card" && card ? card.id : openId}
+          onSelect={setOpenId}
+          onTier={(c, t) => setTier(c.id, t)}
+          detail={
+            mode !== "card" && card ? (
+              <div className="mt-2">{flowNode}</div>
+            ) : openCard ? (
+              <ul key={openCard.id} className="card-pop-in parchment m-0 mt-2 flex list-none flex-col rounded-3xl p-1.5" style={frame} data-import-open>
+                <ListRow card={openCard} first onTier={(t) => setTier(openCard.id, t)} onQuick={(u, l) => decide({ kind: "snooze", until: u.toISOString(), label: l }, openCard)} onEdit={(p) => rename(openCard.id, p)} onRetag={(k) => retag(k, openCard.id)} onRate={(d) => rate(openCard.id, d)} attrs={attrsOf(openCard.id)} shownAttrs={shownAttrs} onAttrs={(a) => setAttrs(openCard.id, a)} onImport={() => (openCard.kind === "done" ? logDone(openCard) : begin(false, openCard))} onDone={() => logDone(openCard)} onSnooze={() => setSnoozing(true, openCard)} onSkip={() => decide({ kind: "skip" }, openCard)} onDelete={() => decide({ kind: "delete" }, openCard)} />
+              </ul>
+            ) : null
+          }
+        />
       ) : mode === "card" ? (
-        <CardView key={card.id} card={card} frame={frame} onQuick={(u, l) => decide({ kind: "snooze", until: u.toISOString(), label: l })} onRetag={retag} onRate={(d) => rate(card.id, d)} attrs={attrsOf(card.id)} shownAttrs={shownAttrs} onAttrs={(a) => setAttrs(card.id, a)} onEdit={(p) => rename(card.id, p)} onImport={() => (card.kind === "done" ? logDone(card) : begin(false))} onDone={() => logDone(card)} onSnooze={() => setSnoozing(true)} onSkip={() => decide({ kind: "skip" })} menu={menu} setMenu={setMenu} onDelete={() => (setMenu(false), decide({ kind: "delete" }))} />
+        <CardView key={card.id} card={card} frame={frame} onTier={(t) => setTier(card.id, t)} onQuick={(u, l) => decide({ kind: "snooze", until: u.toISOString(), label: l })} onRetag={retag} onRate={(d) => rate(card.id, d)} attrs={attrsOf(card.id)} shownAttrs={shownAttrs} onAttrs={(a) => setAttrs(card.id, a)} onEdit={(p) => rename(card.id, p)} onImport={() => (card.kind === "done" ? logDone(card) : begin(false))} onDone={() => logDone(card)} onSnooze={() => setSnoozing(true)} onSkip={() => decide({ kind: "skip" })} menu={menu} setMenu={setMenu} onDelete={() => (setMenu(false), decide({ kind: "delete" }))} />
       ) : draft ? (
         flowNode
       ) : null}

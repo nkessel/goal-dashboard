@@ -49,7 +49,7 @@ export async function decideImportCardAction(id: string, choice: { kind: "snooze
 }
 
 /** The card became a quest some other way (the full quest editor): mark it imported. */
-export async function editImportCardAction(id: string, patch: { title?: string; description?: string | null; kind?: importCardsData.ImportCard["kind"]; /** How soon it needs a time, in days (owner, Nov 6); null clears it. */ planWithinDays?: number | null; /** Its sub-quests (a buy list's items), as edited on the card: names in order. */ steps?: string[] }) {
+export async function editImportCardAction(id: string, patch: { title?: string; description?: string | null; kind?: importCardsData.ImportCard["kind"]; /** How soon it needs a time, in days (owner, Nov 6); null clears it. */ planWithinDays?: number | null; /** Its sub-quests (a buy list's items), as edited on the card: names in order. */ steps?: string[]; /** Rock, pebble or sand (owner, Dec 6); null unsorts it. */ tier?: importCardsData.Tier | null }) {
   const ownerId = await requireProfileId();
   const KINDS = ["quest", "habit", "schedule", "reward", "project", "shopping", "done", "ritual"];
   const title = patch.title === undefined ? undefined : patch.title.replace(/\s+/g, " ").trim().slice(0, 200);
@@ -60,6 +60,7 @@ export async function editImportCardAction(id: string, patch: { title?: string; 
     kind: patch.kind && KINDS.includes(patch.kind) ? patch.kind : undefined,
     plan_within_days: patch.planWithinDays === undefined ? undefined : patch.planWithinDays === null ? null : Math.max(0, Math.min(999, Math.round(patch.planWithinDays))),
     steps: Array.isArray(patch.steps) ? patch.steps.map((s) => String(s).replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean).slice(0, 30) : undefined,
+    tier: patch.tier === undefined ? undefined : patch.tier && importCardsData.TIERS.includes(patch.tier) ? patch.tier : null,
   });
   revalidatePath("/import");
 }
@@ -104,6 +105,8 @@ export async function importCardAction(
     stepXp?: Record<string, number>;
     /** Coins a sub-quest pays when done, by its name (owner, Nov 14). */
     stepCoins?: Record<string, number>;
+    /** Rock, pebble or sand, picked on the card (owner, Dec 6). Left out = the card's own. */
+    tier?: importCardsData.Tier | null;
   }
 ): Promise<{ kind: "quest" | "habit" | "board" | "reward" | "ritual"; id: string }> {
   const ownerId = await requireProfileId();
@@ -184,6 +187,9 @@ export async function importCardAction(
     if (steps.length) await stepsData.replaceSteps(taskId, ownerId, steps.map((s) => ({ title: s.slice(0, 200), done: false, ...stepXp(s), ...stepCoins(s) }))).catch(() => null);
     // Files kept with the card (a form to fill in) stay handy on the quest.
     if (card.attachments?.length) await supabaseAdmin().from("tasks").update({ attachments: card.attachments }).eq("owner_id", ownerId).eq("id", taskId);
+    // Its rock, pebble or sand goes with it, so the scheduler places rocks first (owner, Dec 6).
+    const tier = input.tier !== undefined ? input.tier : card.tier;
+    if (tier && importCardsData.TIERS.includes(tier)) await supabaseAdmin().from("tasks").update({ tier }).eq("owner_id", ownerId).eq("id", taskId);
     const planBy = input.planBy && Number.isFinite(Date.parse(input.planBy)) ? new Date(input.planBy).toISOString() : null;
     if (planBy) {
       await importCardsData.queueToSchedule(ownerId, taskId, planBy);

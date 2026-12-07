@@ -1462,12 +1462,17 @@ export const FLOWS = [
         await h.check("import gear open");
         await h.tap((p) => p.getByRole("button", { name: /import settings/i }).first(), "import gear close", { optional: true });
       }
+      // Rock · Pebble · Sand on the card, and the meters it adds (Rocks 2A, 4B; owner, Dec 6).
+      if (await h.tap((p) => p.locator("[data-import-tier]").getByRole("radio", { name: /rock/i }).first(), "tier: rock", { optional: true })) await h.check("tier: rock");
+      if (await h.tap((p) => p.getByRole("button", { name: /^\+ importance$/i }).first(), "tier: + importance", { optional: true, expectMove: true })) await h.check("tier: importance meter");
       // Snooze lives in the ⋯ menu one by one (owner, Nov 6).
       if (await h.tap((p) => p.getByRole("button", { name: /^more choices$/i }).first(), "card menu", { optional: true })) {
         if (await h.tap((p) => p.getByRole("button", { name: /^snooze…$/i }).first(), "snooze from menu", { optional: true, expectMove: true })) await h.check("snooze row");
       }
       if (await h.tap((p) => p.getByRole("button", { name: /^list$/i }).first(), "list view", { optional: true })) {
         await h.check("list view");
+        // The columns (Rocks 1A): tap a card to open it under them.
+        if (await h.tap((p) => p.locator('[data-tier-zone="rock"] button').first(), "columns: open a rock", { optional: true, expectMove: true })) await h.check("columns: card open");
         if (await h.tap((p) => p.locator("[data-import-attrs]").getByRole("button", { name: /^(when|within|by |around)/i }).first(), "list: when", { optional: true })) {
           await h.tap((p) => p.locator("[data-import-attrs] button", { hasText: /^Within a week$/ }).first(), "list: within a week", { optional: true });
           await h.check("list: within a week");
