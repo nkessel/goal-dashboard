@@ -4,13 +4,14 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 403 note (Dec 7, ~20:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53). UI check of every flow after Run B's app-wide focus-box fix (7091199), phone and tablet, evening: 0 errors (see SHIPPED). Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 7, ~20:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); every Run B item waits on his review. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 7, ~16:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty); every Run B item waits on his review. Nothing built, nothing marked.
 
 - **Dev loop 2 run 404 note (Dec 7, ~19:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty); the all-flows UI check after 7091199 is claimed by run 403, so not re-run. Nothing built, nothing marked.
 
-- **Dev loop 2 run 403 (Dec 7, ~18:55 UTC), claimed:** UI check of every flow, phone and tablet, evening, after the app-wide focus-box fix (7091199). Docs only.
 
 - **Run B scheduled run note (Dec 7, ~19:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; Rocks build left to its own branch. Nothing built, nothing marked.
 
