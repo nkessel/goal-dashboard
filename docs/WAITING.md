@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 404 note (Dec 7, ~16:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; run 403's UI check claim is under 2 hours old, so not repeated. Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 7, ~16:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty); every Run B item waits on his review. Nothing built, nothing marked.
 
 - **Dev loop 2 run 404 note (Dec 7, ~19:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty); the all-flows UI check after 7091199 is claimed by run 403, so not re-run. Nothing built, nothing marked.
