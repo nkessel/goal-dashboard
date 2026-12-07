@@ -4,6 +4,81 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **CLAIM Run B (Dec 7, ~22:30 UTC): Rocks snooze.** His review-page send (Dec 7 19:23 UTC): RS-6B picked; RS-7 note "there should be a back button in the upper left when going into custom, the main buttons should be more tastefully sized, and the date picker should be more on theme". Building 6B with the four choices redrawn on his note, on `review/rocks-pebbles-sand`.
+
+- **Run B scheduled run note (Dec 7, ~22:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since the focus-box fix; every Run B item waits on his review. Nothing built, nothing marked.
+
+- **Dev loop 2 run 407 note (Dec 7, ~21:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page store could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
+
+- **Dev loop 2 run 406 note (Dec 7, ~21:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~21:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; every Run B item waits on his review. Nothing built, nothing marked.
+
+- **Dev loop 2 run 405 note (Dec 7, ~20:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
+
+- **Dev loop 2 run 403 note (Dec 7, ~20:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53). UI check of every flow after Run B's app-wide focus-box fix (7091199), phone and tablet, evening: 0 errors (see SHIPPED). Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~20:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); every Run B item waits on his review. Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~16:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty); every Run B item waits on his review. Nothing built, nothing marked.
+
+- **Dev loop 2 run 404 note (Dec 7, ~19:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty); the all-flows UI check after 7091199 is claimed by run 403, so not re-run. Nothing built, nothing marked.
+
+
+- **Run B scheduled run note (Dec 7, ~19:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; Rocks build left to its own branch. Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~18:30 UTC):** no new feedback, no new picks on the review page or the editor-pills page. Built the fix part of 66ac806a straight to `main` (no focus box on any slider or field while it's used, see SHIPPED); its ask for alternatives to the feedback section's black-and-white tab highlight stays `design` (mockup first), so the note stays open.
+
+- **Dev loop 2 run 402 note (Dec 7, ~17:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since the sub-board drag merge. The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
+
+- **Dev loop 2 run 401 note (Dec 7, ~16:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~16:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since the sub-board drag merge; every Run B item waits on his review. Nothing built, nothing marked.
+
+- **Dev loop 2 run 400 note (Dec 7, ~15:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 399 (docs only). The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~13:26 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
+
+- **Dev loop 2 run 399 note (Dec 7, ~14:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 398 (docs only). The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
+
+- **Dev loop 2 run 398 note (Dec 7, ~13:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~13:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty); no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
+
+- **Dev loop 2 run 397 note (Dec 7, ~12:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~12:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, no notes in 14 h); no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
+
+- **Dev loop 2 run 396 note (Dec 7, ~11:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty); no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~10:25 UTC, second run):** no new feedback (nothing untriaged, `fix` queue empty); no new picks on the review page or the editor-pills page; no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
+
+- **Dev loop 2 run 395 note (Dec 7, ~10:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty); no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~10:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty); no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
+
+- **Dev loop 2 run 394 note (Dec 7, ~09:55 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; the 69 `check` notes left are LOOK ones that need his iPhone (see the Dec 2 check-notes triage); no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~09:25 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
+
+- **Dev loop 2 run 393 note (Dec 7, ~08:55 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
+
+- **Dev loop 2 run 392 note (Dec 7, ~07:55 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no code on `main` since run 387 (docs only). The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
+
+- **Dev loop 2 run 391 note (Dec 7, ~06:55 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~06:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty); no code on `main` since the sub-board drag merge; rocks and the other builds wait on his review. Nothing built, nothing marked.
+
+- **Dev loop 2 run 390 note (Dec 7, ~05:55 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~05:30 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no new picks on the review page or the editor-pills page; no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
+
+- **Dev loop 2 run 389 note (Dec 7, ~04:55 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
+
+- **Run B scheduled run note (Dec 7, ~04:30 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no new picks on the review page or the editor-pills page; no code on `main` since the sub-board drag merge. Rocks is on `review/rocks-pebbles-sand` waiting on him. Nothing built, nothing marked.
+
+- **Dev loop 2 run 388 note (Dec 7, ~04:00 UTC):** no new feedback since the three Dec 6 20:50 notes (all `design`), nothing untriaged, `fix` queue empty; no code on `main` since run 387's clean UI check (docs only). Nothing built, nothing marked.
+
 - **Dev loop 2 run 387 note (Dec 7, ~03:30 UTC):** feedback: only the three Dec 6 20:50 notes, Run B triaged them `design`; nothing untriaged, `fix` queue empty. UI check `pages` and `subdrag`, phone and tablet, evening, after the drag-into-sub-board merge: 0 errors (SHIPPED). Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 7, ~03:15 UTC):** three new Dec 6 20:50 notes triaged `design` (mockup first, not built): 62b4653c (+/- 1 buttons either side of the quest editor's progress count slider), 66ac806a (no outline or black-and-white box on a progress bar being dragged or on any selected control app-wide, a thorough check, plus alternatives for the feedback tab-key highlight), ed846739 (inventory: the gold emblem at the bottom adds a slot, long-press or right-click a slot to delete it, replacing the slot +/- buttons). The sub-board looks mockup in "To draw next" is for the lead thread's review page. Nothing built, nothing marked.
@@ -723,6 +798,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## 0a. Work in progress and waiting on the owner (Nov 12)
 
+- **Insights check-in rework, CK-1..5** (`review/checkin-rework`, Dec 6): from his Nov 29 notes (7 taps to log ejaculation, no drop icon, can't tell if a tap logged, sleep behind one button). Mockup and built screens: https://claude.ai/artifact/2f9gmyoaNWgwQk3BeBGgFZ#built. He OK'd CK-1..5 (a real pot leaf, blue drop, gold halo when logged, ask Now or Earlier, a "Sleep check-in" button, pick the icon when adding, today as chips). Built: `insights/QuickLog.tsx`, `insights/EventIcons.tsx` (icons in `life_wheel.trackedEventIcons`), `EnergyCheck sleepButton`, Today strip in `CheckInHub`; the old tracked-event pills left the Events card. UI check insights and today, phone and tablet, morning and evening: no errors. Merge on his OK, then mark notes 849ea8c4, 020925e8, 3bc4571c, bf5f6e92.
+
 - **His review-page sends of Dec 7, 03:29–03:51 UTC (read and marked by the lead thread; act on these, they are no longer `new` in the store):**
   - **Rocks:** RS-3A, RS-4B (a Rock/Pebble/Sand tag of its own that only sets scheduling order; importance untouched). His words in chat: "Ok rocks import ready" = OK on the rest of the picks (RS-1A, RS-2A, RS-5). **Lead thread is building it** on `review/rocks-pebbles-sand` (claimed Dec 7 ~04:00 UTC).
   - **Welcome:** WK-1A, WK-2A, WK-3A, all my picks. **Run B:** finish and merge `review/welcome-kind` after the UI check (his picks are his OK).
@@ -730,6 +807,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
   - **Penalty:** MP-2 note "Does penalty 2 allow for multimodal penalties? They should just be add pills so you can add xp and/or coin and/or your own" → redraw MP-2 as add pills (any mix of XP, coins, own words). MP-4 note "I think it makes sense to reverse the position of the two-- the characteristic should be under the name, but the temporal penalty should be under the xp bonus, showing there that the bonus has been reduced" → redraw MP-4. Mockups first (Run B / lead thread).
   - **Fanfare:** CS-1A (Chiptune), note "Have option to make new ones that save over time, like the castles" → redraw CS-1 with a "make a new one" that keeps past ones; CS-3 OK; CS-4 question answered in chat: YouTube can't play hidden (its player must stay visible), a sound file plays audio only.
 
+- **Rocks built, RS-8 (Dec 7 UTC): his picks RS-1A, 2A, 3A, 4B (+ Importance / + Effort / + Energy gained meters) and 5 built on `review/rocks-pebbles-sand`** (migration 0106 `tier` on import_cards and tasks, already applied to production; scheduler books rocks first, `scripts/test-rock-order.mjs`). UI check `import` clean on phone and tablet. Real screens and RS-8 ("OK to put them live?") at https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa#rs-built. On his OK: merge to main, log in SHIPPED.
+- **Rocks snooze, RS-6 and RS-7 (mockups only, Dec 7 UTC; his words Dec 6: "The rocks import should also have an options to snooze. Let's mock up a few ways to do the snooze in list view: one where you drag it somewhere, one where you click a button, and a third option. When user clicks snooze on either mode, it asks how long to snooze for (1hr, 1day, put at bottom of list, custom)").** RS-6A drag down to a Snooze spot, RS-6B tap a card then Snooze… in the bar (my pick), RS-6C swipe left; RS-7 the four choices open where Snooze was pressed, in both modes (asks whether to show "1 hour" / "1 day"). Review page https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa#rs-snooze. Not approved to build.
 - **Rocks, pebbles and sand, RS-1..RS-5 (mockups only, Dec 7; his words Dec 6: "organize my tasks to schedule by whether they are big rocks (schedule first / hardest to schedule, most important), pebbles (medium importance, schedule second), and sand (least important, schedule around everything else)", the import list as "one big list of cards that I can then drag into one of 3 columns, kind of like in Trello", and "some elegant way" when importing one by one):** review page https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa#rocks-sand (word "Rocks"; six live mockups beside screenshots of Import today). Picks: RS-1A big list on top, three columns under it (1B stacked lanes, 1C Trello-style sideways columns); RS-2A a Rock · Pebble · Sand row on the one-by-one card (2B the import's question, 2C swipe); RS-3A the existing One by one · List switch, List shows the columns; RS-4A a mark sets importance (A lot / Quite a bit / A little) and the auto-scheduler books rocks first, pebbles second, sand around the rest; RS-5 the unsorted big list. Nothing built; build on his answers (columns and row: Sonnet; scheduler order: Opus) on `review/rocks-pebbles-sand`. Full dev plan with every open decision: https://claude.ai/artifact/3iAaH6EEUodDQswdBBJNPv. **His answer in chat, Dec 6 22:26: "Rocks 1A and 5"** (RS-1A big list on top with three columns under it, and RS-5 OK); RS-2, RS-3 and RS-4 still to answer.
 
 - **Quest editor full screen, QF-1..3 (Dec 6, his words: "super simple with a simple full screen icon button to the left of the setting cog"):** branch `review/editor-full-screen`, review page https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa#editor-full-screen. QF-1 corner-arrows button (the board popup's icon, `FullScreenIcon` in `Icons.tsx`) left of the gear in `EditorHeader`; His answers (Dec 6, from the review page): QF-1 OK; QF-2A, "it could be more vertically centered as well" (built Dec 7: the editor sits in the middle up and down, `justify-content: safe center`); QF-3B, "and have the permanent option in the view settings" (built Dec 7: opens as the popup unless the gear's first line, an "Always open full screen" gold switch, is on; kept per device in `localStorage` `qe-full-always`). Waiting on his "Fullscreen: OK". UI check flow `qefull` phone and tablet morning: 0 errors. On OK: merge, no database change. Related open `design` notes not built: 228f37f6 minimize into a bubble, 52854f6f / e3379723 move and resize popups.
