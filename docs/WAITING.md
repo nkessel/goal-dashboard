@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 410 note (Dec 8, ~00:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 8, ~00:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; every Run B item waits on his review. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 7, ~20:30 UTC):** his review-page send of Dec 7 19:23 UTC (Rocks 6B picked, a note on Rocks 7) built on `review/rocks-pebbles-sand`: the List bar and the snooze choices (see the Rocks snooze entry below). UI check `import` phone and tablet, morning and evening, 0 errors. No new feedback.
