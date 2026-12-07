@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 7, ~20:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); every Run B item waits on his review. Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 7, ~16:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty); every Run B item waits on his review. Nothing built, nothing marked.
 
 - **Dev loop 2 run 404 note (Dec 7, ~19:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty); the all-flows UI check after 7091199 is claimed by run 403, so not re-run. Nothing built, nothing marked.
