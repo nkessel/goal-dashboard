@@ -685,7 +685,8 @@ export const FLOWS = [
   },
   {
     // Drag a quest on a board into one of its sub-boards (owner, Dec 5: "Should be able to drag a quest
-    // in this board into a sub-board"): the sub-board cards ring gold while a quest is held.
+    // in this board into a sub-board"): the sub-board under the finger takes a gold outline, and the
+    // quest flies into it when let go (Dec 6: "make sure there's an animation as the goal goes into the board").
     name: "subdrag",
     async run(h) {
       await h.goto("/boards", { name: "subdrag" });
@@ -704,13 +705,18 @@ export const FLOWS = [
       await h.page.mouse.down();
       await h.page.mouse.move(a.x + a.width / 2, a.y + a.height / 2 - 14, { steps: 3 });
       await h.settle(200);
-      await h.check("holding a quest: sub-boards ringed", { scroll: false });
+      await h.check("holding a quest", { scroll: false });
       await h.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 14 });
       await h.settle(250);
       const over = await h.page.locator("[data-drop-board][data-quest-over]").count();
       if (!over) h.record({ kind: "subdrag", severity: "error", target: "subdrag", detail: "Garden beds didn't light up under the quest" });
       await h.check("quest over Garden beds", { scroll: false });
       await h.page.mouse.up();
+      await h.page.waitForTimeout(160);
+      await h.page.screenshot({ path: `${h.outDir ?? "ui-check-out"}/subdrag-flying-${h.page.viewportSize()?.width}.png` }).catch(() => {});
+      await h.page.waitForTimeout(150);
+      const glow = await h.page.locator("[data-drop-board][data-quest-landing]").count();
+      if (!glow) h.record({ kind: "subdrag", severity: "warn", target: "subdrag", detail: "Garden beds didn't glow as it took the quest" });
       await h.settle(1500);
       const left = await h.page.locator("main [data-task-id]", { hasText: "Repot the fiddle-leaf fig" }).count();
       if (left) h.record({ kind: "subdrag", severity: "error", target: "subdrag", detail: "the quest is still on Home & garden after the drop" });

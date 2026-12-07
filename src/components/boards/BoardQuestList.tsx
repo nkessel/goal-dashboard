@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { DndContext, DragOverlay, MouseSensor, TouchSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { DndContext, DragOverlay, MouseSensor, TouchSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type DropAnimation, type DropAnimationSideEffects } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { moveTaskToBoardAction, saveBoardOrderAction, setBoardMistAction } from "@/app/actions";
@@ -104,6 +104,9 @@ export function BoardQuestList({
   const router = useRouter();
   const point = useRef<{ x: number; y: number } | null>(null);
   const overBoard = useRef<HTMLElement | null>(null);
+  // The board a quest was let go on: the drop animation shrinks the card into it (owner, Dec 6:
+  // "make sure there's an animation as the goal goes into the board").
+  const [landing, setLanding] = useState<HTMLElement | null>(null);
   const stopTracking = useRef<(() => void) | null>(null);
   const [moveError, setMoveError] = useState<string | null>(null);
   const [, startMove] = useTransition();
@@ -147,7 +150,10 @@ export function BoardQuestList({
     const into = overBoard.current?.getAttribute("data-drop-board");
     if (into) {
       const questId = String(e.active.id);
-      setGone((g) => [...g, questId]);
+      setLanding(overBoard.current);
+      window.setTimeout(() => setLanding(null), INTO_BOARD_MS + 60);
+      // The card leaves the list once it has flown into the board.
+      window.setTimeout(() => setGone((g) => [...g, questId]), INTO_BOARD_MS);
       setMoveError(null);
       startMove(async () => {
         try {
@@ -270,7 +276,7 @@ export function BoardQuestList({
                 ))}
               </ul>
             </SortableContext>
-            <DragOverlay dropAnimation={{ duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" }}>
+            <DragOverlay dropAnimation={{ duration: landing ? INTO_BOARD_MS : 220, easing: landing ? "cubic-bezier(.4,0,.6,1)" : "cubic-bezier(.2,.8,.2,1)", keyframes: intoBoard(landing), sideEffects: boardTakes(landing) }}>
               {dragTask ? (
                 <ul className="m-0 list-none p-0" style={{ transform: "scale(1.02)", filter: "drop-shadow(0 12px 18px rgba(0,0,0,.45))" }}>
                   <TaskRow task={dragTask} theme={theme} categoryLabel={linkTag(dragTask)} />
@@ -340,6 +346,35 @@ export function BoardQuestList({
       )}
     </div>
   );
+}
+
+const INTO_BOARD_MS = 380;
+type KeyframeResolver = NonNullable<Extract<DropAnimation, { keyframes?: unknown }>["keyframes"]>;
+
+/** Let go on a sub-board: the card shrinks and fades into the middle of that board's card; otherwise it settles back in place. */
+function intoBoard(landing: HTMLElement | null): KeyframeResolver {
+  return ({ transform: { initial, final }, dragOverlay }) => {
+    const at = (t: { x: number; y: number }, scale = 1) => `translate3d(${Math.round(t.x)}px, ${Math.round(t.y)}px, 0) scale(${scale})`;
+    const board = landing?.getBoundingClientRect();
+    if (!board) return [{ transform: at(initial) }, { transform: at(final) }];
+    const r = dragOverlay.rect;
+    const to = { x: initial.x + board.left + board.width / 2 - (r.left + r.width / 2), y: initial.y + board.top + board.height / 2 - (r.top + r.height / 2) };
+    return [
+      { transform: at(initial), opacity: 1 },
+      { transform: at({ x: initial.x + (to.x - initial.x) * 0.6, y: initial.y + (to.y - initial.y) * 0.6 }, 0.5), opacity: 0.85, offset: 0.55 },
+      { transform: at(to, 0.12), opacity: 0 },
+    ];
+  };
+}
+
+/** The board that took the quest glows gold for a moment. */
+function boardTakes(board: HTMLElement | null): DropAnimationSideEffects | null {
+  if (!board) return null;
+  return ({ dragOverlay }) => {
+    dragOverlay.node.style.transformOrigin = "center";
+    board.setAttribute("data-quest-landing", "");
+    window.setTimeout(() => board.removeAttribute("data-quest-landing"), 900);
+  };
 }
 
 /** Cards keep their places while a quest is dragged toward a sub-board (any order but "My order"). */
