@@ -93,6 +93,7 @@ How to use it:
   - A drawer may run wider than the row (the When calendar does), but its point still sits on its pill.
 - **Pills show only when editing.** A list item shows its name and key facts; its pills appear after its ✎ (owner, Nov 22: "not an ever-present pill cluttering up the UI").
 - **Tapping a selected pill again clears it.**
+- **A drawer shows its parts stacked, never behind chips or tabs that switch which part shows** (owner, Dec 6, on the Steps button's chips: "this is a very different way of presenting different options than we've been using so far on the app"). A part that should fold away is a fold line that shows its value while shut (`ui/Fold.tsx`) or its own pill. A segmented control picks a value (Percent · Count), never a panel.
 
 ## 8. Direct manipulation
 
@@ -163,6 +164,8 @@ How to use it:
 - **"Brainstorm" means design options reported back for approval before anything is built.** Show options before building.
 - **Mockups in context, on phone and tablet,** reusing the live app's components. Check every control on a review page against the live app before it goes out; a new pattern gets its own code.
 - **Every decision has a code** (`SQ-1`, `TQ-2`) in an orange badge beside its marked spot, with an anchor, and its question written beside the spot. A box at the top lists the codes. Messages name the same codes with direct links (review page URL plus `#anchor`).
+- **He sees codes as words and answers on the page** (owner, Dec 6): one word per mockup, numbered decisions, lettered options, the full code on every option ("Fullscreen 2A"), never a nested code. Every review or mockup page carries the pick-and-send panel (`docs/design/review-panel/`), which relabels the short codes on load; name codes to him by their word.
+- **Tablet screenshots on a review page show at about half size** (`.pair.wide` with `--w:420px`, not the full 820px) (owner, Dec 6, on the Fullscreen tablet shot: "this is displaying way too large here").
 - **Be the liaison:** ask decisions in plain messages, and never send him to another screen or thread to find what you mean.
 - **Links go to goal-dashboard-kappa.vercel.app,** never tinyquest.win.
 - **Read the screen's feedback notes first** (`docs/FEEDBACK-BY-SCREEN.md`). The owner shouldn't give the same note twice.
