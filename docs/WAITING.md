@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **CLAIM Run B (Dec 7, ~22:30 UTC): Rocks snooze.** His review-page send (Dec 7 19:23 UTC): RS-6B picked; RS-7 note "there should be a back button in the upper left when going into custom, the main buttons should be more tastefully sized, and the date picker should be more on theme". Building 6B with the four choices redrawn on his note, on `review/rocks-pebbles-sand`.
+
 - **Run B scheduled run note (Dec 7, ~22:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since the focus-box fix; every Run B item waits on his review. Nothing built, nothing marked.
 
 - **Dev loop 2 run 407 note (Dec 7, ~21:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page store could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
