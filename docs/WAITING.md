@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Run B scheduled run note (Dec 7, ~16:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty); every Run B item waits on his review. Nothing built, nothing marked.
+
 - **Dev loop 2 run 403 (Dec 7, ~18:55 UTC), claimed:** UI check of every flow, phone and tablet, evening, after the app-wide focus-box fix (7091199). Docs only.
 
 - **Run B scheduled run note (Dec 7, ~18:30 UTC):** no new feedback, no new picks on the review page or the editor-pills page. Built the fix part of 66ac806a straight to `main` (no focus box on any slider or field while it's used, see SHIPPED); its ask for alternatives to the feedback section's black-and-white tab highlight stays `design` (mockup first), so the note stays open.
