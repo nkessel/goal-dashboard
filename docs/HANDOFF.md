@@ -62,7 +62,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 - Insights: greyed unset meters, chart beneath the check-in, Wheel of Time Done (`review/insights-nov21`, Nov 22).
 - Insights on one graph for every metric (owner, Nov 16): not built. The toucan offering habits: on hold (both in WAITING).
 - Merging Daily Habits and Today's Quests on Today: brainstorm with him first.
-- Reworking the Insights check-in (quick ejaculation log with a drop button, tracked-event taps, sleep behind one button): brainstorm with him first (WAITING, run 246 note).
+- Insights check-in rework CK-1..5 (one-tap event buttons with icons and a gold halo, Now or Earlier, Sleep check-in button, today as chips): all OK'd Dec 6, built, waiting on his OK of the built screens (`review/checkin-rework`, page https://claude.ai/artifact/2f9gmyoaNWgwQk3BeBGgFZ#built).
 - Waiting on his iPhone: a list of things cloud sessions can't check (in `docs/WAITING.md` and `docs/PRIORITIES.md`).
 - When weekly / monthly / yearly reviews are built: remind him of the lines he saved (in `docs/WAITING.md`).
 
