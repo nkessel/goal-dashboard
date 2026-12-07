@@ -725,6 +725,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## 0a. Work in progress and waiting on the owner (Nov 12)
 
+- **Insights check-in rework, CK-1..5** (`review/checkin-rework`, Dec 6): from his Nov 29 notes (7 taps to log ejaculation, no drop icon, can't tell if a tap logged, sleep behind one button). Mockup and built screens: https://claude.ai/artifact/2f9gmyoaNWgwQk3BeBGgFZ#built. He OK'd CK-1..5 (a real pot leaf, blue drop, gold halo when logged, ask Now or Earlier, a "Sleep check-in" button, pick the icon when adding, today as chips). Built: `insights/QuickLog.tsx`, `insights/EventIcons.tsx` (icons in `life_wheel.trackedEventIcons`), `EnergyCheck sleepButton`, Today strip in `CheckInHub`; the old tracked-event pills left the Events card. UI check insights and today, phone and tablet, morning and evening: no errors. Merge on his OK, then mark notes 849ea8c4, 020925e8, 3bc4571c, bf5f6e92.
+
 - **His review-page sends of Dec 7, 03:29–03:51 UTC (read and marked by the lead thread; act on these, they are no longer `new` in the store):**
   - **Rocks:** RS-3A, RS-4B (a Rock/Pebble/Sand tag of its own that only sets scheduling order; importance untouched). His words in chat: "Ok rocks import ready" = OK on the rest of the picks (RS-1A, RS-2A, RS-5). **Lead thread is building it** on `review/rocks-pebbles-sand` (claimed Dec 7 ~04:00 UTC).
   - **Welcome:** WK-1A, WK-2A, WK-3A, all my picks. **Run B:** finish and merge `review/welcome-kind` after the UI check (his picks are his OK).
