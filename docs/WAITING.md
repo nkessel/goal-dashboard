@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Dev loop 2 run 387 (claimed Dec 7, ~03:10 UTC):** UI check `pages` and `subdrag`, phone and tablet, evening, after the drag-into-sub-board merge (0f90e2c). No code unless it finds an error.
+- **Dev loop 2 run 387 note (Dec 7, ~03:30 UTC):** feedback: only the three Dec 6 20:50 notes, Run B triaged them `design`; nothing untriaged, `fix` queue empty. UI check `pages` and `subdrag`, phone and tablet, evening, after the drag-into-sub-board merge: 0 errors (SHIPPED). Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 7, ~03:15 UTC):** three new Dec 6 20:50 notes triaged `design` (mockup first, not built): 62b4653c (+/- 1 buttons either side of the quest editor's progress count slider), 66ac806a (no outline or black-and-white box on a progress bar being dragged or on any selected control app-wide, a thorough check, plus alternatives for the feedback tab-key highlight), ed846739 (inventory: the gold emblem at the bottom adds a slot, long-press or right-click a slot to delete it, replacing the slot +/- buttons). The sub-board looks mockup in "To draw next" is for the lead thread's review page. Nothing built, nothing marked.
 
