@@ -24,6 +24,14 @@ export function EditorHeader({ isAdventure, heading, toolbar, arranging, setArra
           background: `linear-gradient(180deg, ${isAdventure ? "var(--t-panel)" : "var(--t-card)"} 70%, transparent)`,
           // Full screen: the bar still runs edge to edge while the editor sits in its centred column.
           ...(full ? { marginInline: "calc(-1 * var(--qe-pad))", paddingInline: "var(--qe-pad)" } : null),
+          // Full screen on parchment: the bar wears the page's own texture, pinned to the screen, so it shows no band of flat colour.
+          ...(full && isAdventure
+            ? {
+                background: "#ecdab4 url(/design/tex-parchment-2.jpg) 0 0 / 384px 384px repeat fixed",
+                maskImage: "linear-gradient(180deg, #000 72%, transparent)",
+                WebkitMaskImage: "linear-gradient(180deg, #000 72%, transparent)",
+              }
+            : null),
         }}
       >
         {/* The quest's own title stays at the top while you scroll. */}

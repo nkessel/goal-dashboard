@@ -16,13 +16,16 @@ const FOLD = "__more__";
 const GOLD = "#8a6116";
 const SOFT = "var(--t-ink-soft)";
 
-export function EditorArrange({ layout, shown, names, previews, onDone }: {
+export function EditorArrange({ layout, shown, names, previews, onDone, fullAlways, setFullAlways }: {
   layout: EditorLayout;
   /** Parts that apply to this quest (others still arrange, marked as not shown here). */
   shown: Record<EditorPart, boolean>;
   names: Partial<Record<EditorPart, string>>;
   previews: Partial<Record<EditorPart, React.ReactNode>>;
   onDone: () => void;
+  /** Fullscreen 3B (owner, Dec 6): the editor opens as the popup unless this is on. */
+  fullAlways: boolean;
+  setFullAlways: (b: boolean) => void;
 }) {
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
@@ -52,6 +55,24 @@ export function EditorArrange({ layout, shown, names, previews, onDone }: {
 
   return (
     <div className="reveal flex flex-col gap-1.5">
+      {/* Not a part of the editor, so it sits above the parts (settings in context). */}
+      <div className="flex items-center gap-2 px-0.5 py-0.5">
+        <span className="min-w-0 flex-1 text-[13.5px] font-semibold" style={{ color: "var(--t-ink)" }}>
+          Always open full screen
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={fullAlways}
+          aria-label="Always open full screen"
+          data-qe-full-always
+          onClick={() => setFullAlways(!fullAlways)}
+          className="relative block h-7 w-12 shrink-0 rounded-full p-0"
+          style={{ background: fullAlways ? "var(--t-gold)" : "rgba(0,0,0,.18)", border: "1px solid var(--t-card-border)" }}
+        >
+          <span className="absolute left-[2px] top-1/2 h-[22px] w-[22px] rounded-full bg-white shadow transition-transform duration-200" style={{ transform: `translate(${fullAlways ? 20 : 0}px, -50%)` }} />
+        </button>
+      </div>
       <div className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12.5px]" style={{ background: "rgba(217,180,95,.16)", border: "1px solid rgba(139,112,64,.35)", color: "var(--t-ink)" }}>
         <span className="min-w-0 flex-1">Drag parts to move them; the eye tucks one under More.</span>
         <button type="button" onClick={() => saveEditorLayout(null)} disabled={JSON.stringify(layout.order) === JSON.stringify(DEFAULT_EDITOR_LAYOUT.order) && JSON.stringify(layout.folded) === JSON.stringify(DEFAULT_EDITOR_LAYOUT.folded)} className="shrink-0 underline underline-offset-2 disabled:no-underline disabled:opacity-40" style={{ color: SOFT }}>

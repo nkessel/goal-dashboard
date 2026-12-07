@@ -1251,7 +1251,7 @@ export const FLOWS = [
     name: "qefull",
     async run(h) {
       await h.goto("/", { name: "qefull" });
-      await h.page.evaluate(() => localStorage.removeItem("qe-full"));
+      await h.page.evaluate(() => localStorage.removeItem("qe-full-always"));
       if (await h.tap("text=Pick up medication", "open quest editor", { optional: true, expectMove: true })) {
         await h.settle(900);
         await h.check("qefull: popup");
@@ -1262,9 +1262,26 @@ export const FLOWS = [
           await h.settle(600);
           await h.check("qefull: back to popup");
         }
+        // Fullscreen 3B: "Always open full screen" in the gear; the next quest opened then opens full screen.
+        if (await h.tap((p) => p.getByRole("button", { name: /arrange the editor/i }).first(), "editor gear", { optional: true, expectMove: true })) {
+          await h.settle(500);
+          if (await h.tap((p) => p.locator("[data-qe-full-always]").first(), "always open full screen", { optional: true, expectMove: true })) {
+            await h.settle(500);
+            await h.check("qefull: gear switch");
+            await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^done$/i }).first(), "arrange done", { optional: true, expectMove: true });
+            await h.settle(400);
+            await esc(h);
+            await esc(h);
+            await h.settle(600);
+            if (await h.tap("text=Pick up medication", "open quest editor again", { optional: true, expectMove: true })) {
+              await h.settle(900);
+              await h.check("qefull: opens full screen");
+            }
+          }
+        }
         await esc(h);
       }
-      await h.page.evaluate(() => localStorage.removeItem("qe-full"));
+      await h.page.evaluate(() => localStorage.removeItem("qe-full-always"));
     },
   },
   {

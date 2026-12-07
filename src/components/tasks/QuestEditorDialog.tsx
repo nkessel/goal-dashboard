@@ -209,18 +209,20 @@ export function QuestEditorDialog({
   const layout = useSyncExternalStore(subscribeEditorLayout, readEditorLayout, serverEditorLayout);
   // Arranging the editor in place (its gear).
   const [arranging, setArranging] = useState(false);
-  // Full screen (QF-1): remembered on this device, so it opens the way you left it (QF-3A).
-  const [full, setFullState] = useState(() => {
+  // Full screen (Fullscreen 1). It opens as the popup (Fullscreen 3B) unless "Always open full screen" is on in the gear.
+  const [fullAlways, setFullAlwaysState] = useState(() => {
     try {
-      return typeof window !== "undefined" && localStorage.getItem("qe-full") === "1";
+      return typeof window !== "undefined" && localStorage.getItem("qe-full-always") === "1";
     } catch {
       return false;
     }
   });
-  const setFull = (b: boolean) => {
-    setFullState(b);
+  const [full, setFull] = useState(fullAlways);
+  const setFullAlways = (b: boolean) => {
+    setFullAlwaysState(b);
+    setFull(b);
     try {
-      localStorage.setItem("qe-full", b ? "1" : "0");
+      localStorage.setItem("qe-full-always", b ? "1" : "0");
     } catch {}
   };
   const coarsePointer = useSyncExternalStore(noSubscribe, () => window.matchMedia("(pointer: coarse)").matches, () => false);
@@ -1363,8 +1365,8 @@ export function QuestEditorDialog({
         )}
         <div
           className="qe-body relative z-[1] flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4"
-          // Full screen on a wide screen: the editor stays a readable column in the middle (QF-2A), and clears the iPhone's notch.
-          style={full ? { ["--qe-pad" as string]: "max(16px, calc((100vw - 640px) / 2))", paddingInline: "var(--qe-pad)", paddingTop: "max(16px, env(safe-area-inset-top))", paddingBottom: "max(16px, env(safe-area-inset-bottom))" } : undefined}
+          // Full screen: the editor stays a readable column in the middle of the screen, across and up and down (Fullscreen 2A), and clears the iPhone's notch.
+          style={full ? { ["--qe-pad" as string]: "max(16px, calc((100vw - 640px) / 2))", paddingInline: "var(--qe-pad)", justifyContent: "safe center", paddingTop: "max(16px, env(safe-area-inset-top))", paddingBottom: "max(16px, env(safe-area-inset-bottom))" } : undefined}
         >
           <EditorHeader isAdventure={isAdventure} heading={heading} toolbar={!toolbarHost && toolbarButtons} arranging={arranging} setArranging={setArranging} full={full} setFull={setFull} requestClose={requestClose} />
 
@@ -1559,7 +1561,7 @@ export function QuestEditorDialog({
           )}
           {toolbarHost && toolbarButtons && createPortal(toolbarButtons, toolbarHost)}
 
-          {arranging && <EditorArrange layout={layout} shown={partShown} names={MORE_NAMES} previews={partNodes} onDone={() => setArranging(false)} />}
+          {arranging && <EditorArrange layout={layout} shown={partShown} names={MORE_NAMES} previews={partNodes} onDone={() => setArranging(false)} fullAlways={fullAlways} setFullAlways={setFullAlways} />}
           {/* Shown parts first (in your order), then the Advanced settings fold with the rest. */}
           {!arranging && layout.order.filter((k) => !folded.includes(k)).map((k) => {
             // Where it shows, its time, its XP and its board: one calm row of chips, each opening its control.

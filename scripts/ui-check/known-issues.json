@@ -134,5 +134,9 @@
   {
     "match": "^today\\|clipped\\|.*\\|quest editor: arranging$",
     "reason": "While arranging the quest editor, each part shows a short preview cut off at 72px under a fade (EditorArrange `Part`, inert). Controls in the preview are clipped by design; they work once arranging is done."
+  },
+  {
+    "match": "^qefull\\|clipped\\|.*cut off by <div> \"(🚗 Drive|Board Errands)",
+    "reason": "Editor arrange mode (the gear): each part shows a short preview that is cut off at its foot on purpose, so the Location drive times and the Board row's extras read as clipped. Not a layout bug."
   }
 ]
