@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 436 note (Dec 8, ~23:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page store still could not be opened from this account (artifact not found), as in runs 431–435. Nothing built, nothing marked.
+
 - **Dev loop 2 run 435 note (Dec 8, ~22:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page store still could not be opened from this account (artifact not found), as in runs 431–434. Nothing built, nothing marked.
 
 - **Dev loop 2 run 434 note (Dec 8, ~21:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page store still could not be opened from this account (artifact not found), as in runs 431–433. Nothing built, nothing marked.
