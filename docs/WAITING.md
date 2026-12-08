@@ -4,8 +4,6 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Dev loop 2 run 416 note (Dec 8, ~06:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
-
 - **Dev loop 2 run 416 note (Dec 8, ~06:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 8, ~06:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
