@@ -8,7 +8,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Run B scheduled run note (Dec 9, ~02:25 UTC):** no code on `main` since run 403's clean UI check; every Run B item waits on his review; the Supabase connector failed to connect this run (502), so feedback and review-page picks could not be checked. Nothing built, nothing marked.
 
-- **Dev loop 2 runs 431–456 notes (Dec 8 – ~17:55 UTC Dec 9):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page store (artifact 7AcXR4…) still can't be opened from this account (artifact not found), so picks were not checked. Nothing built, nothing marked.
+- **Dev loop 2 runs 431–457 notes (Dec 8 – ~18:55 UTC Dec 9):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page store (artifact 7AcXR4…) still can't be opened from this account (artifact not found), so picks were not checked. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 8, ~19:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
 
