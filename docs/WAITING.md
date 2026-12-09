@@ -6,7 +6,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Nothing-new runs (last: Dev loop 2 run 461, Dec 9, ~22:55 UTC):** Supabase connected: nothing untriaged, `fix` queue empty, latest note Dec 6 20:53; no code on `main` since run 403; what's left waits on his review; the review pages still can't be opened from this account. **A run that finds nothing new updates the run and time in this line instead of adding its own** (58 identical notes, Dec 7–9, were folded into it; they are in git history).
 
-- **Claimed: Dev loop 2 run 460 (Dec 9, ~22:00 UTC):** UI check of every flow on `main`, phone, keyboard and tablet, morning (run 403 covered the evening only after the focus-box change 7091199).
+- **Dev loop 2 run 460 note (Dec 9, ~23:25 UTC):** every flow on `main`, phone, keyboard and tablet, morning: 0 errors (see SHIPPED), so with run 403's evening run 7091199 is now checked at both times; don't repeat until code lands. No new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53). The review page (7AcXR4…) still can't be opened from this account, so his picks were not read (entry below; he has been notified). Small script job for the next push that carries code: add `faces` to the sticky-calendar `not-restored` line in `scripts/ui-check/known-issues.json`. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 9, ~02:25 UTC):** no code on `main` since run 403's clean UI check; every Run B item waits on his review; the Supabase connector failed to connect this run (502), so feedback and review-page picks could not be checked. Nothing built, nothing marked.
 
