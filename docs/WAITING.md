@@ -4,7 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Run B scheduled run note (Dec 9):** Supabase connected this run: no `fix` notes, nothing untriaged, latest note Dec 6 20:53; no code on `main` since run 403; every Run B item waits on his review. Nothing built, nothing marked.
+- **Run B scheduled run note (Dec 9, rechecked later):** Supabase connected this run: no `fix` notes, nothing untriaged, latest note Dec 6 20:53; no code on `main` since run 403; every Run B item waits on his review. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 9, ~02:25 UTC):** no code on `main` since run 403's clean UI check; every Run B item waits on his review; the Supabase connector failed to connect this run (502), so feedback and review-page picks could not be checked. Nothing built, nothing marked.
 
