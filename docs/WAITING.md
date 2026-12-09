@@ -4,11 +4,9 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
-- **Run B scheduled run note (Dec 9, ~22:25 UTC):** Supabase connected: no `fix` notes, nothing untriaged, latest note Dec 6 20:53; no code on `main` since run 403; every Run B item waits on his review. Nothing built, nothing marked.
+- **Nothing-new runs (last: Dev loop 2 run 461, Dec 9, ~22:55 UTC):** Supabase connected: nothing untriaged, `fix` queue empty, latest note Dec 6 20:53; no code on `main` since run 403; what's left waits on his review; the review pages still can't be opened from this account. **A run that finds nothing new updates the run and time in this line instead of adding its own** (58 identical notes, Dec 7–9, were folded into it; they are in git history).
 
 - **Claimed: Dev loop 2 run 460 (Dec 9, ~22:00 UTC):** UI check of every flow on `main`, phone, keyboard and tablet, morning (run 403 covered the evening only after the focus-box change 7091199).
-
-- **Run B scheduled run note (Dec 9, rechecked later):** Supabase connected this run: no `fix` notes, nothing untriaged, latest note Dec 6 20:53; no code on `main` since run 403; every Run B item waits on his review. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 9, ~02:25 UTC):** no code on `main` since run 403's clean UI check; every Run B item waits on his review; the Supabase connector failed to connect this run (502), so feedback and review-page picks could not be checked. Nothing built, nothing marked.
 
@@ -16,115 +14,13 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Dev loop 2 runs 431–459 notes (Dec 8 – ~20:55 UTC Dec 9):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check; what's left in `docs/BUILD-PLAN.md` is shipped, on a review branch or needs his answer. Comments on the check-in rework page (old account, readable here): nothing after Dec 7 03:19, all already answered. Nothing built, nothing marked.
 
-- **Run B scheduled run note (Dec 8, ~19:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 430 note (Dec 8, ~18:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~15:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 429 note (Dec 8, ~17:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~14:25 UTC by this run's clock):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 428 note (Dec 8, ~16:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~16:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 427 note (Dec 8):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~15:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 426 note (Dec 8, ~14:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~14:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 425 note (Dec 8, ~13:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
-
-- **Dev loop 2 run 424 note (Dec 8, ~13:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~13:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~12:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 422 note (Dec 8, ~11:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~11:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 421 note (Dec 8, ~10:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~10:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 421 note (Dec 8, ~10:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~09:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 419 note (Dec 8, ~08:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~08:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 418 note (Dec 8, ~07:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
-
-- **Dev loop 2 run 418b note (same hour, picks checked) (Dec 8, ~04:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~04:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 417 note (Dec 8, ~03:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~03:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 416 note (Dec 8, ~06:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~06:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 415 note (Dec 8, ~05:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~05:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 415 note (Dec 8, ~01:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Dev loop 2 run 414 note (Dec 8, ~05:00 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Dev loop 2 run 413 note (Dec 8, ~04:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~03:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 412 note (Dec 8, ~02:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~02:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 412 note (Dec 7, ~23:57 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
-
-- **Dev loop 2 run 411 note (Dec 8, ~01:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~01:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 410 note (Dec 8, ~00:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 8, ~00:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; every Run B item waits on his review. Nothing built, nothing marked.
-
 - **Run B scheduled run note (Dec 7, ~20:30 UTC):** his review-page send of Dec 7 19:23 UTC (Rocks 6B picked, a note on Rocks 7) built on `review/rocks-pebbles-sand`: the List bar and the snooze choices (see the Rocks snooze entry below). UI check `import` phone and tablet, morning and evening, 0 errors. No new feedback.
 
 - **Run B scheduled run note (Dec 7, ~23:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page; the Rocks snooze build is claimed by the other Run B (fresh claim above), every other Run B item waits on his review. Nothing built, nothing marked.
 - **Run B scheduled run note (Dec 7, ~22:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since the focus-box fix; every Run B item waits on his review. Nothing built, nothing marked.
 - **Lead thread, Dec 7 ~19:30 UTC: Rocks 8 for larger screens and four new mockups.** His Dec 7 notes: Rocks 8 on larger screens rebuilt on `review/rocks-pebbles-sand` (To sort as one row cut off at the right, the opened card under it, the three columns below; UI check `import` phone and tablet evening: 0 errors), screenshots refreshed at https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa#rs-built. New mockups, nothing built: the top of the sort screen TP-1..3 (word Top, `#sort-top`, my picks Top 1, 2B, 3), filled-bar meters ME-1A..C (word Meters, `#rock-meters`, pick 1C), a gear in Complete by with Just me / Everyone CO-1..3 (word Choices, `#complete-by-gear`, picks 1A, 2A, 3). Their HTML is `dec7-sections.js` on the page (written in place while it loads); source in `docs/design/review-sections/2026-12-07.html` on `review/rocks-pebbles-sand`: edit both. His page sends at 19:23: **Rocks 6B picked** (snooze: tap a card, Snooze… in the bar) and a note on Rocks 7: "It should be better-- there should be a back button in the upper left when going into custom, the main buttons should be more tastefully sized, and the date picker should be more on theme" (marked read; Run B claimed the snooze build and the RS-7 redraw).
 
-- **Dev loop 2 run 409 note (Dec 7, ~23:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Dev loop 2 run 408 note (Dec 7, ~22:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Dev loop 2 run 407 note (Dec 7, ~21:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. The review page store could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
-
-- **Dev loop 2 run 406 note (Dec 7, ~21:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 7, ~21:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Dev loop 2 run 405 note (Dec 7, ~20:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page; no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
-
 - **Dev loop 2 run 403 note (Dec 7, ~20:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53). UI check of every flow after Run B's app-wide focus-box fix (7091199), phone and tablet, evening: 0 errors (see SHIPPED). Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 7, ~20:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); every Run B item waits on his review. Nothing built, nothing marked.
-
-- **Run B scheduled run note (Dec 7, ~16:30 UTC):** no new feedback (nothing untriaged, `fix` queue empty); every Run B item waits on his review. Nothing built, nothing marked.
 
 - **Dev loop 2 run 404 note (Dec 7, ~19:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty); the all-flows UI check after 7091199 is claimed by run 403, so not re-run. Nothing built, nothing marked.
 
@@ -139,25 +35,15 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Run B scheduled run note (Dec 7, ~16:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since the sub-board drag merge; every Run B item waits on his review. Nothing built, nothing marked.
 
-- **Dev loop 2 run 400 note (Dec 7, ~15:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 399 (docs only). The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
-
 - **Run B scheduled run note (Dec 7, ~13:26 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
-
-- **Dev loop 2 run 399 note (Dec 7, ~14:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 398 (docs only). The review page and editor-pills page stores could not be opened from this run (artifact not found for this account), so picks were not checked. Nothing built, nothing marked.
 
 - **Dev loop 2 run 398 note (Dec 7, ~13:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 7, ~13:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty); no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
 
-- **Dev loop 2 run 397 note (Dec 7, ~12:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
-
 - **Run B scheduled run note (Dec 7, ~12:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty, no notes in 14 h); no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
 
-- **Dev loop 2 run 396 note (Dec 7, ~11:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty); no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
-
 - **Run B scheduled run note (Dec 7, ~10:25 UTC, second run):** no new feedback (nothing untriaged, `fix` queue empty); no new picks on the review page or the editor-pills page; no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
-
-- **Dev loop 2 run 395 note (Dec 7, ~10:55 UTC):** no new feedback (nothing untriaged, `fix` queue empty); no new picks on the review page or the editor-pills page; no code on `main` since run 387 (docs only). Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 7, ~10:25 UTC):** no new feedback (nothing untriaged, `fix` queue empty); no code on `main` since the sub-board drag merge. Nothing built, nothing marked.
 
