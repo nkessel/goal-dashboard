@@ -3,6 +3,8 @@
 Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on Nov 16. **Open this before you touch any topic named in HANDOFF section 0a**, and when the owner answers one of these. Update it in the same push: remove what's settled, add what's newly waiting (branch, review page link, date).
 
 ## In progress right now (claim before you start; remove your line when you ship)
+- **Dev loop 2 run 477 note (Dec 10, ~16:00 to ~18:01 UTC):** UI check of every flow on `main` (ceab00e; no code since run 403), morning: phone with keyboard **0 errors**, 121 warnings; tablet **0 errors**, 87 warnings (the usual covered/moved-on-tap kinds). Same result as run 460's morning check. No new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page (readable from this account). Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 10, ~16:10 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; every Run B item waits on his review. Nothing built, nothing marked.
 
 - **Run B scheduled run note (Dec 10, ~16:10 UTC):** no new feedback (nothing untriaged, `fix` queue empty); no new picks on the review page or the editor-pills page; no code on `main` since run 403's clean UI check; every Run B item waits on his review. Nothing built, nothing marked.
