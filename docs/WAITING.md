@@ -6,6 +6,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 - **Run B scheduled run note (Dec 10, ~11:05 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403; every Run B item waits on his review. Nothing built, nothing marked.
 
+- **Run B scheduled run note (Dec 10, ~11:05 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page or the editor-pills page; no code on `main` since run 403; every Run B item waits on his review. Nothing built, nothing marked.
+
 - **Nothing-new runs (last: Dev loop 2 run 476, Dec 10, ~11:05 UTC):** Supabase connected: nothing untriaged, `fix` queue empty, latest note Dec 6 20:53; no code on `main` since run 403; what's left waits on his review. This run could open the review page's store (31ee6b27…): no `new` submissions. **A run that finds nothing new updates the run and time in this line instead of adding its own** (58 identical notes, Dec 7–9, were folded into it; they are in git history).
 
 - **Dev loop 2 run 460 note (Dec 9, ~23:25 UTC):** every flow on `main`, phone, keyboard and tablet, morning: 0 errors (see SHIPPED), so with run 403's evening run 7091199 is now checked at both times; don't repeat until code lands. No new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53). The review page (7AcXR4…) still can't be opened from this account, so his picks were not read (entry below; he has been notified). Small script job for the next push that carries code: add `faces` to the sticky-calendar `not-restored` line in `scripts/ui-check/known-issues.json`. Nothing built, nothing marked.
