@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dev loop 2 run 439 note (Dec 10, ~16:05 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no code on `main` since run 403's clean all-flows UI check. Nothing built, nothing marked.
+
 - **Run B scheduled run note (Dec 10, ~16:05 UTC):** no new feedback (nothing untriaged, `fix` queue empty, latest note Dec 6 20:53); no new picks on the review page; no code on `main` since run 403; every Run B item waits on his review. Nothing built, nothing marked.
 
 - **Nothing-new runs (last: Dev loop 2, Dec 10, ~16:00 UTC, Supabase checked, review page store opened: no `new` submissions; earlier Run B ~12:30):** Supabase connected: nothing untriaged, `fix` queue empty, latest note Dec 6 20:53; no code on `main` since run 403; what's left waits on his review. **A run that finds nothing new updates the run and time in this line instead of adding its own** (58 identical notes, Dec 7–9, and 184 more, Dec 2–7, were folded into it; they are in git history).
