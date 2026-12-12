@@ -43,11 +43,12 @@ export function TodayDayCalendar({ dayKey, tasks, events, daily, theme }: { dayK
       }
     });
   }
-  // Tell the panel's header which day this is (it offers "Back to today" on any other) and hear its tap on it.
+  // Tell the panel's header which day this is (it offers "Back to today" on any other, and shows the date when
+  // it sits in the title, CH-1J) and hear its tap on it.
   const onToday = shown.dayKey === dayKey;
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("today-cal-day", { detail: { onToday } }));
-  }, [onToday]);
+    window.dispatchEvent(new CustomEvent("today-cal-day", { detail: { onToday, dayKey: shown.dayKey } }));
+  }, [onToday, shown.dayKey]);
   useEffect(() => {
     const back = () => {
       want.current = dayKey;

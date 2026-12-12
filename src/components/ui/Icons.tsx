@@ -157,3 +157,12 @@ export function SpeakerIcon({ on, size = 18 }: { on: boolean; size?: number }) {
     </svg>
   );
 }
+
+/** The plain expand mark (CH-1J, MC-7A): two corners pulling outward, no circle. Opens the bigger view. */
+export function ExpandIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

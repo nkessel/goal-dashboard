@@ -265,6 +265,7 @@ export default async function Home() {
       <DayNightFlip
         day={
           <TodayWithCalendar
+            dayKey={dayKey}
             calendar={
               <Suspense fallback={<div className="parchment h-[60vh] rounded-2xl opacity-80" aria-label="Loading today's calendar" />}>
                 <TodayCalendarData

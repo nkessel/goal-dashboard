@@ -255,6 +255,9 @@ export function WeekView({
   const timeBg = isAdventure ? TIME_BG : "var(--t-card)";
   const nowMinute = useNowMinute();
   const calLook = useTodayCalLook();
+  // Today's calendar with its date in the panel's title (CH-1J): no date bar here, just an empty strip of the
+  // same height (it holds the earlier-hours button, and the hours don't move when the look is switched).
+  const titleDate = embedded && calLook.dateInTitle;
   const hydrated = useHydrated();
   const hiddenEvents = useHiddenEvents();
   // A quest on a shown day that starts before the 10:30 PM fold and ends after it would be cut at the fold: the
@@ -1355,7 +1358,7 @@ export function WeekView({
           data-date-pin
           className="relative overflow-hidden"
           style={{
-            visibility: pinShown ? "visible" : "hidden",
+            visibility: pinShown && !titleDate ? "visible" : "hidden",
             ...(isAdventure ? { backgroundColor: "#ecdab4", backgroundImage: "url(/design/tex-parchment-2.jpg)", backgroundSize: "384px 384px" } : { background: "var(--t-card)" }),
             borderBottom: embedded ? "none" : `2px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}`,
             boxShadow: "0 3px 8px rgba(0,0,0,.18)",
@@ -1449,6 +1452,7 @@ export function WeekView({
         </div>
         {mapDrawn((day, i) => {
           const isToday = !!now && isSameDay(day, now);
+          if (titleDate) return <div key={day.toISOString()} aria-hidden data-title-date-strip style={{ minHeight: 32, gridColumn: col(i), gridRow: 1 }} />;
           return (
             // prefetch off: a link to this same screen with other search words makes Next fetch it again and
             // again for as long as it shows (hundreds of requests a second, found Nov 16).

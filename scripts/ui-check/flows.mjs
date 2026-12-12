@@ -18,6 +18,80 @@ const esc = async (h) => {
   await h.settle(500);
 };
 
+// Today's calendar, "Date in the title" (CH-1S → CH-1J): turn the switch on behind the panel's gear, check the date
+// (with the day's high just left of it) sits centered in the header with no date bar, swipe to the next day (no ‹ › in this look), check the "Back to
+// today" pill, come back, and turn the switch off again. The panel must be showing (slid out on a phone).
+async function dateInTitleSteps(h) {
+  const panel = h.page.locator("[data-today-cal]").first();
+  const gear = (p) => p.locator("[data-today-cal]").getByRole("button", { name: "Today's calendar settings" }).first();
+  const setLook = async (on) => {
+    if (!(await h.tap(gear, "calendar gear", { optional: true }))) return false;
+    await h.settle(700);
+    const sw = h.page.getByRole("switch", { name: "Date in the title" }).first();
+    if (!(await sw.count())) {
+      h.record({ kind: "date-in-title", severity: "error", target: "Today's calendar settings", detail: "No \"Date in the title\" switch behind the calendar's gear" });
+      await esc(h);
+      return false;
+    }
+    if (on) await h.check("calendar settings: date in the title switch");
+    if ((await sw.getAttribute("aria-checked")) !== String(on)) await h.tap(() => sw, `date in the title ${on ? "on" : "off"}`);
+    await h.settle(300);
+    await h.tap((p) => p.getByRole("dialog").getByRole("button", { name: "Done" }).first(), "calendar settings done", { optional: true });
+    await h.settle(700);
+    return true;
+  };
+  if (!(await setLook(true))) return;
+  await h.page.evaluate(() => document.querySelector("[data-cal-scroller]")?.scrollTo(0, 0)).catch(() => {});
+  await h.settle(400);
+  await h.check("calendar: date in the title");
+  const placed = await panel
+    .evaluate((a) => {
+      const d = a.querySelector("[data-title-date]");
+      const box = a.getBoundingClientRect();
+      const r = d?.getBoundingClientRect();
+      return {
+        date: r ? Math.round(r.left + r.width / 2 - (box.left + box.width / 2)) : null,
+        bar: a.querySelectorAll("[data-slim-head]").length,
+        arrows: a.querySelectorAll("[aria-label='The day after'], [aria-label='The day before']").length,
+      };
+    })
+    .catch(() => null);
+  if (!placed || placed.date === null) h.record({ kind: "date-in-title", severity: "error", target: "Today's calendar header", detail: "No date in the header with Date in the title on" });
+  else if (Math.abs(placed.date) > 4) h.record({ kind: "date-in-title", severity: "error", target: "Today's calendar header", detail: `Date ${placed.date}px off the header's centre` });
+  if (placed && placed.date !== null) {
+    // Nothing in the header may run past the panel (300px wide on a tablet, the narrowest).
+    const over = await panel.evaluate((a) => { const r = a.getBoundingClientRect(); return [...a.firstElementChild.querySelectorAll("*")].some((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > r.right + 0.5 || b.left < r.left - 0.5); }); }).catch(() => false);
+    if (over) h.record({ kind: "date-in-title", severity: "error", target: "Today's calendar header", detail: "Something in the header runs past the panel" });
+  }
+  if (placed && (placed.bar || placed.arrows)) h.record({ kind: "date-in-title", severity: "error", target: "Today's calendar", detail: "The slim date bar or its ‹ › still shows with Date in the title on" });
+  // A sideways swipe on the hours moves a day.
+  const sc = await h.page.locator("[data-today-cal] [data-cal-scroller]").first().boundingBox().catch(() => null);
+  if (sc) {
+    const before = await h.page.locator("[data-today-cal-day]").first().getAttribute("data-today-cal-day").catch(() => null);
+    const cdp = await h.page.context().newCDPSession(h.page);
+    const y = sc.y + Math.min(sc.height / 2, 260);
+    const send = (type, x) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+    await send("touchStart", sc.x + sc.width * 0.8);
+    for (let i = 1; i <= 10; i++) await send("touchMove", sc.x + sc.width * (0.8 - 0.06 * i)), await h.page.waitForTimeout(16);
+    await send("touchEnd", sc.x + sc.width * 0.2);
+    await cdp.detach().catch(() => {});
+    await h.settle(1500);
+    const after = await h.page.locator("[data-today-cal-day]").first().getAttribute("data-today-cal-day").catch(() => null);
+    const back = h.page.locator("[data-today-cal]").getByRole("button", { name: "Back to today" }).first();
+    if (!before || before === after) h.record({ kind: "date-in-title", severity: "error", target: "Today's calendar", detail: "A sideways swipe didn't move a day with Date in the title on" });
+    else if (!(await back.isVisible().catch(() => false))) h.record({ kind: "date-in-title", severity: "error", target: "Today's calendar header", detail: "No Back to today pill on another day with Date in the title on" });
+    else {
+      await h.check("calendar: date in the title, another day, Back to today");
+      await h.tap(() => back, "calendar: back to today (date in the title)");
+      await h.settle(1200);
+      const home = await h.page.locator("[data-today-cal-day]").first().getAttribute("data-today-cal-day").catch(() => null);
+      if (home !== before) h.record({ kind: "date-in-title", severity: "error", target: "Back to today", detail: "Back to today didn't bring today back" });
+    }
+  }
+  await setLook(false);
+  await h.check("calendar: date bar again");
+}
+
 export const FLOWS = [
   {
     // Paused by default (owner, Nov 17): the day's first visit opens no welcome screen; Settings can turn it back on.
@@ -788,6 +862,7 @@ export const FLOWS = [
           await h.tap((p) => p.getByRole("button", { name: "Back to today" }).first(), "calendar: back to today", { optional: true });
           await h.settle(1200);
         }
+        await dateInTitleSteps(h);
         // Open › to the full calendar, then drag the days slider and pinch-free zoom: the owner saw it not draw
         // properly and the app crash here on his iPhone (Nov 25).
         if (await h.tap((p) => p.getByRole("link", { name: /^open (calendar|›)$/i }).first(), "open the full calendar", { optional: true, expectMove: true })) {
@@ -871,6 +946,7 @@ export const FLOWS = [
           await h.settle(500);
         }
       }
+      if (!h.isPhone) await dateInTitleSteps(h);
       if (!h.isPhone) {
         // Drag the first of Today's Quests onto 2 PM with a mouse.
         const card = h.page.locator(".quest-card", { hasText: "Relational Leadership" }).first();
