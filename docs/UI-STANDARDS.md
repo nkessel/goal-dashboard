@@ -169,6 +169,17 @@ How to use it:
 - **Mockups in context, on phone and tablet,** reusing the live app's components. Check every control on a review page against the live app before it goes out; a new pattern gets its own code.
 - **Every decision has a code** (`SQ-1`, `TQ-2`) in an orange badge beside its marked spot, with an anchor, and its question written beside the spot. A box at the top lists the codes. Messages name the same codes with direct links (review page URL plus `#anchor`).
 - **He sees codes as words and answers on the page** (owner, Dec 6): one word per mockup, numbered decisions, lettered options, the full code on every option ("Fullscreen 2A"), never a nested code. Every review or mockup page carries the pick-and-send panel (`docs/design/review-panel/`), which relabels the short codes on load; name codes to him by their word.
+- **Review sheets read at a glance, with little reading** (owner, Dec 14, 2026: "I'm wondering if we can make mockup review sheets even more clear-- I feel like I need to do a lot of reading to understand what I'm looking at and what the decision is". He picked all nine ideas below: 1 to 3 "Let's try them all, and keep ideating", 4 to 9 "All of them"). Every review sheet does all nine:
+  1. **Question first:** each decision opens with one plain question, like "Which break screen do you want?", in big type.
+  2. **Pictures, not paragraphs:** each option is a big screenshot with a short label like "6A: Calm" and one line under it.
+  3. **Reasons tucked away:** Claude's pick shows as a small badge, and the why sits behind a "Why?" tap.
+  4. **Show the spot:** each decision opens on the real app screen, with the part that changes circled.
+  5. **One decision per screen:** swipe through them with a "2 of 4" counter, so nothing competes.
+  6. **Before and after:** a toggle that flips between how it looks now and with the pick.
+  7. **Summary up top:** one card that says "4 decisions, my picks are ready", with a single OK button.
+  8. **Pick on the page:** tap the option you want, and the page writes the reply, like "Timer 2B", to send or paste (the pick-and-send panel, `docs/design/review-panel/`).
+  9. **Plain names first:** headings say "Break screen" in words, with the code small in a corner.
+  First sheet built this way: the couples practice cards page (Cards 1 to 3), Dec 14.
 - **Tablet screenshots on a review page show at about half size** (`.pair.wide` with `--w:420px`, not the full 820px) (owner, Dec 6, on the Fullscreen tablet shot: "this is displaying way too large here").
 - **Be the liaison:** ask decisions in plain messages, and never send him to another screen or thread to find what you mean.
 - **Links go to goal-dashboard-kappa.vercel.app,** never tinyquest.win.
