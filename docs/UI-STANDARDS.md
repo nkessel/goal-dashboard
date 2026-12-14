@@ -180,6 +180,10 @@ How to use it:
   8. **Pick on the page:** tap the option you want, and the page writes the reply, like "Timer 2B", to send or paste (the pick-and-send panel, `docs/design/review-panel/`).
   9. **Plain names first:** headings say "Break screen" in words, with the code small in a corner.
   First sheet built this way: the couples practice cards page (Cards 1 to 3), Dec 14.
+- Review sheets, more (owner, Dec 14, 2026, after seeing the first one):
+  - "it should show both options at the same time if possible, and should have the examples show in the best place possible (so usually centered) for readability". So: options sit side by side, and Now and With my pick sit side by side, where the screen allows (stacked on a phone, still both on one screen). Examples are centered. This replaces the before/after toggle where both fit.
+  - "pls make the options more clear at a glance". So: each option opens with a short bold label that says how it differs ("Buttons on the card" vs "A link to the deck"), the code small above it, the differing part outlined in the picture, and one short line under it.
+  - "make the presentation a little more modern when we're not in the adventure game dev". So: a review sheet for anything outside the tiny quests game uses a modern, neutral look (clean sans, white cards, soft shadows). The adventure look stays for the game's own sheets and for mockups of game screens.
 - **Tablet screenshots on a review page show at about half size** (`.pair.wide` with `--w:420px`, not the full 820px) (owner, Dec 6, on the Fullscreen tablet shot: "this is displaying way too large here").
 - **Be the liaison:** ask decisions in plain messages, and never send him to another screen or thread to find what you mean.
 - **Links go to goal-dashboard-kappa.vercel.app,** never tinyquest.win.
