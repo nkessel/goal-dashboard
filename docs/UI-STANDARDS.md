@@ -158,6 +158,10 @@ How to use it:
 - **Completion:** the check slams in from above; Undo lifts it back up at once. Celebrations come fast.
 - **Passing notes leave on their own** after a natural reading time; a tap dismisses them early. Inputs confirm with a quiet "Saved".
 
+### Animation and art direction (for later)
+
+- **Reference for a future art pass, not a build now** (owner, Dec 15, 2026): "I'd like it to be saved (for later, for a model better at art) that I like the animation style of this video for the goal app I have https://youtube.com/shorts/cxBM6RZrndc?is=QhPSKQJB7D2JvLiM"
+
 ## 14. The feedback box
 
 - **The feedback button shows on every screen,** above popups.
