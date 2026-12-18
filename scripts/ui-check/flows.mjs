@@ -301,6 +301,26 @@ export const FLOWS = [
           await h.check("quest editor: board picker");
           await h.tap((p) => p.locator("[role=dialog] [data-board-chip]").first(), "editor: board picker shut", { optional: true, expectMove: true });
         }
+        // Arranging the editor: its own Done is the only button, no Save or Complete below (owner, Nov 4, note 1dbf8020).
+        if (await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^arrange the editor$/i }).first(), "editor: arrange", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.check("quest editor: arranging");
+          // Location arranges like every part (owner, Nov 4, note 33c04dab): tuck it under More, open it there, bring it back.
+          const tuckedPlace = await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^tuck location under more$/i }).first(), "editor arrange: tuck location", { optional: true, expectMove: true });
+          await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^done arranging$/i }).first(), "editor: done arranging", { optional: true, expectMove: true });
+          if (tuckedPlace) {
+            await h.settle(300);
+            if (await h.tap((p) => p.getByRole("group", { name: "More details" }).getByRole("button", { name: /^location$/i }).first(), "+ location under More", { optional: true, expectMove: true })) {
+              await h.settle(400);
+              await h.check("quest editor: location under More");
+              await h.tap((p) => p.getByRole("group", { name: "More details" }).getByRole("button", { name: /^location$/i }).first(), "+ location shut", { optional: true, expectMove: true });
+            }
+            if (await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^arrange the editor$/i }).first(), "editor: arrange again", { optional: true, expectMove: true })) {
+              await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^show location on the surface$/i }).first(), "editor arrange: location back", { optional: true, expectMove: true });
+              await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^done arranging$/i }).first(), "editor: done arranging again", { optional: true, expectMove: true });
+            }
+          }
+        }
         // The XP amount: no box; tapping it selects and pulses the number, with a gold bar for a cursor (owner, Nov 9).
         if (await h.tap((p) => p.locator("[role=dialog] button", { hasText: /^\W*\d+ XP/ }).first(), "editor: XP pill", { optional: true, expectMove: true })) {
           if (await h.tap((p) => p.getByLabel("XP amount").first(), "editor: XP amount", { optional: true })) await h.check("quest editor: XP typed");
@@ -597,7 +617,7 @@ export const FLOWS = [
     name: "tabsinstant",
     timeoutMs: 300_000,
     async run(h) {
-      const slowDb = (ms) => fetch(`http://127.0.0.1:54329/__delay?ms=${ms}`, { method: "POST" }).catch(() => {});
+      const slowDb = (ms) => fetch(`http://127.0.0.1:${h.dbPort ?? 54329}/__delay?ms=${ms}`, { method: "POST" }).catch(() => {});
       const TABS = [["/calendar", "Calendar"], ["/boards", "Quests"], ["/insights", "Insights"], ["/feed", "Friends"], ["/", "Today"]];
       // Two passes. "cached": as the app runs, every tab but the Calendar is preloaded and opens at once (no
       // stand-in needed). "uncached": every preload is refused (as when they've gone stale), so each tab is
@@ -661,6 +681,46 @@ export const FLOWS = [
       await slowDb(0);
       await h.goto("/settings", { name: "tabsinstant-settings" });
       if (await h.page.locator("main[data-standin]").count()) h.record({ kind: "tabsinstant", severity: "error", target: "settings", detail: "a stand-in showed under Settings" });
+    },
+  },
+  {
+    // Drag a quest on a board into one of its sub-boards (owner, Dec 5: "Should be able to drag a quest
+    // in this board into a sub-board"): the sub-board under the finger takes a gold outline, and the
+    // quest flies into it when let go (Dec 6: "make sure there's an animation as the goal goes into the board").
+    name: "subdrag",
+    async run(h) {
+      await h.goto("/boards", { name: "subdrag" });
+      const href = await h.page.locator("main a[href^='/boards/']", { hasText: "Home & garden" }).first().getAttribute("href").catch(() => null);
+      if (!href) return h.record({ kind: "no-board", severity: "error", target: "subdrag", detail: "no Home & garden board link" });
+      await h.goto(href.split("?")[0], { name: "subdrag" });
+      await h.settle(900);
+      await h.check("board with sub-boards");
+      const quest = h.page.locator("main [data-task-id]", { hasText: "Repot the fiddle-leaf fig" }).first();
+      const target = h.page.locator("main [data-drop-board]", { hasText: "Garden beds" }).first();
+      await target.scrollIntoViewIfNeeded().catch(() => {});
+      const a = await quest.boundingBox().catch(() => null);
+      const b = await target.boundingBox().catch(() => null);
+      if (!a || !b) return h.record({ kind: "no-drag", severity: "error", target: "subdrag", detail: `no ${a ? "" : "quest "}${b ? "" : "sub-board"}` });
+      await h.page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+      await h.page.mouse.down();
+      await h.page.mouse.move(a.x + a.width / 2, a.y + a.height / 2 - 14, { steps: 3 });
+      await h.settle(200);
+      await h.check("holding a quest", { scroll: false });
+      await h.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 14 });
+      await h.settle(250);
+      const over = await h.page.locator("[data-drop-board][data-quest-over]").count();
+      if (!over) h.record({ kind: "subdrag", severity: "error", target: "subdrag", detail: "Garden beds didn't light up under the quest" });
+      await h.check("quest over Garden beds", { scroll: false });
+      await h.page.mouse.up();
+      await h.page.waitForTimeout(160);
+      await h.page.screenshot({ path: `${h.outDir ?? "ui-check-out"}/subdrag-flying-${h.page.viewportSize()?.width}.png` }).catch(() => {});
+      await h.page.waitForTimeout(150);
+      const glow = await h.page.locator("[data-drop-board][data-quest-landing]").count();
+      if (!glow) h.record({ kind: "subdrag", severity: "warn", target: "subdrag", detail: "Garden beds didn't glow as it took the quest" });
+      await h.settle(1500);
+      const left = await h.page.locator("main [data-task-id]", { hasText: "Repot the fiddle-leaf fig" }).count();
+      if (left) h.record({ kind: "subdrag", severity: "error", target: "subdrag", detail: "the quest is still on Home & garden after the drop" });
+      await h.check("quest moved into Garden beds");
     },
   },
   {
@@ -1126,10 +1186,14 @@ export const FLOWS = [
       // Snooze sits at the card's lower left and opens its choices in place.
       await h.tap((p) => p.getByRole("button", { name: /snooze or skip the walkthrough/i }), "tour: snooze choices", { expectMove: true });
       await h.check("tour: snooze choices");
-      await h.tap((p) => p.getByRole("button", { name: /snooze or skip the walkthrough/i }), "tour: snooze choices closed", { optional: true });
+      await h.tap((p) => p.getByRole("button", { name: /close the snooze choices/i }), "tour: snooze choices closed", { optional: true });
       await h.page.locator("#tour-name").fill("Robin").catch(() => {});
       await next("let's begin", "character");
       if (!(await h.page.locator("[data-tour-character]").count())) throw new Error("Character painter missing from the walkthrough");
+      // On a tall card low on the screen the choices cover its lower part and stay on screen (note 541eb830).
+      await h.tap((p) => p.getByRole("button", { name: /snooze or skip the walkthrough/i }), "tour: snooze on a tall card", { optional: true, expectMove: true });
+      await h.check("tour: snooze on a tall card");
+      await h.tap((p) => p.getByRole("button", { name: /close the snooze choices/i }), "tour: snooze on a tall card closed", { optional: true });
       await h.typeIn((p) => p.locator("[data-tour-character] textarea").first(), "tour character", "A calm monk with a lantern");
       await h.tap((p) => card(p).getByRole("radio", { name: /storybook/i }), "tour: art style", { optional: true });
       await h.tap((p) => card(p).getByRole("button", { name: /tips for a great portrait/i }), "tour: portrait tips", { optional: true, expectMove: true });
@@ -1617,7 +1681,7 @@ export const FLOWS = [
         await h.check("check-in: kept from earlier");
         await h.tap((p) => p.locator("[data-checkin-draft] button").first(), "start fresh", { optional: true, expectMove: true });
       }
-      // Spin the Wheel of Time by hand (owner, Nov 9): past halfway it sticks and asks what turned it.
+      // Spin the Wheel of Time by hand (owner, Nov 9; Nov 21): it spins freely and never asks or moves the count.
       {
         const wheel = h.page.locator("[data-wheel-spin]").first();
         if (await wheel.count()) {
@@ -1627,13 +1691,11 @@ export const FLOWS = [
             const cx = b.x + b.width / 2, cy = b.y + b.height * (207 / 440), r = b.width * 0.36;
             await h.page.mouse.move(cx + r, cy);
             await h.page.mouse.down();
-            for (const deg of [3, 6, 9, 12]) await h.page.mouse.move(cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180), { steps: 2 });
+            for (const deg of [20, 60, 100, 140, 180, 220]) await h.page.mouse.move(cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180), { steps: 3 });
             await h.page.mouse.up();
-            const stuck = await h.page.locator("[data-wheel-pulled]").first().waitFor({ timeout: 2500 }).then(() => true).catch(() => false);
-            await h.settle(600);
-            await h.check("wheel: spun by hand, stuck halfway");
-            if (!stuck) h.record({ kind: "wheel-spin", severity: "error", target: "wheel of time", detail: "Dragging the wheel past halfway didn't ask what turned it" });
-            else await h.tap((p) => p.locator("[data-wheel-pulled] button", { hasText: /roll back/i }).first(), "let it roll back", { optional: true, expectMove: true });
+            await h.settle(1500);
+            await h.check("wheel: spun by hand, free");
+            if (await h.page.locator("[data-wheel-pulled]").count()) h.record({ kind: "wheel-spin", severity: "error", target: "wheel of time", detail: "A spin by hand asked what turned it (it should spin freely and not count)" });
           }
         }
       }
@@ -2579,6 +2641,27 @@ export const FLOWS = [
           await h.tap((p) => p.getByRole("radio", { name: /due soonest/i }).first(), "board: due soonest", { optional: true });
           await h.settle(500);
           await h.check("board: by due date");
+        }
+        // Deleting a quest: its card glides out and the gap closes, no jump (owner, Dec 3 [53caf0f1]).
+        const rows = h.page.locator("li").filter({ has: h.page.getByRole("button", { name: /^quest actions$/i }) });
+        const n = await rows.count();
+        if (n > 1) {
+          const row = rows.nth(n - 1);
+          await row.scrollIntoViewIfNeeded().catch(() => {});
+          if (await h.tap(() => row.getByRole("button", { name: /^quest actions$/i }).last(), "board: quest menu for delete", { optional: true })) {
+            if (await h.tap((p) => p.getByRole("menuitem", { name: /^archive/i }).first(), "board: archive choices", { optional: true, expectMove: true })) {
+              const handle = await row.elementHandle().catch(() => null);
+              const del = h.page.getByRole("button", { name: /^delete permanently$/i }).first();
+              if (await del.click({ timeout: 2000 }).then(() => true, () => false)) {
+                await h.page.waitForTimeout(260);
+                // Mid-glide the card is still there, fading (inline opacity 0) as its gap closes.
+                const mid = handle ? await handle.evaluate((el) => (!el.isConnected ? "gone" : el.style.opacity === "0" ? "gliding" : "still")).catch(() => "gone") : "gone";
+                if (mid !== "gliding") h.record({ kind: "delete-jump", severity: "error", target: "board quest delete", detail: mid === "gone" ? "the deleted quest's card vanished at once instead of gliding out" : "the deleted quest's card didn't glide out" });
+                await h.settle(900);
+                await h.check("board: after deleting a quest");
+              }
+            }
+          }
         }
       }
     },

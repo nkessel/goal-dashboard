@@ -1508,11 +1508,27 @@ html[data-fog-lift]::after { animation: fog-lift 0.9s ease forwards; }
   user-select: none;
 }
 
-/* Board peek: opens rising from below; going into a sub-board zooms in, up zooms out. */
-.peek-open { animation: peek-open 300ms cubic-bezier(.2,.8,.2,1) both; }
+/* A quest dragged on a board: the sub-board under the finger takes the same gold outline as a board
+   on All Quests (owner, Dec 6: DS-1 OK, "no outline" on the others while holding). Let go, the card
+   flies into it and the board glows once. */
+[data-drop-board] { transition: outline-color 160ms ease; outline: 3px solid transparent; outline-offset: 2px; }
+body[data-quest-drag] [data-drop-board][data-quest-over] { outline-color: rgba(242,201,76,.9); }
+[data-drop-board][data-quest-landing] { animation: board-takes 900ms cubic-bezier(.2,.8,.2,1); }
+@keyframes board-takes {
+  0%, 30% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(242,201,76,0)); }
+  50% { transform: scale(1.04); filter: drop-shadow(0 0 14px rgba(242,201,76,.85)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(242,201,76,0)); }
+}
+@media (prefers-reduced-motion: reduce) { [data-drop-board][data-quest-landing] { animation: none; } }
+
+/* Board peek: opens rising from below; going into a sub-board zooms in, up zooms out.
+   `backwards`, not `both`: a transform animation that keeps filling after it ends makes the
+   box the frame for everything `position: fixed` inside it, so a dragged quest card drew
+   off from the finger (owner, Dec 1: "card appears above where it should be"). */
+.peek-open { animation: peek-open 300ms cubic-bezier(.2,.8,.2,1) backwards; }
 .peek-close { animation: peek-close 200ms ease-in both; }
-.peek-zoom-in { animation: peek-zoom-in 320ms cubic-bezier(.2,.8,.2,1) both; }
-.peek-zoom-out { animation: peek-zoom-out 320ms cubic-bezier(.2,.8,.2,1) both; }
+.peek-zoom-in { animation: peek-zoom-in 320ms cubic-bezier(.2,.8,.2,1) backwards; }
+.peek-zoom-out { animation: peek-zoom-out 320ms cubic-bezier(.2,.8,.2,1) backwards; }
 @keyframes peek-open { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes peek-close { to { opacity: 0; transform: translateY(18px) scale(.97); } }
 @keyframes peek-zoom-in { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
@@ -1679,11 +1695,6 @@ html[data-fog-lift]::after { animation: fog-lift 0.9s ease forwards; }
 /* Not set yet: grey until it's moved (owner, Nov 21 and Nov 25). */
 .energy-range { transition: filter 0.2s, opacity 0.2s; }
 .energy-range[data-unset="true"] { filter: grayscale(1); opacity: 0.5; }
-.energy-range:focus-visible {
-  outline: 2px solid var(--t-gold);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
 
 /* Pulses run on a pseudo-element's transform/opacity (composited), not box-shadow (repainted every frame on phones). */
 .badge-pulse { position: relative; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
@@ -2664,13 +2675,13 @@ body[data-palette="grove"] { background-color: #1e3418; }
 .fb-done.fb-done-stay { animation: fb-done-in calc(.3s * var(--fb-pace, 1)) cubic-bezier(.2,.8,.2,1) both; }
 @keyframes fb-done-in { 0% { transform: scale(.88) translateY(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes fb-done { 0% { transform: scale(.88) translateY(10px); opacity: 0; } 8% { transform: none; opacity: 1; } 86% { transform: none; opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
-.fb-done-ring { stroke-dasharray: 208; stroke-dashoffset: 208; transform: rotate(-90deg); transform-origin: 38px 38px; animation: fb-draw calc(.38s * var(--fb-pace, 1)) calc(.09s * var(--fb-pace, 1)) ease-out forwards; }
-.fb-done-fill { transform-origin: 38px 38px; transform: scale(0); animation: fb-fill calc(.24s * var(--fb-pace, 1)) calc(.38s * var(--fb-pace, 1)) cubic-bezier(.3,1.6,.5,1) forwards; }
-.fb-done-check { stroke-dasharray: 48; stroke-dashoffset: 48; animation: fb-draw calc(.24s * var(--fb-pace, 1)) calc(.54s * var(--fb-pace, 1)) ease-out forwards; }
+.fb-done-ring { stroke-dasharray: 208; stroke-dashoffset: 208; transform: rotate(-90deg); transform-origin: 38px 38px; animation: fb-draw calc(.29s * var(--fb-pace, 1)) calc(.07s * var(--fb-pace, 1)) ease-out forwards; }
+.fb-done-fill { transform-origin: 38px 38px; transform: scale(0); animation: fb-fill calc(.18s * var(--fb-pace, 1)) calc(.29s * var(--fb-pace, 1)) cubic-bezier(.3,1.6,.5,1) forwards; }
+.fb-done-check { stroke-dasharray: 48; stroke-dashoffset: 48; animation: fb-draw calc(.18s * var(--fb-pace, 1)) calc(.41s * var(--fb-pace, 1)) ease-out forwards; }
 @keyframes fb-draw { to { stroke-dashoffset: 0; } }
 @keyframes fb-fill { to { transform: scale(1); } }
-.fb-done-words { animation: fb-pop calc(.3s * var(--fb-pace, 1)) calc(.62s * var(--fb-pace, 1)) cubic-bezier(.2,1.4,.4,1) both; }
-.fb-done-sub { animation: fb-pop calc(.3s * var(--fb-pace, 1)) calc(.71s * var(--fb-pace, 1)) ease-out both; }
+.fb-done-words { animation: fb-pop calc(.23s * var(--fb-pace, 1)) calc(.47s * var(--fb-pace, 1)) cubic-bezier(.2,1.4,.4,1) both; }
+.fb-done-sub { animation: fb-pop calc(.23s * var(--fb-pace, 1)) calc(.53s * var(--fb-pace, 1)) ease-out both; }
 
 /* To the Great Toucan Spirit: the letter rises to him, he takes it, and powers up. */
 .fb-spirit { animation: fb-spirit calc(2.8s * var(--fb-pace, 1)) ease both; }
@@ -3047,7 +3058,6 @@ button.night-time:focus-visible { outline: none; border-color: #a88a3f; box-shad
 .battle-range::-moz-range-track { height: 9px; border-radius: 999px; background: var(--track); }
 .battle-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -6.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6d8, #d9b45f 60%, #a88a3f); border: 2px solid #4a3913; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35); }
 .battle-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6d8, #d9b45f 60%, #a88a3f); border: 2px solid #4a3913; }
-.battle-range:focus-visible { outline: 2px solid var(--t-gold); outline-offset: 2px; border-radius: 6px; }
 /* The time picker on the toucan's dark panels. */
 .time-token-spirit { color: #e8fff8; background: rgba(0, 0, 0, 0.25); border-color: rgba(140, 240, 220, 0.45); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
 .time-token-spirit:hover { box-shadow: 0 0 0 3px rgba(140, 240, 220, 0.18); }
@@ -3335,6 +3345,13 @@ li:focus-within > .seq-tab,
 .inline-number-input { appearance: none; padding: 0; margin: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important; font: inherit !important; color: inherit !important; text-align: right; caret-color: #8a6116; }
 .inline-number:focus-visible { outline: none; border-bottom-color: #8a6116; }
 .step-progress:focus, .step-progress:focus-visible { outline: none; }
+/* No box around a control while it's used (owner, Dec 6, 66ac806a: "there should not be an outline of the
+   progress bar when I move it. No UI elements across the entire app should have this"). Every slider, app-wide,
+   drops the browser's focus ring (Chrome on Windows draws it after a mouse drag); text fields, selects and
+   textareas drop the browser's own dark/blue ring, while the app's own gold focus looks (`:where` = no
+   specificity, so any class rule still wins) stay. */
+input[type="range"]:focus, input[type="range"]:focus-visible { outline: none; }
+:where(input:not([type="checkbox"]):not([type="radio"]), textarea, select):focus { outline: none; }
 .step-worth:focus { background: none; }
 
 /* A settings screen that slides in from the right over the settings (Secret Missions, owner Nov 4). */
@@ -3486,6 +3503,9 @@ body[data-quest-drag] .today-cal-tab { box-shadow: 0 0 0 2px rgba(246, 220, 142,
 .tour-chip:hover { background: rgba(255, 240, 200, .16); }
 .tour-snooze { color: #f2d58a; border: 1px solid rgba(242, 213, 138, .45); background: rgba(255, 240, 200, .06); }
 .tour-snooze[aria-expanded="true"] { background: rgba(242, 213, 138, .2); }
+/* The snooze choices, laid over the card's lower part in the card's own colours. */
+.tour-snooze-sheet { background: inherit; border-radius: 0 0 20px 20px; border-top: 1px solid rgba(242, 213, 138, .35); }
+.tour-card[data-look="page"] .tour-snooze-sheet { border-radius: 0 0 16px 16px; border-top-color: rgba(156, 117, 48, .45); }
 /* The name, written on the card: big serif gold ink on a gilded line that draws itself in and glows while you write. */
 .tour-call { color: #9fe3d6; letter-spacing: .02em; }
 .tour-name-line { position: relative; display: flex; align-items: center; gap: 10px; padding: 0 4px 6px; }

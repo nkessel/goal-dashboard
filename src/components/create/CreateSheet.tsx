@@ -209,13 +209,13 @@ export function CreateSheet({
             <ChoiceButton
               icon={<QuestShield size={26} />}
               title={makeKinds.includes("board") ? "New quest or board" : makeKinds.includes("subboard") ? "New quest or sub-board" : "New quest"}
-              hint={makeKinds.map((k) => KIND_META[k].label).join(" · ")}
+              hint="Add a new quest for you to conquer"
               special
               isAdventure={isAdventure}
               onClick={() => setStage("make")}
             />
-            <ChoiceButton icon={<BoltIcon size={24} />} title="Check in" hint="Energy, mood, an event or #tags — all optional" isAdventure={isAdventure} onClick={() => setStage("checkin")} />
-            <ChoiceButton icon={<QuillGlyph />} title="Journal entry" hint="Gratitude, reflections, wins, ideas" isAdventure={isAdventure} onClick={() => setStage("journal")} />
+            <ChoiceButton icon={<BoltIcon size={24} />} title="Check in" hint="Track your energy, mood, focus, and more to gain insights" isAdventure={isAdventure} onClick={() => setStage("checkin")} />
+            <ChoiceButton icon={<QuillGlyph />} title="Journal entry" hint="Your personal journal: for sharing reflections, inspirations, challenges, dreams, and more" isAdventure={isAdventure} onClick={() => setStage("journal")} />
           </div>
         ) : (
           <div className="relative z-[1] flex shrink-0 items-center gap-1 px-2 pt-2.5">

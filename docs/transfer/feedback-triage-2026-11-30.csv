@@ -1,0 +1,583 @@
+id,date,screen,status,kind,branch,dup_of,confidence,summary
+c2515ba0,2026-10-20,boards,done_main,,,,medium,Quest map settings menu stays open after leaving the board
+ec0bf41a,2026-10-22,boards,done_main,,,,low,Don't show mist items on the boards screen
+e5caea46,2026-10-23,boards,done_main,,,,low,Board open/close animation is jumpy
+817c77ff,2026-11-02,boards,done_main,,,,low,Don't show how much XP is up ahead
+b5737487,2026-11-02,boards,done_main,,,,high,Next step icon should be calm like a target
+7dbb9010,2026-11-02,boards,done_main,,,,medium,Search button for quests in boards view
+34c8b214,2026-11-02,boards,done_main,,,,high,Replace (0/n) complete with just a count
+40853dd7,2026-11-03,boards,done_main,,,,high,Custom board colours with wheel picker
+6cf5ff9e,2026-11-04,boards,done_main,,,,high,"All quests in sequential order options (created, modified, etc.)"
+ffef2c0d,2026-11-05,boards,done_main,,,,high,Order board quests manually or by due date
+cdabd75b,2026-10-21,calendar,done_main,,,,high,Keep the 'waiting for a time' items off Today; only on calendar and toucan consult
+8417716f,2026-10-23,calendar,done_main,,,,low,"Make quests more visual on the calendar, like an attached mockup"
+5abb86ab,2026-10-23,calendar,done_main,,,,medium,'To schedule' section looks visually broken
+93dfe217,2026-10-23,calendar,done_main,,,,high,"Right-click an event: edit, turn into quest, schedule follow-up quest"
+ed77d378,2026-10-23,calendar,done_main,,,,high,"Hide declined invites, dotted style for unanswered, Yes/Maybe/No on invites, clean descriptions, several screenshots"
+4a39bb5b,2026-10-23,calendar,done_main,,,,high,Calendar remembers last view per user and per device (phone vs computer)
+b02ec75b,2026-10-23,calendar,done_main,,,,high,Google calendar buttons cut off; gear for display only; caret by Google button picks calendars
+bad17209,2026-10-23,calendar,done_main,,,,high,"Event popup movable and resizable, naming its calendar and other details"
+592721ce,2026-10-25,calendar,done_main,,,,high,Prominent labelled 'to schedule' pill on top-left corner; drag days to show more/fewer fluidly
+36910496,2026-10-25,calendar,done_main,,,,high,'Plan with Mom' button only on the owner's profile
+8000dc25,2026-11-02,calendar,done_main,,,,high,'To schedule' window movable and minimizable
+f24ee100,2026-11-02,calendar,done_main,,,,medium,"Blue rain-cloud icon with %, date beside weekday, weather by temp, name location, seamless day scroll"
+3597448d,2026-11-02,calendar,done_main,,,,high,Fix Google calendar toggle; reorder/archive calendars list; show subscribed calendars
+7484b7bd,2026-11-02,calendar,done_main,,,,medium,'Something to listen to' icon in the planning section to pick learning material for the day
+bdbcdd51,2026-11-02,calendar,done_main,,,,high,"Auto-schedule uses habits, quests and primary calendar; [bracketed] events optional with check/X"
+5bee709d,2026-11-04,calendar,done_main,,,,medium,"Move calendar events by dragging, not only clicking"
+b41a11d3,2026-11-05,calendar,done_main,,,,medium,Show the temperature under the time label in the day view
+d097fb6f,2026-11-05,calendar,done_main,,,,medium,'Keep it here' on lunch made it disappear
+2b6d36d1,2026-11-05,calendar,done_main,,,,low,Daily staple activities on the calendar should be clickable
+1a19edb3,2026-11-05,calendar,done_main,,,,medium,Edit personal Google calendar events inside the calendar editor
+7d40055a,2026-11-05,calendar,done_main,,,,medium,Calendar should show proposed or confirmed daily habits like meals
+59474700,2026-11-05,calendar,done_main,,,,low,Scheduler/reschedule tool shows unwanted calendars; let me choose which (top priority)
+be1eafb7,2026-11-05,calendar,done_main,,,,medium,Today's quests at top of auto-scheduler; button says 'schedule next quest'
+a3fe0686,2026-11-10,calendar,done_main,,,,low,"Today's scheduler/calendar sheet: movable, calendar colours same as calendar, choose calendars"
+7f911db5,2026-11-16,calendar,done_main,,,,medium,"After upgrading an event to a quest, the calendar glitched to 14 days"
+8efe5c58,2026-11-16,calendar,done_main,,,,low,Left/right buttons beside the date bar to step by the view increment
+a45ff05d,2026-11-17,calendar,done_main,,,,low,Celebration popup should have an X in the upper right
+6220bb20,2026-11-17,calendar,done_main,,,,low,Celebration bottom: Reward / Continue your Journey buttons instead of a close pill
+4faf37a5,2026-11-19,calendar,done_main,,,,medium,Trackpad pinch horizontally expands/contracts the time range
+5e4e2100,2026-10-21,celebration,done_main,,,,medium,Organise visual/celebration settings; sub-sections collapsible and closed
+002a81dc,2026-10-22,celebration,done_main,,,,low,Move FAB settings out of celebrations; welcome card options show card content
+f78dee6a,2026-10-22,celebration,done_main,,,,medium,Quest complete shows wrong level; want longer XP growth and sparkles even for small quests
+c436cf32,2026-10-22,celebration,done_main,,,,high,Say 'Reward received'; coin before XP so XP aligns right in Victories Today
+6072db79,2026-10-22,celebration,done_main,,,,high,"Victories Today closable with a summary on the header, configurable in settings"
+4c55b053,2026-10-23,celebration,done_main,,,,high,Quest complete should appear faster; optimise for device
+8f578cd2,2026-11-04,celebration,done_main,,,,high,Replace 'not done yet' with Undo quest completion
+1542da3b,2026-11-04,celebration,done_main,,,,high,"Reward button about 1/3 width, other 2/3"
+f6ddaa1d,2026-11-16,celebration,done_main,,,,low,Bit more animation on XP bar after sparks; show XP and coin values for quest completed
+dca6a313,2026-11-04,create,done_main,,,,high,"Default new quest 15 XP and 1 coin (code, FAB, bird)"
+eea2098a,2026-11-04,evening,done_main,,,,medium,Evening routine: no hide button by default; swipe left reveals snooze (1hr/day/custom)
+2a5b1b5e,2026-11-04,evening,done_main,,,,medium,"Tomorrow's quests: no order badges, Choose all, per-quest checkbox, Confirm N button; page scroll bug"
+0194bba6,2026-11-04,evening,done_main,,,,high,"Swipe left shows snooze not delete, with 'snooze until tomorrow?' confirm"
+d7f16914,2026-11-04,evening,done_main,,,,low,Mini-quests button should look different from evening ritual button
+c5de37c6,2026-11-05,evening,done_main,,,,low,Right-click evening routine button: hide (with time options) or edit visuals
+6f5ddcc8,2026-10-20,feedback-tool,done_main,,,,medium,Default animation: a real 'Feedback submitted' checkbox success screen (developed quiet)
+74697ba5,2026-10-21,feedback-tool,done_main,,,,low,Feedback submitted animation 25% faster
+b3a20a12,2026-10-22,feedback-tool,done_main,,,,low,Feedback button disappears when a feedback box is open on mobile
+a6e1eb12,2026-10-22,feedback-tool,done_main,,,,low,Feedback submitted animation lags on mobile; make lighter; animation settings changeable in settings
+e6d0158c,2026-10-22,feedback-tool,done_main,,,,low,Feedback button opens a new box when no draft; quest creator box too small
+17774683,2026-10-22,feedback-tool,done_main,,,,low,Feedback controls above any context menus
+ff71c7df,2026-10-22,feedback-tool,done_main,,,,medium,Attaching a screenshot should keep it as a draft when minimized; audit other content-forgetting popups
+84669f09,2026-10-23,feedback-tool,done_main,,,,medium,Feedback button unusable when completing a past quest; on-theme date pickers everywhere
+a076ffac,2026-10-23,feedback-tool,done_main,,,,medium,Feedback box exited the follow-up quest; Ctrl+Enter / Ctrl+S saves from any dialog
+8bc13722,2026-10-26,feedback-tool,done_main,,,,low,"Esc on the feedback-confirmed box closes only that, not the screen behind"
+eb0f2695,2026-11-01,feedback-tool,done_main,,,,low,Layout flickers through several sizes after submit; do a full UI audit
+4306ec7a,2026-11-02,feedback-tool,done_main,,,,medium,Gear icon not as perfect as the others; type right after attaching a screenshot (2s lag)
+8c348691,2026-10-19,habits,done_main,,,,high,Habit menu closes on outside click and is not cut off at the bottom
+1fcd4a96,2026-10-19,habits,done_main,,,,high,Edit a habit from its context menu
+29b2a5bd,2026-10-22,habits,done_main,,,,medium,"Habit settings as the standard gear on the Habits header corner, tray joined to header"
+ff0f0648,2026-10-22,habits,done_main,,,,low,Submit check-in only after data entered; habits icon a seedling by default
+0de4a8eb,2026-10-25,habits,done_main,,,,medium,Remove garden view from habit view options; opening feedback must not close other UI
+799f9a10,2026-11-02,habits,done_main,,,,medium,"Simplify habit repeats: no every-year, 'daily' not weekdays"
+d18ac8f3,2026-11-02,habits,done_main,,,,medium,"Cleaning supplies as a cleaning area with a need slider, not a weekly habit"
+e4686674,2026-11-02,habits,done_main,,,,high,Remove 'Skip today'; one standard snooze icon (timer with z)
+2d4bb4cf,2026-11-02,habits,done_main,,,,high,"Simplify mess check-in: plain B&W icons, user-editable emoji"
+2ab0ab89,2026-11-02,habits,done_main,,,,high,User can add their own emoji to areas
+71b70b51,2026-11-02,habits,done_main,,,,medium,Remove the date predictor for now
+139daa35,2026-11-02,habits,done_main,,,,low,"Per-area optional date predictor, off by default"
+0fa759f2,2026-11-02,habits,done_main,,,,high,Sliders re-sort their rows with animation as they move
+347c92df,2026-11-02,habits,done_main,,,,medium,Trash and recycling is a weekly Tuesday-evening habit
+f6b7091f,2026-11-02,habits,done_main,,,,medium,Close becomes Save on change; compact buttons; themed dropdown
+5cb80ba8,2026-11-02,habits,done_main,,,,medium,Top priority shown updates when sliders move
+028d7f64,2026-11-02,habits,done_main,,,,low,Why don't the cleaning habit's sub-habits show in the habit editor?
+2c7e6ceb,2026-10-27,import,done_main,,,,medium,Let me close the steps section in import review
+afcf68eb,2026-10-27,import,done_main,,,,medium,Board shouldn't be under advanced; show on avatar
+c115c133,2026-10-27,import,done_main,,,,low,Board picker should jump to the quest's current board
+975642fa,2026-10-19,insights,done_main,,,,medium,Check-in sliders should move in 0.5 steps
+805c8f7b,2026-10-19,insights,done_main,,,,high,New check-in should not show values carried over from the last one
+7fc6cb93,2026-10-22,insights,done_main,,,,high,Unset check-in metrics greyed out; wake/sleep times on the first check-in
+7626a9c4,2026-10-22,insights,done_main,,,,medium,Drop Insights button on Today; subtle Power-ups text link at 3.5 energy or less
+d3142baf,2026-10-23,insights,done_main,,,,high,Check-in section lists every check-in that day with a fresh one on top
+3db8f63c,2026-10-26,insights,done_main,,,,medium,"Mobile: drag scrolls page over the chart, tap shows stats at that spot"
+54b68f9e,2026-10-27,insights,done_main,,,,low,First daily check-in popup returns until closed by hand
+a9e80702,2026-11-05,insights,done_main,,,,low,Graph only shows after pressing a button
+53ff7793,2026-11-19,insights,done_main,,,,medium,Show every date on the chart x axis; 4 design options
+d49a6a72,2026-11-24,insights,done_main,,,,medium,Focus as a check-in metric beside Mood and Energy
+88fc3e28,2026-10-20,inventory,done_main,,,,low,Inventory page back button is off colour
+8ccb65fa,2026-10-20,inventory,done_main,,,,high,"Drop 'Needs refilling' section; tapping an item icon opens menu (edit, refill, make quest)"
+36e5dd19,2026-10-20,inventory,done_main,,,,low,Today page shouldn't scroll behind the inventory
+81ab5744,2026-10-20,inventory,done_main,,,,medium,"Adding an inventory item is buggy, transition not smooth"
+7f3455e0,2026-10-20,inventory,done_main,,,,low,"Backpack icon 5% smaller, more photorealistic, badge overlapping it"
+82be6719,2026-10-20,inventory,done_main,,,,medium,Inventory higher in Settings; party feedback listed after quests
+29e3bcc2,2026-10-20,inventory,done_main,,,,medium,Drag items around in inventory; fix feedback icon placement and keyboard resizing for good
+2a612ad1,2026-10-22,inventory,done_main,,,,high,Cage and Inventory as half-width buttons in Settings
+45708e3e,2026-10-22,inventory,done_main,,,,medium,Mark items gone; greyed icon shows no refill badge
+151099b4,2026-10-22,inventory,done_main,,,,high,Remove inventory idea pills
+4e3aa59c,2026-10-22,inventory,done_main,,,,high,Show inventory items' full names
+0bbc2abf,2026-10-22,inventory,done_main,,,,medium,Show/hide rows in an inventory section; scroll to see hidden rows
+354b070f,2026-11-06,inventory,done_main,,,,low,Close the suitcase by clicking its top bar
+d90dff83,2026-11-06,inventory,done_main,,,,low,Add things to my bag too; another bag to fill
+5f83757f,2026-11-07,inventory,done_main,,,,medium,Feedback button should sit in front of the packing list
+b9309f2d,2026-11-07,inventory,done_main,,,,high,"Packing list simple like Listry, in the app's design language"
+73b6bcdf,2026-11-07,inventory,done_main,,,,low,"Packing list expands as far as dragged, no max size"
+91d52f03,2026-11-13,journal,done_main,,,,low,Option to hide app feedback in journal; a priorities journal prompt
+f0b2d91d,2026-11-02,language,done_main,,,,medium,"Habit card tap opens language popup, drag works, minimized button named Language with Japanese character, gear to customise"
+d173b1a3,2026-10-19,party,done_main,,,,high,Tap a friend's name to see all their screens and data
+c42b11b5,2026-10-25,party,done_main,,,,high,Make invite link prominent; on-theme peer support icons and text
+2685c37a,2026-10-25,party,done_main,,,,medium,Show friends' quest XP in party; more Settings options for what the party shows
+de304f42,2026-10-25,party,done_main,,,,high,Rename 'Party feedback' to 'App feedback'
+96b5d2d7,2026-10-21,portrait,done_main,,,,high,Small textbox under the quest portrait for alternate painting prompts
+13cab008,2026-10-22,portrait,done_main,,,,high,"Portrait library under the paint section by default, hideable"
+39c58c4d,2026-10-22,portrait,done_main,,,,medium,Picture settings belong in the portrait updater opened by clicking the portrait
+6a233dc9,2026-11-02,portrait,done_main,,,,high,Delete-portrait popup should be a small context menu
+43b504dc,2026-11-04,portrait,done_main,,,,high,Prompt text should be selected for replacement on entering the screen
+db099cf5,2026-11-04,portrait,done_main,,,,high,"Easy selector for portrait style: reward, quest, routine"
+e456366e,2026-11-16,portrait,done_main,,,,high,See more portraits on the screen at once
+71a6b505,2026-11-20,portrait,done_main,,,,medium,Scroll the popup to see more portraits; image uploader seems gone from picker
+0348cf01,2026-11-02,quest-card,done_main,,,,low,Postponed marker shouldn't make card taller
+8a9eff95,2026-11-02,quest-card,done_main,,,,high,Different settable colours for difficulty etc bars
+8fcecc7a,2026-11-02,quest-card,done_main,,,,medium,Completed steps in order; clearer Steps icon
+facb0126,2026-11-02,quest-card,done_main,,,,medium,Fix steps slide-out tray overlapping the card
+74e00a09,2026-11-02,quest-card,done_main,,,,medium,Remove unnecessary Next button on steps
+6a64db10,2026-11-02,quest-card,done_main,,,,high,"Menu editor: no Done button, gear turns to check, auto-save on outside click"
+3b78e06b,2026-11-02,quest-card,done_main,,,,low,"Context menu button opens menu, not subtask drawer"
+67450292,2026-11-02,quest-card,done_main,,,,high,"Simpler snooze menu: tomorrow, 2 days, other"
+13050b5e,2026-11-02,quest-card,done_main,,,,medium,Tiny quest time icon same as regular cards
+a734ad73,2026-11-02,quest-card,done_main,,,,medium,"Schedule button should show calendar options visually in context, app-wide"
+0b210ff0,2026-11-02,quest-card,done_main,,,,medium,"Due date under urgency bars, no extra vertical space"
+fed92879,2026-11-02,quest-card,done_main,,,,medium,Don't show exact due time
+dc77f41e,2026-11-02,quest-card,done_main,,,,high,'N after this' only on hover/long-press
+913a9b19,2026-11-02,quest-card,done_main,,,,high,Reorder items in the quest context menu
+e65e43b6,2026-11-02,quest-card,done_main,,,,low,Easy way to edit quests in a sequence that aren't first
+7c41624c,2026-11-04,quest-card,done_main,,,,high,'Remove from today's quests' becomes Move (Additional or boards)
+6fa054aa,2026-11-04,quest-card,done_main,,,,low,Rename 'Schedule on calendar' to auto-schedule
+4320da42,2026-11-04,quest-card,done_main,,,,high,"Snooze options 1 hr, one day, other"
+17edaffd,2026-11-04,quest-card,done_main,,,,medium,"Cards don't move on hover, only highlight"
+9fcc2a3d,2026-10-19,quest-editor,done_main,,,,low,"Compact, elegant sub-task percentage view with no show/hide button"
+43e7513f,2026-10-20,quest-editor,done_main,,,,medium,'No mist' chip should clear the selected mist steps
+1455e0ba,2026-10-21,quest-editor,done_main,,,,high,Auto-save a draft when a quest exits by a bug; Drafts button beside Templates
+5a88008d,2026-10-21,quest-editor,done_main,,,,low,"Big editor layout pass: template button, condensed screen choice, scheduling, XP subtle, feedback XP rules, submit position"
+e2b096b4,2026-10-21,quest-editor,done_main,,,,high,"Ask before closing an unfinished quest, with Save as draft option"
+8327b84c,2026-10-21,quest-editor,done_main,,,,medium,Quest progress section styled like the rest; Ctrl+S saves like Ctrl+Enter
+be27c755,2026-10-21,quest-editor,done_main,,,,medium,XP percentage in steps as slider; 'didn't happen' says 'failed'; click outside closes context menu
+4a8fa5d4,2026-10-22,quest-editor,done_main,,,,medium,"Editor order, remove paint field, Advanced settings section with user-chosen defaults and reordering, feedback minimize button"
+30383e7d,2026-10-22,quest-editor,done_main,,,,low,Editor box never this small on tablet; visual errors; missing options
+c08e1bcc,2026-10-22,quest-editor,done_main,,,,low,Replace paint box with a 'no portrait' checkbox
+2dc2a5c2,2026-10-22,quest-editor,done_main,,,,high,"'Create a sequence' replaces join/follow-up; add before/after or turn quest into a sequence project, reorderable"
+8904a6ce,2026-10-22,quest-editor,done_main,,,,high,Clicking a quest with subtasks slides out a tray with checkboxes
+38658618,2026-10-22,quest-editor,done_main,,,,low,Victories Today item shows a preview card before the editor
+46d1aa3c,2026-10-26,quest-editor,done_main,,,,medium,"Erroneous completion: confusing green option, can't undo/edit it"
+493faba7,2026-10-26,quest-editor,done_main,,,,low,Sub-task slide-out tray looks more on-theme
+ae64429b,2026-10-26,quest-editor,done_main,,,,medium,"Sub-tasks get left checkbox, no reorder symbol"
+144413d9,2026-10-27,quest-editor,done_main,,,,low,Bug: completing a step exited focus mode; progress bar unclear
+59bb6fb2,2026-10-27,quest-editor,done_main,,,,low,Quest progress bar didn't rise after completing a 45% sub-task
+74e013dd,2026-10-27,quest-editor,done_main,,,,low,Steps shown out of order
+cf12989d,2026-11-02,quest-editor,done_main,,,,high,"Location icon pill in quest editor, shown on the card"
+65e563d9,2026-11-02,quest-editor,done_main,,,,high,Archive option in delete confirmation
+e497b117,2026-11-02,quest-editor,done_main,,,,medium,Button to see/edit latest feedback submitted; board label centered over avatar in quest editor
+3c2b4f31,2026-11-03,quest-editor,done_main,,,,low,Energy boost bar not aligned with the others
+cbbe1368,2026-11-03,quest-editor,done_main,,,,low,X should take the user out of editing mode
+d45388f7,2026-11-03,quest-editor,done_main,,,,low,Stats section should show under its button
+982cae21,2026-11-04,quest-editor,done_main,,,,high,"Sequence editor like a regular quest list, drag to reorder, edit cards"
+105145b3,2026-11-04,quest-editor,done_main,,,,low,Drop the word 'priority' beside primary
+91dd7f8f,2026-11-04,quest-editor,done_main,,,,low,Stats section not showing; test the editor and view settings with 3 agents
+01e4aea3,2026-11-04,quest-editor,done_main,,,,medium,"Save button more compelling, golden Complete button but secondary; 3 drafts first"
+e9421b64,2026-11-05,quest-editor,done_main,,,,medium,Edit sub-task completion status in the editor
+7ca674a8,2026-11-16,quest-editor,done_main,,,,medium,"New sub-quest input shows round checkbox, buttons for XP share and other fields"
+8ab6b0a8,2026-11-16,quest-editor,done_main,,,,high,XP share percentage increments by 5
+85bac508,2026-11-17,quest-editor,done_main,,,,low,Minimize a quest creation dialog to return later
+ce8a06f5,2026-11-17,quest-editor,done_main,,,,medium,"Subquests higher in editor, no 0% indicators, count when collapsed"
+bc7fb596,2026-10-22,rewards,done_main,,,,high,"Continue instead of Enjoy it, plus Receive another reward beside it"
+60e5b651,2026-10-22,rewards,done_main,,,,high,Accepting a reward: receive now or add to quests
+f49ed23d,2026-10-22,rewards,done_main,,,,high,Receive another reward button on Reward Complete screen
+28a06250,2026-10-20,settings,done_main,,,,medium,Secret missions should be editable in every way
+8efe02e1,2026-10-21,settings,done_main,,,,low,Settings sections not re-orderable when open; no resize on blank click; preview buttons look like buttons; adjustable effect timing
+948e6e9e,2026-10-21,settings,done_main,,,,high,Choose the + button look in visual settings; drag settings sections to reorder
+98ab5559,2026-10-22,settings,done_main,,,,low,Caged bird shows chosen bird; minimize icon; next-update button right of XP bar reading 'deploys: next update'
+5fc95316,2026-10-22,settings,done_main,,,,medium,Settings reordering lets text select and other actions that mess up the UX
+8faa9968,2026-10-22,settings,done_main,,,,low,Settings buttons shouldn't depress while scrolling
+eff73da9,2026-10-22,settings,done_main,,,,high,"Remove simple + button theme, add 4 more themes"
+976ba4ea,2026-10-22,settings,done_main,,,,high,"Press-and-hold on a settings button should reorder, not show text menu"
+c8a57df0,2026-10-22,settings,done_main,,,,high,Reorder/hide items in quest card context menu; 'set as default for all accounts' button
+ca4b70a5,2026-10-22,settings,done_main,,,,medium,Returning from a settings section should close with a scroll-down animation
+3c59d99f,2026-10-22,settings,done_main,,,,medium,"Gilded stat sliders, nicer add-stat, stat reorder moved to a settings stats tile"
+0ab60e41,2026-10-25,settings,done_main,,,,high,Rename Stats section to Character stats
+a0b3462a,2026-10-27,settings,done_main,,,,medium,Remove drag bars in settings
+137d2eb0,2026-10-27,settings,done_main,,,,high,Half-width settings tiles should stay draggable
+78407bf7,2026-10-27,settings,done_main,,,,medium,Set-as-default button at end of section; drag not arrows; hide/show via swipe left
+fb06872a,2026-10-27,settings,done_main,,,,medium,Rename Menus to Context menus; organize visual settings and menus more clearly
+afdbdf81,2026-11-04,settings,done_main,,,,medium,Settings screens without a tray slide in from the right within one box
+8f86bbf1,2026-11-04,settings,done_main,,,,medium,Take out mess check-in settings from Settings
+ee35a53f,2026-11-04,settings,done_main,,,,high,"Custom evening routine start time, default 4:30pm"
+d9865e08,2026-11-16,settings,done_main,,,,low,Settings section titles wrap to 4 lines; make them display well
+c696e1cd,2026-11-16,settings,done_main,,,,medium,"'Set for all accounts' button should sit with the changed settings, not its own always-shown section"
+91ae1024,2026-10-19,today,done_main,,,,medium,Feedback box should not open full screen unless needed
+d65442e6,2026-10-19,today,done_main,,,,low,"Remove the swords icon from the character avatar, restore earlier look"
+94922f55,2026-10-19,today,done_main,,,,low,"Top quest card: smaller 2-line description, better-placed reschedule seal, tighter layout"
+40f5362e,2026-10-22,today,done_main,,,,medium,Show '+N XP this week' and balance the stat display
+1ac3ec09,2026-10-22,today,done_main,,,,medium,Tags should not have a dotted border
+6dd95d09,2026-10-22,today,done_main,,,,high,Reschedule reddening 50% slower and more red than pink
+babb6f71,2026-10-22,today,done_main,,,,high,"Importance as trophy icons, urgency as fire icons"
+36a03bc7,2026-10-22,today,done_main,,,,medium,"Stat sliders re-give XP when lowered, plus +/- fine-tune buttons"
+02839ba2,2026-10-23,today,done_main,,,,medium,Already-completed screen needs edit/update before completing
+d1bacfd2,2026-10-26,today,done_main,,,,high,Tiny tasks default to 15 XP
+894d42ca,2026-10-27,today,done_main,,,,high,Focus-mode timer should pop out to stay visible
+bd03dca7,2026-10-27,today,done_main,,,,high,Remove checkbox avatar explainer text in habit editor
+43a637d7,2026-11-02,today,done_main,,,,high,Final boss button should just say 'Level 1 - Final Boss'
+5a1427f2,2026-11-02,today,done_main,,,,high,"Hide character traits in main view, keep in Settings character pane"
+fef0e5ea,2026-11-04,today,done_main,,,,high,"Focusing questions list via button left of Today's quests title, arrows between questions"
+742cc4cd,2026-11-04,today,done_main,,,,low,"Remove gear for Today visual settings, keep in main settings"
+18a22b59,2026-11-25,today,done_main,,,,low,Bug: deleting a calendar item closed calendar view and collapsed a Today section
+2ef845da,2026-10-19,toucan,done_main,,,,low,Toucan advice bubble is cut off at the top
+a64fb578,2026-10-20,toucan,done_main,,,,medium,Talk to the toucan about tasks; he reminds me of neglected important tasks and helps schedule them
+33fb2b51,2026-10-20,toucan,done_main,,,,low,Feedback animations: drop shooting star; toucan one delivers a letter to the Great Toucan Spirit who powers up
+f258a5a3,2026-10-21,toucan,done_main,,,,medium,Bottom margin on toucan chat box; toucan modes simple / coaching lite / full
+b900863f,2026-10-22,toucan,done_main,,,,low,Feedback button on toucan chat; settings icon is a sun not a gear; minimize button; talk button more obvious
+cded1cb6,2026-10-22,toucan,done_main,,,,low,Toucan visual settings under their own subheading in Settings
+f79bdd6c,2026-10-23,toucan,done_main,,,,medium,Snooze option (1/2/custom hours) on toucan invitations
+af4647d3,2026-11-01,toucan,done_main,,,,low,"Chevron under toucan, prettier; gear and x top-right of his menu; toucan settings as popup; tap toucan advances phrase"
+07f1e90d,2026-11-01,toucan,done_main,,,,low,"Move toucan respond field lower/centered, swap its colors, bubble color setting"
+90d10e50,2026-11-02,toucan,done_main,,,,high,"X on the toucan phrase closes just the bubble, not the toucan"
+66ed9816,2026-11-05,toucan,done_main,,,,low,Fix React #441 on 'Adderall 11am' toucan log; screenshot tool not working
+c9e9d651,2026-10-20,universal,done_main,,,,low,Too much lag in mobile interactions (feedback etc)
+843eea61,2026-10-21,universal,done_main,,,,medium,No background scrolling while a popup/editor is open (except feedback)
+9583f523,2026-10-21,universal,done_main,,,,low,"Long quest context menu sits as low as possible so Edit is easy to click, may overlap navbar"
+99f3e685,2026-10-22,universal,done_main,,,,medium,Take feedback out of the FAB
+4272b065,2026-10-27,universal,done_main,,,,low,Context menu not fully visible on phone
+62eb6699,2026-11-02,universal,done_main,,,,medium,Checkboxes should be circles
+7d8419f2,2026-11-04,universal,done_main,,,,medium,Browser right-click menu should never show
+11275375,2026-11-05,universal,done_main,,,,low,Gear icons misshapen: fix them
+6853a401,2026-11-06,universal,done_main,,,,medium,Open back on the inventory (last screen on this device)
+cb22d80e,2026-11-01,welcome,done_main,,,,low,"Folded sleep check-in should preview everything submitted (times, factors, quality)"
+f7f8033e,2026-11-01,welcome,done_main,,,,low,Keyboard covers the 'what would make it better' field for wise saying
+a8e36c25,2026-11-02,welcome,done_main,,,,high,Sleep button should say 'Sleep check-in'
+79f0b945,2026-11-02,welcome,done_main,,,,high,Show a 'saved' confirmation after entering sleep data
+025cdeab,2026-11-02,welcome,done_main,,,,high,Sleep factors should say 'yesterday' instead of a date
+b9a2fa4c,2026-11-02,welcome,done_main,,,,medium,Sleep quality button should look like part of sleep check-in
+bdab77c7,2026-11-02,welcome,done_main,,,,high,One simple yesterday/today toggle for factors; list-editing behind a cog top right
+dccfd8d5,2026-11-02,welcome,done_main,,,,low,Factors for today saved in place with 'saved' confirmation; closed button shows chosen factors and days
+ba4258f0,2026-11-03,welcome,done_main,,,,medium,"Enter a supplement (name, dose, time) in check-in and Insights; add screenshot to visual-bug project"
+8078ada1,2026-11-04,welcome,done_main,,,,medium,Remove the 'add for today' button
+608df7b3,2026-11-04,welcome,done_main,,,,high,"Journal button to explain ratings, next to the event button"
+ccf00f9a,2026-11-04,welcome,done_main,,,,medium,Remove 'log sleep times for other nights' button
+2828a1b8,2026-11-04,welcome,done_main,,,,high,Habits button and what it shows should be editable
+36ce1800,2026-11-04,welcome,done_main,,,,low,Allow a custom response here (toucan question)
+175480e7,2026-11-04,welcome,done_main,,,,low,Make the sleep time field and section beautiful and simple
+a88d3a64,2026-11-04,welcome,done_main,,,,medium,Swipe left on a welcome section to snooze it; big green check slams down on completing a section
+0ccda278,2026-11-04,welcome,done_main,,,,high,"Whole greeting 'Good afternoon! Hail, returning hero' should be editable, not only second sentence"
+13022f3e,2026-11-06,welcome,done_main,,,,low,Minimized morning welcome icon should move when dragged
+e1cf91d0,2026-10-22,boards,duplicate,,,e5caea46,low,Board open/close animation is jumpy
+25ff8999,2026-10-23,calendar,duplicate,,,4a39bb5b,high,Calendar returns to the last view settings used
+b35333c6,2026-10-23,calendar,duplicate,,,592721ce,high,'To schedule' button as a calendar icon overlapping the calendar's top-left corner
+a038910b,2026-11-05,calendar,duplicate,,,59474700,medium,The wrong calendars show in the calendar view
+93380777,2026-11-05,calendar,duplicate,,,1ecfbf74,low,"Gym not clickable, Breakfast not draggable on the calendar"
+20981f11,2026-11-17,calendar,duplicate,,,6ab27c2c,medium,Change the X mark; options for checkmark showing part of the portrait
+873c569d,2026-11-19,calendar,duplicate,,,013bd426,medium,Right-click a quest in the scheduler list to edit it or other menu options
+610e5a1f,2026-11-19,calendar,duplicate,,,013bd426,low,"Scheduler list context menu: take off the scheduler, or snooze by time or to the bottom"
+198bfda2,2026-11-04,create,duplicate,,,dca6a313,high,Default new quest 15 XP and 1 coin
+75ca2111,2026-10-20,feedback-tool,duplicate,,,eb0f2695,medium,"Mobile keyboard resizing, submit always visible, drop timing part, remove Windows-looking top bar"
+6292b9f4,2026-10-22,feedback-tool,duplicate,,,eb0f2695,medium,Visual glitches opening/closing feedback; no resizing with keyboard
+6c24dfe9,2026-10-27,feedback-tool,duplicate,,,eb0f2695,medium,Display messed up; feedback box resizes without user action
+0e26f780,2026-10-20,inventory,duplicate,,,7f3455e0,low,Backpack icon 10% smaller and nicer
+76f3d1dd,2026-10-20,inventory,duplicate,,,eb0f2695,medium,Feedback button missing when adding inventory; mobile resizes too much with keyboard
+eee0ad6c,2026-11-12,party,duplicate,,,4b56a4ef,medium,Feedback button visible on the write-invite screen and everywhere
+0196c4eb,2026-11-04,portrait,duplicate,,,a6a71354,high,Make it clearer in the portrait screen what I'm looking at
+b73ddd14,2026-11-04,portrait,duplicate,,,c5555948,high,Option to upload an image as a portrait
+c6c7aeef,2026-11-05,portrait,duplicate,,,5c693b5d,high,Paint three iterations to choose from instead of one
+621a4e6b,2026-11-05,portrait,duplicate,,,a6a71354,high,What-to-paint section should not feel like editing the quest title
+8a4b38d3,2026-11-05,quest-editor,duplicate,,,055fa52c,high,Show creation date; tap for edit date history
+ed9b805c,2026-11-01,toucan,duplicate,,,eb0f2695,low,Toucan options cut off; easy setting for his context menu; extra display/black behind keyboard
+db78859d,2026-10-22,universal,duplicate,,,eb0f2695,medium,Add quest on mobile has glitchy in/out transitions (keyboard)
+dff49f78,2026-10-22,universal,duplicate,,,843eea61,medium,Never scroll the background when a popup is open (except feedback)
+dcc9008e,2026-10-26,universal,duplicate,,,eb0f2695,medium,Add quest window on phone: screen resizing; screenshot images displayed badly
+ebea3288,2026-11-04,universal,duplicate,,,62eb6699,high,Checkboxes should be round
+0d7f5fd8,2026-11-07,universal,duplicate,,,6853a401,medium,"Open the app on the last screen, not boards"
+4bbe505a,2026-11-04,welcome,duplicate,,,37acc106,medium,Never more than one welcome screen a day; snoozed for a day means skipped till tomorrow
+bc235e32,2026-10-20,boards,needed,owner_call,,,low,Change the 'showing up' XP wording
+7e69d695,2026-11-02,boards,needed,design,,,medium,Clickable hyperlinks in course quests and sub-tasks
+ddab7c91,2026-11-12,boards,needed,fix,,,low,Remove the Quests section from the dreams area
+07d0466e,2026-11-16,boards,needed,fix,,,low,Bug: quest scroll resizes after loading
+9f1680cc,2026-11-16,boards,needed,design,,,medium,"New quest briefly shows boardless; feedback card: type at top, deploy time at bottom"
+d5db1161,2026-11-16,boards,needed,design,,,medium,"Expanded quest card: only one sub-quest shows, no dashed line, no Edit sub-quests button, no 0% bars"
+275e4b93,2026-11-16,boards,needed,design,,,medium,Sub-quests can have their own avatars
+dea78da5,2026-10-18,calendar,needed,owner_call,,,low,Nudge me to make calendar time for people and things I want to do
+b392c8e7,2026-11-02,calendar,needed,fix,,,medium,Add Jiu Jitsu to things to plan soon; schedule martial arts within 45 days
+5ec031b1,2026-11-05,calendar,needed,design,,,medium,Auto-schedule should show a tentative outline with Confirm / Change (drag to another slot)
+a5f87cf1,2026-11-05,calendar,needed,fix,,,low,Rescheduling an item from Today did not land at the right place on the calendar
+ab98fdda,2026-11-05,calendar,needed,fix,,,low,Colour of the time bar on the left should fit the visual context better
+10532420,2026-11-05,calendar,needed,fix,,,medium,Changing a quest's length while placing it should resize the live preview immediately
+013bd426,2026-11-05,calendar,needed,design,,,medium,"Scheduler list: right-click menu, drag to reorder, Today vs Additional filter, sort, due-soon range"
+f9e1b187,2026-11-05,calendar,needed,design,,,medium,Press and drag on the calendar to draw a custom time box for a quest
+3e14a8c0,2026-11-05,calendar,needed,design,,,medium,Undo and redo buttons and shortcuts on the calendar editor
+e1de1b28,2026-11-05,calendar,needed,owner_call,,,low,Make it more intuitive how to keep scrolling past the lazy load
+fd583428,2026-11-05,calendar,needed,owner_call,,,medium,"Popups are harsh to the eye; have 3 UX bots iterate (smaller, transitions)"
+fef19c2b,2026-11-05,calendar,needed,design,,,medium,Replace 'paint pictures for 3' with a dropdown: tick items or paint for all
+8ce43826,2026-11-05,calendar,needed,design,,,medium,Let me change calendar colours (active and past) and toggle past-calendar colour difference
+46bf8df7,2026-11-05,calendar,needed,design,,,low,Map visual setting: full avatar vs green checkmark over avatar when complete
+daf28a8c,2026-11-05,calendar,needed,design,,,low,Option to update the Google event title/description when changing it in the app
+68e84514,2026-11-05,calendar,needed,design,,,medium,Daily essentials (lunch) must never be completely covered over
+3e7e0b78,2026-11-05,calendar,needed,design,,,medium,"Daily essentials behave like events once accepted, with an easy 'on Google Calendar' toggle; 3 UX options"
+13c5ba6a,2026-11-05,calendar,needed,design,,,medium,"Repeating calendar events and travel time on events, via context menu and editors"
+7fa96e3f,2026-11-05,calendar,needed,design,,,medium,"Fine-tune checkmark look on calendar quests (outside colour, transparency)"
+853161eb,2026-11-05,calendar,needed,owner_call,,,low,Don't take up an extra line for this; there's plenty of space
+a9e54037,2026-11-05,calendar,needed,design,,,medium,Large calendar boxes: choose where icon and info sit (3 layouts)
+cf05e5cb,2026-11-05,calendar,needed,design,,,medium,Reddening of rescheduled items should reveal a flame pattern as it deepens
+63d47529,2026-11-06,calendar,needed,design,,,medium,Make the reddening rate and fire background editable in calendar view settings
+72f2a513,2026-11-06,calendar,needed,fix,,,low,Ask whether to complete the quest when the avatar button is clicked
+7d96814c,2026-11-06,calendar,needed,fix,,,low,Swiping left/right in the calendar should move left/right
+d555eb05,2026-11-06,calendar,needed,fix,,,low,Clicking a date at the top is slow and laggy
+e645fb8f,2026-11-06,calendar,needed,design,,,low,A calendar view showing icon and checkmark together (cal2 screenshot) with XP/coins; brainstorm layouts
+ad63f254,2026-11-06,calendar,needed,design,,,medium,Clicking a quest shows a nice card preview (steps clickable) before the editor
+dd97bdf5,2026-11-16,calendar,needed,design,,,medium,"Edit button on calendar events, 'make into quest' near top; alternative highlight styling ideas"
+77368693,2026-11-16,calendar,needed,fix,,,low,Snoozing a quest in Today somehow went to the calendar view
+5955ecdf,2026-11-16,calendar,needed,design,,,low,"Month view shows quest list per day, toggle to add calendar events, popup for long lists"
+1435a8ba,2026-11-16,calendar,needed,design,,,medium,"Calendar header rework: month label, Weekly/Monthly Review buttons, calendars popout, days dropdown, Today button"
+92b2a5e2,2026-11-16,calendar,needed,fix,,,low,Remove the templates button from the quest editor for now
+2373cc69,2026-11-16,calendar,needed,owner_call,,,medium,Mockups for new ways to distinguish today's date
+674ea887,2026-11-16,calendar,needed,design,,,low,"Replace the time-density gold scroller with +1 hour buttons on the line by 7am/night, animated"
+20c0648b,2026-11-16,calendar,needed,fix,,,high,Slow the reddening further; only start after 2 reschedules
+3ae0dcb6,2026-11-16,calendar,needed,fix,,,high,Rename the save button to 'Save to calendar'
+baa66865,2026-11-16,calendar,needed,design,review/calendar-icons,,low,Drag image into feedback box; stop quest titles being cut off on calendar; green check on Complete in menu; board selector sort
+1ecfbf74,2026-11-16,calendar,needed,design,,,medium,Drag daily essentials/habits; 'Add a different quest here' in right-click
+d2caf0ac,2026-11-16,calendar,needed,design,,,medium,A dragged daily task becomes an appointment; merge its two edit buttons into one editor
+f7f0f274,2026-11-16,calendar,needed,design,,,medium,Turn a single day's daily task into a quest; reuse sleep tracker time picker
+9599ee19,2026-11-16,calendar,needed,design,,,medium,Simpler picker for how long each daily event takes
+cdfda496,2026-11-16,calendar,needed,fix,,,low,Save button at bottom right when editing daily events
+aafd005c,2026-11-16,calendar,needed,design,,,medium,Edit buttons on hover for daily events and an up-caret to close the section
+93b843eb,2026-11-16,calendar,needed,fix,,,low,"Show full names (clean up, breakfast prep) by widening the daily events settings"
+5156ffbe,2026-11-16,calendar,needed,design,,,medium,"Develop the check-in from the + button, including adding own metrics"
+a1de48ac,2026-11-16,calendar,needed,fix,,,high,"Change the create-menu texts for New quest, check-in and journal"
+53307470,2026-11-17,calendar,needed,owner_call,,,low,Allow saying the reason after clicking a debrief button
+29e08a17,2026-11-17,calendar,needed,owner_call,,,low,The XP celebration needs to be more spectacular
+0a5864c5,2026-11-17,calendar,needed,design,,,low,Quest cards across the app should show a progress bar when there is progress
+a5128f6d,2026-11-17,calendar,needed,design,,,low,Dates keep a fixed width on resize (more/fewer dates); feedback needs an importance meter
+726649a1,2026-11-17,calendar,needed,fix,,,low,Gold engage quest button at the top of the quest editor
+e039f3fd,2026-11-17,calendar,needed,design,,,low,Engage in a quest (focus mode) from the calendar
+bcb8b196,2026-11-19,calendar,needed,fix,,,low,"Calendar auto-scrolls when dragging an event into the navbar, proportional to depth"
+8e3c7caa,2026-11-19,calendar,needed,design,,,medium,Undo button always visible and date-range options stay visible while scrolling
+2c8c9f6c,2026-11-19,calendar,needed,design,,,low,"After failing a quest show a wise quote, then try again (copy or new) or continue"
+84dd9130,2026-11-19,calendar,needed,fix,,,low,Show 'completed' time at the top of a completed quest card instead of the time range
+d0856174,2026-11-19,calendar,needed,fix,,,low,Dragging a quest to the calendar should show the whole quest card on the pointer
+be1deaa7,2026-11-19,calendar,needed,design,,,low,"Complete items from the scheduler list, now or in the past"
+c01b371d,2026-11-19,calendar,needed,design,,,medium,"View settings in the scheduler list for card look and size, with icons for urgency/due/time/XP"
+4401e65a,2026-11-19,calendar,needed,owner_call,,,high,My keep-in-touch list people disappeared; what happened?
+dba1433d,2026-11-19,calendar,needed,design,,,medium,Share calendar events/quests with emails and party friends with XP split
+682be93f,2026-11-19,calendar,needed,design,,,medium,Hiding an event left a phantom border; ask before hiding
+19ec2a17,2026-11-19,calendar,needed,design,,,medium,Downgrade an event to a tentative-showing event (dashed border) with settings
+90f13ad0,2026-11-19,calendar,needed,design,,,low,Clicking a date shows quests queued for that date with add buttons and drag into calendar
+805f5e4b,2026-11-19,calendar,needed,design,,,low,"Animations when things are deleted, added, edited, completed on the calendar"
+6959849c,2026-11-20,calendar,needed,design,,,medium,Show the fail reason by the X mark; solid vs faded avatar border option; draft designs
+6ab27c2c,2026-11-20,calendar,needed,design,,,medium,"X mark needs more iterations: no double border, show some of the avatar"
+e16f1f7a,2026-11-20,calendar,needed,design,,,medium,"Hide event in context menu (prioritize), give others room, animate transitions, 'invite friends to this quest', menu settings button"
+d7baf0f5,2026-11-20,calendar,needed,design,,,medium,"Option to skip an event, shown as a dash on the icon"
+a9240c31,2026-11-21,calendar,needed,design,,,high,"Adding another time block for a quest: stay on same view, quest card follows the mouse with slot outline"
+9144f5cb,2026-11-05,celebration,needed,design,,,medium,"On completing: complete all sub-quests, partial XP, or complete and leave sub-quests"
+3471d889,2026-11-05,celebration,needed,design,,,medium,Celebration screen should also celebrate the stats that gained XP
+2f8aac19,2026-11-05,celebration,needed,fix,,,medium,More XP celebration when raising XP after partial progress
+5a2bfda4,2026-11-06,celebration,needed,fix,,,low,Quest card opened from celebration shows XP/coin payout expanded
+9151d379,2026-11-16,celebration,needed,owner_call,,,medium,Completing from Today flashed the boards screen before celebration
+0b7bfc5f,2026-11-16,celebration,needed,design,,,medium,Celebration settings panel draggable/resizable so animation is visible
+f8e7f00a,2026-11-16,celebration,needed,design,,,medium,"Celebration: XP edit not persisting on refresh, show total coins, animated subtract then Earned panel, party-share toggle"
+fc9b29e6,2026-11-17,celebration,needed,owner_call,,,medium,Triumphant trumpet fanfare and march theme sound on celebration
+0caf8ef9,2026-11-25,celebration,needed,design,,,medium,All checkboxes in the app should be circles (tiny habits)
+601486ee,2026-11-04,evening,needed,fix,,,low,"No strikethrough on done items, a checkmark is enough"
+ebb671ef,2026-11-05,evening,needed,design,,,medium,Button by Celebrate today's wins to make an XP celebration screen
+85ac6c8a,2026-11-05,feedback-tool,needed,design,,,medium,Screenshot a draggable area of the screen
+1cb21909,2026-10-22,habits,needed,design,,,medium,More encouraging progress views in the habits header; fix keyboard/resize visual bugs
+1c3090cf,2026-10-27,habits,needed,design,,,medium,"Partly complete an evening rite with a percentage slider, partial XP, still checked"
+7613396b,2026-11-02,habits,needed,fix,,,low,"Quest-card title on one line; time-estimate icon simplified, by the XP in the corner"
+7f59826a,2026-11-16,habits,needed,fix,,,low,Remove the black box around sub-habit editing
+0a8cd604,2026-11-16,habits,needed,fix,,,low,Centre the + in the add sub-habit circle
+d83fe222,2026-11-16,habits,needed,fix,,,high,Remove 'reset to auto' on the coins section
+637820fc,2026-11-20,habits,needed,design,,,high,Add XP to character stats from the habit editor
+d1ec226a,2026-11-24,habits,needed,owner_call,,,high,"A penalty for missing a habit day, starting with one family-call habit"
+a9190f51,2026-10-19,insights,needed,design,,,low,Tap achievement tokens in Insights to see more about them
+84b29947,2026-10-23,insights,needed,design,,,low,"Turn the Wheel of Time forward for more wins, e.g. a time-of-day limit kept"
+905700e4,2026-10-23,insights,needed,design,,,low,Merge check-in with the tracking histogram; add-entry button; condensed filters
+5d3924d1,2026-10-25,insights,needed,owner_call,,,low,Check-in section in the same visual language as the rest of the app
+6fb5abb2,2026-11-05,insights,needed,fix,,,low,Can't edit an entry in a tracked event's log
+f3cca214,2026-11-09,insights,needed,design,,,medium,Show why a low-mood day was low: notes on the chart
+565812ea,2026-11-13,insights,needed,design,,,medium,Make zooming into the life wheel easier for logging
+69b440c9,2026-11-19,insights,needed,design,,,medium,"Chart overhaul: raincloud weather, events/quests as icons by time of day, previews, day add button"
+9568d0ea,2026-11-19,insights,needed,design,,,medium,Don't let check-in remove tracked event types; use an event editor with archive
+5f4021b3,2026-11-19,insights,needed,owner_call,,,low,Improve button transition animations on Insights
+cba9d4c4,2026-11-19,insights,needed,design,,,low,Quick-log icons need refinement
+ff84a102,2026-11-20,insights,needed,owner_call,,,low,Set an exact time for an event
+0d38fe60,2026-11-20,insights,needed,design,,,medium,"Swipe left on the sleep check-in to snooze (icon only; 1hr, tomorrow, custom)"
+a5b90b87,2026-11-20,insights,needed,design,,,low,Edit check-in factors and reorder them
+d4da4cfd,2026-11-20,insights,needed,design,,,medium,"Sleep and regular check-ins as separate buttons, each giving XP, right-click settings"
+71eb6764,2026-11-21,insights,needed,fix,,,low,Reverse the wheel direction; free spinning that doesn't change the count
+23fec0e0,2026-11-24,insights,needed,owner_call,,,medium,Sleep check-in day selector should allow any day
+7582dd84,2026-11-24,insights,needed,design,,,medium,Option to see past feedback from Insights
+0540ea84,2026-11-24,insights,needed,design,,,medium,"Metric line styles: solid/dashed/dotted, smart by gap length, end at last check-in"
+93ee7129,2026-11-24,insights,needed,owner_call,,,high,Insights is cluttered; long-term cleanup pass
+bf5f6e92,2026-11-30,insights,needed,design,,,high,"Sleep check-in (faces, notes) all behind one button in one section"
+849ea8c4,2026-11-30,insights,needed,owner_call,,,high,Workshop the check-in screen: quick one-tap log for a tracked event
+020925e8,2026-11-30,insights,needed,owner_call,,849ea8c4,medium,Add the drop icon for a tracked event like the leaf
+3bc4571c,2026-11-30,insights,needed,owner_call,,849ea8c4,high,Make it clear whether a tracked event is on or off; rework
+458a4997,2026-10-21,inventory,needed,fix,,,low,Inventory avatars as circles outside the inventory (rounded squares only in pockets)
+82de622f,2026-11-16,inventory,needed,design,,,low,"Set XP, coin and time estimate per packing/bring list item directly"
+80ac8b67,2026-11-05,party,needed,design,,,high,Split XP percentages with teammates on any quest
+6d473d8d,2026-11-05,party,needed,design,,,medium,Invite a friend to any quest/part/board; choose whether to share each victory
+13b4b2d4,2026-11-09,party,needed,owner_call,,,high,Send a specific party member an email: log real progress by Thursday midnight or lose champion title and restart level 1
+9126c62d,2026-11-12,party,needed,design,,,medium,Feedback field on each party invite
+c5555948,2026-11-04,portrait,needed,design,,,high,Upload an image; choose to turn it into a portrait or use it as the final portrait
+5c693b5d,2026-11-05,portrait,needed,design,,,high,User chooses how many portraits (1-3) to generate and pick from
+a6a71354,2026-11-16,portrait,needed,design,,,high,Portrait painting UI looks like habit editing; come up with better UX
+d48991bd,2026-11-16,portrait,needed,fix,,,medium,'No portrait' button next to the 'Paint portrait' button
+b824edd3,2026-11-19,portrait,needed,design,,,high,Click the current avatar in the picker to see a closeup
+301a844e,2026-11-25,portrait,needed,design,,,high,Option to use an emoji as the quest avatar with any background colour
+a46ad99b,2026-11-04,quest-card,needed,fix,,,medium,Feedback 'when it ships' needs an 'Immediately' option (not default) and design-language styling; peek/sequence parts already built
+94f82c6d,2026-11-04,quest-card,needed,owner_call,,,medium,Align quest/mini-quest avatars; agents brainstorm card balance and habits in the day plan
+e5e9931c,2026-11-04,quest-card,needed,owner_call,,,medium,Blank-circle default avatar; real portraits for items created from Claude chat
+c903fa6c,2026-11-12,quest-card,needed,design,,,medium,Clarify editing auto-advance progress bar vs actually making progress
+9de4f815,2026-10-20,quest-editor,needed,fix,,,medium,Remove 'Already doing it' in quest editor; template link at top beside sub-board; submit button misplaced
+4f73ad97,2026-10-21,quest-editor,needed,design,,,low,Feedback box small by default; remove 'already doing it'; board chooser collapsed; tags input under it
+14591b7c,2026-10-27,quest-editor,needed,design,,,low,"Focus mode: on-theme look, Done says Complete, one timer fed by subtask timers"
+56ff7ffa,2026-10-27,quest-editor,needed,design,,,low,"Focus-mode timer should be calmer, less going on"
+23c8f984,2026-11-02,quest-editor,needed,design,,,medium,"Remove templates (move care tasks to a follow-up of dad time), pills for More, quieter Today pill, globe/lock privacy"
+9d5333d8,2026-11-02,quest-editor,needed,fix,,,low,Errands board indicator off-centre; screenshot tool broken and laggy
+da4781d7,2026-11-02,quest-editor,needed,design,,,low,Sequence popup resizable/minimizable/movable; peek previews above first task
+d3b493ad,2026-11-03,quest-editor,needed,fix,,,high,Quest templates should be gone
+10706bf6,2026-11-04,quest-editor,needed,design,,,low,"Editable metrics (rename, recolour, icons, add), clearer gear, context-menu wording/order"
+cc13337b,2026-11-04,quest-editor,needed,fix,,,medium,Change 'No board' text to 'Category'
+33c04dab,2026-11-04,quest-editor,needed,owner_call,,,low,Audit with 2 agents so no editor control is missing from the view settings
+1dbf8020,2026-11-04,quest-editor,needed,fix,,,low,Remove Save and complete quest from view settings; only a Save settings button
+03ed4cda,2026-11-04,quest-editor,needed,owner_call,,,low,Replace 'See quest in board' with a board-icon popup that has See quest in board; brainstorm ideas first
+aa3d70b5,2026-11-04,quest-editor,needed,design,,,low,Blinking cursor in XP box; highlight not blue (brainstorm options)
+055fa52c,2026-11-05,quest-editor,needed,design,,,high,Show when the quest was made in no extra space
+18c30fb8,2026-11-05,quest-editor,needed,fix,,,low,Due date picker doesn't work (on a board page)
+ef27a8c4,2026-11-05,quest-editor,needed,fix,,,low,XP pill expansion too laggy
+473f8c9a,2026-11-16,quest-editor,needed,design,,,medium,"Alternative styling for +/-5 XP buttons, editable XP number, refine XP pill icon"
+8489d605,2026-11-16,quest-editor,needed,design,,,low,"Board options should appear next to the click, not far below"
+208f3278,2026-11-16,quest-editor,needed,owner_call,,,high,"Make a 'Relationships' board over Family, Friendships, partner; talk through All Quests / life wheel"
+a4edd52f,2026-11-16,quest-editor,needed,fix,,,low,Why is sub-habit 'give coins' option a moon emoji?
+e7e8e831,2026-11-16,quest-editor,needed,fix,,,low,Tapping the pressed due-date button again cancels the due date
+e7cc39a0,2026-11-16,quest-editor,needed,design,,,high,Colour wheel picker with transparency and gradient
+eddeacd1,2026-11-16,quest-editor,needed,design,,,low,No card context menu on editor buttons; editable priority names via right click
+c33ba657,2026-11-16,quest-editor,needed,fix,,,low,Coin also shown in the preview pill
+2b485392,2026-11-16,quest-editor,needed,fix,,,low,Make remaining % to give to stats more visible
+cb1ba54a,2026-11-17,quest-editor,needed,design,,,medium,Quest card preview when picking colour; colour for calendar card only or both
+1260fe81,2026-11-17,quest-editor,needed,fix,,,low,Progress bar should show when value is not 0
+ffe09fd2,2026-11-17,quest-editor,needed,fix,,,high,+/- 5 buttons either side of the progress bar
+009ebc4f,2026-11-17,quest-editor,needed,fix,,,medium,Remove the boxes around progress bar and percent meter
+fa9ab302,2026-11-17,quest-editor,needed,fix,,,low,Left/right arrow keys change horizontal sliders by 5
+d276cb4c,2026-11-19,quest-editor,needed,design,,,low,"Truncate the description so the rest of the card fits; scroll, resize, or text size"
+04606fa6,2026-11-19,quest-editor,needed,design,,,high,Mirror the board's next quest toggle is weird: remove or make intuitive
+a164ba67,2026-11-20,quest-editor,needed,design,,,medium,Option to mark a quest tentative with special display
+61e9f9bc,2026-11-25,quest-editor,needed,design,,,medium,Clickable links in the description
+00dd1eda,2026-10-20,settings,needed,owner_call,,,low,"Settings button icon looks like a sun, not settings"
+a2fe99ea,2026-10-22,settings,needed,fix,,,low,Feedback button vanished opening settings; avatar shows wrong level when XP > threshold
+1468aaef,2026-10-27,settings,needed,owner_call,,,low,Make this task display better (no detail)
+892fd02c,2026-11-01,settings,needed,owner_call,,,low,'display issues' on desktop settings (no detail)
+5592bb06,2026-11-06,settings,needed,design,,,medium,"Remove Quill loading animation, add 3 more; choose among 5 designs before building"
+98a2c58f,2026-11-09,settings,needed,owner_call,,,high,Brainstorm what shows in character preview at top of settings and a character settings screen
+0bd0922b,2026-11-16,settings,needed,fix,,,medium,"Portrait: background on by default; reword tips, moods, 'power totems', sample characters"
+0821e933,2026-11-16,settings,needed,design,,,high,Wise-words list scrolls properly; per-line menu (only me/everyone/delete)
+4fd53b69,2026-10-21,today,needed,fix,,,low,"Level meter hover: drop boss icon, make the bubble readable/opaque"
+c3aacf3c,2026-10-22,today,needed,fix,,,low,Green checkmark by the quest title in the editor once an edit is saved
+7a2c038c,2026-10-22,today,needed,fix,,,low,No back button on the New quest screen
+9d0b3c7c,2026-10-22,today,needed,fix,,,low,"Image upload order: photo library, take photo, files, then Drive"
+ce243f63,2026-10-22,today,needed,fix,,,low,Caret at bottom of character stats tray to close it
+03e3ac5a,2026-10-27,today,needed,fix,,,low,Allow editing quests in Tomorrow's Quests list
+3e5c4280,2026-11-02,today,needed,owner_call,,,low,"Today's Quests + button off-center; show on hover/expanded, opaque; better QA standards"
+b818e38b,2026-11-02,today,needed,design,,,low,Auto-scheduler button on Today header (hover/long-press) and 'plan my day' in calendar
+e902173f,2026-11-02,today,needed,owner_call,,,medium,"Today screen scrolls laggy on laptop, advise on speeding up"
+9bc0034b,2026-11-02,today,needed,owner_call,,,high,Put habits in Today's agenda; brainstorm with developer first
+65e7dd39,2026-11-04,today,needed,design,,,low,Hide past emotional check-in by default; button to expand graph and log check-in
+65f67400,2026-11-04,today,needed,owner_call,,,low,Whole screen refreshed unexpectedly
+4c53ac63,2026-11-04,today,needed,fix,,,low,Check-in button loaded 3 times
+ca1aa414,2026-11-04,today,needed,fix,,,low,Due soon custom field: no up/down arrows; more hover highlight on day options
+3c1d887a,2026-11-05,today,needed,design,,,high,"Bounty List banner with purse icon, +50 then +100 coins per press"
+0519a404,2026-11-05,today,needed,design,,,medium,Due soon button snoozable/hidable/editable via right-click
+74b32130,2026-11-05,today,needed,design,,,high,Keep completed quest cards on Today until user moves to Victories
+d7e26713,2026-11-05,today,needed,design,,,medium,Tapping a completed quest in Victories shows its quest card
+246a73d9,2026-11-12,today,needed,design,,,low,Schedule Due soon items in the calendar
+4b56a4ef,2026-11-12,today,needed,design,,,low,Feedback button on every screen; edit completion time on victory card
+6134c212,2026-11-16,today,needed,fix,,,medium,"Fix feedback screenshot tool: output differs, and let user keep typing while it is taken"
+22647c99,2026-11-16,today,needed,design,,,medium,"Smaller, more manageable toucan chat interface"
+21d3b675,2026-11-16,today,needed,design,,,low,"Habit checkmark slam animation like quest celebration, bigger XP celebration"
+4951cebb,2026-11-16,today,needed,fix,,,low,"Gear and + icons symmetrical, one shared set app-wide"
+2a2e4926,2026-11-16,today,needed,fix,,,low,Habit 'snooze until tomorrow' becomes 'Snooze' with 1hr/tomorrow/custom choice
+445fffe5,2026-11-16,today,needed,design,,,low,Animation when closing feedback window without submitting
+a6ce847c,2026-11-17,today,needed,owner_call,,,medium,Question: should context menu preferences sync across devices (he thinks yes)
+b996d72a,2026-11-18,today,needed,design,,,low,Walkthrough 'skip this step' should sit behind the snooze button
+8ec22ac2,2026-11-19,today,needed,design,,,low,"Calendar tab static on Today near quests, movable by user; fix screenshot tool"
+5bebf13b,2026-11-20,today,needed,owner_call,,,high,"Penalty for failing a habit, especially a key calling habit"
+a782937f,2026-11-21,today,needed,design,,,medium,Mark a habit/sub-habit done in the past
+b55781e2,2026-11-21,today,needed,owner_call,,,high,'more celebration pls'
+e8f873d6,2026-11-24,today,needed,design,,,high,Sub-habits get importance % so habit progress bar fills proportionally
+f531f6f0,2026-11-25,today,needed,design,,,high,Show more quest description on cards; button for full description on preview
+e31e1daa,2026-11-25,today,needed,owner_call,,,high,'Super bug' when checking vitamins sub-habit
+79866d06,2026-11-25,today,needed,design,,,medium,Expanding quest sequences slides upward smoothly with parallax
+ef54c919,2026-10-20,toucan,needed,fix,,,low,Cycle through toucan phrases more before repeating 'this perch will do nicely'
+4fc885fd,2026-10-22,toucan,needed,owner_call,,,medium,Toucan interface still broken
+f4a2f951,2026-10-22,toucan,needed,owner_call,,,low,Surface the most important tasks in Today's Quests; toucan suggests adding; brainstorm; keyboard movement; more XP per paragraph over 3
+70fc1d19,2026-10-23,toucan,needed,design,,,low,Cooler loading animations (toucan flying) chosen in Settings; prefetch frequent pages
+12658275,2026-11-02,toucan,needed,fix,,,low,Toucan should know about the auto-scheduler
+984ceb3e,2026-11-04,toucan,needed,fix,,,low,Dragging the toucan into settings/other screen; a bird dragged into a zone should not return
+05a2411d,2026-11-05,toucan,needed,owner_call,,,medium,Multiple improvement iterations on the toucan chat screen
+3746ef9c,2026-11-05,toucan,needed,owner_call,,,medium,"Toucan chat list needs edit, reorder, etc."
+7dd7c890,2026-11-26,toucan,needed,owner_call,,,high,Make every tutorial screen's text editable on my account
+541eb830,2026-11-30,toucan,needed,fix,review/tour-back,,high,Snooze bubble borders run past the screen edge; Back (previous step) button missing
+8fc2b960,2026-10-20,universal,needed,design,,,low,Make the FAB nicer looking
+4b6f0437,2026-10-22,universal,needed,fix,,,low,Main menu icon stays visible while scrolling
+9627d7e5,2026-10-27,universal,needed,owner_call,,,low,Streamline settings menu UI so options are readable
+c144a913,2026-11-05,universal,needed,design,,,low,Clicking the XP bar offers a final boss preview and link to the boss screen
+1f4e5680,2026-11-05,universal,needed,fix,,,low,Allow copy and paste in text fields
+e3379723,2026-11-05,universal,needed,design,,,high,Drag and resize basically any popup
+9864f4d8,2026-11-05,universal,needed,design,,,medium,Welcome guide for new questers with XP/coin inflation warning
+03a38caa,2026-11-12,universal,needed,owner_call,,,low,Be more proactive about feedback so repeats aren't needed; remove mist
+d8f914be,2026-11-24,universal,needed,owner_call,,,high,Duet/chat control should cover every interaction in the app
+d91dcff1,2026-10-31,welcome,needed,owner_call,,,low,'Wtf is this?' about an element on welcome screen (unclear)
+8b08e46d,2026-11-01,welcome,needed,design,,,medium,"Option to use smiley-face check-in for emotional check-in fields, toggled by tapping field name"
+a1ba1cb1,2026-11-02,welcome,needed,design,,,low,Welcome editing view's upper part takes too much space; condense
+fc75841d,2026-11-04,welcome,needed,design,,,low,Fade in through the mist the first time the welcome screen appears
+40f3b755,2026-11-04,welcome,needed,fix,,,low,Time shouldn't say 'type'; tap to edit directly when entering a time
+dc90d1c6,2026-11-04,welcome,needed,fix,,,low,Drop fine-tune time buttons since the picker is more sensitive now
+b18b17e8,2026-11-06,welcome,needed,fix,,,medium,Add wise-line variations about quests that make you wiser/better/thriving
+7847a7a6,2026-11-09,welcome,needed,owner_call,,,low,Lots of visual bugs with this welcome menu (no detail)
+164d52f0,2026-11-09,welcome,needed,design,,,low,"Welcome text field more rounded, elegant, on-theme"
+14b894f7,2026-11-09,welcome,needed,fix,,,low,Reordering quests here should be smoother
+d65d2563,2026-11-12,welcome,needed,fix,,,low,Visual bug when clicking the journal button
+29018ed3,2026-11-12,welcome,needed,design,,,medium,Merge language learn/practice buttons; habits shows only selected; titled Due soon; collapsible Check in / Habits / Plan the day groups
+b5a50abf,2026-11-12,welcome,needed,fix,,,low,Don't truncate the viewing pane here
+53dce271,2026-11-12,welcome,needed,design,,,medium,"XP gained set by scroll wheel: up adds, down subtracts"
+39d49c51,2026-11-24,calendar,not_app,,,,high,"List of events to schedule: date night, AR collab lab, circle singing"
+dc5bc8b1,2026-10-19,feedback-tool,not_app,,,,low,"Shrink the map-feedback-into-Claude preview: no description, no reschedules"
+a5f1b32d,2026-10-19,feedback-tool,not_app,,,,low,Flame icons not on one line; smaller fonts for the card; plain image icon not paperclip
+cc557862,2026-10-21,feedback-tool,not_app,,,,high,Remark that previous feedback was about the quest creator screen
+75127459,2026-11-04,habits,not_app,,,,medium,Set up three morning routine items
+918c0140,2026-10-25,insights,not_app,,,,medium,Backfill two days of Wheel of Time entries once it exists
+002bdcc0,2026-11-06,boards,obsolete,,,,low,Next steps header with count and chevron to reveal the rest
+c19822a3,2026-10-20,calendar,obsolete,,,,medium,"Asks whether the phone week view is good UX (a question, not a change)"
+d94d9758,2026-11-02,calendar,obsolete,,,,medium,"'Display issues, lots of them' on the day view (no specifics)"
+a7208b08,2026-10-27,import,obsolete,,,,medium,Import review card: 'Add more tasks' button redundant next to add steps
+d21c01ac,2026-10-27,import,obsolete,,,,medium,Import review card: Scheduling section where the 'scheduled' button is
+d5d8b4cd,2026-10-27,import,obsolete,,,,medium,Import review card: Priority matrix plotting belongs in advanced settings
+4e8ca334,2026-10-27,import,obsolete,,,,medium,"Import review card: Tags above advanced settings, not inside"
+bd3c76ad,2026-10-18,insights,obsolete,owner_call,,,low,Insights display 'broken in multiple ways' (no detail)
+4ebd8f8f,2026-11-04,portrait,obsolete,,,,high,Clicking the avatar should open the portrait painter without another button
+fa0065e8,2026-10-21,quest-editor,obsolete,,,,high,"Add a follow-up quest via the context menu, keep parent/child info"
+90fe2bbc,2026-10-22,quest-editor,obsolete,,,,medium,Muted green Complete button beside Create quest
+41b932f1,2026-10-23,quest-editor,obsolete,,,,medium,Templates button inside the horizontal scroll selector
+cd4d2a5f,2026-11-17,boards,on_review,fix,review/board-title,,low,Quest map should follow board order; allow editing a board
+ad8add7b,2026-11-20,boards,on_review,,review/board-title,,high,Edit the board title in place
+1e961275,2026-11-30,boards,on_review,,review/boards-gear,,high,Quieter indent for roller's 'N more'; settings gear top right of boards
+af13ecc0,2026-11-20,calendar,on_review,,review/walkthrough-intro,,high,Toucan intro should say 'I am the Great Toucan Spirit'
+ce1eda24,2026-11-12,habits,on_review,,review/cleaning-xp,,high,Cleaning a space should pay XP instantly
+3d5ccb0e,2026-11-09,insights,on_review,,review/anti-habits,,high,Edit the habits listed in Streaks
+b07ee9eb,2026-11-09,insights,on_review,,review/anti-habits,,high,Log without saying 'slip'; anti-habits shown like habits
+61806de0,2026-11-13,insights,on_review,,review/journal-see-all,,high,See past journal entries; 'See all' link after submitting
+c63a6861,2026-11-20,insights,on_review,,review/insights-nov21,,high,Wheel of Time sleep editing: move Done to an intuitive spot
+c6ba4030,2026-11-20,insights,on_review,,review/walkthrough-intro,,medium,Feedback button on the tutorial screen for existing users; reword the toucan intro
+5cf0051d,2026-11-21,insights,on_review,,review/insights-nov21,,high,Insights chart as its own full-width section beneath check-in
+a82f71a1,2026-11-24,insights,on_review,,review/insights-xp-totals,,high,Chart pinch zoom easy; XP totals/averages hidden by default
+34a34b07,2026-11-12,language,on_review,,review/language-window,,high,Saved phrases hidden behind a button; long-press/right-click a suggested phrase to edit or add
+d6ad55e1,2026-11-12,language,on_review,,review/language-window,,high,Learn button in the bottom-right corner
+c084cb95,2026-11-12,language,on_review,,review/language-window,,high,"Learning sheet: native characters, word-by-word, minimizable sheet, past sheets, keeps translating when minimized"
+d3f5c104,2026-11-05,quest-editor,on_review,,review/subquest-details,,medium,"Easy drag-reorder of sub-quests; turn sub-quest into quest; avatars, calendar option"
+4eb6549b,2026-11-16,quest-editor,on_review,,review/subquest-details,,high,"Sub-quests more like quests: time estimate, stat assignment, scheduling"
+57f4201a,2026-11-20,settings,on_review,,origin/review/listening-list,,medium,Put the listen list where evening routine is in settings; evening settings under welcome settings
+8bce3027,2026-11-26,settings,on_review,,origin/review/settings-nov26,,high,Change 'items to sort' to 'items to import'
+0dc0e616,2026-11-26,settings,on_review,,origin/review/settings-nov26,,high,Remove Toucan settings link from the cage; tap on cage when bird is free opens settings
+2220252c,2026-11-26,settings,on_review,,origin/review/settings-nov26,,high,Toucan settings explainer should say whether he just gives wisdom or fully guides
+7b01e745,2026-11-16,today,on_review,,complete-earlier-more,,low,'Complete Quest' button opens Completed in past / Complete Now; Ctrl+Enter shortcut
+85212313,2026-11-26,today,on_review,,tour-back,,high,Another snooze length option for the tutorial
+72002f7e,2026-11-26,today,on_review,,sleep-faces-in-card,,high,Sleep smileys in same container as sleep check-in
+0a7213f1,2026-11-26,toucan,on_review,,review/tour-back,,high,Back button in tutorial; reopen the tutorial any time from Settings
+37acc106,2026-11-04,welcome,on_review,,origin/review/faces-feel,,low,One welcome per day; after 2.5h (adjustable) toucan greets in mist 'What brings you here today?' with bigger chat
+57384f3c,2026-11-09,welcome,on_review,,origin/review/anti-habits,,medium,Adding a tracked event should show the options
+2388f419,2026-11-09,welcome,on_review,,origin/review/anti-habits,,high,Easy way to add an anti-habit in the past without complicating UI

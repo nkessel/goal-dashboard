@@ -83,7 +83,8 @@ export function EditorProgress({ hasTask, isCompleted, progressTracked, progress
                       className="h-8 min-w-0 flex-1"
                       style={{ accentColor: isAdventure ? "var(--t-xp)" : "var(--t-accent)" }}
                     />
-                    <span className="flex h-9 shrink-0 items-center rounded-lg border pr-1.5" style={fieldStyle}>
+                    {/* No box around the number (owner, Nov 17: "the boxes around the progress bar and percent meter need to go"). */}
+                    <span className="flex h-9 shrink-0 items-center pr-1.5">
                       <NumberInput
                         min={0}
                         max={unit ? unit.total : 100}

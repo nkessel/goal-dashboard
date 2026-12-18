@@ -6,7 +6,7 @@ import type { TourState } from "@/app/actions";
 import { ensureStyleExamplesAction, generateAvatarImageAction, tourAction, tourAvatarAction, tourCompletePracticeAction, tourNameAction, tourNewQuestAction, tourPinQuestAction, tourStarterQuestsAction } from "@/app/actions";
 import { celebrateQuest } from "@/components/celebration/QuestCelebrationHost";
 import { ToucanArt } from "@/components/toucan/ToucanArt";
-import { SnoozeIcon } from "@/components/ui/Icons";
+import { CloseIcon, SnoozeIcon } from "@/components/ui/Icons";
 import { AVATAR_STYLE_OPTIONS, DEFAULT_AVATAR_STYLE, SAMPLE_AVATAR_PROMPTS } from "@/lib/avatar-prompts";
 import { readTour, subscribeTour, writeTour } from "@/lib/tour-store";
 import { useTourLook } from "@/lib/tour-look";
@@ -742,8 +742,15 @@ export function Walkthrough({ since }: { since?: string | null } = {}) {
           </span>
         </div>
         {snoozing && (
-          <div className="reveal flex flex-wrap items-center gap-1.5 rounded-xl px-2 py-2" data-tour-snooze style={{ background: "rgba(255,240,200,.08)", border: "1px solid rgba(242,213,138,.25)" }}>
-            <span className="tour-eyebrow w-full text-[12px] font-semibold normal-case tracking-normal">Snooze the walkthrough</span>
+          // The choices cover the card's lower part instead of growing it, so they never run off the screen
+          // (owner, Nov 30: "you can cover up the other options since they aren't needed when clicking snooze").
+          <div className="tour-snooze-sheet reveal absolute inset-x-0 bottom-0 z-[1] flex max-h-full flex-wrap content-end items-center gap-1.5 overflow-y-auto px-4 pb-3 pt-2.5" data-tour-snooze>
+            <span className="flex w-full items-center">
+              <span className="tour-eyebrow flex-1 text-[12px] font-semibold normal-case tracking-normal">Snooze the walkthrough</span>
+              <button type="button" aria-label="Close the snooze choices" onClick={() => setSnoozing(false)} className="tour-skip grid h-8 w-8 place-items-center rounded-full">
+                <CloseIcon size={13} />
+              </button>
+            </span>
             {snoozing === "menu" ? (
               <>
                 <button type="button" className={choice} onClick={() => snooze(Date.now() + 3_600_000)}>1 hour</button>

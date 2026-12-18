@@ -12,7 +12,7 @@ import * as feedbackData from "@/lib/data/feedback";
 import * as rewardsData from "@/lib/data/rewards";
 import { finishTaskForOwner as finishTask } from "@/lib/data/quest-ops";
 import { requireProfileId, readExtras } from "./_shared";
-import { getOwnWordsAction, getWelcomeLayoutAction } from "./import-cards";
+import { getMenuLayoutsAction, getOwnWordsAction, getWelcomeLayoutAction } from "./import-cards";
 import { questCalExtrasAction, questPlacesAction } from "./quest-extras";
 import { toucanPrefsAction } from "./coursework";
 
@@ -253,7 +253,7 @@ export async function tourNameAction(): Promise<string | null> {
  * a part that fails here is asked for again on its own.
  */
 export async function startupAction() {
-  const [ownWords, welcomeLayout, questCalExtras, questPlaces, tour, tourName, toucanPrefs] = await Promise.allSettled([
+  const [ownWords, welcomeLayout, questCalExtras, questPlaces, tour, tourName, toucanPrefs, menuLayouts] = await Promise.allSettled([
     getOwnWordsAction(),
     getWelcomeLayoutAction(),
     questCalExtrasAction(),
@@ -261,6 +261,7 @@ export async function startupAction() {
     tourAction(),
     tourNameAction(),
     toucanPrefsAction(),
+    getMenuLayoutsAction(),
   ]);
   const ok = <T,>(r: PromiseSettledResult<T>) => (r.status === "fulfilled" ? { ok: true as const, value: r.value } : { ok: false as const });
   return {
@@ -271,6 +272,7 @@ export async function startupAction() {
     tour: ok(tour),
     tourName: ok(tourName),
     toucanPrefs: ok(toucanPrefs),
+    menuLayouts: ok(menuLayouts),
   };
 }
 

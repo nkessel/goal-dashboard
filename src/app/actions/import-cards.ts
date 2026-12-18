@@ -254,6 +254,25 @@ export async function saveWelcomeLayoutAction(layout: WelcomeLayout) {
   if (error) throw new Error(error.message);
 }
 
+/** The ⋯ menus' and the quest editor's arrangement, kept with the account so every device shows the same (owner, Nov 17). Values are each browser key's saved text. */
+export type MenuLayouts = Record<string, string | number> & { at?: number };
+const MENU_LAYOUT_KEYS = ["menu-layouts", "quest-menu-layout", "cal-menu-layout-task", "cal-menu-layout-event", "quest-editor-layout"] as const;
+
+export async function getMenuLayoutsAction(): Promise<MenuLayouts | null> {
+  const ownerId = await requireProfileId();
+  const m = (await readExtras(ownerId)).menuLayouts;
+  return m && typeof m === "object" ? (m as MenuLayouts) : null;
+}
+
+export async function saveMenuLayoutsAction(layouts: MenuLayouts) {
+  const ownerId = await requireProfileId();
+  const clean: MenuLayouts = { at: Date.now() };
+  for (const k of MENU_LAYOUT_KEYS) if (typeof layouts[k] === "string") clean[k] = layouts[k];
+  if (JSON.stringify(clean).length > 16000) throw new Error("Too much to keep.");
+  const { error } = await writeExtra(ownerId, "menuLayouts", clean);
+  if (error) throw new Error(error.message);
+}
+
 /** Learn a language: one phrase in each chosen language, with how to say it (non-Latin scripts get a transliteration). */
 export async function translatePhraseAction(phrase: string, languages: string[]): Promise<{ results: import("@/lib/languages").Translation[]; error?: string }> {
   await requireProfileId();

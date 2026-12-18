@@ -1,5 +1,6 @@
 "use client";
 
+import { questLeaving } from "@/lib/quest-leave";
 import { PillTrays } from "@/components/ui/PillTrays";
 import { sessionRef } from "@/lib/calendar-task-window";
 import { CardLookPicker } from "@/components/calendar/CardLookPicker";
@@ -12,7 +13,7 @@ import { AddFile } from "@/components/ui/AddFile";
 import type { FileRef } from "@/lib/file-refs";
 import { LinkOuts } from "@/components/ui/Linked";
 import { TimeWheels } from "@/components/ui/TimeWheels";
-import { CloseIcon } from "@/components/ui/Icons";
+import { CloseIcon, CoinIcon } from "@/components/ui/Icons";
 import { Fragment, memo, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -105,6 +106,10 @@ const MORE_NAMES: Partial<Record<EditorPart, string>> = {
   board: "board",
   sequence: "sequence",
   steps: "sub-quests",
+  due: "when",
+  place: "location",
+  file: "add a file",
+  color: "color",
 };
 /**
  * One compact dialog for creating and editing quests, laid out like a quest
@@ -896,6 +901,8 @@ export function QuestEditorDialog({
     if (!task) return;
     setError(null);
     deleted.current = true;
+    // Its card glides out and the list closes the gap before it redraws without it.
+    questLeaving(task.id, true);
     startSaving(async () => {
       try {
         if (archive) await archiveTaskAction(task.id);
@@ -903,6 +910,7 @@ export function QuestEditorDialog({
         setPhase("closing");
         setTimeout(onClose, 180);
       } catch (e) {
+        questLeaving(task.id, false);
         deleted.current = false;
         setError(e instanceof Error ? e.message : "Couldn't delete.");
       }
@@ -955,9 +963,7 @@ export function QuestEditorDialog({
   const toolbarButtons =
     create && !doingNow ? (
       <span className="flex items-center gap-1">
-        <button type="button" onClick={() => (setShowTemplates((v) => !v), setShowDrafts(false))} aria-expanded={showTemplates} title="Start from a template or a quick set" className={smallBtn} style={smallBtnStyle(showTemplates)}>
-          <span aria-hidden>📜</span> <span className={toolbarHost ? "" : "sr-only"}>Templates</span>
-        </button>
+        {/* The Templates button is out for now (owner, Nov 16: "take out the templates button for now on the quest editor - we can revisit later"). */}
         {otherDrafts.length > 0 && (
           <button type="button" onClick={() => (setShowDrafts((v) => !v), setShowTemplates(false))} aria-expanded={showDrafts} title="Quests you started and didn't finish" className={smallBtn} style={smallBtnStyle(showDrafts)}>
             <span aria-hidden>📝</span> <span className={toolbarHost ? "" : "sr-only"}>Drafts</span> <span className="tabular-nums opacity-70">{otherDrafts.length}</span>
@@ -1066,6 +1072,11 @@ export function QuestEditorDialog({
     ),
     // Shown right under the "Scheduled" button (in Time to complete), not as a part of its own.
     scheduling: null,
+    // Filled in below, once the board tray is put together.
+    due: null,
+    place: null,
+    file: null,
+    color: null,
     matrix: (
       <EditorMatrix task={task} isCompleted={isCompleted} onPlot={onPlot} chipBorder={chipBorder} isAdventure={isAdventure} aspiration={aspiration} setAspiration={setAspiration} />
     ),
@@ -1160,8 +1171,19 @@ export function QuestEditorDialog({
       {partNodes.alsoOn}
     </>
   );
+  // When, Location, Add a file and Color arrange like every other part (owner, Nov 4: "the location button is not in the quest editor display menu").
+  partNodes.due = (
+    <EditorScheduling task={task} doingNow={doingNow} isAdventure={isAdventure} labelCls={labelCls} fieldStyle={fieldStyle} chipBorder={chipBorder} dueDate={dueDate} setDueDate={setDueDate} dueTime={dueTime} setDueTime={setDueTime} early={{ xp: earlyBonus, coins: earlyCoins, perDay: earlyPerDay, minDays: earlyMinDays, by: earlyBy }} onEarlyChange={(v) => (setEarlyBonus(v.xp), setEarlyCoins(v.coins), setEarlyPerDay(v.perDay), setEarlyMinDays(v.minDays ?? null), setEarlyBy(v.by ?? null))} fixedSchedule={!!fixedSchedule} shownSlot={shownSlot} slot={slot} setSlot={setSlot} initialSlot={initialSlot} estimate={estimate} title={title} timeWindow={timeWindow} sched={sched} />
+  );
+  partNodes.place = task ? <PlacePanel taskId={task.id} onClose={() => (setFactOpen(null), setMorePick(null))} fieldStyle={fieldStyle} /> : null;
+  partNodes.file = task ? (
+    <div className="flex items-center gap-2">
+      <AddFile taskId={task.id} onAdded={(f) => setAddedFiles((a) => [...a, f])} />
+    </div>
+  ) : null;
+  partNodes.color = task ? <CardLookPicker task={task} part="colour" /> : null;
   // The board is picked from its tag on the portrait (owner, Nov 12), not from a pill in this row.
-  const FACT_KEYS: EditorPart[] = ["showsIn", "time", "xp", "sequence"];
+  const FACT_KEYS: EditorPart[] = ["showsIn", "time", "xp", "sequence", "due", "place"];
   const factLabel = (f: EditorPart) =>
     f === "showsIn"
       ? `${placement === "today" ? "Primary" : placement === "additional" ? "Secondary" : "Backlog"}`
@@ -1217,12 +1239,18 @@ export function QuestEditorDialog({
     private: !doingNow,
     // Templates are out of the editor (owner, Nov 3); the + sheet still has them.
     template: false,
+    due: !doingNow && !isCompleted,
+    place: !!task && !doingNow,
+    file: !!task,
+    color: !!task,
   };
-  const foldedParts = layout.order.filter((k) => layout.folded.includes(k) && partShown[k]);
+  // A quest with progress on it shows its progress bar in the main list, even when Progress sits under the + pills (owner, Nov 17: "progress bar should show if has value =/= 0").
+  const folded = task && !isCompleted && initialProgress > 0 ? layout.folded.filter((k) => k !== "progress") : layout.folded;
+  const foldedParts = layout.order.filter((k) => folded.includes(k) && partShown[k]);
   // No "More" fold (owner, Nov 3): the extra parts are small pills in a row, each opening its own panel in place.
   const SCALE_PARTS: EditorPart[] = ["importance", "urgency", "difficulty", "energy"];
-  const pillKeys: string[] = [...new Set<string>(foldedParts.filter((k) => k !== "stats" && k !== "template").map((k) => (SCALE_PARTS.includes(k) ? "scales" : k)))].concat(task ? ["file", "color"] : []);
-  const pillName = (k: string) => (k === "scales" ? "Importance & effort" : k === "file" ? "Add a file" : k === "color" ? "Color" : k === "matrix" ? "Matrix" : (MORE_NAMES[k as EditorPart] ?? k).replace(/^./, (c) => c.toUpperCase()));
+  const pillKeys: string[] = [...new Set<string>(foldedParts.filter((k) => k !== "stats" && k !== "template").map((k) => (SCALE_PARTS.includes(k) ? "scales" : k)))];
+  const pillName = (k: string) => (k === "scales" ? "Importance & effort" : k === "file" ? "Add a file" : k === "color" ? "Color" : k === "matrix" ? "Matrix" : k === "due" ? "When" : k === "place" ? "Location" : (MORE_NAMES[k as EditorPart] ?? k).replace(/^./, (c) => c.toUpperCase()));
   const morePills = pillKeys.length > 0 && (
     <div className="flex flex-col gap-2 border-t pt-2" style={{ borderColor: "rgba(139,112,64,.25)" }}>
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="More details">
@@ -1235,19 +1263,12 @@ export function QuestEditorDialog({
           </button>
         ))}
       </div>
-      {morePick && pillKeys.includes(morePick) && (
+      {/* The Location panel brings its own tray. */}
+      {morePick === "place" && pillKeys.includes("place") && partNodes.place}
+      {morePick && morePick !== "place" && pillKeys.includes(morePick) && (
         <div key={morePick} className="reveal qe-fact-panel flex flex-col gap-2 rounded-xl p-3">
           {morePick === "scales" ? (
             SCALE_PARTS.filter((k) => foldedParts.includes(k)).map((k) => <Fragment key={k}>{partNodes[k]}</Fragment>)
-          ) : morePick === "color" ? (
-            // The card's colour or picture, last in the row as "+ Color" (owner, Nov 20; it was a dot by the place pin).
-            task && <CardLookPicker task={task} part="colour" />
-          ) : morePick === "file" ? (
-            task && (
-              <div className="flex items-center gap-2">
-                <AddFile taskId={task.id} onAdded={(f) => setAddedFiles((a) => [...a, f])} />
-              </div>
-            )
           ) : (
             partNodes[morePick as EditorPart]
           )}
@@ -1519,16 +1540,27 @@ export function QuestEditorDialog({
 
           {arranging && <EditorArrange layout={layout} shown={partShown} names={MORE_NAMES} previews={partNodes} onDone={() => setArranging(false)} />}
           {/* Shown parts first (in your order), then the Advanced settings fold with the rest. */}
-          {!arranging && layout.order.filter((k) => !layout.folded.includes(k)).map((k) => {
+          {!arranging && layout.order.filter((k) => !folded.includes(k)).map((k) => {
             // Where it shows, its time, its XP and its board: one calm row of chips, each opening its control.
             if (k === "board") return null;
             if (FACT_KEYS.includes(k)) {
-              const facts = layout.order.filter((x) => FACT_KEYS.includes(x) && !layout.folded.includes(x) && partShown[x]);
+              const facts = layout.order.filter((x) => FACT_KEYS.includes(x) && !folded.includes(x) && partShown[x]);
               if (facts[0] !== k) return null;
               return (
                 <PillTrays key="facts" open={!!factOpen}>
                   <div className="contents" role="group" aria-label="Quick details">
-                    {facts.map((f) => f === "sequence" ? <Fragment key={f}>{seqPills}</Fragment> : (
+                    {facts.map((f) => f === "sequence" ? <Fragment key={f}>{seqPills}</Fragment> : f === "due" ? (
+                      // When it's due, right on the surface; and once it has a date, an optional bonus for finishing early.
+                      <button key={f} type="button" onClick={() => setFactOpen((o) => (o === "due" ? null : "due"))} aria-expanded={factOpen === "due"} className="qe-fact flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-semibold" style={whenFixed ? { border: "1px solid rgba(139,112,64,.75)" } : whenFlexible ? { border: "1px dashed rgba(139,112,64,.75)" } : undefined} data-open={factOpen === "due" ? "true" : undefined} data-tour="fact-due">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- card glyph */}
+                        <img src="/design/ui-calendar.png" alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />
+                        <span className="max-w-[210px] truncate" style={dueFace.late ? { color: "#a8321e" } : undefined}>{dueChipWords}</span>
+                        <FactCaret open={factOpen === "due"} />
+                      </button>
+                    ) : f === "place" ? (
+                      // Where it happens (owner, Nov 3); shown on the card too.
+                      task && <PlacePill key={f} taskId={task.id} open={factOpen === "place"} onToggle={() => setFactOpen((o) => (o === "place" ? null : "place"))} />
+                    ) : (
                       <button
                         key={f}
                         type="button"
@@ -1540,32 +1572,25 @@ export function QuestEditorDialog({
                       >
                         {factIcon(f)}
                         <span className="max-w-[150px] truncate">{factLabel(f)}</span>
+                        {/* The coins it pays sit beside the XP on the pill (owner, Nov 16: "have coin also show in the preview pill"); while its tray is open the tray shows them, so typing XP doesn't make the pill jump. */}
+                        {f === "xp" && factOpen !== "xp" && coinsShown > 0 && (
+                          <span className="flex items-center gap-0.5 tabular-nums" aria-label={`${coinsShown} coins`}>
+                            <CoinIcon size={13} />
+                            {coinsShown}
+                          </span>
+                        )}
                         <svg width="9" height="9" viewBox="0 0 24 24" fill="none" aria-hidden className="opacity-60 transition-transform" style={{ transform: factOpen === f ? "rotate(180deg)" : undefined }}>
                           <path d="M5.5 9l6.5 6.5L18.5 9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       </button>
                     ))}
-                    {/* When it's due, right on the surface; and once it has a date, an optional bonus for finishing early. */}
-                    {!doingNow && !isCompleted && (
-                      <button type="button" onClick={() => setFactOpen((o) => (o === "due" ? null : "due"))} aria-expanded={factOpen === "due"} className="qe-fact flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-semibold" style={whenFixed ? { border: "1px solid rgba(139,112,64,.75)" } : whenFlexible ? { border: "1px dashed rgba(139,112,64,.75)" } : undefined} data-open={factOpen === "due" ? "true" : undefined} data-tour="fact-due">
-                        {/* eslint-disable-next-line @next/next/no-img-element -- card glyph */}
-                        <img src="/design/ui-calendar.png" alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0" />
-                        <span className="max-w-[210px] truncate" style={dueFace.late ? { color: "#a8321e" } : undefined}>{dueChipWords}</span>
-                        <FactCaret open={factOpen === "due"} />
-                      </button>
-                    )}
-                    {/* Where it happens: an icon-only pill, last (owner, Nov 3); shown on the card too. */}
-                    {task && !doingNow && (
-                      <PlacePill taskId={task.id} open={factOpen === "place"} onToggle={() => setFactOpen((o) => (o === "place" ? null : "place"))} />
-                    )}
-
                   </div>
-                  {factOpen === "place" && task && <PlacePanel key="place" taskId={task.id} onClose={() => setFactOpen(null)} fieldStyle={fieldStyle} />}
+                  {factOpen === "place" && facts.includes("place") && partNodes.place}
                   {/* Under the row: the sub-quests drawer (pointing up at its pill) and the sequence's panel. */}
                   {facts.includes("sequence") && partNodes.sequence}
-                  {factOpen === "due" && (
+                  {factOpen === "due" && facts.includes("due") && (
                     <div key="due" data-pill-tray className="reveal qe-fact-panel pill-tray-box flex flex-col gap-2 rounded-xl p-3" data-tour="panel-due">
-                      <EditorScheduling task={task} doingNow={doingNow} isAdventure={isAdventure} labelCls={labelCls} fieldStyle={fieldStyle} chipBorder={chipBorder} dueDate={dueDate} setDueDate={setDueDate} dueTime={dueTime} setDueTime={setDueTime} early={{ xp: earlyBonus, coins: earlyCoins, perDay: earlyPerDay, minDays: earlyMinDays, by: earlyBy }} onEarlyChange={(v) => (setEarlyBonus(v.xp), setEarlyCoins(v.coins), setEarlyPerDay(v.perDay), setEarlyMinDays(v.minDays ?? null), setEarlyBy(v.by ?? null))} fixedSchedule={!!fixedSchedule} shownSlot={shownSlot} slot={slot} setSlot={setSlot} initialSlot={initialSlot} estimate={estimate} title={title} timeWindow={timeWindow} sched={sched} />
+                      {partNodes.due}
                     </div>
                   )}
 
@@ -1596,7 +1621,7 @@ export function QuestEditorDialog({
                   </span>
                 ) : (
                 <span className={`${isAdventure ? "font-display text-[17px]" : "text-[15px] font-bold"}`} style={{ color: "#2f4a1c" }}>
-                  {isAdventure ? "Defeated!" : "Completed"}
+                  {isAdventure ? "Completed!" : "Completed"}
                   <span className="ml-1.5 text-[13px] font-semibold tabular-nums" style={{ color: "#6a4b0e" }}>
                     +{xp} XP
                   </span>
@@ -1638,7 +1663,8 @@ export function QuestEditorDialog({
             </p>
           )}
 
-          <div className="qe-actions flex flex-wrap items-center justify-between gap-2 pt-1">
+          {/* While arranging the editor, its own Done is the only button: no Save or Complete (owner, Nov 4). */}
+          <div className={`qe-actions ${arranging ? "hidden" : "flex"} flex-wrap items-center justify-between gap-2 pt-1`}>
             {task ? (
               !confirmingDelete ? (
                 // Rarely needed, so it waits in a ⋯ menu (right-click opens it too).
@@ -1883,6 +1909,9 @@ const PILL_ICONS: Record<string, string> = {
   matrix: "M5 5v14h14M5 5l-1.5 2M5 5l1.5 2M19 19l-2-1.5M19 19l-2 1.5",
   // Tags: a # (b).
   tags: "M9 4 7 20M17 4l-2 16M4 9h16M3 15h16",
+  // When and Location, when tucked under More: the calendar and the pin they wear in the quick-details row.
+  due: "M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4",
+  place: "M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 8.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
   // Add a file: a paperclip (b).
   file: "M20 11l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7",
   // Color: the card's own colour, filled (drawn below).

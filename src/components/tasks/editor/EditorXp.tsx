@@ -9,7 +9,7 @@ import { StatSplitEditor } from "../StatSplitEditor";
 import { StatXpLine } from "../StatXpLine";
 
 export const XP_MAX = 350;
-export const XP_STEP = 10;
+export const XP_STEP = 5;
 
 /** XP and coins: the reward slider with its nudges, the coin counter, and the "Add to stats" pill with its tray. The values and the stat split stay with the dialog (Save and drafts read them). */
 export function EditorXp({ doingNow, isAdventure, labelCls, chipBorder, fieldStyle, xp, setXp, setXpOwn, coinValue, setCoinValue, coinsShown, statsOpen, setStatsOpen, statTotal, statSplit, changeStatSplit }: {

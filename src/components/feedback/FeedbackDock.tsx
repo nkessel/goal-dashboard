@@ -440,11 +440,11 @@ export function FeedbackDock({ theme = "calm" }: { theme?: "calm" | "adventure" 
       document.querySelector<HTMLTextAreaElement>("[data-feedback-text]")?.focus();
       return;
     }
-    // Only drafts still waiting (not sent or thrown away) make it ask.
-    const hasWaiting = drafts.some((d) => !d.deleted && hasContent(d));
-    if (hasWaiting) setChoosing((v) => !v);
+    // Only drafts still waiting (not sent, being sent or thrown away) make it ask: the note on its
+    // way out used to count, so the button opened an empty "drafts" menu instead of a new box.
+    if (waiting.length) setChoosing((v) => !v);
     else startNew();
-  }, [openId, drafts, startNew]);
+  }, [openId, waiting.length, startNew]);
 
   function restore(id: string) {
     setConfirmDiscard(false);
@@ -792,7 +792,7 @@ export function FeedbackDock({ theme = "calm" }: { theme?: "calm" | "adventure" 
             </div>
             <div className="feedback-scroll relative z-[1] flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-2">
               {recentOpen ? (
-                <RecentNotes isAdventure={isAdventure} draft={open.body} onBack={() => setRecentOpen(false)} />
+                <RecentNotes isAdventure={isAdventure} draft={open.body} onBack={() => setRecentOpen(false)} onSaved={() => setCelebrate({ key: Date.now(), kind: "feedback", xp: 0, x: shown.x + shown.w / 2, y: shown.y + Math.min(shown.h, 260) / 2, style: loadFx().feedbackStyle ?? "seal" })} />
               ) : (
                 <Composer
                   key={open.id}

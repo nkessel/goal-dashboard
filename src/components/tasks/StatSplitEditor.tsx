@@ -174,7 +174,12 @@ export function StatSplitEditor({
           </div>
           {/* What's left goes to your level, so the shares needn't add up to 100 (owner, Nov 5: "why doesn't it add up to 100?"). */}
           <p className="m-0 text-[12.5px]" style={{ color: soft }}>
-            {total >= 100 ? "All of it goes to your stats: raising one now takes from the others." : `${100 - total}% left to share · it goes to your level (${xp - toStats} XP)`}
+            {/* The share left stands out (owner, Nov 16: "make the % amount left to give to stats be more visible"). */}
+            {total >= 100 ? "All of it goes to your stats: raising one now takes from the others." : (
+              <>
+                <b className="text-[14px] tabular-nums" style={{ color: "var(--t-ink)" }}>{100 - total}% left to share</b> · it goes to your level ({xp - toStats} XP)
+              </>
+            )}
           </p>
           {/* Save closes the tray; the button above then names what each stat gets (owner, Nov 5). */}
           <button type="button" onClick={() => setOpen(false)} className="h-8 self-end rounded-full px-4 text-[13.5px] font-bold" style={{ background: "radial-gradient(circle at 35% 30%, #f6dc8e, #d9b45f 55%, #a88a3f)", border: "1.5px solid #4a3913", color: "#2a1c10" }}>

@@ -2,11 +2,11 @@
 
 # Start here
 
-Read `docs/HANDOFF.md` before doing anything else. It has the current top priorities, how to ship (push to `main` deploys to the live app), the in-app feedback pipeline, and the owner's hard rules.
+Read `docs/HANDOFF.md` before doing anything else. A new Claude account picking this up: read `docs/TRANSFER.md` first. It has the current top priorities, how to ship (push to `main` deploys to the live app), the in-app feedback pipeline, and the owner's hard rules.
 
 **Before you change a screen, read its open feedback notes** (and the `universal` ones): every in-app note carries a `screens` tag in the database. The query, the screen keys and how to keep tags right are in `docs/FEEDBACK-BY-SCREEN.md`. Build or respect them in the same push, mark the ones you build, and tag any untagged note you read. The owner shouldn't have to give the same note twice.
 
-Then read `docs/UI-STANDARDS.md` before changing any screen: one way to do each kind of element (pill drawers, ✎, menus, progress, one surface per popup). Follow it, and move what you touch onto it.
+**Then read `docs/UI-STANDARDS.md`: the complete design rulebook** (every design principle the owner has given, grouped by topic, with the one component to use for each element). Every session, every routine (Run B, Dev loop 2, Build app feedback, any scheduled run) and every session drawing a mockup or review page reads it before changing or drawing any screen. Follow it, move what you touch onto it, and when the owner gives a new design principle, add it there in the same push.
 
 Then read `docs/REPEAT-ASKS.md`: the owner's asks that came back 3+ times. Any work touching one of them is done at higher effort, checked on every screen it applies to, and its row updated (count, status) in the same push.
 

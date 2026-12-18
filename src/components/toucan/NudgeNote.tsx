@@ -108,7 +108,7 @@ export function NudgeNote({ text, actions, onClose, instant = false }: { text: s
   // After a choice he stays, resting: a tap on him then starts a talk (his note has had its say).
   const acted = useRef(false);
   const place = at
-    ? { left: Math.max(8, Math.min(window.innerWidth - 200, at.x)), top: Math.max(8, Math.min(window.innerHeight - 80, at.y)) }
+    ? { left: Math.max(8, Math.min(window.innerWidth - Math.min(380, window.innerWidth - 24) - 8, at.x)), top: Math.max(8, Math.min(window.innerHeight - 80, at.y)) }
     : null;
   return createPortal(
     <div

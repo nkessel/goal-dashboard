@@ -1034,8 +1034,18 @@ export function WeekView({
     active: boolean;
     timer?: number;
     item: DragItem;
+    /** Where the hours were scrolled when the drag began, and the pointer's last spot (for the edge scroll). */
+    s0: number;
+    x: number;
+    y: number;
   } | null>(null);
   const justDragged = useRef(false);
+  // What scrolls the hours: its own box when embedded (Today), else the page.
+  const hourScroller = (): HTMLElement | null => (embedded ? boxRef.current?.closest<HTMLElement>("[data-cal-scroller]") ?? null : null);
+  const hourScroll = () => {
+    const sc = hourScroller();
+    return sc ? sc.scrollTop : window.scrollY;
+  };
 
   function startItemDrag(e: React.PointerEvent, key: string, span: Span, item: DragItem) {
     if (carried && !pickMode) return;
@@ -1047,7 +1057,7 @@ export function WeekView({
     if (!(e.currentTarget as HTMLElement).contains(e.target as Node)) return;
     const kind = (e.target as HTMLElement).closest("[data-resize]") ? "resize" : "move";
     const touch = e.pointerType !== "mouse";
-    const d = { key, kind, pointerId: e.pointerId, touch, x0: e.clientX, y0: e.clientY, from: span, to: span, active: false, timer: undefined as number | undefined, item } as NonNullable<typeof drag.current>;
+    const d = { key, kind, pointerId: e.pointerId, touch, x0: e.clientX, y0: e.clientY, from: span, to: span, active: false, timer: undefined as number | undefined, item, s0: hourScroll(), x: e.clientX, y: e.clientY } as NonNullable<typeof drag.current>;
     if (touch) {
       d.timer = window.setTimeout(() => {
         if (drag.current !== d) return;
@@ -1058,6 +1068,47 @@ export function WeekView({
     }
     drag.current = d;
   }
+
+  // The card follows the pointer, counting how far the hours have scrolled since the drag began.
+  const dragTo = (d: NonNullable<typeof drag.current>) => {
+    const dMin = Math.round((((d.y - d.y0 + hourScroll() - d.s0) / HOUR_PX) * 60) / SNAP) * SNAP;
+    const len = d.from.bottom - d.from.top;
+    let to: Span;
+    if (d.kind === "resize") {
+      to = { ...d.from, bottom: Math.max(d.from.top + SNAP, Math.min(gridMinutes, d.from.bottom + dMin)) };
+    } else {
+      const dDay = colWidth > 0 ? Math.round((d.x - d.x0) / (colWidth + 2)) : 0;
+      const top = Math.max(0, Math.min(gridMinutes - len, Math.round((d.from.top + dMin) / SNAP) * SNAP));
+      to = { dayIndex: Math.max(0, Math.min(days.length - 1, d.from.dayIndex + dDay)), top, bottom: top + len };
+    }
+    d.to = to;
+    setMoving({ key: d.key, ...to });
+  };
+
+  // Dragging or stretching a card near the top or bottom edge, or past it into the bar below, scrolls the hours,
+  // faster the further in the pointer goes (owner, Nov 19: "the calendar should automatically scroll proportionally
+  // fast to how far into the navbar I'm extending the pointer into", bcb8b196).
+  // One step of it per frame; true while it should keep going.
+  const edgeScroll = useEffectEvent((): boolean => {
+    const d = drag.current;
+    if (!d || !d.active) return false;
+    const sc = hourScroller();
+    const box = sc?.getBoundingClientRect();
+    const navTop = document.querySelector<HTMLElement>("[data-app-nav]")?.getBoundingClientRect().top ?? window.innerHeight;
+    const top = box ? box.top : 0;
+    const bottom = box ? Math.min(box.bottom, navTop) : Math.min(window.innerHeight, navTop);
+    const ZONE = 40;
+    const into = d.y < top + ZONE ? d.y - (top + ZONE) : d.y > bottom - ZONE ? d.y - (bottom - ZONE) : 0;
+    if (into !== 0) {
+      const step = Math.sign(into) * Math.min(48, 2 + Math.abs(into) * 0.4);
+      const before = hourScroll();
+      if (sc) sc.scrollTop += step;
+      else window.scrollBy(0, step);
+      if (hourScroll() !== before) dragTo(d);
+      return true;
+    }
+    return false;
+  });
 
   const onDragMove = useEffectEvent((e: PointerEvent) => {
     const d = drag.current;
@@ -1074,18 +1125,9 @@ export function WeekView({
       if (dist <= 4) return;
       d.active = true;
     }
-    const dMin = Math.round((((e.clientY - d.y0) / HOUR_PX) * 60) / SNAP) * SNAP;
-    const len = d.from.bottom - d.from.top;
-    let to: Span;
-    if (d.kind === "resize") {
-      to = { ...d.from, bottom: Math.max(d.from.top + SNAP, Math.min(gridMinutes, d.from.bottom + dMin)) };
-    } else {
-      const dDay = colWidth > 0 ? Math.round((e.clientX - d.x0) / (colWidth + 2)) : 0;
-      const top = Math.max(0, Math.min(gridMinutes - len, Math.round((d.from.top + dMin) / SNAP) * SNAP));
-      to = { dayIndex: Math.max(0, Math.min(days.length - 1, d.from.dayIndex + dDay)), top, bottom: top + len };
-    }
-    d.to = to;
-    setMoving({ key: d.key, ...to });
+    d.x = e.clientX;
+    d.y = e.clientY;
+    dragTo(d);
   });
 
   const onDragUp = useEffectEvent((e: PointerEvent) => {
@@ -1146,7 +1188,14 @@ export function WeekView({
   });
 
   useEffect(() => {
-    const mv = (e: PointerEvent) => onDragMove(e);
+    let raf = 0;
+    const loop = () => {
+      raf = edgeScroll() ? requestAnimationFrame(loop) : 0;
+    };
+    const mv = (e: PointerEvent) => {
+      onDragMove(e);
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
     const up = (e: PointerEvent) => onDragUp(e);
     const cancel = (e: PointerEvent) => onDragCancel(e);
     const tm = (e: TouchEvent) => {
@@ -1161,6 +1210,7 @@ export function WeekView({
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancel);
       document.removeEventListener("touchmove", tm);
+      cancelAnimationFrame(raf);
     };
   }, []);
 

@@ -474,6 +474,13 @@ function QuestCard({
             {timeLabel}
           </span>
         )}
+        {doneNote && (
+          <span className="block truncate" style={{ color: failed ? "#8a2a1c" : "#4e6a35", fontSize: smallPx, fontStyle: "italic", lineHeight: `${smallLine}px` }}>
+            {/* When it was done (owner, Nov 5: "show when I completed quests in the past days"), or failed; at the top where
+                the time range was, as "Completed" (owner, Nov 19, 84dd9130). */}
+            {task.completed_at ? `${failed ? "Failed" : "Completed"} ${formatLocal(new Date(task.completed_at), { hour: "numeric", minute: "2-digit" }).replace(/\s?([AP])M/i, (_, m: string) => m.toLowerCase() + "m")}` : failed ? "Failed" : "Completed"}
+          </span>
+        )}
         <span
           lang="en" className="font-display [overflow-wrap:break-word] [hyphens:auto]"
           style={{
@@ -489,12 +496,6 @@ function QuestCard({
         >
           {task.title}
         </span>
-        {doneNote && (
-          <span className="block truncate" style={{ color: failed ? "#8a2a1c" : "#4e6a35", fontSize: smallPx, fontStyle: "italic", lineHeight: `${smallLine}px` }}>
-            {/* When it was done (owner, Nov 5: "show when I completed quests in the past days"), or failed. */}
-            {task.completed_at ? `${failed ? "Failed" : "Done"} ${formatLocal(new Date(task.completed_at), { hour: "numeric", minute: "2-digit" }).replace(/\s?([AP])M/i, (_, m: string) => m.toLowerCase() + "m")}` : failed ? "Failed" : "Completed"}
-          </span>
-        )}
         {placeLine && (
           <span className="block truncate" title={`Where: ${place}`} style={{ color: "#5a4a2c", fontSize: smallPx, lineHeight: `${smallLine}px` }}>
             📍 {place}

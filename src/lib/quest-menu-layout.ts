@@ -9,6 +9,7 @@ export const MENU_ITEMS: { key: QuestAction; label: string }[] = [
   { key: "complete", label: "Complete this quest" },
   { key: "focus", label: "Engage Quest" },
   { key: "battle", label: "Add to / remove from Today's Quests" },
+  { key: "outdue", label: "Take out of Due soon" },
   { key: "snooze", label: "Snooze…" },
   { key: "offtoday", label: "Remove from Additional Quests" },
   { key: "calendar", label: "Schedule…" },
@@ -16,6 +17,8 @@ export const MENU_ITEMS: { key: QuestAction; label: string }[] = [
   { key: "sequence", label: "Create a sequence" },
   { key: "nextstep", label: "Make it the board's next step" },
   { key: "earlier", label: "Already completed…" },
+  // Archive and Take out of Due soon weren't listed, so hiding or moving them didn't keep (note 33c04dab's audit, Dec 2).
+  { key: "archive", label: "Archive quest" },
   { key: "delete", label: "Delete quest" },
 ];
 /** `labels`: your own words for an item (owner, Nov 10: rename "Focus mode", e.g. "Engage Quest"). */

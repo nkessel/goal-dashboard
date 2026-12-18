@@ -12,6 +12,7 @@ import { NotificationsButton } from "@/components/layout/NotificationsButton";
 import { DailyLogin } from "@/components/xp/DailyLogin";
 import { OwnWordsSync } from "@/components/settings/OwnWordsSync";
 import { WelcomeLayoutSync } from "@/components/settings/WelcomeLayoutSync";
+import { MenuLayoutSync } from "@/components/settings/MenuLayoutSync";
 import { FOG_SHELL_SCRIPT } from "@/lib/welcome-fog";
 import { QuestCelebrationHost } from "@/components/celebration/QuestCelebrationHost";
 import { defaultPortraitFor } from "@/lib/default-portrait";
@@ -87,6 +88,7 @@ export async function AppShell({
       {profileId && <DailyLogin levelCap={cap} />}
       {profileId && <OwnWordsSync />}
       {profileId && <WelcomeLayoutSync />}
+      {profileId && <MenuLayoutSync />}
       {profileId && <OfflineSync profileId={profileId} />}
       {profileId && <Walkthrough since={profile?.created_at ?? null} />}
       {profileId && <SeriesLookAsk />}

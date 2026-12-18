@@ -76,9 +76,10 @@ export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdvent
         if (!el || !pill || !box) return;
         el.style.left = `${Math.max(10, pill.getBoundingClientRect().left - box.getBoundingClientRect().left + pill.offsetWidth / 2 - 6)}px`;
       }} style={{ background: "#f7eed6", borderLeft: "1px solid rgba(139,112,64,.4)", borderTop: "1px solid rgba(139,112,64,.4)" }} />
-      {((steps && steps.length > 0) || stepXpPop !== null) && (
+      {((steps && steps.length > 0 && stepsShare(steps) > 0) || stepXpPop !== null) && (
         <span className="flex min-w-0 items-center gap-2 whitespace-nowrap text-[12.5px] tabular-nums" style={{ color: "var(--t-ink-soft)" }}>
-          {steps && steps.length > 0 && (
+          {/* No bar or "0% done" until a sub-quest is under way (owner, 4 times: "the 0% indicators are demotivating"). */}
+          {steps && steps.length > 0 && stepsShare(steps) > 0 && (
             <>
               {/* How far the sub-quests carry the quest, labelled (owner, Nov 4). */}
               <span className="h-2.5 min-w-[40px] max-w-[160px] flex-1 overflow-hidden rounded-full" style={{ background: "#141a13", border: "1px solid #8a6c2c", boxShadow: "inset 0 1px 3px rgba(0,0,0,.6)" }} aria-label={`Sub-quests ${stepsShare(steps)}% done`}>
@@ -313,12 +314,14 @@ export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdvent
                               </span>
                             )}
                             <span className="flex items-center gap-2">
+                              {/* The slider moves in steps of 5 (owner, Nov 16); typing still takes any number. */}
                               <span className="w-[74px] shrink-0">Share of XP</span>
                               <InlineNumber value={st.weight ?? Math.round((wOf.get(st.key) ?? 0) * 100)} min={1} label={`Share of the quest's XP for ${st.title}, in percent`} onChange={(v) => updateStep(st.key, { weight: v })} className="w-[38px] justify-end font-semibold" style={{ color: "var(--t-ink)" }} />
                               <input
                                 type="range"
-                                min={1}
+                                min={5}
                                 max={100}
+                                step={5}
                                 value={st.weight ?? Math.round((wOf.get(st.key) ?? 0) * 100)}
                                 onChange={(e) => updateStep(st.key, { weight: Number(e.target.value) })}
                                 aria-label={`Share of the quest's XP for ${st.title}, in percent`}
@@ -342,7 +345,7 @@ export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdvent
                           <div className="flex items-start gap-2">
                           {/* Same box and type as a saved step, so a step looks the same before and after Enter. */}
                           <span aria-hidden className="mt-[5px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed text-[13px] leading-none" style={{ borderColor: isAdventure ? "#8a6c2c" : "var(--t-card-border)", color: "var(--t-ink-soft)" }}>
-                            +
+                            <svg width="9" height="9" viewBox="0 0 10 10"><path d="M1.5 5h7M5 1.5v7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
                           </span>
                           <input
                             ref={newStepRef}

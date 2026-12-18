@@ -1,0 +1,24 @@
+/* Answer from the page: pick an option per decision, add a note, send them all at once (owner, Dec 6). */
+.pick { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; padding-top: 8px; border-top: 1px dashed transparent; border-top: 1px solid rgba(139, 112, 64, 0.22); }
+.pick-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pick-opt { position: relative; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid rgba(139, 112, 64, 0.5); background: rgba(255, 250, 238, 0.6); font: 700 13px/1 var(--ui); color: var(--ink); cursor: pointer; transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+.pick-opt:hover { border-color: var(--gold-deep); }
+.pick-opt[aria-pressed="true"] { background: linear-gradient(180deg, #f6e3a8, #dcb763); border-color: #a88a3f; box-shadow: 0 1px 3px rgba(60, 40, 10, 0.3); }
+.pick-opt:focus-visible, .pick-note-btn:focus-visible, .send-btn:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 2px; }
+.pick-opt .mine { position: absolute; top: -7px; right: -4px; font: 700 9.5px/1 var(--ui); letter-spacing: 0.04em; color: var(--gold-deep); background: var(--sheet-2); border: 1px solid rgba(168, 138, 63, 0.6); border-radius: 999px; padding: 2px 5px; }
+.pick-note-btn { min-height: 36px; padding: 0 10px; border: 0; background: none; font: 600 13px/1 var(--ui); color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pick-note { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.25s ease; }
+.pick-note.open { grid-template-rows: 1fr; }
+.pick-note > div { overflow: hidden; }
+.pick-note textarea { width: 100%; min-height: 64px; resize: vertical; border: 0; border-bottom: 1.5px solid rgba(168, 138, 63, 0.6); background: transparent; font: 17px/1.4 var(--body); color: var(--ink); padding: 6px 2px; outline: none; }
+.pick-note textarea:focus { border-bottom-color: var(--gold-deep); }
+.pick-sent { font: 600 12px/1 var(--ui); color: var(--good); }
+.sendbar { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); translate: -50% 140%; z-index: 20; display: flex; align-items: center; gap: 12px; width: min(560px, calc(100vw - 24px)); padding: 10px 10px 10px 18px; border-radius: 999px; background: linear-gradient(#3a2a14, #24190b); border: 1.5px solid #8a6c2c; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); color: var(--cream); font: 600 14px/1.3 var(--ui); transition: translate 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+.sendbar.up { translate: -50% 0; }
+.sendbar .sum { flex: 1; min-width: 0; }
+.sendbar .saved { display: block; font-size: 11.5px; color: var(--cream-soft); opacity: 0; transition: opacity 0.3s ease; }
+.sendbar .saved.on { opacity: 1; }
+.send-btn { flex: none; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: linear-gradient(180deg, #f6e3a8, #d9b45f); color: #2a1c10; font: 800 14px/1 var(--ui); cursor: pointer; }
+.send-btn[disabled] { opacity: 0.55; cursor: default; }
+body.has-sendbar { padding-bottom: 120px; }
+@media (prefers-reduced-motion: reduce) { .sendbar, .pick-note { transition: none; } }

@@ -24,7 +24,14 @@ export type EditorPart =
   | "private"
   | "template"
   /** "Plot on the Priority Matrix", with "Not actionable yet". */
-  | "matrix";
+  | "matrix"
+  /** The When pill (due date, plan within, a time on the calendar). */
+  | "due"
+  /** Where it happens: the Location pill. */
+  | "place"
+  /** "Add a file" and the card's colour (existing quests). */
+  | "file"
+  | "color";
 
 // Scheduling opens right under its "Add to calendar" / "Scheduled" button, so it isn't placed on its own.
 export const EDITOR_PARTS: { key: EditorPart; label: string }[] = [
@@ -32,6 +39,8 @@ export const EDITOR_PARTS: { key: EditorPart; label: string }[] = [
   { key: "time", label: "Time to complete and scheduling" },
   { key: "xp", label: "XP and coins" },
   { key: "sequence", label: "Sub-quests and sequence" },
+  { key: "due", label: "When (due date)" },
+  { key: "place", label: "Location" },
   { key: "steps", label: "Steps" },
   { key: "board", label: "Board" },
   { key: "stats", label: "Character stats" },
@@ -44,6 +53,8 @@ export const EDITOR_PARTS: { key: EditorPart; label: string }[] = [
   { key: "template", label: "Save as a template" },
   // Last under More (owner, Oct 30).
   { key: "tags", label: "Tags" },
+  { key: "file", label: "Add a file" },
+  { key: "color", label: "Color" },
 ];
 // Stands for and Also on live in the board tray, Private is a lock in the footer: they aren't arranged.
 
@@ -51,8 +62,8 @@ export type EditorLayout = { order: EditorPart[]; folded: EditorPart[]; v?: numb
 
 export const DEFAULT_EDITOR_LAYOUT: EditorLayout = {
   order: EDITOR_PARTS.map((p) => p.key),
-  folded: ["stats", "progress", "importance", "urgency", "difficulty", "energy", "matrix", "template", "tags"],
-  v: 4,
+  folded: ["stats", "progress", "importance", "urgency", "difficulty", "energy", "matrix", "template", "tags", "file", "color"],
+  v: 5,
 };
 
 const KEY = "quest-editor-layout";
@@ -80,7 +91,9 @@ function clean(raw: unknown): EditorLayout {
     if (at >= 0 && xpAt >= 0 && at < xpAt) order.splice(order.indexOf("xp") + 1, 0, ...order.splice(at, 1));
     folded = folded.filter((k) => k !== "sequence");
   }
-  return { order: [...new Set(order)], folded: [...new Set(folded)], v: 4 };
+  // Before v5: When, Location, Add a file and Color join the layout (owner, Nov 4: the location button wasn't in it); file and colour stay under More.
+  if ((r.v ?? 1) < 5) folded = [...folded, "file", "color"];
+  return { order: [...new Set(order)], folded: [...new Set(folded)], v: 5 };
 }
 
 let cache: { raw: string | null; value: EditorLayout } | null = null;

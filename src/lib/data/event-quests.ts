@@ -100,12 +100,34 @@ export async function makeEventQuests(
       ...(look?.color ? { color: look.color } : {}),
     };
   });
-  const { data, error } = await db.from("tasks").insert(rows).select("*");
+  // Skip events another load already made into quests since this page's tasks were read.
+  const { data: existing } = await db.from("tasks").select("google_calendar_event_id").eq("owner_id", ownerId).in("google_calendar_event_id", fresh.map((e) => e.id));
+  const taken = new Set((existing ?? []).map((r: { google_calendar_event_id: string | null }) => r.google_calendar_event_id));
+  const toInsert = rows.filter((r) => !taken.has(r.google_calendar_event_id));
+  if (!toInsert.length) return [];
+  const { data, error } = await db.from("tasks").insert(toInsert).select("*");
   if (error || !data) {
     console.warn("Couldn't make quests from calendar events:", error?.message);
     return [];
   }
-  const tasks = data as Task[];
+  // Two loads at once (turning the setting on refreshes the page while another load runs) could both make
+  // the same events into quests (owner, Dec 1: duplicates of all). Keep the first quest per event (earliest,
+  // then lowest id) and remove this load's own copies that lost; the other load does the same.
+  const { data: all } = await db
+    .from("tasks")
+    .select("id, created_at, google_calendar_event_id")
+    .eq("owner_id", ownerId)
+    .in("google_calendar_event_id", (data as Task[]).map((t) => t.google_calendar_event_id as string));
+  const keeper = new Map<string, { id: string; created_at: string }>();
+  for (const r of (all ?? []) as { id: string; created_at: string; google_calendar_event_id: string }[]) {
+    const k = keeper.get(r.google_calendar_event_id);
+    const a = Date.parse(r.created_at), b = k ? Date.parse(k.created_at) : Infinity;
+    if (!k || a < b || (a === b && r.id < k.id)) keeper.set(r.google_calendar_event_id, r);
+  }
+  const lost = (data as Task[]).filter((t) => keeper.get(t.google_calendar_event_id as string)?.id !== t.id).map((t) => t.id);
+  if (lost.length) await db.from("tasks").delete().eq("owner_id", ownerId).in("id", lost);
+  const tasks = (data as Task[]).filter((t) => !lost.includes(t.id));
+  if (!tasks.length) return [];
   const cardLooks = { ...((extras.calCardLooks as Record<string, unknown> | undefined) ?? {}) };
   for (const t of tasks) {
     const e = fresh.find((x) => x.id === t.google_calendar_event_id);

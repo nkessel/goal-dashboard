@@ -47,7 +47,7 @@ export function DueWindowPicker({ hours, onPick, onClose, ink, isAdventure, pape
             type="button"
             onClick={() => onPick(h)}
             aria-pressed={h === hours}
-            className="h-9 rounded-full text-[13.5px] font-semibold"
+            className="hover-glow h-9 rounded-full text-[13.5px] font-semibold"
             style={{ border: `1px solid ${border}`, color: ink, background: h === hours ? (paper ? "rgba(217,180,95,.55)" : isAdventure ? "rgba(240,150,90,.35)" : "var(--t-warn-bg)") : "transparent" }}
           >
             {dueWindowLabel(h)}
@@ -68,9 +68,10 @@ export function DueWindowPicker({ hours, onPick, onClose, ink, isAdventure, pape
           max={MAX_DUE_DAYS}
           value={custom}
           onChange={(e) => setCustom(e.target.value)}
+          // No up/down arrows, and the day picks light up on hover (owner, Nov 4).
           placeholder="Custom"
           aria-label="Custom number of days"
-          className="h-9 w-0 min-w-0 flex-1 rounded-full bg-transparent px-3 text-[13.5px]"
+          className="h-9 w-0 min-w-0 flex-1 rounded-full bg-transparent px-3 text-[13.5px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           style={{ border: `1px solid ${border}`, color: ink }}
         />
         <span className="text-[13px]" style={{ color: ink }}>

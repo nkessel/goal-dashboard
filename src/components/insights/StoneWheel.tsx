@@ -236,7 +236,7 @@ type Audio = { ctx: AudioContext; grind: GainNode; rumble: GainNode };
  * something enormously heavy: it is slow to start, builds momentum, rolls a
  * little past and settles back. Presses in a row add up their momentum.
  */
-export function StoneWheel({ angle, sound = true, onPull, held = false }: { angle: number; sound?: boolean; /** Dragged at least half a turn (+1 forward, -1 back): it sticks there until a press finishes the turn. */ onPull?: (dir: 1 | -1) => void; /** Stuck halfway after a pull; when this goes false it rolls back (or on, after a press). */ held?: boolean }) {
+export function StoneWheel({ angle, sound = true, spinnable = false }: { angle: number; sound?: boolean; /** Spun freely by hand, as far as you like; a spin only moves the stone, never the count. */ spinnable?: boolean }) {
   const uid = useId().replace(/:/g, "");
   const faceRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -245,6 +245,8 @@ export function StoneWheel({ angle, sound = true, onPull, held = false }: { angl
   const audio = useRef<Audio | null>(null);
   const soundOn = useRef(sound);
   const [startAngle] = useState(angle);
+  // Where hand spins have left the stone, on top of the counted angle (degrees). Never saved, never counted.
+  const spun = useRef(0);
   const tickRef = useRef<(now: number) => void>(() => {});
   useEffect(() => {
     soundOn.current = sound;
@@ -302,13 +304,14 @@ export function StoneWheel({ angle, sound = true, onPull, held = false }: { angl
   // Each new resting place starts a push.
   useEffect(() => {
     const s = sim.current;
-    if (angle === s.target) return;
+    const goal = angle + spun.current;
+    if (goal === s.target) return;
     const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    s.target = angle;
+    s.target = goal;
     if (reduced) {
-      s.theta = angle;
+      s.theta = goal;
       s.omega = 0;
-      if (faceRef.current) faceRef.current.style.transform = `rotate(${angle}deg)`;
+      if (faceRef.current) faceRef.current.style.transform = `rotate(${goal}deg)`;
       return;
     }
     s.push = 0;
@@ -317,28 +320,17 @@ export function StoneWheel({ angle, sound = true, onPull, held = false }: { angl
     try {
       navigator.vibrate?.(18);
     } catch {}
-    dust(dustRef.current, angle > s.theta ? 1 : -1);
+    dust(dustRef.current, goal > s.theta ? 1 : -1);
     if (!s.raf) {
       s.last = performance.now();
       s.raf = requestAnimationFrame(tickRef.current);
     }
   }, [angle]);
 
-  // Let go of a pull without pressing anything: it rolls back to where it rests.
-  useEffect(() => {
-    const s = sim.current;
-    if (held || s.target === angle) return;
-    s.target = angle;
-    s.push = 0.4;
-    if (!s.raf) {
-      s.last = performance.now();
-      s.raf = requestAnimationFrame(tickRef.current);
-    }
-  }, [held, angle]);
-
-  // Spin it by hand (owner, Nov 9: "allow the user to spin the wheel themselves by dragging the wheel"): it moves with
-  // the finger up to half a turn, and sticks there when let go past halfway.
-  const drag = useRef<{ a0: number; base: number; d: number } | null>(null);
+  // Spin it by hand (owner, Nov 9; Nov 21: "let the user spin it as much as they want, but have the manual spin not
+  // affect the official count"): it follows the finger all the way round, coasts on when let go, and stays where it
+  // stops. Only presses move the count; the next press pushes on from wherever the stone now is.
+  const drag = useRef<{ prev: number; t: number; v: number } | null>(null);
   const pointerAngle = (e: React.PointerEvent) => {
     const r = frameRef.current!.getBoundingClientRect();
     const cx = r.left + r.width / 2;
@@ -346,23 +338,28 @@ export function StoneWheel({ angle, sound = true, onPull, held = false }: { angl
     return (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI;
   };
   const onDown = (e: React.PointerEvent) => {
-    if (!onPull || held) return;
+    if (!spinnable) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const s = sim.current;
     cancelAnimationFrame(s.raf);
     s.raf = 0;
-    drag.current = { a0: pointerAngle(e), base: s.theta, d: 0 };
+    s.omega = 0;
+    drag.current = { prev: pointerAngle(e), t: performance.now(), v: 0 };
   };
   const onMove = (e: React.PointerEvent) => {
     const g = drag.current;
     if (!g) return;
-    let d = pointerAngle(e) - g.a0;
+    const a = pointerAngle(e);
+    let d = a - g.prev;
     if (d > 180) d -= 360;
     if (d < -180) d += 360;
-    g.d = Math.max(-WHEEL_STEP * 0.75, Math.min(WHEEL_STEP * 0.75, d));
+    const now = performance.now();
+    const dt = Math.max(0.008, (now - g.t) / 1000);
+    g.v = g.v * 0.5 + (d / dt) * 0.5;
+    g.prev = a;
+    g.t = now;
     const s = sim.current;
-    s.theta = g.base + g.d;
-    s.omega = 0;
+    s.theta += d;
     if (faceRef.current) faceRef.current.style.transform = `rotate(${s.theta.toFixed(3)}deg)`;
   };
   const onUp = () => {
@@ -370,16 +367,16 @@ export function StoneWheel({ angle, sound = true, onPull, held = false }: { angl
     drag.current = null;
     if (!g) return;
     const s = sim.current;
-    const dir: 1 | -1 = g.d >= 0 ? 1 : -1;
-    s.target = Math.abs(g.d) >= WHEEL_STEP / 2 ? angle + dir * (WHEEL_STEP / 2) : angle;
+    // A flick coasts on (heavy stone: about a third of a second's worth of the flick), then rests there.
+    const v = Math.max(-720, Math.min(720, performance.now() - g.t > 120 ? 0 : g.v));
+    s.target = s.theta + v * 0.35;
+    spun.current = s.target - angle;
+    s.omega = v * 0.5;
     s.push = 0.6;
+    if (soundOn.current && Math.abs(v) > 30) startAudio(audio);
     if (!s.raf) {
       s.last = performance.now();
       s.raf = requestAnimationFrame(tickRef.current);
-    }
-    if (Math.abs(g.d) >= WHEEL_STEP / 2) {
-      thud(audio.current, soundOn.current);
-      onPull?.(dir);
     }
   };
 
@@ -398,12 +395,12 @@ export function StoneWheel({ angle, sound = true, onPull, held = false }: { angl
     <div
       ref={frameRef}
       className="relative mx-auto w-full max-w-[380px] select-none"
-      style={{ aspectRatio: "400 / 440", touchAction: onPull ? "none" : undefined, cursor: onPull && !held ? "grab" : undefined }}
+      style={{ aspectRatio: "400 / 440", touchAction: spinnable ? "none" : undefined, cursor: spinnable ? "grab" : undefined }}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}
       onPointerCancel={onUp}
-      data-wheel-spin={onPull ? "" : undefined}
+      data-wheel-spin={spinnable ? "" : undefined}
     >
       <style>{`@keyframes wot-dust{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.75}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.6)}}`}</style>
       {/* Behind: the plinth, the wheel's thickness and its shadow. */}
