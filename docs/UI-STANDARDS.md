@@ -153,6 +153,7 @@ How to use it:
 - **Every change animates** (owner, Oct 31: "like all transitions in the entire app"). Things that appear slide or fade in (`.due-in`, `reveal`); things that leave fade out; nothing pops in or vanishes.
 - **Everything that opens, slides,** opening and closing: `.drawer-body[data-open] > .drawer-inner`, `reveal`, `card-pop-in`.
 - **Screen changes animate everywhere,** boards included ("All transitions need animations in this app").
+- **The family board moves too** (owner, Dec 18, 2026): "make sure that all of the transitions have lightweight animations that make it really beautiful and fun to use, and that all the drag and drops work."
 - **Weighty, real motion:** inertia, mist, things that slam and settle. Smooth and purposeful, about 150 to 300 ms. Respect reduced-motion settings.
 - **Changes show in real time:** a removed quest slides left and fades; a new one drops in from above.
 - **Completion:** the check slams in from above; Undo lifts it back up at once. Celebrations come fast.
