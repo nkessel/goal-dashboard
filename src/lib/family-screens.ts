@@ -13,9 +13,9 @@ export const FAMILY_SCREENS: { key: FamilyScreenKey; label: string; hint: string
   { key: "byday", label: "To-dos by day", hint: "A column per day", ready: true },
   { key: "week", label: "Week", hint: "The whole week at a glance", ready: true },
   { key: "lists", label: "Shared lists", hint: "Boards you share with each other", ready: true },
-  { key: "meals", label: "Meal plan", hint: "Coming next", ready: false },
-  { key: "photos", label: "Photos", hint: "Coming next", ready: false },
-  { key: "kitchen", label: "Kitchen inventory", hint: "Coming next", ready: false },
+  { key: "meals", label: "Meal plan", hint: "Dinners for the week", ready: true },
+  { key: "photos", label: "Photos", hint: "A slideshow when the board sits idle", ready: true },
+  { key: "kitchen", label: "Kitchen inventory", hint: "What's running low", ready: true },
 ];
 export type FamilyScreens = { order: FamilyScreenKey[]; off: FamilyScreenKey[] };
 const DEFAULTS: FamilyScreens = { order: FAMILY_SCREENS.map((s) => s.key), off: ["kitchen"] };

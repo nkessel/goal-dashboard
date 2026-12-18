@@ -6,9 +6,14 @@ import { useRouter } from "next/navigation";
 import { completeTaskAction, createTaskAction, reopenTaskAction } from "@/app/actions/quests";
 import { setTaskPrivateAction, addQuestToSharedBoardAction } from "@/app/actions/social";
 import { FAMILY_SCREENS, shownScreens, useFamilyScreens, type FamilyScreenKey } from "@/lib/family-screens";
+import type { FamilyMeals, FamilyPhoto, KitchenItem } from "@/lib/family-data";
+import { EXTRAS_CSS, KitchenScreen, MealsScreen, PhotosScreen, Slideshow } from "./FamilyExtras";
 
 export type FamilyItem = { id: string; title: string; owner: string; start: string | null; end: string | null; due: string | null; done: boolean; private: boolean };
-export type FamilyPerson = { id: string; me: boolean; name: string; todos: FamilyItem[]; events: FamilyItem[] };
+export type FamilyPerson = { id: string; me: boolean; name: string; todos: FamilyItem[]; events: FamilyItem[]; meals: FamilyMeals; kitchen: KitchenItem[]; photos: FamilyPhoto[] };
+
+/** After this long with no touch, a board with the Photos screen on shows the slideshow. */
+const IDLE_MS = 5 * 60_000;
 export type FamilyList = { id: string; title: string; owner: string; items: { id: string; title: string }[] };
 
 /** A colour per person (owner, Dec 17: "I like colors for people"), in party order, you first. */
@@ -43,6 +48,23 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
       clearInterval(t);
     };
   }, []);
+  const allPhotos = useMemo(() => people.flatMap((p) => p.photos), [people]);
+  const photosOn = shown.includes("photos") && allPhotos.length > 0;
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    if (!photosOn) return;
+    let t = setTimeout(() => setIdle(true), IDLE_MS);
+    const wake = () => {
+      clearTimeout(t);
+      t = setTimeout(() => setIdle(true), IDLE_MS);
+    };
+    const evs = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    evs.forEach((e) => window.addEventListener(e, wake, { passive: true }));
+    return () => {
+      clearTimeout(t);
+      evs.forEach((e) => window.removeEventListener(e, wake));
+    };
+  }, [photosOn]);
   useEffect(() => {
     if (!saved) return;
     const t = setTimeout(() => setSaved(""), 1800);
@@ -173,7 +195,7 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
 
   return (
     <div className="fb" data-theme="calm">
-      <style>{CSS}</style>
+      <style>{CSS + EXTRAS_CSS}</style>
       <header className="fb-head">
         <div>
           <small>{today.toLocaleDateString([], { weekday: "long" })}</small>
@@ -289,12 +311,17 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
           </div>
         )}
 
+        {screen === "meals" && <MealsScreen people={people} days={days} color={color} say={setSaved} />}
+        {screen === "kitchen" && <KitchenScreen people={shownPeople} color={color} say={setSaved} />}
+        {screen === "photos" && <PhotosScreen people={people} now={now} say={setSaved} />}
+
         {people.length === 1 && (
           <p className="fb-note">
             To see Tiffany&rsquo;s and your parents&rsquo; tasks here, invite them from the <Link href="/feed">Guild Hall</Link>. Each person keeps their own tasks and sees everyone&rsquo;s shared ones.
           </p>
         )}
       </main>
+      {idle && photosOn && <Slideshow photos={allPhotos} now={now} onClose={() => setIdle(false)} />}
       <span className={`fb-saved${saved ? " on" : ""}`} role="status" aria-live="polite">
         {saved}
       </span>

@@ -8,6 +8,8 @@ import { listSharedBoards } from "@/lib/data/party";
 import { shares } from "@/lib/sharing";
 import { FamilyBoard, type FamilyPerson, type FamilyItem, type FamilyList } from "@/components/family/FamilyBoard";
 import type { Task } from "@/lib/data/types";
+import { readExtras } from "@/app/actions/_shared";
+import { cleanKitchen, cleanMeals, cleanPhotos, KITCHEN_KEY, MEALS_KEY, PHOTOS_KEY } from "@/lib/family-data";
 
 export const metadata = { title: "Family board" };
 
@@ -55,7 +57,7 @@ export default async function FamilyPage() {
       if (!profile) return null;
       const seesToday = mine || shares(share, "today");
       const seesCal = mine || shares(share, "calendar");
-      const [open, cal, privateBoards] = await Promise.all([
+      const [open, cal, privateBoards, extras] = await Promise.all([
         seesToday ? listOpenTasksForOwnerWithCategory(id) : Promise.resolve([]),
         seesCal ? listCalendarTasksForOwner(id, start, end) : Promise.resolve([]),
         mine
@@ -66,6 +68,7 @@ export default async function FamilyPage() {
               .eq("owner_id", id)
               .eq("is_private", true)
               .then(({ data }) => new Set((data ?? []).map((b) => b.id as string))),
+        readExtras(id).catch(() => ({}) as Record<string, unknown>),
       ]);
       const visible = (t: Task) => mine || (!t.is_private && !(t.board_id && privateBoards.has(t.board_id)));
       return {
@@ -74,6 +77,9 @@ export default async function FamilyPage() {
         name: mine ? "Me" : profile.name?.split(" ")[0] ?? "Friend",
         todos: pickTodos(open.filter(visible), end.getTime()).map((t) => item(t, id)),
         events: cal.filter((t) => visible(t) && t.scheduled_start).map((t) => item(t, id)),
+        meals: cleanMeals(extras[MEALS_KEY]),
+        kitchen: cleanKitchen(extras[KITCHEN_KEY]),
+        photos: cleanPhotos(extras[PHOTOS_KEY]),
       };
     })
   );
