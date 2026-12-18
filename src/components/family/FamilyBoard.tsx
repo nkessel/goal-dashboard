@@ -219,7 +219,7 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
         </nav>
       )}
 
-      {people.length > 1 && screen !== "lists" && (
+      {people.length > 1 && !["lists", "meals", "photos"].includes(screen) && (
         <div className="fb-people" role="group" aria-label="Whose tasks">
           <button type="button" aria-pressed={!who} onClick={() => setWho(null)}>
             Everyone
@@ -377,7 +377,7 @@ const CSS = `
 .fb-gear:hover{background:#0000000a;color:var(--ink)}
 .fb-gear svg{width:22px;height:22px}
 .fb-tabs,.fb-people{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}
-.fb-tabs button,.fb-people button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:700 14px/1 inherit;font-family:inherit;color:var(--ink);display:inline-flex;align-items:center;gap:7px;transition:background .2s,color .2s,border-color .2s}
+.fb-tabs button,.fb-people button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-family:inherit;font-weight:700;font-size:14px;line-height:1;color:var(--ink);display:inline-flex;align-items:center;gap:7px;transition:background .2s,color .2s,border-color .2s}
 .fb-tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .fb-people button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .fb-dot{width:10px;height:10px;border-radius:50%;background:var(--c,#bbb);flex:none}
@@ -405,7 +405,7 @@ button.fb-ck{cursor:pointer}
 button.fb-ck:active{transform:scale(.9)}
 .fb-task.done .fb-ck{background:var(--c,var(--soft))}
 .fb-ck svg{width:14px;height:14px}
-.fb-tt{flex:1;min-width:0;overflow-wrap:anywhere}
+.fb-tt{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto}
 .fb-tm{flex:none;font-size:12.5px;font-weight:700;color:var(--soft)}
 .fb-who{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font-size:11px;font-weight:800}
 .fb-lock{flex:none;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:9px;background:none;color:#c9c3b6;cursor:pointer}
@@ -413,7 +413,7 @@ button.fb-ck:active{transform:scale(.9)}
 .fb-lock svg{width:17px;height:17px}
 .fb-add{display:flex;align-items:center;gap:8px;min-height:44px;border:1px dashed color-mix(in srgb,var(--c,#999) 45%,var(--line));border-radius:11px;padding:0 10px;color:var(--soft)}
 .fb-add span{font-size:20px;font-weight:600}
-.fb-add input{flex:1;min-width:0;border:0;background:none;font:600 14.5px inherit;font-family:inherit;color:var(--ink);outline:none;padding:10px 0}
+.fb-add input{flex:1;min-width:0;border:0;background:none;font-family:inherit;font-weight:600;font-size:14.5px;color:var(--ink);outline:none;padding:10px 0}
 .fb-empty,.fb-note{margin:0;font-size:13.5px;color:var(--soft)}
 .fb-note a{color:var(--ink);font-weight:700}
 .fb-days,.fb-wk{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
@@ -422,7 +422,7 @@ button.fb-ck:active{transform:scale(.9)}
 .fb-dcol.today,.fb-wd.today{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .fb-dh{margin:0 0 4px;font-size:22px;font-weight:800;display:flex;flex-direction:column;line-height:1.05}
 .fb-dh small{font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase}
-.fb-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.fb-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:start}
 .fb-saved{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:999px;transition:opacity .25s,transform .25s;pointer-events:none}
 .fb-saved.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){.fb *{transition:none!important}}

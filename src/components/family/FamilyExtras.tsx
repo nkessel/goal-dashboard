@@ -240,13 +240,13 @@ export function PhotosScreen({ people, now, say }: { people: ExtrasPerson[]; now
 }
 
 export const EXTRAS_CSS = `
-.fb-meals{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.fb-meals{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .fb-meal{scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;min-height:180px}
 .fb-meal.today{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .fb-mline{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:14.5px;font-weight:700;padding:8px 10px;border-radius:11px;background:color-mix(in srgb,var(--c) 12%,#fff)}
 .fb-mline .fb-dot{margin-top:5px}
 .fb-mline small{display:block;font-size:11.5px;font-weight:600;color:var(--soft)}
-.fb-minput{min-height:44px;border:1px dashed color-mix(in srgb,var(--c) 50%,var(--line));border-radius:11px;padding:0 10px;font:700 14.5px inherit;font-family:inherit;color:var(--ink);background:color-mix(in srgb,var(--c) 7%,#fff);outline:none}
+.fb-minput{min-height:44px;border:1px dashed color-mix(in srgb,var(--c) 50%,var(--line));border-radius:11px;padding:0 10px;font-family:inherit;font-weight:700;font-size:14.5px;color:var(--ink);background:color-mix(in srgb,var(--c) 7%,#fff);outline:none}
 .fb-minput:focus{border-style:solid;border-color:var(--c)}
 .fb-kbtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:0}
 .fb-kst{flex:none;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#e9f2e5;color:#3f6a33}
@@ -256,7 +256,7 @@ export const EXTRAS_CSS = `
 .fb-x{flex:none;width:36px;height:36px;border:0;background:none;color:#b9b2a4;font-size:20px;border-radius:9px;cursor:pointer}
 .fb-x:hover{color:var(--ink)}
 .fb-photos{display:flex;flex-direction:column;gap:14px}
-.fb-show{position:relative;aspect-ratio:16/9;max-height:70dvh;border-radius:18px;overflow:hidden;background:#1f1e1b}
+.fb-show{position:relative;aspect-ratio:16/9;width:100%;margin:0 auto;max-height:min(56dvh,620px);border-radius:18px;overflow:hidden;background:#1f1e1b}
 .fb-show.full{position:fixed;inset:0;max-height:none;aspect-ratio:auto;border-radius:0;z-index:60;cursor:pointer;animation:fbfade .6s ease}
 .fb-show img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 .fb-show img.on{opacity:1}
