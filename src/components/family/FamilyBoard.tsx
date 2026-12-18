@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { completeTaskAction, createTaskAction, reopenTaskAction } from "@/app/actions/quests";
+import { completeTaskAction, reopenTaskAction } from "@/app/actions/quests";
 import { setTaskPrivateAction, addQuestToSharedBoardAction } from "@/app/actions/social";
+import { addFamilyTodoAction } from "@/app/actions/family";
 import { FAMILY_SCREENS, shownScreens, useFamilyScreens, type FamilyScreenKey } from "@/lib/family-screens";
 import type { FamilyMeals, FamilyPhoto, KitchenItem } from "@/lib/family-data";
 import { EXTRAS_CSS, KitchenScreen, MealsScreen, PhotosScreen, Slideshow } from "./FamilyExtras";
@@ -18,6 +19,10 @@ export type FamilyList = { id: string; title: string; owner: string; items: { id
 
 /** A colour per person (owner, Dec 17: "I like colors for people"), in party order, you first. */
 const COLORS = ["#6f9a63", "#d0825a", "#7c84c9", "#c9a23e", "#4f9fa3", "#c46f8c", "#8d7bb8"];
+
+/** Where you were on the board (screen and whose tasks), kept per device. */
+const VIEW_KEY = "family-view";
+const REFRESH_MS = 60_000;
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(":00", "");
@@ -34,14 +39,45 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
   const shown = shownScreens(screens);
   const [picked, setPicked] = useState<FamilyScreenKey | null>(null);
   const screen = picked && shown.includes(picked) ? picked : shown[0] ?? "calendar";
-  const [who, setWho] = useState<string | null>(null);
+  const [dir, setDir] = useState(0);
+  const [whoRaw, setWho] = useState<string | null>(null);
+  const who = whoRaw && people.some((p) => p.id === whoRaw) ? whoRaw : null;
   const [now, setNow] = useState<Date | null>(null);
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [priv, setPriv] = useState<Record<string, boolean>>({});
-  const [saved, setSaved] = useState("");
+  const [pending, setPending] = useState<FamilyItem[]>([]);
+  const [pendingList, setPendingList] = useState<Record<string, { id: string; title: string }[]>>({});
+  const [toast, setToast] = useState({ text: "", on: false, n: 0 });
+  const say = useCallback((text: string) => setToast({ text, on: true, n: Date.now() }), []);
+  const setSaved = say;
+
+  function remember(view: { screen?: FamilyScreenKey; who?: string | null }) {
+    try {
+      const old = JSON.parse(localStorage.getItem(VIEW_KEY) || "{}");
+      localStorage.setItem(VIEW_KEY, JSON.stringify({ ...old, ...view }));
+    } catch {}
+  }
+  function pickScreen(k: FamilyScreenKey, el?: HTMLElement) {
+    setDir(Math.sign(shown.indexOf(k) - shown.indexOf(screen)));
+    setPicked(k);
+    remember({ screen: k });
+    el?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  function pickWho(id: string | null) {
+    setDir(0);
+    setWho(id);
+    remember({ who: id });
+  }
 
   useEffect(() => {
-    const first = setTimeout(() => setNow(new Date()), 0);
+    const first = setTimeout(() => {
+      setNow(new Date());
+      try {
+        const v = JSON.parse(localStorage.getItem(VIEW_KEY) || "{}");
+        if (typeof v.screen === "string") setPicked(v.screen as FamilyScreenKey);
+        if (typeof v.who === "string") setWho(v.who);
+      } catch {}
+    }, 0);
     const t = setInterval(() => setNow(new Date()), 30_000);
     return () => {
       clearTimeout(first);
@@ -66,14 +102,31 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
     };
   }, [photosOn]);
   useEffect(() => {
-    if (!saved) return;
-    const t = setTimeout(() => setSaved(""), 1800);
+    if (!toast.n) return;
+    // Keep the words while the note fades, so it never shrinks to an empty pill.
+    const t = setTimeout(() => setToast((x) => ({ ...x, on: false })), 1800);
     return () => clearTimeout(t);
-  }, [saved]);
+  }, [toast.n]);
+  // Stay current: what someone adds on their phone reaches the wall screen within a minute.
+  useEffect(() => {
+    const go = () => {
+      if (!document.hidden) router.refresh();
+    };
+    const t = setInterval(go, REFRESH_MS);
+    document.addEventListener("visibilitychange", go);
+    window.addEventListener("focus", go);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", go);
+      window.removeEventListener("focus", go);
+    };
+  }, [router]);
 
   const color = useMemo(() => new Map(people.map((p, i) => [p.id, COLORS[i % COLORS.length]])), [people]);
   const nameOf = useMemo(() => new Map(people.map((p) => [p.id, p.name])), [people]);
   const shownPeople = who ? people.filter((p) => p.id === who) : people;
+  const meId = people.find((p) => p.me)?.id ?? "";
+  const todosOf = (p: FamilyPerson) => (p.me ? [...p.todos, ...pending.filter((x) => !p.todos.some((t) => t.id === x.id))] : p.todos);
   const today = now ?? new Date();
   const days = Array.from({ length: 7 }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + i));
   const events = shownPeople.flatMap((p) => p.events).sort((a, b) => (a.start! < b.start! ? -1 : 1));
@@ -116,26 +169,34 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
       }
     });
   }
+  /** A new to-do shows at once and is due today, so the board keeps showing it after the server answers. */
   function add(title: string) {
-    const f = new FormData();
-    f.set("title", title);
+    const d = new Date();
+    const due = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59).toISOString();
+    const tmp: FamilyItem = { id: `tmp-${crypto.randomUUID()}`, title, owner: meId, start: null, end: null, due, done: false, private: false };
+    setPending((p) => [...p, tmp]);
     start(async () => {
       try {
-        await createTaskAction(f);
+        const id = await addFamilyTodoAction(title, due);
+        setPending((p) => p.map((x) => (x.id === tmp.id ? { ...x, id } : x)));
         setSaved("Added");
         router.refresh();
       } catch {
+        setPending((p) => p.filter((x) => x.id !== tmp.id));
         setSaved("Didn't add, try again");
       }
     });
   }
   function addToList(listId: string, title: string) {
+    const tmp = { id: `tmp-${crypto.randomUUID()}`, title };
+    setPendingList((m) => ({ ...m, [listId]: [...(m[listId] ?? []), tmp] }));
     start(async () => {
       try {
         await addQuestToSharedBoardAction(listId, title);
         setSaved("Added");
         router.refresh();
       } catch {
+        setPendingList((m) => ({ ...m, [listId]: (m[listId] ?? []).filter((x) => x.id !== tmp.id) }));
         setSaved("Didn't add, try again");
       }
     });
@@ -145,15 +206,17 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
     const c = color.get(t.owner)!;
     const d = isDone(t);
     const when = t.start ? timeOf(t.start) : null;
+    const fresh = pending.some((x) => x.id === t.id);
+    const saving = t.id.startsWith("tmp-");
     return (
-      <div key={t.id} className={`fb-task${d ? " done" : ""}`} style={{ ["--c" as string]: c }}>
-        {mine ? (
+      <div key={t.id} className={`fb-task${d ? " done" : ""}${fresh ? " new" : ""}`} style={{ ["--c" as string]: c }}>
+        {mine && !saving ? (
           <button type="button" className="fb-ck" role="checkbox" aria-checked={d} aria-label={d ? `Mark ${t.title} not done` : `Mark ${t.title} done`} onClick={() => tick(t)}>
-            {d && <Tick />}
+            <Tick />
           </button>
         ) : (
           <span className="fb-ck" aria-hidden>
-            {d && <Tick />}
+            <Tick />
           </span>
         )}
         <span className="fb-tt">{t.title}</span>
@@ -163,7 +226,7 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
             {nameOf.get(t.owner)?.[0]}
           </span>
         )}
-        {mine && (
+        {mine && !saving && (
           <button type="button" className={`fb-lock${isPriv(t) ? " on" : ""}`} aria-pressed={isPriv(t)} aria-label={isPriv(t) ? "Private: tap to share with your family" : "Shared: tap to make it private"} onClick={() => togglePrivate(t)}>
             <Lock closed={isPriv(t)} />
           </button>
@@ -178,8 +241,8 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
         <span className="fb-av">{p.name[0]}</span>
         {p.me ? "You" : p.name}
       </h3>
-      {p.todos.length === 0 && <p className="fb-empty">Nothing on the list.</p>}
-      {p.todos.map((t) => todo(t, p.me))}
+      {todosOf(p).length === 0 && <p className="fb-empty">Nothing on the list.</p>}
+      {todosOf(p).map((t) => todo(t, p.me))}
       {p.me && <AddRow placeholder="Add a to-do" onAdd={add} />}
     </section>
   );
@@ -198,8 +261,8 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
       <style>{CSS + EXTRAS_CSS}</style>
       <header className="fb-head">
         <div>
-          <small>{today.toLocaleDateString([], { weekday: "long" })}</small>
-          <h1>{today.toLocaleDateString([], { month: "long", day: "numeric" })}</h1>
+          <small>{now ? now.toLocaleDateString([], { weekday: "long" }) : "\u00a0"}</small>
+          <h1>{now ? now.toLocaleDateString([], { month: "long", day: "numeric" }) : "\u00a0"}</h1>
         </div>
         <div className="fb-right">
           {now && <span className="fb-clock">{now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>}
@@ -209,23 +272,29 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
         </div>
       </header>
 
-      {shown.length > 1 && (
+      {!now && (
+        <div className="fb-skel" aria-hidden>
+          <i />
+          <i className="big" />
+        </div>
+      )}
+      {now && shown.length > 1 && (
         <nav className="fb-tabs" aria-label="Screens">
           {shown.map((k) => (
-            <button key={k} type="button" aria-pressed={screen === k} onClick={() => setPicked(k)}>
+            <button key={k} type="button" aria-pressed={screen === k} onClick={(e) => pickScreen(k, e.currentTarget)}>
               {label(k)}
             </button>
           ))}
         </nav>
       )}
 
-      {people.length > 1 && !["lists", "meals", "photos"].includes(screen) && (
+      {now && people.length > 1 && !["lists", "meals", "photos"].includes(screen) && (
         <div className="fb-people" role="group" aria-label="Whose tasks">
-          <button type="button" aria-pressed={!who} onClick={() => setWho(null)}>
+          <button type="button" aria-pressed={!who} onClick={() => pickWho(null)}>
             Everyone
           </button>
           {people.map((p) => (
-            <button key={p.id} type="button" aria-pressed={who === p.id} onClick={() => setWho(who === p.id ? null : p.id)}>
+            <button key={p.id} type="button" aria-pressed={who === p.id} onClick={() => pickWho(who === p.id ? null : p.id)}>
               <span className="fb-dot" style={{ ["--c" as string]: color.get(p.id) }} />
               {p.me ? "Me" : p.name}
             </button>
@@ -233,7 +302,8 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
         </div>
       )}
 
-      <main className="fb-main">
+      {now && (
+      <main key={`${screen}-${who ?? "all"}`} className="fb-main fb-screen" style={{ ["--dir" as string]: dir }}>
         {screen === "calendar" && (
           <div className="fb-cal">
             <aside className="fb-week" aria-label="This week">
@@ -259,7 +329,7 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
         {screen === "byday" && (
           <div className="fb-days">
             {days.map((d, i) => {
-              const todos = shownPeople.flatMap((p) => p.todos.map((t) => ({ t, me: p.me }))).filter(({ t }) => dayKey(todoDay(t)) === dayKey(d));
+              const todos = shownPeople.flatMap((p) => todosOf(p).map((t) => ({ t, me: p.me }))).filter(({ t }) => dayKey(todoDay(t)) === dayKey(d));
               return (
                 <section key={i} className={`fb-dcol${i === 0 ? " today" : ""}`}>
                   <h3 className="fb-dh">
@@ -293,14 +363,14 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
           <div className="fb-lists">
             {lists.length === 0 && (
               <p className="fb-empty">
-                No shared lists yet. Share a board with your party from its settings and it shows here, for everyone to add to.
+                No shared lists yet. Share a board with your family from its settings and it shows here, for everyone to add to.
               </p>
             )}
             {lists.map((l) => (
               <section key={l.id} className="fb-col" style={{ ["--c" as string]: color.get(l.owner) ?? COLORS[0] }}>
                 <h3 className="fb-ch">{l.title}</h3>
-                {l.items.map((it) => (
-                  <div key={it.id} className="fb-task">
+                {[...l.items, ...(pendingList[l.id] ?? []).filter((x) => !l.items.some((it) => it.title === x.title))].map((it) => (
+                  <div key={it.id} className={`fb-task${it.id.startsWith("tmp-") ? " new" : ""}`}>
                     <span className="fb-dot" />
                     <span className="fb-tt">{it.title}</span>
                   </div>
@@ -321,9 +391,10 @@ export function FamilyBoard({ people, lists }: { people: FamilyPerson[]; lists: 
           </p>
         )}
       </main>
+      )}
       {idle && photosOn && <Slideshow photos={allPhotos} now={now} onClose={() => setIdle(false)} />}
-      <span className={`fb-saved${saved ? " on" : ""}`} role="status" aria-live="polite">
-        {saved}
+      <span className={`fb-saved${toast.on ? " on" : ""}`} role="status" aria-live="polite">
+        {toast.text}
       </span>
     </div>
   );
@@ -353,10 +424,11 @@ const Tick = () => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
 );
+/** The shackle lifts open or drops shut, so the switch between shared and private is felt, not just seen. */
 const Lock = ({ closed }: { closed: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden data-closed={closed || undefined}>
     <rect x="5" y="11" width="14" height="9" rx="2" />
-    <path d={closed ? "M8 11V8a4 4 0 0 1 8 0v3" : "M8 11V8a4 4 0 0 1 7.5-2"} />
+    <path className="fb-shackle" d="M8 11V8a4 4 0 0 1 8 0v3" />
   </svg>
 );
 const Gear = () => (
@@ -367,7 +439,7 @@ const Gear = () => (
 );
 
 const CSS = `
-.fb{--bg:#fbfaf7;--card:#fff;--ink:#2c2b27;--soft:#807a6d;--line:#ebe6dc;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:var(--font-manrope),system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) clamp(14px,3vw,32px) 40px;display:flex;flex-direction:column;gap:14px}
+.fb{--ease-in:cubic-bezier(.2,.8,.2,1);--ease-out:cubic-bezier(.4,0,1,1);--settle:cubic-bezier(.34,1.3,.64,1);--bg:#fbfaf7;--card:#fff;--ink:#2c2b27;--soft:#807a6d;--line:#ebe6dc;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:var(--font-manrope),system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) clamp(14px,3vw,32px) 40px;display:flex;flex-direction:column;gap:14px}
 .fb-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .fb-head small{display:block;font-size:14px;font-weight:600;color:var(--soft)}
 .fb-head h1{margin:0;font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.02em}
@@ -377,7 +449,7 @@ const CSS = `
 .fb-gear:hover{background:#0000000a;color:var(--ink)}
 .fb-gear svg{width:22px;height:22px}
 .fb-tabs,.fb-people{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}
-.fb-tabs button,.fb-people button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-family:inherit;font-weight:700;font-size:14px;line-height:1;color:var(--ink);display:inline-flex;align-items:center;gap:7px;transition:background .2s,color .2s,border-color .2s}
+.fb-tabs button,.fb-people button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-family:inherit;font-weight:700;font-size:14px;line-height:1;color:var(--ink);display:inline-flex;align-items:center;gap:7px;transition:background .2s,color .2s,border-color .2s,box-shadow .2s}
 .fb-tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .fb-people button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .fb-dot{width:10px;height:10px;border-radius:50%;background:var(--c,#bbb);flex:none}
@@ -399,17 +471,26 @@ const CSS = `
 .fb-ch{margin:0 0 4px;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800}
 .fb-av{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:800}
 .fb-task{display:flex;align-items:center;gap:9px;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:4px 6px 4px 10px;font-size:14.5px;font-weight:600}
-.fb-task.done .fb-tt{text-decoration:line-through;color:var(--soft)}
+.fb-tt{text-decoration:line-through;text-decoration-color:transparent;transition:color .24s,text-decoration-color .24s}
+.fb-task.done .fb-tt{text-decoration-color:currentColor;color:var(--soft)}
 .fb-ck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--c,var(--soft));background:none;padding:0;color:#fff;transition:background .2s,transform .15s}
 button.fb-ck{cursor:pointer}
 button.fb-ck:active{transform:scale(.9)}
 .fb-task.done .fb-ck{background:var(--c,var(--soft))}
-.fb-ck svg{width:14px;height:14px}
+.fb-ck svg{width:14px;height:14px;opacity:0;transform:scale(.5);transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
+.fb-task.done .fb-ck svg{opacity:1;transform:none;transition:opacity .18s ease-out,transform .28s var(--settle)}
+.fb-ck,.fb-lock{position:relative}
+button.fb-ck::before{content:"";position:absolute;inset:-10px}
+.fb-lock::before{content:"";position:absolute;inset:-4px}
+.fb-days .fb-lock::before,.fb-wk .fb-lock::before{inset:-4px -9px}
+.fb-shackle{transform-box:view-box;transform-origin:8px 11px;transform:translateY(-1.5px) rotate(-24deg);transition:transform .22s var(--settle)}
+[data-closed] .fb-shackle{transform:none}
 .fb-tt{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto}
 .fb-tm{flex:none;font-size:12.5px;font-weight:700;color:var(--soft)}
 .fb-who{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font-size:11px;font-weight:800}
 .fb-lock{flex:none;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:9px;background:none;color:#c9c3b6;cursor:pointer}
 .fb-lock.on{color:var(--ink)}
+.fb-lock{transition:color .2s}
 .fb-lock svg{width:17px;height:17px}
 .fb-days .fb-lock,.fb-wk .fb-lock{width:26px;margin-right:-4px}
 .fb-add{display:flex;align-items:center;gap:8px;min-height:44px;border:1px dashed color-mix(in srgb,var(--c,#999) 45%,var(--line));border-radius:11px;padding:0 10px;color:var(--soft)}
@@ -424,7 +505,15 @@ button.fb-ck:active{transform:scale(.9)}
 .fb-dh{margin:0 0 4px;font-size:22px;font-weight:800;display:flex;flex-direction:column;line-height:1.05}
 .fb-dh small{font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase}
 .fb-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:start}
-.fb-saved{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:999px;transition:opacity .25s,transform .25s;pointer-events:none}
-.fb-saved.on{opacity:1;transform:translate(-50%,0)}
-@media(prefers-reduced-motion:reduce){.fb *{transition:none!important}}
+.fb-saved{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:999px;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);pointer-events:none}
+.fb-saved.on{opacity:1;transform:translate(-50%,0);transition:opacity .24s var(--ease-in),transform .28s var(--settle)}
+/* Motion (owner, Dec 18: "lightweight animations that make it really beautiful and fun to use"): screens slide in from the side you went, filters fade, new items drop in and settle. */
+@keyframes fb-in{from{opacity:0;transform:translateX(calc(var(--dir,0)*14px))}}
+@keyframes fb-drop{from{opacity:0;transform:translateY(-10px)}}
+.fb-screen{animation:fb-in .26s var(--settle) both}
+.fb-task.new{animation:fb-drop .28s var(--settle) both}
+.fb-skel{display:flex;flex-direction:column;gap:14px}
+.fb-skel i{display:block;height:44px;border-radius:999px;background:#0000000a}
+.fb-skel i.big{height:320px;border-radius:16px}
+@media(prefers-reduced-motion:reduce){.fb,.fb *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 `;

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireProfileId, readExtras } from "./_shared";
 import { writeExtra } from "@/lib/data/extras";
+import { createTask } from "@/lib/data/tasks";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { cleanKitchen, cleanMeals, cleanPhotos, KITCHEN_KEY, MEALS_KEY, PHOTOS_KEY, type KitchenItem } from "@/lib/family-data";
 
@@ -39,4 +40,20 @@ export async function removeFamilyPhotoAction(id: string) {
   if (error) throw new Error("Couldn't remove that.");
   await supabaseAdmin().from("attachments").delete().eq("owner_id", ownerId).eq("id", id);
   revalidatePath("/family");
+}
+
+/**
+ * A to-do added on the family board: due on the day it was added, so it shows on the board at once
+ * (a plain quest with no date never reached the board's next-week filter).
+ */
+export async function addFamilyTodoAction(title: string, dueAt: string) {
+  const ownerId = await requireProfileId();
+  const t = title.trim().slice(0, 200);
+  if (!t) throw new Error("A to-do needs a name.");
+  const due = new Date(dueAt);
+  if (Number.isNaN(due.getTime())) throw new Error("That day isn't right.");
+  const task = await createTask(ownerId, { title: t, dueAt: due.toISOString() });
+  revalidatePath("/");
+  revalidatePath("/family");
+  return task.id;
 }
