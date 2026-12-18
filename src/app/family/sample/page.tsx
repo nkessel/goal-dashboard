@@ -14,8 +14,8 @@ export default async function FamilySample({ searchParams }: { searchParams: Pro
   if ((await searchParams).view === "settings") return <FamilySampleSettings />;
 
   const now = new Date();
-  // Times in New York (UTC-5 in winter), day 0 = today.
-  const at = (day: number, h: number, m = 0) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + day, h + 5, m)).toISOString();
+  // Sample times are read back in the viewer's own zone; screenshots are taken in a UTC browser.
+  const at = (day: number, h: number, m = 0) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + day, h, m)).toISOString();
   const ymd = (day: number) => {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + day);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
