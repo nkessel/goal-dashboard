@@ -925,12 +925,27 @@ export const FLOWS = [
         }
         await esc(h);
       }
-      // Sub-quests and Sequence: two pills side by side, one tap each (owner, Nov 20).
+      // Progress (owner, Dec 17): one pill for sub-quests, the sequence and the bar, with three chips in its tray (CB-2 A).
       await h.goto("/", { name: "sequence" });
       if (await h.tap("text=Pick up medication", "open quest editor", { optional: true, expectMove: true })) {
         await h.settle(900);
-        await h.check("sub-quests and sequence pills");
-        if (await h.tap((p) => p.getByRole("group", { name: "Quick details" }).locator("button", { hasText: "Sub-quests" }).first(), "sub-quests pill", { optional: true, expectMove: true })) {
+        await h.check("progress and prioritize pills");
+        // Prioritize (PR-1 B … PR-5 D): Primary · Secondary · Backlog · One day, the scales and the matrix in one tray.
+        if (await h.tap((p) => p.locator("[data-tour='fact-showsIn']").or(p.getByRole("group", { name: "More details" }).getByRole("button", { name: /^Prioritize/ })).first(), "prioritize pill", { optional: true, expectMove: true })) {
+          await h.settle(500);
+          await h.check("prioritize: its tray");
+          await h.tap((p) => p.getByRole("radio", { name: /^One day/ }).first(), "one day", { optional: true });
+          await h.settle(300);
+          await h.check("prioritize: one day picked");
+          await h.tap((p) => p.locator("[data-tour='fact-showsIn']").or(p.getByRole("group", { name: "More details" }).getByRole("button", { name: /^Prioritize/ })).first(), "close prioritize", { optional: true });
+          await h.settle(300);
+        }
+        const progressPill = (p) => p.locator("[data-tour='fact-sequence']").first();
+        if (await h.tap(progressPill, "progress pill", { optional: true, expectMove: true })) {
+          await h.settle(500);
+          await h.check("progress: its tray");
+          await h.tap((p) => p.getByRole("tab", { name: /^Sub-quests/ }).first(), "sub-quests chip", { optional: true });
+          await h.tap((p) => p.getByRole("button", { name: /^Add a sub-quest$/ }).first(), "add a sub-quest", { optional: true, expectMove: true });
           await h.settle(500);
           await h.check("sub-quests: adding one");
           // Sub-quests as little cards (owner's pick C, Nov 20): type two, then open one's ⋯ and its time and details.
@@ -946,14 +961,24 @@ export const FLOWS = [
             if (await h.tap((p) => p.getByRole("menuitem", { name: /Time, progress/ }).first(), "time, progress & XP share", { optional: true, expectMove: true })) {
               await h.settle(400);
               await h.check("sub-quests: its time and details");
+              await esc(h);
             }
           }
-        }
-        if (await h.tap((p) => p.getByRole("group", { name: "Quick details" }).locator("button", { hasText: "Sequence" }).first(), "sequence pill", { optional: true, expectMove: true })) {
-          await h.settle(700);
-          await h.check("sequence: its window");
-          await esc(h);
-          await h.settle(400);
+          // The sequence chip: a preview, and the whole sequence one tap away (CB-4 A).
+          if (await h.tap((p) => p.getByRole("tab", { name: /^Sequence/ }).first(), "sequence chip", { optional: true, expectMove: true })) {
+            await h.settle(400);
+            await h.check("sequence: its preview");
+            if (await h.tap((p) => p.getByRole("button", { name: /^Open the sequence/ }).first(), "open the sequence", { optional: true, expectMove: true })) {
+              await h.settle(700);
+              await h.check("sequence: its window");
+              await esc(h);
+              await h.settle(400);
+            }
+          }
+          if (await h.tap((p) => p.getByRole("tab", { name: /^Progress/ }).first(), "progress chip", { optional: true, expectMove: true })) {
+            await h.settle(400);
+            await h.check("progress: its bar");
+          }
         }
         // The card's picture background sits at the foot of the portrait picker (owner, Nov 20).
         if (await h.tap((p) => p.locator("button[title='Change the portrait']").first(), "portrait picker", { optional: true, expectMove: true })) {
@@ -2680,7 +2705,8 @@ export const FLOWS = [
           await h.check("quest editor: place panel");
         }
         // Progress counted in pills ("1 of 4 pills") and the card's colour, from the pills under the divider.
-        if (await h.tap((p) => p.getByRole("button", { name: /^progress$/i }).first(), "progress pill", { optional: true, expectMove: true })) {
+        if (await h.tap((p) => p.locator("[data-tour='fact-sequence']").first(), "progress pill", { optional: true, expectMove: true })) {
+          await h.tap((p) => p.getByRole("tab", { name: /^Progress/ }).first(), "progress chip", { optional: true });
           await h.settle(500);
           await h.check("quest editor: 1 of 4 pills");
         } else h.record({ kind: "step-skipped", severity: "info", target: "questextras", detail: "no Progress pill in the editor" });

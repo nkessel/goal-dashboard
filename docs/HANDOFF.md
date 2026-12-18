@@ -40,7 +40,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 - Inventory: a bag for his car (his Dec 4 "Priority 1") and a green check on stocked items, IC-1..3 and GC-1..2 (mockups, `review/inventory-car`, Dec 4).
 - Call Dad floats FL-1A..4B, holds on the calendar HQ-1A..4A and the per-calendar "As quests" switch EQ-1B (`review/calendar-upgrades`, Dec 2), on the review page; FL-4B asks him to delete his 5:15 PM Google event himself.
 - Calendar marks for done, failed and skipped quests, CM-1..5 (mockups, design round 1, Dec 2).
-- Quest editor: one Prioritize pill and one Progress pill, Pills 1–9 (PR-1..5, CB-1..4; mockups, `review/editor-pill-merge`, Nov 30; redrawn Dec 6 from his notes: the matrix button stays, the Progress pill's face, three layouts instead of chips).
+- Quest editor: one Prioritize pill and one Progress pill (PR-1..5, CB-1..4): his Dec 17 picks built on `review/editor-pill-merge`, waiting on his OK of the built screens before merging.
 - A penalty for missing a habit, chosen per habit (Nothing, coins, XP or his own words), MP-1..4 (mockups, his TK-2 answer, Dec 2).
 - Celebration sound: the app's own fanfare (pick A, B or C by ear), Your own YouTube links or a sound file, CS-1..4 (mockups, his TK-7 answer, Dec 3).
 - His answers TK-6 and TK-7 (Dec 2): a new email to Daniel drafted in the lead thread, sent only on his Send; an original fanfare he can change or swap for YouTube links, designs next. TK-3 (edit his Google events in the quest editor) is built on `review/google-event-edit` (Dec 3), for the review page.

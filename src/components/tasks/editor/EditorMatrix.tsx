@@ -2,8 +2,11 @@
 
 
 
-/** Plot on the Priority Matrix, with "not actionable yet" beside it. The aspiration flag stays with the dialog. */
-export function EditorMatrix({ task, isCompleted, onPlot, chipBorder, isAdventure, aspiration, setAspiration }: {
+/**
+ * Plot on the Priority Matrix, kept as it is (owner, Dec 17, PR-3 A). "Not actionable yet" is now the Priority
+ * row's "One day"; the checkbox shows here only where that row doesn't (a quest fixed on the calendar).
+ */
+export function EditorMatrix({ task, isCompleted, onPlot, chipBorder, isAdventure, aspiration, setAspiration, showAspiration }: {
   task: { id: string } | null | undefined;
   isCompleted: boolean;
   onPlot?: () => void;
@@ -11,6 +14,7 @@ export function EditorMatrix({ task, isCompleted, onPlot, chipBorder, isAdventur
   isAdventure: boolean;
   aspiration: boolean;
   setAspiration: (b: boolean) => void;
+  showAspiration: boolean;
 }) {
   return (
     <>
@@ -30,10 +34,10 @@ export function EditorMatrix({ task, isCompleted, onPlot, chipBorder, isAdventur
           <img src="/design/ui-target.png" alt="" width={18} height={18} />
           Plot on the Priority Matrix
         </button>
-        <label className="flex min-h-9 cursor-pointer items-center gap-2 text-[13px]" title="Keep it as an aspiration on its board, off Today and the map">
+        {showAspiration && <label className="flex min-h-9 cursor-pointer items-center gap-2 text-[13px]" title="Keep it as an aspiration on its board, off Today and the map">
           <input type="checkbox" checked={aspiration} onChange={(e) => setAspiration(e.target.checked)} className="h-4 w-4 shrink-0" style={{ accentColor: isAdventure ? "#8a6c2c" : "var(--t-accent)" }} />
           <span className="font-semibold">Not actionable yet</span>
-        </label>
+        </label>}
       </div>
     )}
     </>

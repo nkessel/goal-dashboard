@@ -3,7 +3,7 @@
 import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { DEFAULT_EDITOR_LAYOUT, EDITOR_PARTS, saveEditorLayout, type EditorLayout, type EditorPart } from "@/lib/quest-editor-layout";
+import { DEFAULT_EDITOR_LAYOUT, EDITOR_PARTS, arrangeKeys, expandGroups, saveEditorLayout, type EditorLayout, type EditorPart } from "@/lib/quest-editor-layout";
 
 /*
  * The quest editor's gear arranges the editor right where it is: each part
@@ -29,13 +29,14 @@ export function EditorArrange({ layout, shown, names, previews, onDone }: {
     useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
-  const surface = layout.order.filter((k) => !layout.folded.includes(k));
-  const folded = layout.order.filter((k) => layout.folded.includes(k));
+  // Prioritize and Progress each move as one part (owner, Dec 17: the order is set here, behind the gear).
+  const surface = arrangeKeys(layout.order).filter((k) => !layout.folded.includes(k));
+  const folded = arrangeKeys(layout.order).filter((k) => layout.folded.includes(k));
   const items: string[] = [...surface, FOLD, ...folded];
   const save = (list: string[]) => {
     const at = list.indexOf(FOLD);
     const order = list.filter((k) => k !== FOLD) as EditorPart[];
-    saveEditorLayout({ order, folded: list.slice(at + 1) as EditorPart[], v: DEFAULT_EDITOR_LAYOUT.v });
+    saveEditorLayout({ ...expandGroups(order, list.slice(at + 1) as EditorPart[]), v: DEFAULT_EDITOR_LAYOUT.v });
   };
   function onDragEnd(e: DragEndEvent) {
     const { active, over } = e;

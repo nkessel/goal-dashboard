@@ -57,7 +57,7 @@ import { coinsForXp } from "@/lib/coins";
 import type { QuestTemplate } from "@/lib/quest-templates";
 import { stepPayload, treeOrder } from "@/lib/quest-steps";
 import { EditorArrange } from "./EditorArrange";
-import { readEditorLayout, serverEditorLayout, subscribeEditorLayout, type EditorPart } from "@/lib/quest-editor-layout";
+import { groupLead, readEditorLayout, serverEditorLayout, subscribeEditorLayout, type EditorPart } from "@/lib/quest-editor-layout";
 import { DateField } from "@/components/ui/DateField";
 import type { QuestDraft, QuestEditorMode } from "./editor/types";
 import { localDate, localTime, planByIn, dueIso, ESTIMATE_PICKS } from "./editor/dates";
@@ -98,13 +98,14 @@ const MORE_NAMES: Partial<Record<EditorPart, string>> = {
   difficulty: "difficulty",
   energy: "energy",
   matrix: "matrix",
+  showsIn: "prioritize",
   standsFor: "stands for",
   alsoOn: "other boards",
   private: "private",
   template: "template",
   tags: "tags",
   board: "board",
-  sequence: "sequence",
+  sequence: "progress",
   steps: "sub-quests",
   due: "when",
   place: "location",
@@ -148,8 +149,12 @@ export function QuestEditorDialog({
   review?: { index: number; total: number; onLater: () => void };
 }) {
   const embedded = useIsEmbedded();
-  // Which quick-detail chip is open (one at a time).
-  const [factOpen, setFactOpen] = useState<EditorPart | "due" | "bonus" | "place" | "look" | null>(null);
+  // Which quick-detail chip is open (one at a time). A quest with sub-quests, or a new one that comes after
+  // another, opens with its Progress pill open, as the sub-quests drawer used to (owner, Dec 17: CB-2 A).
+  const progressFirst = (mode.kind === "edit" && (mode.task.steps_total ?? 0) > 0) || (mode.kind === "create" && !!mode.after);
+  const [factOpen, setFactOpen] = useState<EditorPart | "due" | "bonus" | "place" | "look" | null>(() => (progressFirst ? "sequence" : null));
+  /** Which part the Progress pill shows: its sub-quests, its sequence or its progress bar (one at a time, CB-2 A). */
+  const [progPart, setProgPart] = useState<"sub" | "seq" | "prog" | null>(() => (mode.kind === "create" && mode.after ? "seq" : null));
   const [boardCard, setBoardCard] = useState(false);
   const isAdventure = theme === "adventure";
   const task = mode.kind === "edit" ? mode.task : null;
@@ -211,14 +216,13 @@ export function QuestEditorDialog({
   const [arranging, setArranging] = useState(false);
   const coarsePointer = useSyncExternalStore(noSubscribe, () => window.matchMedia("(pointer: coarse)").matches, () => false);
   // Which of the extra pills (what used to sit under "More") is open.
-  const [morePick, setMorePick] = useState<string | null>(null);
+  const [morePick, setMorePick] = useState<string | null>(() => (progressFirst ? "sequence" : null));
   const [stepsReload, setStepsReload] = useState(0);
   const [savedTick, setSavedTick] = useState(false);
   /** Where a new quest sits in a sequence: after (waits for) or before (unlocks) other quests. */
   const [seqLinks, setSeqLinks] = useState<{ rel: "after" | "before"; pick: { id?: string; title: string } }[]>(() =>
     mode.kind === "create" && mode.after ? [{ rel: "after", pick: mode.after }] : []
   );
-  const [seqOpen, setSeqOpen] = useState(() => mode.kind === "create" && !!mode.after);
   const [seqDialog, setSeqDialog] = useState(false);
   /** The sequence window opens by adding "Follow-up work" after this quest (and opening it to edit). */
   const [seqFollow, setSeqFollow] = useState(false);
@@ -309,8 +313,6 @@ export function QuestEditorDialog({
   };
   // Steps: a small checklist inside the quest (editor/use-quest-steps.ts). Loaded below, after the board options.
   const { steps, setSteps, stepsUnavailable, setStepsUnavailable, stepsDirty, setStepsDirty, newStep, setNewStep, addingStep, setAddingStep, newStepMinutes, setNewStepMinutes, newStepMore, setNewStepMore, openSteps, setOpenSteps, updateStep, setStepDone, addSubStep, addStep, renameStep, removeStep, holders, stepsDone } = useQuestSteps({ hasTask: !!task, setProgress });
-  // The steps list folds away under its header.
-  const [stepsFolded, setStepsFolded] = useState(false);
   const [stepXpPop, setStepXpPop] = useState<number | null>(null);
   const newStepRef = useRef<HTMLInputElement>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -990,86 +992,119 @@ export function QuestEditorDialog({
   const subPillRef = useRef<HTMLButtonElement>(null);
   const cardLook = useCalCardLook(task?.id);
   const stepsHas = (steps ?? []).length > 0 || (steps === null && (task?.steps_total ?? 0) > 0);
-  const stepsOpen = !stepsFolded && (addingStep || stepsHas);
   const stepsDrawer = (
     <EditorSteps subPillRef={subPillRef} steps={steps} stepXpPop={stepXpPop} stepsTotal={task?.steps_total ?? 0} isAdventure={isAdventure} addingStep={addingStep} setAddingStep={setAddingStep} openSteps={openSteps} setOpenSteps={setOpenSteps} holders={holders} isCompleted={isCompleted} updateStep={updateStep} setStepDone={setStepDone} renameStep={renameStep} addSubStep={addSubStep} removeStep={removeStep} addStep={addStep} newStepRef={newStepRef} xp={xp} newStep={newStep} setNewStep={setNewStep} newStepMore={newStepMore} setNewStepMore={setNewStepMore} newStepMinutes={newStepMinutes} setNewStepMinutes={setNewStepMinutes} />
   );
-  /** "+ Sub-quests" and "+ Sequence": in the quick-details row, before Due (owner, Nov 20); their place among the
-      other quick details follows the editor's layout (gear). */
-  const seqPills = (
-    <>
-                    {/* "+ Sub-quests" and "+ Sequence", no icons, like the other + pills (owner, Nov 20). */}
-                    {!stepsUnavailable && !isCompleted && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (stepsOpen) {
-                            setStepsFolded(true);
-                            setAddingStep(false);
-                            return;
-                          }
-                          setStepsFolded(false);
-                          if (!stepsHas) {
-                            setAddingStep(true);
-                            requestAnimationFrame(() => newStepRef.current?.focus());
-                          }
-                        }}
-                        ref={subPillRef}
-                        aria-expanded={stepsOpen}
-                        data-open={stepsOpen ? "true" : undefined}
-                        className="qe-fact flex h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-semibold"
-                        title="A checklist inside this quest"
-                      >
-                        {/* Option 1 (owner, Nov 20): a + before the word while empty; once open or holding something, a
-                            caret after it (⌃ open, ⌄ closed), like the other quick details. */}
-                        {!stepsOpen && !stepsHas && <PlusMark />}
-                        Sub-quests
-                        {(() => {
-                          const n = (steps ?? []).length || (steps === null ? (task?.steps_total ?? 0) : 0);
-                          return n ? <span style={{ color: "var(--t-ink-soft)" }}>· {n}</span> : null;
-                        })()}
-                        {(stepsOpen || stepsHas) && <FactCaret open={stepsOpen} />}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => (task ? setSeqDialog(true) : setSeqOpen((o) => !o))}
-                      aria-expanded={task ? undefined : seqOpen}
-                      data-open={!task && seqOpen ? "true" : undefined}
-                      className="qe-fact flex h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-semibold"
-                      title="Quests before or after this one"
-                    >
-                      <PlusMark />
-                      Sequence
-                      {(() => {
-                        const n = task ? (task.behind?.length ?? 0) : seqLinks.length;
-                        return n ? <span style={{ color: "var(--t-ink-soft)" }}>· {n}</span> : null;
-                      })()}
-                    </button>
-    </>
+  // Progress (owner, Dec 17: "make the button called progress instead of steps"): one pill for sub-quests, the
+  // sequence and the progress bar. Its tray opens on three chips, Sub-quests · Sequence · Progress (CB-2 A).
+  const stepCount = (steps ?? []).length || (steps === null ? (task?.steps_total ?? 0) : 0);
+  const stepDone = steps ? steps.filter((st) => st.done).length : (task?.steps_done ?? 0);
+  const seqCount = task ? (task.behind?.length ?? 0) : seqLinks.length;
+  const progAvail = !!task && !isCompleted;
+  // The percent shows only once the bar is set (CB-3 J: "showing overall progress percentage if that progress bar has been marked").
+  const progSet = progAvail && progress > 0;
+  const progPane: "sub" | "seq" | "prog" =
+    progPart ?? (!stepsUnavailable && stepCount > 0 ? "sub" : seqCount > 0 ? "seq" : progSet ? "prog" : stepsUnavailable ? "seq" : "sub");
+  // The pill's face says it all, in place of its name (owner, Dec 17: "The info replaces the pill title instead of adding to it").
+  const progWords =
+    stepCount > 0
+      ? `${stepCount} sub-quest${stepCount === 1 ? "" : "s"}${progSet ? ` · ${progress}%` : ""}`
+      : progSet
+        ? `${progress}% complete`
+        : "Progress";
+  const progChips: { p: "sub" | "seq" | "prog"; label: string; n: number }[] = [
+    ...(!stepsUnavailable ? [{ p: "sub" as const, label: "Sub-quests", n: stepCount }] : []),
+    { p: "seq" as const, label: "Sequence", n: seqCount },
+    ...(progAvail ? [{ p: "prog" as const, label: "Progress", n: 0 }] : []),
+  ];
+  const progressNode = (
+    <EditorProgress hasTask={!!task} isCompleted={isCompleted} progressTracked={progressTracked} progress={progress} initialProgress={initialProgress} setProgress={setProgress} xp={xp} unit={unit} setCount={setCount} setUnitEdit={setUnitEdit} labelCls={labelCls} fieldStyle={fieldStyle} isAdventure={isAdventure} />
   );
+  const progressTray =
+    doingNow || review ? null : (
+      <div className="flex flex-col gap-2" data-subseq>
+        <div role="tablist" aria-label="Progress" className="grid min-h-9 gap-0.5 rounded-[18px] p-[3px]" style={{ gridTemplateColumns: `repeat(${progChips.length}, minmax(0, 1fr))`, background: "rgba(70,50,20,.09)", boxShadow: "inset 0 1px 2px rgba(70,50,20,.14)" }}>
+          {progChips.map(({ p, label, n }) => {
+            const on = progPane === p;
+            return (
+              <button
+                key={p}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                ref={p === "sub" ? subPillRef : undefined}
+                onClick={() => setProgPart(p)}
+                className="flex min-h-[30px] min-w-0 items-center justify-center gap-1 rounded-[15px] px-1.5 py-0.5 text-[12px] font-semibold leading-[1.1] transition-[background,box-shadow] duration-150"
+                style={{
+                  background: on ? (isAdventure ? "linear-gradient(180deg,#f6e3a8,#dcb763)" : "var(--t-card)") : "transparent",
+                  boxShadow: on ? "0 1px 3px rgba(60,40,10,.3), 0 0 0 1px rgba(138,97,22,.55)" : undefined,
+                  color: on ? "#2a1c10" : "var(--t-ink-soft)",
+                }}
+              >
+                {label}
+                {n > 0 && <span className="tabular-nums opacity-70">· {n}</span>}
+              </button>
+            );
+          })}
+        </div>
+        {progPane === "sub" &&
+          !stepsUnavailable &&
+          (stepsHas || addingStep ? (
+            stepsDrawer
+          ) : (
+            !isCompleted && (
+              <button type="button" onClick={() => setAddingStep(true)} className="qe-fact flex h-8 items-center gap-1 self-start rounded-full px-3 text-[12.5px] font-semibold">
+                <PlusMark />
+                Add a sub-quest
+              </button>
+            )
+          ))}
+        {/* The sequence: a preview of where this quest sits, and the whole sequence one tap away (CB-4 A). */}
+        {progPane === "seq" && task && (
+          <div className="reveal flex flex-col gap-1.5">
+            {(task.behind ?? []).length > 0 ? (
+              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[14px]">
+                {(task.behind ?? []).map((b) => (
+                  <li key={b.id} className="flex min-h-8 items-center gap-2">
+                    <span className="shrink-0 text-[12.5px] font-semibold" style={{ color: "var(--t-ink-soft)" }}>
+                      Comes after
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{b.title}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="m-0 text-[12.5px]" style={{ color: "var(--t-ink-soft)" }}>
+                Not in a sequence yet.
+              </p>
+            )}
+            <button type="button" onClick={() => setSeqDialog(true)} className="qe-fact flex h-8 items-center gap-1 self-start rounded-full px-3 text-[12.5px] font-semibold">
+              Open the sequence ›
+            </button>
+          </div>
+        )}
+        <EditorSequence task={task} title={title} isAdventure={isAdventure} seqOpen={!task && progPane === "seq"} seqLinks={seqLinks} setSeqLinks={setSeqLinks} seqDialog={seqDialog} setSeqDialog={setSeqDialog} seqFollow={seqFollow} setSeqFollow={setSeqFollow} setStepsDirty={setStepsDirty} setStepsReload={setStepsReload} />
+        {progPane === "prog" && progressNode}
+      </div>
+    );
+  // Where it shows (with One day), the 0–5 scales and the matrix, all behind one Prioritize pill (owner, Dec 17, PR-1 B … PR-5 D).
+  const priorityRowShown = !doingNow && !isCompleted && !fixedSchedule;
+  const placeWord = aspiration ? "One day" : placement === "today" ? "Primary" : placement === "additional" ? "Secondary" : "Backlog";
   const partNodes: Record<EditorPart, React.ReactNode> = {
-    showsIn: (
-      <EditorShowsIn doingNow={doingNow} isCompleted={isCompleted} fixedSchedule={fixedSchedule} isAdventure={isAdventure} labelCls={labelCls} placement={placement} setPlacement={setPlacement} />
+    showsIn: doingNow ? null : (
+      <div className="flex flex-col gap-2.5" data-prioritize>
+        <EditorShowsIn doingNow={doingNow} isCompleted={isCompleted} fixedSchedule={fixedSchedule} isAdventure={isAdventure} labelCls={labelCls} placement={placement} setPlacement={setPlacement} aspiration={aspiration} setAspiration={setAspiration} bare />
+        {(["importance", "urgency", "difficulty", "energy"] as EditorPart[]).map((k) => (
+          <Fragment key={k}>{scaleNode(k)}</Fragment>
+        ))}
+        {/* "Not actionable yet" lives in the row above as One day; it shows here only when that row can't. */}
+        {!!task && !isCompleted && <EditorMatrix task={task} isCompleted={isCompleted} onPlot={onPlot} chipBorder={chipBorder} isAdventure={isAdventure} aspiration={aspiration} setAspiration={setAspiration} showAspiration={!priorityRowShown} />}
+      </div>
     ),
     time: (
       <EditorTime doingNow={doingNow} labelCls={labelCls} chipBorder={chipBorder} estimate={estimate} estOther={estOther} setEstOther={setEstOther} pickEstimate={pickEstimate} />
     ),
-    sequence: (
-      <>
-              {/* Sub-quests and the sequence from one place (owner, Nov 4 and 13: "sequence and steps should be
-                  accessible from the same pill"): a checklist inside this quest, or quests one after another. */}
-              {!doingNow && !review && (
-                <div className="flex flex-col gap-1.5" data-subseq>
-                  {/* Two pills, side by side (owner, Nov 20: "the two pills for each, sub-quests and sequence"): one tap
-                      each, no menu of choices. Sequence opens the sequence window (or, on a new quest, its panel here). */}
-                  {layout.folded.includes("sequence") && seqPills}
-                  {!stepsUnavailable && <Fold open={stepsOpen}>{stepsDrawer}</Fold>}
-                  <EditorSequence task={task} title={title} isAdventure={isAdventure} seqOpen={seqOpen} seqLinks={seqLinks} setSeqLinks={setSeqLinks} seqDialog={seqDialog} setSeqDialog={setSeqDialog} seqFollow={seqFollow} setSeqFollow={setSeqFollow} setStepsDirty={setStepsDirty} setStepsReload={setStepsReload} />
-                </div>
-              )}
-      </>
-    ),
+    sequence: progressTray,
     // Shown right under the "Scheduled" button (in Time to complete), not as a part of its own.
     scheduling: null,
     // Filled in below, once the board tray is put together.
@@ -1077,9 +1112,8 @@ export function QuestEditorDialog({
     place: null,
     file: null,
     color: null,
-    matrix: (
-      <EditorMatrix task={task} isCompleted={isCompleted} onPlot={onPlot} chipBorder={chipBorder} isAdventure={isAdventure} aspiration={aspiration} setAspiration={setAspiration} />
-    ),
+    // Inside the Prioritize pill.
+    matrix: null,
     steps: (
       <>
               {/* The sub-quests open from their "+ Sub-quests" pill (owner, Nov 20: the pill is the header; the drawer
@@ -1101,9 +1135,7 @@ export function QuestEditorDialog({
               {!doingNow && <EditorTags tags={tags} setTags={setTags} taskId={task?.id ?? null} knownTags={knownTags} fieldStyle={fieldStyle} />}
       </>
     ),
-    progress: (
-      <EditorProgress hasTask={!!task} isCompleted={isCompleted} progressTracked={progressTracked} progress={progress} initialProgress={initialProgress} setProgress={setProgress} xp={xp} unit={unit} setCount={setCount} setUnitEdit={setUnitEdit} labelCls={labelCls} fieldStyle={fieldStyle} isAdventure={isAdventure} />
-    ),
+    progress: progressNode,
     importance: scaleNode("importance"),
     urgency: scaleNode("urgency"),
     difficulty: scaleNode("difficulty"),
@@ -1184,10 +1216,14 @@ export function QuestEditorDialog({
   partNodes.color = task ? <CardLookPicker task={task} part="colour" /> : null;
   // The board is picked from its tag on the portrait (owner, Nov 12), not from a pill in this row.
   const FACT_KEYS: EditorPart[] = ["showsIn", "time", "xp", "sequence", "due", "place"];
-  const factLabel = (f: EditorPart) =>
-    f === "showsIn"
-      ? `${placement === "today" ? "Primary" : placement === "additional" ? "Secondary" : "Backlog"}`
-      : f === "time"
+  const factLabel = (f: EditorPart): React.ReactNode =>
+    f === "showsIn" ? (
+      <>
+        Prioritize{priorityRowShown && <span style={{ color: "var(--t-ink-soft)" }}> · {placeWord}</span>}
+      </>
+    ) : f === "sequence" ? (
+      progWords
+    ) : f === "time"
         ? // Only how long it takes: scheduling has its own calendar pill (owner, Nov 5).
           estimate.trim()
           ? `${estimate.trim()} min`
@@ -1203,32 +1239,22 @@ export function QuestEditorDialog({
           ✦
         </span>
       );
-    if (f === "showsIn")
-      return (
-        // Priority: a bullseye with an arrow in its heart (the pin is kept for a quest's location).
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
-          <circle cx="11" cy="13" r="8.5" fill="#f6e3a8" stroke="#8a6116" strokeWidth="1.6" />
-          <circle cx="11" cy="13" r="5.3" fill="#fffaf0" stroke="#a3412a" strokeWidth="1.6" />
-          <circle cx="11" cy="13" r="2.2" fill="#a3412a" />
-          <path d="M11 13 20.5 3.5" stroke="#4a3913" strokeWidth="1.6" strokeLinecap="round" />
-          {/* Feathers at the tail, so the arrow is struck in the centre, not flying out of it (owner, Nov 22). */}
-          <path d="M16.5 7.5L19.5 4.5L21.7 5.5L18.7 8.5Z M16.5 7.5L19.5 4.5L18.5 2.3L15.5 5.3Z" fill="#b5452e" stroke="#6b2a1a" strokeWidth=".6" strokeLinejoin="round" />
-        </svg>
-      );
+    if (f === "showsIn") return <PillIcon k="showsIn" />;
+    if (f === "sequence") return stepCount > 0 ? <ProgressTrail n={stepCount} done={stepDone} /> : <PillIcon k="sequence" />;
     // eslint-disable-next-line @next/next/no-img-element -- card glyph
     return <img src={src!} alt="" width={15} height={15} className="h-[15px] w-[15px]" />;
   };
   const partShown: Record<EditorPart, boolean> = {
-    showsIn: !doingNow && !isCompleted && !fixedSchedule,
+    showsIn: !doingNow,
     time: !doingNow,
     sequence: !doingNow && !review,
     scheduling: false,
-    matrix: !!task && !isCompleted,
+    matrix: !!task && !isCompleted && !doingNow,
     steps: !doingNow && !stepsUnavailable,
     xp: true,
     stats: !doingNow,
     tags: !doingNow,
-    progress: !!task && !isCompleted,
+    progress: progAvail,
     importance: !doingNow,
     urgency: !doingNow,
     difficulty: !doingNow,
@@ -1244,20 +1270,21 @@ export function QuestEditorDialog({
     file: !!task,
     color: !!task,
   };
-  // A quest with progress on it shows its progress bar in the main list, even when Progress sits under the + pills (owner, Nov 17: "progress bar should show if has value =/= 0").
-  const folded = task && !isCompleted && initialProgress > 0 ? layout.folded.filter((k) => k !== "progress") : layout.folded;
+  // The progress bar's value shows on the Progress pill's face now (CB-3 J), so it no longer unfolds on its own.
+  const folded = layout.folded;
   const foldedParts = layout.order.filter((k) => folded.includes(k) && partShown[k]);
   // No "More" fold (owner, Nov 3): the extra parts are small pills in a row, each opening its own panel in place.
-  const SCALE_PARTS: EditorPart[] = ["importance", "urgency", "difficulty", "energy"];
-  const pillKeys: string[] = [...new Set<string>(foldedParts.filter((k) => k !== "stats" && k !== "template").map((k) => (SCALE_PARTS.includes(k) ? "scales" : k)))];
-  const pillName = (k: string) => (k === "scales" ? "Importance & effort" : k === "file" ? "Add a file" : k === "color" ? "Color" : k === "matrix" ? "Matrix" : k === "due" ? "When" : k === "place" ? "Location" : (MORE_NAMES[k as EditorPart] ?? k).replace(/^./, (c) => c.toUpperCase()));
+  // A group's members fold with its lead and show as the lead's one pill (Prioritize, Progress).
+  const pillKeys: string[] = [...new Set<string>(foldedParts.filter((k) => k !== "stats" && k !== "template").map((k) => groupLead(k)).filter((k) => partShown[k]))];
+  const pillName = (k: string): React.ReactNode =>
+    k === "showsIn" || k === "sequence" ? factLabel(k) : k === "file" ? "Add a file" : k === "color" ? "Color" : k === "due" ? "When" : k === "place" ? "Location" : (MORE_NAMES[k as EditorPart] ?? k).replace(/^./, (c) => c.toUpperCase());
   const morePills = pillKeys.length > 0 && (
     <div className="flex flex-col gap-2 border-t pt-2" style={{ borderColor: "rgba(139,112,64,.25)" }}>
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="More details">
         {pillKeys.map((k) => (
           <button key={k} type="button" onClick={() => setMorePick((o) => (o === k ? null : k))} aria-expanded={morePick === k} className="qe-fact flex h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-semibold" data-open={morePick === k ? "true" : undefined}>
             {/* Each + pill has its own line icon (owner's picks, Nov 20); a pill without one keeps the +. */}
-            {k in PILL_ICONS ? <PillIcon k={k} color={k === "color" ? cardLook?.color : undefined} /> : morePick !== k && !(k === "tags" && tags.length > 0) && <PlusMark />}
+            {k === "showsIn" || k === "sequence" ? factIcon(k) : k in PILL_ICONS ? <PillIcon k={k} color={k === "color" ? cardLook?.color : undefined} /> : morePick !== k && !(k === "tags" && tags.length > 0) && <PlusMark />}
             {pillName(k)}
             {(morePick === k || (k === "tags" && tags.length > 0)) && <FactCaret open={morePick === k} />}
           </button>
@@ -1267,11 +1294,7 @@ export function QuestEditorDialog({
       {morePick === "place" && pillKeys.includes("place") && partNodes.place}
       {morePick && morePick !== "place" && pillKeys.includes(morePick) && (
         <div key={morePick} className="reveal qe-fact-panel flex flex-col gap-2 rounded-xl p-3">
-          {morePick === "scales" ? (
-            SCALE_PARTS.filter((k) => foldedParts.includes(k)).map((k) => <Fragment key={k}>{partNodes[k]}</Fragment>)
-          ) : (
-            partNodes[morePick as EditorPart]
-          )}
+          {partNodes[morePick as EditorPart]}
         </div>
       )}
     </div>
@@ -1543,13 +1566,15 @@ export function QuestEditorDialog({
           {!arranging && layout.order.filter((k) => !folded.includes(k)).map((k) => {
             // Where it shows, its time, its XP and its board: one calm row of chips, each opening its control.
             if (k === "board") return null;
+            // A group's members live inside their lead's pill.
+            if (groupLead(k) !== k) return null;
             if (FACT_KEYS.includes(k)) {
               const facts = layout.order.filter((x) => FACT_KEYS.includes(x) && !folded.includes(x) && partShown[x]);
               if (facts[0] !== k) return null;
               return (
                 <PillTrays key="facts" open={!!factOpen}>
                   <div className="contents" role="group" aria-label="Quick details">
-                    {facts.map((f) => f === "sequence" ? <Fragment key={f}>{seqPills}</Fragment> : f === "due" ? (
+                    {facts.map((f) => f === "due" ? (
                       // When it's due, right on the surface; and once it has a date, an optional bonus for finishing early.
                       <button key={f} type="button" onClick={() => setFactOpen((o) => (o === "due" ? null : "due"))} aria-expanded={factOpen === "due"} className="qe-fact flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-semibold" style={whenFixed ? { border: "1px solid rgba(139,112,64,.75)" } : whenFlexible ? { border: "1px dashed rgba(139,112,64,.75)" } : undefined} data-open={factOpen === "due" ? "true" : undefined} data-tour="fact-due">
                         {/* eslint-disable-next-line @next/next/no-img-element -- card glyph */}
@@ -1571,7 +1596,7 @@ export function QuestEditorDialog({
                         data-tour={`fact-${f}`}
                       >
                         {factIcon(f)}
-                        <span className="max-w-[150px] truncate">{factLabel(f)}</span>
+                        <span className="max-w-[190px] truncate">{factLabel(f)}</span>
                         {/* The coins it pays sit beside the XP on the pill (owner, Nov 16: "have coin also show in the preview pill"); while its tray is open the tray shows them, so typing XP doesn't make the pill jump. */}
                         {f === "xp" && factOpen !== "xp" && coinsShown > 0 && (
                           <span className="flex items-center gap-0.5 tabular-nums" aria-label={`${coinsShown} coins`}>
@@ -1586,8 +1611,6 @@ export function QuestEditorDialog({
                     ))}
                   </div>
                   {factOpen === "place" && facts.includes("place") && partNodes.place}
-                  {/* Under the row: the sub-quests drawer (pointing up at its pill) and the sequence's panel. */}
-                  {facts.includes("sequence") && partNodes.sequence}
                   {factOpen === "due" && facts.includes("due") && (
                     <div key="due" data-pill-tray className="reveal qe-fact-panel pill-tray-box flex flex-col gap-2 rounded-xl p-3" data-tour="panel-due">
                       {partNodes.due}
@@ -1901,12 +1924,10 @@ const PlusMark = memo(PlusMarkBase);
 
 /** The + pills' icons, flat lines in the pill's ink (owner's picks, Nov 20). */
 const PILL_ICONS: Record<string, string> = {
-  // Importance & effort: a flame.
-  scales: "M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2-1-3 0-5z",
-  // Progress: a rising line (c).
-  progress: "M4 20l5-6 4 3 7-9M15 8h5v5",
-  // Matrix: arrowed axes with faint quarters and a dot (b4.1); the quarters and dot are drawn below.
-  matrix: "M5 5v14h14M5 5l-1.5 2M5 5l1.5 2M19 19l-2-1.5M19 19l-2 1.5",
+  // Prioritize: a flame (owner, Dec 17, PR-1 B).
+  showsIn: "M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2-1-3 0-5z",
+  // Progress (sub-quests, sequence, bar): a rising line (c), until it has sub-quests to draw as a trail.
+  sequence: "M4 20l5-6 4 3 7-9M15 8h5v5",
   // Tags: a # (b).
   tags: "M9 4 7 20M17 4l-2 16M4 9h16M3 15h16",
   // When and Location, when tucked under More: the calendar and the pin they wear in the quick-details row.
@@ -1923,17 +1944,28 @@ function PillIconBase({ k, color }: { k: string; color?: string | null }) {
   return (
     <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 opacity-80">
       <path d={PILL_ICONS[k]} />
-      {k === "matrix" && (
-        <>
-          <path d="M12 5v14M5 12h14" strokeOpacity=".3" />
-          <circle cx="15.5" cy="8.5" r="2" fill="currentColor" stroke="none" />
-        </>
-      )}
     </svg>
   );
 }
 
 const PillIcon = memo(PillIconBase);
+
+/** The Progress pill's trail (CB-3 J): one stop per sub-quest, filled once done; at most 5 stops, scaled past that. */
+function ProgressTrailBase({ n, done }: { n: number; done: number }) {
+  const k = Math.min(n, 5);
+  const filled = n > 5 ? Math.round((done / n) * 5) : Math.min(done, k);
+  const w = k * 10;
+  return (
+    <svg aria-hidden width={w} height="10" viewBox={`0 0 ${w} 10`} className="shrink-0">
+      {k > 1 && <path d={`M5 5h${w - 10}`} stroke="#c9b48f" strokeWidth="1.5" strokeDasharray="2 2" />}
+      {Array.from({ length: k }, (_, i) =>
+        i < filled ? <circle key={i} cx={5 + i * 10} cy="5" r="3.5" fill="#a3412a" /> : <circle key={i} cx={5 + i * 10} cy="5" r="3.5" fill="#e6d9c2" stroke="#a3412a" strokeWidth="1.2" />,
+      )}
+    </svg>
+  );
+}
+
+const ProgressTrail = memo(ProgressTrailBase);
 
 /** YYYY-MM-DD for the day `n` days back, on this device. */
 function dayKeyAgo(n: number) {

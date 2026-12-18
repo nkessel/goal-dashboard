@@ -2,8 +2,13 @@
 
 
 
-/** Where it shows on Today: Today's Quests, Additional Quests, or the backlog (just its board). One choice; the choice stays with the dialog. */
-export function EditorShowsIn({ doingNow, isCompleted, fixedSchedule, isAdventure, labelCls, placement, setPlacement }: {
+/**
+ * Where it shows on Today: Today's Quests, Additional Quests, the backlog (just its board), or One day (not
+ * actionable yet: on its board, off Today and the map). One choice; the choice stays with the dialog.
+ * "One day" is the fourth choice in the same row (owner, Dec 17, PR-5 D: "not actionable should be in the
+ * same class of choices as the list options"; "Maybe it should be 'one day' so it fits better?").
+ */
+export function EditorShowsIn({ doingNow, isCompleted, fixedSchedule, isAdventure, labelCls, placement, setPlacement, aspiration, setAspiration, bare }: {
   doingNow: boolean;
   isCompleted: boolean;
   fixedSchedule: unknown;
@@ -11,27 +16,33 @@ export function EditorShowsIn({ doingNow, isCompleted, fixedSchedule, isAdventur
   labelCls: string;
   placement: "today" | "additional" | "none";
   setPlacement: (v: "today" | "additional" | "none") => void;
+  aspiration: boolean;
+  setAspiration: (b: boolean) => void;
+  /** Inside the Prioritize pill, where the pill already names it: no "Priority" label. */
+  bare?: boolean;
 }) {
+  const picked = aspiration ? "oneday" : placement;
   return (
     <>
     {/* Where it shows on Today: Today's Quests, Additional Quests, or the backlog (just its board). One choice. */}
     {!doingNow && !isCompleted && !fixedSchedule && (
       <div className="flex items-center gap-2">
-        <span className={`${labelCls} shrink-0`}>Priority</span>
+        {!bare && <span className={`${labelCls} shrink-0`}>Priority</span>}
         <div
           role="radiogroup"
-          aria-label="Priority: primary objective (Today's Quests), secondary objective (Additional Quests) or backlog (only on its board)"
-          className="grid min-h-9 min-w-0 flex-1 grid-cols-3 gap-0.5 rounded-[18px] p-[3px]"
+          aria-label="Priority: primary objective (Today's Quests), secondary objective (Additional Quests), backlog (only on its board) or one day (not actionable yet)"
+          className="grid min-h-9 min-w-0 flex-1 grid-cols-4 gap-0.5 rounded-[18px] p-[3px]"
           style={{ background: "rgba(70,50,20,.09)", boxShadow: "inset 0 1px 2px rgba(70,50,20,.14)" }}
         >
           {(
             [
-              { v: "today" as const, label: `Primary objective: shows in Today's ${isAdventure ? "Quests" : "Tasks"}`, short: "Primary objective" },
-              { v: "additional" as const, label: `Secondary objective: shows in Additional ${isAdventure ? "Quests" : "Tasks"}`, short: "Secondary objective" },
+              { v: "today" as const, label: `Primary objective: shows in Today's ${isAdventure ? "Quests" : "Tasks"}`, short: "Primary" },
+              { v: "additional" as const, label: `Secondary objective: shows in Additional ${isAdventure ? "Quests" : "Tasks"}`, short: "Secondary" },
               { v: "none" as const, label: "Backlog: only on its board", short: "Backlog" },
+              { v: "oneday" as const, label: "One day: not actionable yet, kept on its board, off Today and the map", short: "One day" },
             ]
           ).map((o) => {
-            const on = placement === o.v;
+            const on = picked === o.v;
             return (
               <button
                 key={o.v}
@@ -40,7 +51,11 @@ export function EditorShowsIn({ doingNow, isCompleted, fixedSchedule, isAdventur
                 aria-checked={on}
                 aria-label={o.label}
                 title={o.label}
-                onClick={() => setPlacement(o.v)}
+                onClick={() => {
+                  // One day keeps it on its board only, like the backlog, and marks it not actionable yet.
+                  setAspiration(o.v === "oneday");
+                  setPlacement(o.v === "oneday" ? "none" : o.v);
+                }}
                 className="flex min-h-[30px] min-w-0 items-center justify-center gap-1 rounded-[15px] px-1.5 py-0.5 text-[12px] font-semibold leading-[1.1] transition-[background,box-shadow] duration-150"
                 style={{
                   background: on ? (isAdventure ? "linear-gradient(180deg,#f6e3a8,#dcb763)" : "var(--t-card)") : "transparent",
