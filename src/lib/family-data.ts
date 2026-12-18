@@ -2,7 +2,7 @@
 export type FamilyMeals = Record<string, string>; // "YYYY-MM-DD" -> dinner
 export type KitchenStatus = "plenty" | "low" | "out";
 export type KitchenItem = { id: string; name: string; status: KitchenStatus };
-export type FamilyPhoto = { id: string; name: string };
+export type FamilyPhoto = { id: string; name: string; src?: string }; // src only on the sample board
 export const MEALS_KEY = "family_meals";
 export const KITCHEN_KEY = "family_kitchen";
 export const PHOTOS_KEY = "family_photos";

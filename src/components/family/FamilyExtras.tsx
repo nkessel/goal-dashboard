@@ -158,7 +158,7 @@ export function Slideshow({ photos, now, onClose }: { photos: FamilyPhoto[]; now
     <div className={`fb-show${onClose ? " full" : ""}`} onClick={onClose} role={onClose ? "button" : undefined} aria-label={onClose ? "Back to the board" : undefined}>
       {photos.map((p, n) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={p.id} src={photoUrl(p.id)} alt="" className={n === i % photos.length ? "on" : ""} loading={n === 0 ? "eager" : "lazy"} />
+        <img key={p.id} src={p.src ?? photoUrl(p.id)} alt="" className={n === i % photos.length ? "on" : ""} loading={n === 0 ? "eager" : "lazy"} />
       ))}
       {!cur && <p className="fb-show-empty">Add photos below and they show here.</p>}
       {now && (
@@ -208,7 +208,7 @@ export function PhotosScreen({ people, now, say }: { people: ExtrasPerson[]; now
             {me.photos.map((p) => (
               <span key={p.id} className="fb-thumb">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photoUrl(p.id)} alt={p.name} loading="lazy" />
+                <img src={p.src ?? photoUrl(p.id)} alt={p.name} loading="lazy" />
                 <button
                   type="button"
                   aria-label={`Remove ${p.name}`}
