@@ -98,6 +98,7 @@ How to use it:
 - **Pills show only when editing.** A list item shows its name and key facts; its pills appear after its ✎ (owner, Nov 22: "not an ever-present pill cluttering up the UI").
 - **Tapping a selected pill again clears it.**
 - **A drawer shows its parts stacked, never behind chips or tabs that switch which part shows** (owner, Dec 6, on the Steps button's chips: "this is a very different way of presenting different options than we've been using so far on the app"). A part that should fold away is a fold line that shows its value while shut (`ui/Fold.tsx`) or its own pill. A segmented control picks a value (Percent · Count), never a panel.
+- **A new choice in a pill doesn't cost a new line** (owner, Dec 23, 2026, on the live-builds mockup Live 1A: "1a is ok, but does it really need to take up an additional line under the XP selector?"). In the feedback box, the When pill stays on the same row as the XP selector, whatever it says.
 
 ## 8. Direct manipulation
 
