@@ -125,7 +125,7 @@ How to use it:
 - **Exiting with unsaved edits asks Save or Discard.** Close turns into Save once something changed. Ctrl/⌘+Enter and Ctrl/⌘+S save any dialog; the quest editor autosaves.
 - **Popups and drafts never forget their content.** A half-done check-in or note is kept and comes back.
 - **No background scroll behind a popup** (the feedback box excepted).
-- **The screen behind a popup darkens or blurs, set in Visual settings** (owner, Dec 23, 2026: "Let's also make the background a bit darker or obscured when we have pop-ups. It can be in the visual settings about what exactly the effect is and how intense."). Options drawn as Backdrop 1 to 3 on the live-builds review page; not built yet.
+- **The screen behind a popup darkens or blurs, set in Visual settings** (owner, Dec 23, 2026: "Let's also make the background a bit darker or obscured when we have pop-ups. It can be in the visual settings about what exactly the effect is and how intense."). Each effect can be mixed at its own strength (owner, Dec 23: "should be able to add any of these effects at varying intensity of each"). Options drawn as Backdrop 1 to 3 on the live-builds review page; not built yet.
 
 ## 10. Menus
 
