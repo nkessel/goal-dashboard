@@ -55,7 +55,7 @@ import { addOptimisticQuest, markOptimisticQueued, resolveOptimisticQuest } from
 import { EditorScale } from "./editor/EditorScales";
 import { coinsForXp } from "@/lib/coins";
 import type { QuestTemplate } from "@/lib/quest-templates";
-import { stepPayload, treeOrder } from "@/lib/quest-steps";
+import { stepPayload, stepWeights, treeOrder, type StepDraft } from "@/lib/quest-steps";
 import { EditorArrange } from "./EditorArrange";
 import { readEditorLayout, serverEditorLayout, subscribeEditorLayout, type EditorPart } from "@/lib/quest-editor-layout";
 import { DateField } from "@/components/ui/DateField";
@@ -309,6 +309,32 @@ export function QuestEditorDialog({
   };
   // Steps: a small checklist inside the quest (editor/use-quest-steps.ts). Loaded below, after the board options.
   const { steps, setSteps, stepsUnavailable, setStepsUnavailable, stepsDirty, setStepsDirty, newStep, setNewStep, addingStep, setAddingStep, newStepMinutes, setNewStepMinutes, newStepMore, setNewStepMore, openSteps, setOpenSteps, updateStep, setStepDone, addSubStep, addStep, renameStep, removeStep, holders, stepsDone } = useQuestSteps({ hasTask: !!task, setProgress });
+  /** "Make it a quest": a quest from this sub-quest (title, time, XP, stats, same board), and it leaves the list. */
+  const [madeQuest, setMadeQuest] = useState<{ id: string; step: StepDraft; index: number } | null>(null);
+  const [madeQuestError, setMadeQuestError] = useState(false);
+  async function makeStepQuest(key: string) {
+    const st = steps?.find((x) => x.key === key);
+    if (!st || !steps) return;
+    const wl = stepWeights(steps);
+    const share = wl[steps.indexOf(st)] ?? 0;
+    try {
+      const id = await createQuestAction({ title: st.title.trim() || "New quest", importance, urgency, xpValue: Math.round(share * xp) + (st.xp ?? 0), estimateMinutes: st.minutes ?? null, boardId, placement: "none" });
+      const own = st.statSplit && Object.keys(st.statSplit).length ? st.statSplit : statSplit;
+      if (Object.keys(own).length) await setTaskStatSplitAction(id, own).catch(() => {});
+      setMadeQuest({ id, step: st, index: steps.indexOf(st) });
+      removeStep(key);
+    } catch {
+      setMadeQuestError(true);
+    }
+  }
+  async function undoMadeQuest() {
+    if (!madeQuest) return;
+    const m = madeQuest;
+    setMadeQuest(null);
+    await deleteTaskAction(m.id).catch(() => {});
+    setSteps((list) => { const l = [...(list ?? [])]; l.splice(Math.min(m.index, l.length), 0, m.step); return l; });
+    setStepsDirty(true);
+  }
   // The steps list folds away under its header.
   const [stepsFolded, setStepsFolded] = useState(false);
   const [stepXpPop, setStepXpPop] = useState<number | null>(null);
@@ -418,7 +444,7 @@ export function QuestEditorDialog({
     listQuestStepsAction(taskId)
       .then((rows) => {
         if (rows === null) setStepsUnavailable(true);
-        setSteps(treeOrder((rows ?? []).map((r) => ({ key: r.id, id: r.id, title: r.title, done: r.done, xp: r.xp ?? 0, coins: r.coins ?? 0, minutes: r.minutes ?? null, statSplit: r.stat_split ?? null, weight: r.weight ?? null, progress: r.progress ?? (r.done ? 100 : 0), state: r.state ?? null, parentKey: r.parent_id ?? null }))));
+        setSteps(treeOrder((rows ?? []).map((r) => ({ key: r.id, id: r.id, title: r.title, done: r.done, xp: r.xp ?? 0, coins: r.coins ?? 0, minutes: r.minutes ?? null, statSplit: r.stat_split ?? null, weight: r.weight ?? null, progress: r.progress ?? (r.done ? 100 : 0), state: r.state ?? null, parentKey: r.parent_id ?? null, slotStart: r.scheduled_start ?? null, slotEnd: r.scheduled_end ?? null }))));
       })
       .catch(() => {
         setStepsUnavailable(true);
@@ -992,7 +1018,7 @@ export function QuestEditorDialog({
   const stepsHas = (steps ?? []).length > 0 || (steps === null && (task?.steps_total ?? 0) > 0);
   const stepsOpen = !stepsFolded && (addingStep || stepsHas);
   const stepsDrawer = (
-    <EditorSteps subPillRef={subPillRef} steps={steps} stepXpPop={stepXpPop} stepsTotal={task?.steps_total ?? 0} isAdventure={isAdventure} addingStep={addingStep} setAddingStep={setAddingStep} openSteps={openSteps} setOpenSteps={setOpenSteps} holders={holders} isCompleted={isCompleted} updateStep={updateStep} setStepDone={setStepDone} renameStep={renameStep} addSubStep={addSubStep} removeStep={removeStep} addStep={addStep} newStepRef={newStepRef} xp={xp} newStep={newStep} setNewStep={setNewStep} newStepMore={newStepMore} setNewStepMore={setNewStepMore} newStepMinutes={newStepMinutes} setNewStepMinutes={setNewStepMinutes} />
+    <EditorSteps subPillRef={subPillRef} steps={steps} stepXpPop={stepXpPop} stepsTotal={task?.steps_total ?? 0} isAdventure={isAdventure} addingStep={addingStep} setAddingStep={setAddingStep} openSteps={openSteps} setOpenSteps={setOpenSteps} holders={holders} isCompleted={isCompleted} updateStep={updateStep} setStepDone={setStepDone} renameStep={renameStep} addSubStep={addSubStep} removeStep={removeStep} addStep={addStep} newStepRef={newStepRef} xp={xp} newStep={newStep} setNewStep={setNewStep} newStepMore={newStepMore} setNewStepMore={setNewStepMore} newStepMinutes={newStepMinutes} setNewStepMinutes={setNewStepMinutes} questStats={statTotal > 0} onMakeQuest={(k) => void makeStepQuest(k)} madeQuest={madeQuest} madeQuestError={madeQuestError} onUndoMadeQuest={() => void undoMadeQuest()} />
   );
   /** "+ Sub-quests" and "+ Sequence": in the quick-details row, before Due (owner, Nov 20); their place among the
       other quick details follows the editor's layout (gear). */

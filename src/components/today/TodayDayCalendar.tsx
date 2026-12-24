@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { Task } from "@/lib/data/types";
 import type { GoogleCalendarEvent } from "@/lib/google-calendar";
+import type { ScheduledStep } from "@/components/calendar/SubQuestBlock";
 import { WeekView } from "@/components/calendar/WeekView";
 import { useCalendarLayers, type DailyLayer } from "@/components/calendar/CalendarLayers";
 import { todayCalendarDayAction } from "@/app/actions";
@@ -18,7 +19,7 @@ function shiftKey(key: string, n: number) {
  * Today on the calendar, with the calendar screen's own choices (which calendars show, the cards' look).
  * A sideways swipe pans to the day before or after (owner, Nov 25); the other day loads, then shows.
  */
-export function TodayDayCalendar({ dayKey, tasks, events, daily, theme }: { dayKey: string; tasks: Task[]; events: GoogleCalendarEvent[]; daily: DailyLayer; theme: "calm" | "adventure" }) {
+export function TodayDayCalendar({ dayKey, tasks, steps, events, daily, theme }: { dayKey: string; tasks: Task[]; steps?: ScheduledStep[]; events: GoogleCalendarEvent[]; daily: DailyLayer; theme: "calm" | "adventure" }) {
   const layers = useCalendarLayers();
   // Another day once panned (null: today, from the server, kept fresh by Today's own refreshes).
   const [other, setOther] = useState<{ dayKey: string; tasks: Task[]; events: GoogleCalendarEvent[] } | null>(null);
@@ -81,7 +82,7 @@ export function TodayDayCalendar({ dayKey, tasks, events, daily, theme }: { dayK
         pan(dx < 0 ? 1 : -1);
       }}
     >
-      <WeekView embedded onPanDays={pan} dayKeys={[shown.dayKey]} visible={1} tasks={shownTasks} events={shownEvents} theme={theme} portraits={layers.portraits} card={layers.card} daily={daily} essentials={layers.essentials} habitLook={layers.habits} />
+      <WeekView embedded onPanDays={pan} dayKeys={[shown.dayKey]} visible={1} tasks={shownTasks} steps={layers.quests ? steps : []} events={shownEvents} theme={theme} portraits={layers.portraits} card={layers.card} daily={daily} essentials={layers.essentials} habitLook={layers.habits} />
     </div>
   );
 }

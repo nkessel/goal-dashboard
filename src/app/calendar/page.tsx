@@ -170,7 +170,7 @@ export default async function CalendarPage({
   // the calendar's quests are in, beside the other loaders (tabs faster loads, Nov 23).
   const agendaFor = (list: Task[]) => listWaitingBehind(session.user.id, list.filter((t) => t.status !== "completed").map((t) => t.id)).catch(() => ({}));
   const agendaP = tasksP.then(agendaFor, () => ({}));
-  const [[profile, rites, withMom], tasksLoaded, toSchedule, scheduleFolders, googleAll, planToday, interest, interestEvents, schedSections] = await Promise.all([
+  const [[profile, rites, withMom], tasksLoaded, toSchedule, scheduleFolders, googleAll, planToday, interest, interestEvents, schedSections, scheduledSteps] = await Promise.all([
     firstP,
     tasksP,
     listSchedulingList(session.user.id),
@@ -180,7 +180,10 @@ export default async function CalendarPage({
     interestP,
     interestEventsP,
     sectionsP,
+    // Sub-quests with their own calendar slot draw as blocks of their own.
+    import("@/lib/data/steps").then(({ listScheduledSteps }) => listScheduledSteps(session.user.id, rangeStart.toISOString(), rangeEnd.toISOString())).catch(() => []),
   ]);
+  const stepEventIds = scheduledSteps.map((s) => s.google_calendar_event_id).filter((id): id is string => Boolean(id));
   // Meal time, wind-down and tidy kept free, and habits with a set time, drawn on the grid.
   const daily = { settings: ((profile as { scheduler?: Record<string, unknown> | null } | null)?.scheduler ?? null), habits: timedHabitsFrom(rites ?? [], cleanRepeat) };
   const theme = profile?.theme ?? "adventure";
@@ -189,7 +192,7 @@ export default async function CalendarPage({
   let tasks = tasksLoaded;
   let madeNow: Task[] = [];
   if (googleAll) {
-    const linked = new Set(tasksLoaded.map((t) => t.google_calendar_event_id).filter((id): id is string => Boolean(id)));
+    const linked = new Set([...tasksLoaded.map((t) => t.google_calendar_event_id).filter((id): id is string => Boolean(id)), ...stepEventIds]);
     const made = await import("@/lib/data/event-quests").then(({ makeEventQuests }) => makeEventQuests(session.user.id, googleAll.events, googleAll.calendars, linked)).catch(() => []);
     if (made.length) tasks = [...tasksLoaded, ...made];
     madeNow = made;
@@ -217,7 +220,7 @@ export default async function CalendarPage({
   let events: GoogleCalendarEvent[] = [];
   let calendars: GoogleCalendarInfo[] = [];
   if (googleAll) {
-    const importedEventIds = new Set(tasks.map((t) => t.google_calendar_event_id).filter((id): id is string => Boolean(id)));
+    const importedEventIds = new Set([...tasks.map((t) => t.google_calendar_event_id).filter((id): id is string => Boolean(id)), ...stepEventIds]);
     calendars = googleAll.calendars;
     events = googleAll.events.filter((e) => !importedEventIds.has(e.id));
   }
@@ -408,6 +411,7 @@ export default async function CalendarPage({
                 monthKey={formatDateParam(startOfMonth(date))}
                 todayKey={formatDateParam(today)}
                 tasks={tasks}
+                steps={scheduledSteps}
                 events={events}
                 calendars={calendars}
                 theme={theme}

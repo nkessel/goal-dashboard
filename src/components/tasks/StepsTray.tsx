@@ -29,7 +29,7 @@ export function StepsTray({ task, isAdventure, onEdit, onComplete }: { task: Tas
     let current = true;
     listQuestStepsAction(task.id).then(
       (rows) => {
-        if (current && saving.current === 0) setSteps(treeOrder((rows ?? []).map((r) => ({ key: r.id, id: r.id, title: r.title, done: r.done, xp: r.xp ?? 0, coins: r.coins ?? 0, minutes: r.minutes ?? null, statSplit: r.stat_split ?? null, weight: r.weight ?? null, progress: r.progress ?? (r.done ? 100 : 0), state: r.state ?? null, parentKey: r.parent_id ?? null }))));
+        if (current && saving.current === 0) setSteps(treeOrder((rows ?? []).map((r) => ({ key: r.id, id: r.id, title: r.title, done: r.done, xp: r.xp ?? 0, coins: r.coins ?? 0, minutes: r.minutes ?? null, statSplit: r.stat_split ?? null, weight: r.weight ?? null, progress: r.progress ?? (r.done ? 100 : 0), state: r.state ?? null, parentKey: r.parent_id ?? null, slotStart: r.scheduled_start ?? null, slotEnd: r.scheduled_end ?? null }))));
       },
       () => {
         if (current) setError("Couldn't load the sub-quests.");
@@ -173,7 +173,7 @@ export function StepsTray({ task, isAdventure, onEdit, onComplete }: { task: Tas
     >
       <div className="relative z-[1] flex flex-col">
         {steps && steps.length > 0 && (
-          // How far along: a gilded bar that fills as you tick.
+          // How far along: a gilded bar that fills as you tick. Not shown at 0% (owner: "demotivating").
           <div className="mb-2 flex items-center gap-2.5 px-2">
             <span className={isAdventure ? "font-display text-[16px]" : "text-[12px] font-bold uppercase tracking-wide"} style={{ color: isAdventure ? "#6b4a12" : soft }}>
               Sub-quests

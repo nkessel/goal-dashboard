@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Task } from "@/lib/data/types";
+import type { ScheduledStep } from "./SubQuestBlock";
 import type { GoogleCalendarEvent } from "@/lib/google-calendar";
 import { addDays, formatDateParam, formatLocal, isSameDay, parseDateParam, startOfWeek } from "@/lib/calendar-dates";
 import { WeekView } from "./WeekView";
@@ -16,6 +17,7 @@ import type { DailyLayer, EssentialsLook, HabitLook } from "./CalendarLayers";
 export function DayView({
   dateKey,
   tasks,
+  steps,
   events = [],
   theme = "calm",
   portraits = false,
@@ -33,6 +35,7 @@ export function DayView({
   habitLook?: HabitLook;
   dateKey: string;
   tasks: Task[];
+  steps?: ScheduledStep[];
   events?: GoogleCalendarEvent[];
   theme?: "calm" | "adventure";
   portraits?: boolean;
@@ -99,7 +102,7 @@ export function DayView({
           );
         })}
       </div>
-      <WeekView dayKeys={wideKeys ?? [dateKey]} visible={1} buffer={wideKeys ? buffer : 0} tasks={tasks} events={events} theme={theme} portraits={portraits} card={card} daily={daily} essentials={essentials} habitLook={habitLook} ui={ui} />
+      <WeekView dayKeys={wideKeys ?? [dateKey]} visible={1} buffer={wideKeys ? buffer : 0} tasks={tasks} steps={steps} events={events} theme={theme} portraits={portraits} card={card} daily={daily} essentials={essentials} habitLook={habitLook} ui={ui} />
     </div>
   );
 }

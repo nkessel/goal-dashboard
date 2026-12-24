@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncEx
 import { useNowMinute } from "@/lib/use-now-minute";
 import { daySummary, useWeatherRange } from "@/lib/use-weather";
 import { useRouter } from "next/navigation";
-import { scheduleTaskAction, updateGoogleEventAction } from "@/app/actions";
+import { scheduleStepAction, scheduleTaskAction, updateGoogleEventAction } from "@/app/actions";
 import { saveDayHold } from "@/lib/day-holds";
 import { carryQuest, useCarried, QUEST_DRAG_TYPE, registerCalendarDrop, type Carried } from "@/lib/schedule-carry";
 import { WeatherLocation, useWeatherPlaceName } from "@/components/ui/WeatherLocation";
@@ -29,6 +29,7 @@ import { CalendarItemMenu, type MenuTarget } from "./CalendarItemMenu";
 import { CalendarTaskChip, getTaskDisplayWindow, roomyScale } from "./CalendarTaskChip";
 import { holdStill } from "./CalendarNav";
 import { sessionRef, showsOnCalendar } from "@/lib/calendar-task-window";
+import { SubQuestBlock, type ScheduledStep } from "./SubQuestBlock";
 import type { CardShow } from "./CalendarLayers";
 import { GoogleEventChip } from "./GoogleEventChip";
 import type { DailyLayer, EssentialsLook, HabitLook } from "./CalendarLayers";
@@ -73,6 +74,7 @@ const TIME_BG = "linear-gradient(90deg, #f3e6c8 85%, #efe0bd)";
 export function WeekView({
   dayKeys,
   tasks,
+  steps = [],
   events = [],
   theme = "calm",
   portraits = false,
@@ -109,6 +111,8 @@ export function WeekView({
   /** The columns to show (YYYY-MM-DD, read in the viewer's own time zone) — 7 for a week, 1 for a day. */
   dayKeys: string[];
   tasks: Task[];
+  /** Sub-quests with their own slot, drawn as blocks of their own. */
+  steps?: ScheduledStep[];
   events?: GoogleCalendarEvent[];
   theme?: "calm" | "adventure";
 }) {
@@ -1017,7 +1021,7 @@ export function WeekView({
   // edge to change how long it runs — snapping to the quarter hour. A mouse
   // drags after a few pixels; a finger holds for a moment first.
   type Span = { dayIndex: number; top: number; bottom: number };
-  type DragItem = { kind: "task"; task: Task } | { kind: "event"; event: GoogleCalendarEvent } | { kind: "pick" };
+  type DragItem = { kind: "task"; task: Task } | { kind: "event"; event: GoogleCalendarEvent } | { kind: "pick" } | { kind: "step"; step: ScheduledStep };
   const [moving, setMoving] = useState<(Span & { key: string }) | null>(null);
   const [pending, setPending] = useState<Record<string, Span>>({});
   const [seenData, setSeenData] = useState({ tasks, events });
@@ -1146,7 +1150,7 @@ export function WeekView({
     if (dayIndex === d.from.dayIndex && top === d.from.top && bottom === d.from.bottom) {
       // A finger held still and let go: that's a long press, so open the card's menu (iPhone fires no contextmenu).
       const fromDay = days[d.from.dayIndex];
-      if (d.touch && fromDay && d.item.kind !== "pick") {
+      if (d.touch && fromDay && d.item.kind !== "pick" && d.item.kind !== "step") {
         const start = minuteDate(fromDay, d.from.top);
         const end = minuteDate(fromDay, d.from.bottom);
         setItemMenu({
@@ -1169,6 +1173,7 @@ export function WeekView({
     void (async () => {
       try {
         if (item.kind === "task") await scheduleTaskAction(sessionRef(item.task), start, end);
+        else if (item.kind === "step") await scheduleStepAction(item.step.id, start, end);
         else await updateGoogleEventAction(item.event.id, item.event.calendarId ?? "primary", { startISO: start, endISO: end });
         router.refresh();
       } catch (err) {
@@ -1222,7 +1227,7 @@ export function WeekView({
   const placed = placeOnGrid(calendarItems(hydrated ? tasks : [], hydrated ? events : [], { hiddenEvents }), { days, h0: H0, gridMinutes, hourPx: HOUR_PX });
   const hidden = placed.hidden;
   // Pick mode adds one more kind: the quest being placed.
-  type Item = GridItem | { kind: "pick"; key: "pick"; dayIndex: number; top: number; bottom: number; start: Date; end: Date };
+  type Item = GridItem | { kind: "pick"; key: "pick"; dayIndex: number; top: number; bottom: number; start: Date; end: Date } | { kind: "step"; key: string; dayIndex: number; top: number; bottom: number; start: Date; end: Date; step: ScheduledStep };
   const items: Item[] = [...placed.items];
 
   // Pick mode: the quest being placed, as a card of its own (dashed, "tentative") at its picked time.
@@ -1234,6 +1239,17 @@ export function WeekView({
       const top = offset(start, days[dayIndex]);
       items.push({ kind: "pick", key: "pick", dayIndex, top, bottom: Math.max(top + 20, offset(end, days[dayIndex])), start, end });
     }
+  }
+
+  for (const step of hydrated ? steps : []) {
+    if (!step.scheduled_start || !step.scheduled_end) continue;
+    const start = new Date(step.scheduled_start);
+    const end = new Date(step.scheduled_end);
+    const dayIndex = days.findIndex((d) => isSameDay(d, start));
+    if (dayIndex === -1 || offset(end, days[dayIndex]) <= 0 || offset(start, days[dayIndex]) >= gridMinutes) continue;
+    const minMins = Math.max(20, (30 / HOUR_PX) * 60);
+    const top = Math.max(0, Math.min(offset(start, days[dayIndex]), gridMinutes - minMins));
+    items.push({ kind: "step", key: `s-${step.id}`, dayIndex, top, bottom: Math.max(top + minMins, offset(end, days[dayIndex])), start, end, step });
   }
 
   // An item being dragged (or just dropped, until fresh data arrives) shows at its new spot.
@@ -1730,7 +1746,7 @@ export function WeekView({
                 // Too narrow to split (phones, multi-day views): fan out instead.
                 const fan = l.count > 1 && colWidth > 0 && colWidth / l.count < 46;
                 const step = Math.min(8, colWidth / (l.count + 2));
-                const canDrag = it.kind === "task" || (it.event.editable !== false && !it.event.isAllDay);
+                const canDrag = it.kind === "task" || it.kind === "step" || (it.event.editable !== false && !it.event.isAllDay);
                 const isMoving = moving?.key === it.key;
                 const cardW = fan ? colWidth - l.lane * step - 1 : colWidth / l.count - 2;
                 // Adventure: a finished quest is a victory, so it keeps its colour; past ones only soften.
@@ -1738,7 +1754,7 @@ export function WeekView({
                 return (
                   <div
                     key={it.key}
-                    onPointerDownCapture={canDrag ? (e) => startItemDrag(e, it.key, { dayIndex: it.dayIndex, top: it.top, bottom: it.bottom }, it.kind === "task" ? { kind: "task", task: it.task } : { kind: "event", event: it.event }) : undefined}
+                    onPointerDownCapture={canDrag ? (e) => startItemDrag(e, it.key, { dayIndex: it.dayIndex, top: it.top, bottom: it.bottom }, it.kind === "task" ? { kind: "task", task: it.task } : it.kind === "step" ? { kind: "step", step: it.step } : { kind: "event", event: it.event }) : undefined}
                     onClickCapture={(e) => {
                       // The end of a drag isn't a tap on the chip.
                       if (justDragged.current) {
@@ -1748,7 +1764,7 @@ export function WeekView({
                     }}
                     onContextMenu={(e) => {
                       e.preventDefault();
-                      if (pickMode) return;
+                      if (pickMode || it.kind === "step") return;
                       setItemMenu({
                         x: e.clientX,
                         y: e.clientY,
@@ -1763,7 +1779,7 @@ export function WeekView({
                       height,
                       left: fan ? l.lane * step : `${(100 / l.count) * l.lane}%`,
                       width: fan ? `calc(100% - ${l.lane * step + 1}px)` : `calc(${100 / l.count}% - 2px)`,
-                      zIndex: (it.kind === "task" ? 2 : 1) + (fan ? l.lane * 2 : 0),
+                      zIndex: (it.kind === "task" || it.kind === "step" ? 2 : 1) + (fan ? l.lane * 2 : 0),
                       boxShadow: fan && l.lane > 0 ? "-2px 0 4px rgba(60,40,10,.25)" : undefined,
                       borderRadius: 6,
                       // Faded but still opaque, so past items fanned over each other stay legible.
@@ -1772,7 +1788,9 @@ export function WeekView({
                       touchAction: canDrag ? (seamless ? "pan-x pan-y" : "pan-y") : undefined,
                     }}
                   >
-                    {it.kind === "event" ? (
+                    {it.kind === "step" ? (
+                      <SubQuestBlock step={it.step} theme={theme} timeLabel={label} oneLine={oneLine} />
+                    ) : it.kind === "event" ? (
                       <GoogleEventChip event={it.event} theme={theme} compact timeLabel={label} oneLine={oneLine} scale={colWidth > 0 && !oneLine ? roomyScale(cardW, height) : 1} boxH={height} />
                     ) : (
                       <CalendarTaskChip task={it.task} theme={theme} compact timeLabel={label} oneLine={oneLine || (portraits && height < 64)} portrait={portraits} show={card} box={colWidth > 0 ? { w: cardW, h: height } : undefined} />

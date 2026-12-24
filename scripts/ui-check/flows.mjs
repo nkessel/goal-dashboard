@@ -1035,11 +1035,20 @@ export const FLOWS = [
           await h.settle(400);
           await h.check("sub-quests: two cards");
           if (await h.tap((p) => p.getByRole("button", { name: /^More for Bring the insurance card$/ }).first(), "a sub-quest's ⋯", { optional: true, expectMove: true })) {
-            await h.settle(300);
+            await h.settle(800);
             await h.check("sub-quests: its ⋯ menu");
-            if (await h.tap((p) => p.getByRole("menuitem", { name: /Time, progress/ }).first(), "time, progress & XP share", { optional: true, expectMove: true })) {
+            await h.tap((p) => p.getByRole("button", { name: /^More for Bring the insurance card$/ }).first(), "a sub-quest's ⋯ closed", { optional: true });
+            // Its fields open from its ✎ only (owner, Nov 22).
+            if (await h.tap((p) => p.getByRole("button", { name: /^Edit Bring the insurance card$/ }).first(), "a sub-quest's ✎", { optional: true, expectMove: true })) {
               await h.settle(400);
-              await h.check("sub-quests: its time and details");
+              await h.check("sub-quests: its card editor (pills)");
+              const card = (name) => (p) => p.locator("[data-step-card-editor]").getByRole("button", { name }).first();
+              for (const [label, re] of [["time", /^(Time|\d+ min|\d+h)/], ["XP", /\d+ XP$/], ["stats", /^(Stats|[A-Z]{3} \d+%)/], ["when", /^(When|[A-Z][a-z]{2},? )/]]) {
+                if (await h.tap(card(re), `sub-quest card: ${label} pill`, { optional: true, expectMove: true })) {
+                  await h.settle(500);
+                  await h.check(`sub-quests: card ${label} tray`);
+                }
+              }
             }
           }
         }
@@ -2145,6 +2154,10 @@ export const FLOWS = [
         if (html && (cols > want || cards > 0)) h.record({ kind: "first-picture", severity: "error", target: `calendar ${view}`, detail: `the server's page has ${cols} day columns (want ${want}) and ${cards} cards (want 0: cards are placed in the browser, in its time zone)` });
       }
       await h.check("week");
+      // A sub-quest with its own slot is a block of its own, with its quest's name under it.
+      const subBlocks = await h.page.locator("[data-subquest-block]").count();
+      if (subBlocks === 0) h.record({ kind: "missing", severity: "error", target: "calendar", detail: "the scheduled sub-quest (Highlight three ideas) has no block on the week" });
+      else await h.check("week: a sub-quest block");
       // 7 AM–10:30 PM by default, the rest behind a button each (owner, Nov 6), and the day headings pinned once scrolled (Nov 12).
       if (await h.tap((p) => p.locator("[data-hours='early']").first(), "before 7 AM", { optional: true, expectMove: true })) {
         await h.settle(500);
@@ -2347,6 +2360,7 @@ export const FLOWS = [
       await h.page.locator("[title^='Edit \"Goblin']").first().evaluate((el) => el.scrollIntoView({ block: "start" })).catch(() => {});
       await h.settle(400);
       await h.check("day");
+      if ((await h.page.locator("[data-subquest-block]").count()) > 0) await h.check("day: a sub-quest block");
       // A non-negotiable's menu (owner, Nov 4): right-click a meal hold that's on screen for keep / edit / remove.
       {
         const spot = await h.page.evaluate(() => {
