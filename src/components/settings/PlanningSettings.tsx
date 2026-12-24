@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { PLANS } from "@/lib/menu-layouts";
 import { PROMPT_DEFAULT, readPromptAt, savePromptAt, setEveningMode } from "@/components/evening/evening-clock";
 import { OneMenu } from "./MenuLayoutSettings";

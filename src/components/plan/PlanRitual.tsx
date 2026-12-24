@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition, useSyncExternalStore } from "react";
 import { arrangeSteps, readMenuLayouts, serverMenuLayouts, subscribeMenuLayouts } from "@/lib/menu-layouts";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { completePlanAction, processSeedsAction, reviewQuestAction, saveLifeWheelAction, savePlanDraftAction, setBigRocksAction, type SeedFate } from "@/app/actions";
 import { celebrateProgress } from "@/components/celebration/QuestCelebrationHost";
 import { LifeWheel } from "@/components/insights/LifeWheel";

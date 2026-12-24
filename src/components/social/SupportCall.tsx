@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { callForSupportAction } from "@/app/actions";
 import { Fold } from "@/components/ui/Fold";
 

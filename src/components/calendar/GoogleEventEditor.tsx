@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import type { GoogleCalendarEvent } from "@/lib/google-calendar";
 import { updateGoogleEventAction } from "@/app/actions";
 import { cleanEventDescription } from "@/lib/event-text";

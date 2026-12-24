@@ -437,6 +437,20 @@ export async function listBoardOptionsAction() {
 }
 
 /**
+ * Everything the quest editor looks up when it opens (its board list, known tags and templates), in one trip:
+ * server actions run one at a time, so three separate calls waited on each other (Dec 24, "lag making a new quest").
+ */
+export async function editorLookupsAction() {
+  const [{ listTagsAction }, { listQuestTemplatesAction }] = await Promise.all([import("./profile"), import("./quest-extras")]);
+  const [boards, tags, templates] = await Promise.all([
+    listBoardOptionsAction(),
+    listTagsAction().catch(() => [] as string[]),
+    listQuestTemplatesAction().catch(() => []),
+  ]);
+  return { boards, tags, templates };
+}
+
+/**
  * Mark partial progress on a quest (0–100%). Pays the matching share of its
  * XP now; completing it later pays the rest.
  */

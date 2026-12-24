@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 
 /** Refreshes the screen at a moment (a snoozed quest coming back to Today). */
 export function RefreshAt({ at }: { at: string }) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { createQuestAction, failTaskAction } from "@/app/actions";
 import { markFailedNow } from "@/lib/failed-now";
 import type { Task } from "@/lib/data/types";

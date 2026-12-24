@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { CloseSettingsButton } from "@/components/settings/CloseSettingsButton";

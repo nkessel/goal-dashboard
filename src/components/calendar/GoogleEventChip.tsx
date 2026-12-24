@@ -3,7 +3,7 @@
 import { isTentativeTitle } from "@/lib/tentative";
 import { createPortal } from "react-dom";
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import type { GoogleCalendarEvent } from "@/lib/google-calendar";
 import dynamic from "next/dynamic";
 import { QuestEditorDialog } from "@/components/tasks/LazyQuestEditorDialog";

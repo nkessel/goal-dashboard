@@ -4,7 +4,7 @@ import { MagicCalendarIcon, PrioritizeIcon } from "@/components/ui/Icons";
 import { PrioritizeTool } from "@/components/tasks/PrioritizeTool";
 import { openPlanMyDay } from "@/components/calendar/PlanMyDay";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { createPortal } from "react-dom";
 import {
   DndContext,

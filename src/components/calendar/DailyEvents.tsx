@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { Fold } from "@/components/ui/Fold";
 import { WindowBar, type WindowValue } from "@/components/ui/WindowBar";
 import { bestRange, dailyEvents, MEAL_NAMES, type DailyEvent, type MealKey, type SchedulerSettings } from "@/lib/auto-schedule";

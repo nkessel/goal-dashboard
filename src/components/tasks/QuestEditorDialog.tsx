@@ -16,16 +16,14 @@ import { TimeWheels } from "@/components/ui/TimeWheels";
 import { CloseIcon, CoinIcon } from "@/components/ui/Icons";
 import { Fragment, memo, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import {
-  listQuestTemplatesAction,
   completeTaskAction,
   createBoardFromEditorAction,
   createQuestAction,
   deleteTaskAction,
   archiveTaskAction,
   generateTaskIconAction,
-  listBoardOptionsAction,
   listQuestStepsAction,
   logDoingNowAction,
   reopenTaskAction,
@@ -38,7 +36,6 @@ import {
   setTaskPlacementAction,
   setTaskProgressAction,
   updateTaskAction,
-  listTagsAction,
   setTaskTagsAction,
 } from "@/app/actions";
 import { celebrateProgress, celebrateQuest } from "@/components/celebration/QuestCelebrationHost";
@@ -55,6 +52,7 @@ import { addOptimisticQuest, markOptimisticQueued, resolveOptimisticQuest } from
 import { EditorScale } from "./editor/EditorScales";
 import { coinsForXp } from "@/lib/coins";
 import type { QuestTemplate } from "@/lib/quest-templates";
+import { cachedEditorLookups, loadEditorLookups, rememberEditorBoards } from "@/lib/editor-lookups";
 import { stepPayload, stepWeights, treeOrder, type StepDraft } from "@/lib/quest-steps";
 import { EditorArrange } from "./EditorArrange";
 import { readEditorLayout, serverEditorLayout, subscribeEditorLayout, type EditorPart } from "@/lib/quest-editor-layout";
@@ -280,11 +278,11 @@ export function QuestEditorDialog({
   }
   const initialBoard = task ? (task.board_id ?? null) : (create?.boardId ?? null);
   const [boardId, setBoardId] = useState<string | null>(initialBoard);
-  const [boardOptions, setBoardOptions] = useState<{ id: string; label: string }[] | null>(null);
+  const [boardOptions, setBoardOptions] = useState<{ id: string; label: string }[] | null>(() => cachedEditorLookups()?.boards ?? null);
   // The board's own name (the last part of "Parent › Child"), for the avatar's tag.
   const boardLabel = boardId ? (boardOptions?.find((o) => o.id === boardId)?.label.split(" › ").pop() ?? null) : null;
   // Quest templates: ready-made quests to start from (new quests), and saving one (existing quests).
-  const [templates, setTemplates] = useState<QuestTemplate[] | null>(null);
+  const [templates, setTemplates] = useState<QuestTemplate[] | null>(() => (create ? (cachedEditorLookups()?.templates ?? null) : null));
   const [showTemplates, setShowTemplates] = useState(false);
   function applyTemplate(t: QuestTemplate) {
     setTitle(t.title);
@@ -440,24 +438,32 @@ export function QuestEditorDialog({
     setShowDrafts(false);
   }
   // ---- Tags: a few words that sort quests across boards (the life wheel uses them too).
-  const [knownTags, setKnownTags] = useState<string[]>([]);
-  useEffect(() => {
-    listTagsAction().then(setKnownTags, () => {});
-  }, []);
+  const [knownTags, setKnownTags] = useState<string[]>(() => cachedEditorLookups()?.tags ?? []);
   // ---- Stand-in: this quest speaks for a board's current assignment.
   const router = useRouter();
   const panelRef = useRef<HTMLDivElement>(null);
 
   const isCreate = !!create;
+  // Boards, tags and templates in one trip, drawn at once from the last open's copy (see editor-lookups).
   useEffect(() => {
-    if (!isCreate) return;
-    listQuestTemplatesAction().then(setTemplates, () => setTemplates([]));
+    let live = true;
+    loadEditorLookups().then(
+      (l) => {
+        if (!live) return;
+        setBoardOptions(l.boards);
+        setKnownTags(l.tags);
+        if (isCreate) setTemplates(l.templates);
+      },
+      () => {
+        if (!live) return;
+        setBoardOptions((o) => o ?? []);
+        if (isCreate) setTemplates((t) => t ?? []);
+      },
+    );
+    return () => {
+      live = false;
+    };
   }, [isCreate]);
-  useEffect(() => {
-    listBoardOptionsAction()
-      .then(setBoardOptions)
-      .catch(() => setBoardOptions([]));
-  }, []);
 
   const taskId = task?.id;
   useEffect(() => {
@@ -1169,7 +1175,9 @@ export function QuestEditorDialog({
                   onChange={setBoardId}
                   onCreate={async (name) => {
                     const res = await createBoardFromEditorAction(name);
-                    setBoardOptions((opts) => [...(opts ?? []), { id: res.id, label: res.title }].sort((a, b) => a.label.localeCompare(b.label)));
+                    const nextBoards = [...(boardOptions ?? []), { id: res.id, label: res.title }].sort((a, b) => a.label.localeCompare(b.label));
+                    setBoardOptions(nextBoards);
+                    rememberEditorBoards(nextBoards);
                     setBoardId(res.id);
                   }}
                   isAdventure={isAdventure}

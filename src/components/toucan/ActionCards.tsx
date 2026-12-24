@@ -2,7 +2,7 @@ import { talkToToucan, type PlanTarget } from "./talk";
 import { addJournalEntryAction, coachAddStepsAction, coachCheckInAction, coachLogNightAction, coachNewQuestAction, coachPromiseAction, coachSetDueAction, coachShipFeedbackAction, coachUndoCheckInAction, coachUndoNightAction, completeTaskAction, deleteCheckNoteAction, deleteTaskAction, getQuestForEditAction, logEventAction } from "@/app/actions";
 import { type CoachAction, type CoachPromise } from "@/lib/coach";
 import { openFocusMode } from "@/lib/focus-timer";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { useEffect, useRef, useState } from "react";
 
 /** "today at 6:00 PM", "tomorrow at 9:30 AM" or "Tuesday at 6:00 PM". */

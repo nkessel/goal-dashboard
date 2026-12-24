@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { newNotificationsAction } from "@/app/actions";
 
 const SEEN_KEY = "notif-preview-seen";

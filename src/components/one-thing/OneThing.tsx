@@ -6,7 +6,7 @@ import { LevelScales } from "@/components/ui/LevelScales";
 import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
 import type { Task } from "@/lib/data/types";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { readMenuLayout, serverMenuLayout, subscribeMenuLayout } from "@/lib/quest-menu-layout";
 import { completeRiteAction, completeTaskAction, listQuestStepsAction, saveQuestStepsAction, updateTaskAction } from "@/app/actions";
 import { IconPicker } from "@/components/tasks/IconPicker";

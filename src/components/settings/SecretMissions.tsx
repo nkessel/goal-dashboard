@@ -3,7 +3,7 @@
 import { progressWords } from "@/lib/progress-words";
 import { useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { addMissionStepAction, completeTaskAction, deleteTaskAction, editMissionStepAction, orderMissionStepsAction, releaseMissionStepsAction, reopenTaskAction, saveSecretMissionsAction, sendMissionStepToTodayAction } from "@/app/actions";
 import { celebrateQuest } from "@/components/celebration/QuestCelebrationHost";
 import { TaskRow } from "@/components/tasks/TaskRow";

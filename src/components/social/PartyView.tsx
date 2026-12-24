@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { removePartyMemberAction } from "@/app/actions";
 import { SettingsGear } from "@/components/ui/SettingsGear";
 import { setPartyView, usePartyView, PARTY_VIEW_OPTIONS, type PartyView } from "@/lib/party-view";

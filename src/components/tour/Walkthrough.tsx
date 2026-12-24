@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import type { TourState } from "@/app/actions";
 import { ensureStyleExamplesAction, generateAvatarImageAction, tourAction, tourAvatarAction, tourCompletePracticeAction, tourNameAction, tourNewQuestAction, tourPinQuestAction, tourStarterQuestsAction } from "@/app/actions";
 import { celebrateQuest } from "@/components/celebration/QuestCelebrationHost";

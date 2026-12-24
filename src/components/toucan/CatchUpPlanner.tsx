@@ -1,7 +1,7 @@
 import { applyAutoScheduleAction, applyCatchUpAction, courseworkAction, schedulerContextAction } from "@/app/actions";
 import { SCHEDULER_DEFAULTS, planSchedule, type SchedulerSettings } from "@/lib/auto-schedule";
 import { AHEAD_DAYS, catchUpOrder, catchUpPlan, looksLikeCourse, type CourseItem } from "@/lib/catch-up";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { useEffect, useState } from "react";
 import { when, Pill } from "./ActionCards";
 import { hiddenCalendars } from "./PlanIt";

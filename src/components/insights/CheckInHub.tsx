@@ -3,7 +3,7 @@
 import { TimeToken } from "@/components/xp/NightFields";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { saveOrQueue } from "@/lib/offline";
 import { DateField } from "@/components/ui/DateField";
 import { useEscape } from "@/lib/use-escape";

@@ -3,7 +3,7 @@
 import { GearIcon, CloseIcon } from "@/components/ui/Icons";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { paintInventoryItemAction } from "@/app/actions";
 import { isOffline, pendingFor, saveOrQueue } from "@/lib/offline";
 import { POCKETS, type BringList, type Inventory, type InventoryItem, type ItemStatus, type PocketKey } from "@/lib/inventory";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { acceptInviteAction } from "@/app/actions";
 
 export function AcceptInviteButton({ code, inviterName }: { code: string; inviterName: string }) {

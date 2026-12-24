@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { findBoardsAction, findQuestsAction, listArchivedQuestsAction, questForEditAction, restoreArchivedQuestAction } from "@/app/actions";
 import { EditTaskModal } from "@/components/tasks/EditTaskModal";
 import { Fold } from "@/components/ui/Fold";

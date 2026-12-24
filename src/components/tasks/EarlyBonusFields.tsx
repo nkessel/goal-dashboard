@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { setEarlyBonusAction } from "@/app/actions";
 import { useEscape } from "@/lib/use-escape";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { useClosing } from "@/components/ui/Fold";
 import { CloseIcon } from "@/components/ui/Icons";
 import { DateField } from "@/components/ui/DateField";

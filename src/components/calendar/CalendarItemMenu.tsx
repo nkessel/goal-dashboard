@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { addTaskSessionAction, createQuestAction, reopenTaskAction, unscheduleTaskAction } from "@/app/actions";
 import { FailQuest } from "@/components/tasks/FailQuest";
 import { completeQuestNow } from "@/lib/complete-quest-now";

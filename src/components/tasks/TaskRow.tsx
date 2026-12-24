@@ -15,7 +15,7 @@ import { TimeToken } from "@/components/xp/NightFields";
 import { sameData } from "@/lib/same-data";
 import { memo, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import type { Task } from "@/lib/data/types";
 import { rescheduleRedness } from "@/lib/reschedule-redness";
 import { useOfflineQuest, saveOrQueue } from "@/lib/offline";

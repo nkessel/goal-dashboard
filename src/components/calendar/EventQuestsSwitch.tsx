@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { eventQuestsSettingAction, setEventQuestCalendarAction } from "@/app/actions";
 
 /**

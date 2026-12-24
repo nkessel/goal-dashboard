@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import { renameBoardAction } from "@/app/actions";
 

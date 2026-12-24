@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useNowMinute } from "@/lib/use-now-minute";
 import { daySummary, useWeatherRange } from "@/lib/use-weather";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { scheduleStepAction, scheduleTaskAction, updateGoogleEventAction } from "@/app/actions";
 import { saveDayHold } from "@/lib/day-holds";
 import { carryQuest, useCarried, QUEST_DRAG_TYPE, registerCalendarDrop, type Carried } from "@/lib/schedule-carry";

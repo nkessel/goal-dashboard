@@ -3,7 +3,7 @@
 import { GearIcon } from "@/components/ui/Icons";
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { decideImportCardAction, fileDoneImportCardsAction, restoreImportCardsAction, editImportCardAction, setImportCardSortAction, importCardAction, markImportCardImportedAction, scheduleTaskAction, applyAutoScheduleAction, unscheduleTaskAction } from "@/app/actions";
 import { findSlot } from "@/components/calendar/place-next";
 import { localDayKey } from "@/lib/auto-schedule";

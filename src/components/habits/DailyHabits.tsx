@@ -9,7 +9,7 @@ import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } 
 import { CSS } from "@dnd-kit/utilities";
 import { reorderRitesAction, setCoreHabitAction, setRiteDoneTimeAction, skipHabitAction, unskipHabitAction } from "@/app/actions";
 import { TimeWheels } from "@/components/ui/TimeWheels";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { saveOrQueue } from "@/lib/offline";
 import { useLocalDay } from "@/components/evening/evening-clock";
 import { nextOccurrence, repeatIsUp, repeatLabel } from "@/lib/habit-repeat";

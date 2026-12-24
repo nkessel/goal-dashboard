@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { coachPromiseAction, snoozeToucanAction, toucanPrefsAction } from "@/app/actions";
 import { setRetiredLines } from "@/lib/toucan-lines";
 import { ToucanArt } from "./ToucanArt";

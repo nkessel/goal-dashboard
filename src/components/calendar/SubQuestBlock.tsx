@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { listQuestStepsAction, saveQuestStepsAction } from "@/app/actions";
 import { stepPayload, treeOrder } from "@/lib/quest-steps";
 import type { QuestStep } from "@/lib/data/steps";

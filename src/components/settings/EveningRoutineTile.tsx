@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { setEveningMode } from "@/components/evening/evening-clock";
 import { Moon } from "@/components/evening/BeginEveningButton";
 

@@ -13,7 +13,7 @@ function justDone(at: string | null | undefined) {
 
 export const AgendaContext = createContext<Record<string, { id: string; title: string }[]>>({});
 import { EditTaskModal } from "@/components/tasks/EditTaskModal";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import type { Task } from "@/lib/data/types";
 import { MONSTER_ICONS } from "@/lib/monster-icons";
 import { rescheduleRedness } from "@/lib/reschedule-redness";

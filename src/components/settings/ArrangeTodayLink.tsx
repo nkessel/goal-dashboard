@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 
 /** Settings › Visual settings › Layout: arrange Today in place (its gear moved here, owner Nov 4). */
 export function ArrangeTodayLink() {

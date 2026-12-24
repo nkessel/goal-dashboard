@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { dailyCheckInAction, welcomeContextAction } from "@/app/actions";
 import { eveningDayKey, isEveningCheckInTime, setEveningMode } from "@/components/evening/evening-clock";
 import type { WelcomeAward } from "./welcome/types";

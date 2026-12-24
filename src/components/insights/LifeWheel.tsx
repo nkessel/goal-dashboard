@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { saveLifeWheelAction } from "@/app/actions";
 import { snapTo, useSliderStep } from "@/lib/use-slider-step";
 

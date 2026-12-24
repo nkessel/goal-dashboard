@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { sameData } from "@/lib/same-data";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { saveDayHold } from "@/lib/day-holds";
 import { DailyEventEditor, useDailySettings } from "../DailyEvents";
 import type { DailyLayer, EssentialsLook, HabitLook } from "../CalendarLayers";

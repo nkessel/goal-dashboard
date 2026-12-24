@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { dismissOfflineFailures, flushOffline, setOfflineOwner, setOnline, useOfflineState } from "@/lib/offline";
 import { Fold, useLinger } from "@/components/ui/Fold";
 import { warmQuestEditor } from "@/components/tasks/LazyQuestEditorDialog";

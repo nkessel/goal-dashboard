@@ -4,7 +4,7 @@ import { clearQuestNow, markReopenedNow } from "@/lib/failed-now";
 import { FeltAsk } from "@/components/ui/FeltAsk";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { saveOrQueue, settleCompletion } from "@/lib/offline";
 import { restorePrepTicks } from "@/lib/prep-store";
 import { createPortal } from "react-dom";

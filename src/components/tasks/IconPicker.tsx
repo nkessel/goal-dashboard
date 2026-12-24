@@ -11,7 +11,7 @@ import {
   hidePortraitAction,
 } from "@/app/actions";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { MONSTER_ICONS } from "@/lib/monster-icons";
 import type { TaskIconLibraryEntry } from "@/lib/data/types";
 import { useEscape } from "@/lib/use-escape";

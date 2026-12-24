@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { setStandsForAction, setTaskAlsoOnAction } from "@/app/actions";
 import { CloseIcon } from "@/components/ui/Icons";
 

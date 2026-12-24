@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 
 /** Upper-left on a page opened from Settings (?from=settings): back to Settings. */
 export function BackToSettings({ isAdventure }: { isAdventure: boolean }) {

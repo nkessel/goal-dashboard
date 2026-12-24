@@ -17,13 +17,14 @@ export async function loadBoard(boardId: string, ownerId: string) {
     const tasks = await listUnboardedTasks(ownerId);
     return { kind: "uncategorized" as const, tasks, head: { title: "Uncategorized", ancestors: [] } satisfies BoardHead };
   }
-  const board = await getBoard(boardId, ownerId);
-  if (!board) notFound();
-  const [allTasks, ancestors, subBoards] = await Promise.all([
+  // All side by side: each is scoped to the owner, so nothing leaks if the board turns out not to be theirs.
+  const [board, allTasks, ancestors, subBoards] = await Promise.all([
+    getBoard(boardId, ownerId),
     listTasksForBoard(boardId, ownerId),
     getBoardAncestors(boardId, ownerId),
     listBoardsWithStatsForOwner(ownerId, boardId),
   ]);
+  if (!board) notFound();
   return {
     kind: "board" as const,
     board,

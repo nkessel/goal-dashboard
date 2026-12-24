@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import type { Profile } from "@/lib/data/types";
 import { Avatar } from "@/components/settings/Avatar";
 import { CloseSettingsButton } from "@/components/settings/CloseSettingsButton";

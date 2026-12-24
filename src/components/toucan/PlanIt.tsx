@@ -2,7 +2,7 @@ import { type PlanTarget } from "./talk";
 import { getQuestForEditAction, scheduleTaskAction, schedulerContextAction, setQuestEstimateAction } from "@/app/actions";
 import { SCHEDULER_DEFAULTS, planSchedule, type Busy, type SchedulerSettings } from "@/lib/auto-schedule";
 import { openFocusMode } from "@/lib/focus-timer";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { useEffect, useState } from "react";
 import { Pill } from "./ActionCards";
 

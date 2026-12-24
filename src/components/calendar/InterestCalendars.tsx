@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { findFeedAction, saveInterestCalendarsAction } from "@/app/actions";
 import { cleanUrl, looksLikeFeed, INTEREST_COLORS, type InterestCalendar } from "@/lib/interest-calendars";
 import { CloseIcon } from "@/components/ui/Icons";

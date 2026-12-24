@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { applySeriesLookAction, scheduleTaskAction, seriesAskAction } from "@/app/actions";
 import { SCOPE_LABELS, type SeriesScope } from "@/lib/series-look";
 import { CloseIcon } from "@/components/ui/Icons";

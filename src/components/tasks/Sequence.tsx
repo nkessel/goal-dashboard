@@ -3,7 +3,7 @@
 import { FloatingWindow } from "@/components/ui/FloatingWindow";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { findQuestsAction, listQuestStepsAction, questForEditAction, sequenceDetachAction, sequenceLinkAction, sequenceOfAction, sequenceReorderAction, stepsToSequenceAction } from "@/app/actions";
 import { DndContext, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";

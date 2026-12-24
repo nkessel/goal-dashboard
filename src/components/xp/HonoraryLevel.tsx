@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { setDisplayLevelAction } from "@/app/actions";
 import { fromFeedback } from "@/lib/from-feedback";
 import { useLinger } from "@/components/ui/Fold";

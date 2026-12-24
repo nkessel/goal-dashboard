@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { loadEditorLookups } from "@/lib/editor-lookups";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { addJournalEntryAction, createBoardAction } from "@/app/actions";
@@ -94,6 +95,10 @@ export function CreateSheet({
   useEffect(() => {
     if (shut !== shutAtOpen.current) closeRef.current();
   }, [shut]);
+  // Start the quest editor's lookups (boards, tags) now, so "New quest" opens with them in place.
+  useEffect(() => {
+    loadEditorLookups().catch(() => {});
+  }, []);
   const [toolbar, setToolbar] = useState<HTMLSpanElement | null>(null);
 
   // Switching kinds carries the title and details typed so far into the new editor.

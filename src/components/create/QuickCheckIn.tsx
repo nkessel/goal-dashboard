@@ -2,7 +2,7 @@
 
 import { snapTo, useSliderStep } from "@/lib/use-slider-step";
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { getCheckMetricsAction, quickCheckInAction } from "@/app/actions";
 import { CloseIcon } from "@/components/ui/Icons";
 

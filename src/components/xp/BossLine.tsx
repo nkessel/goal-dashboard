@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import Link from "next/link";
 import { bossPlanAction, saveBossPlanAction, bossProgressAction, completeTaskAction, createBossQuestAction, linkQuestToBossAction, listBossQuestsAction, listQuestOptionsAction, setBossAction } from "@/app/actions";
 import { celebrateProgress, celebrateQuest } from "@/components/celebration/QuestCelebrationHost";

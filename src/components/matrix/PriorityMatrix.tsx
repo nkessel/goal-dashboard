@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import type { TaskWithBoard } from "@/lib/data/tasks";
 import type { Board } from "@/lib/data/types";
 import { layoutMatrix } from "@/lib/matrix-layout";

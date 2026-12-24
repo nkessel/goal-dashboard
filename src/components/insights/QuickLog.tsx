@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { deleteCheckNoteAction, saveTrackedEventsAction, saveTrackedIconsAction } from "@/app/actions";
 import { saveOrQueue } from "@/lib/offline";
 import { useLongPress } from "@/lib/use-long-press";

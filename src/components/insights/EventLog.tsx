@@ -5,7 +5,7 @@ import { FeltInline } from "@/components/ui/FeltAsk";
 
 import { TimeToken } from "@/components/xp/NightFields";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { deleteCheckNoteAction, updateCheckNoteAction } from "@/app/actions";
 import { saveOrQueue } from "@/lib/offline";
 import { setSplitOn, splitEvents, splitOn } from "@/lib/event-split";

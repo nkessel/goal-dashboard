@@ -19,6 +19,13 @@ Owner, Dec 24: "the app is super bloated and laggy"; "can we proceed on making t
 - The perched owl's breathing runs on a `<span>` around its `<svg>` (`PerchedOwl.tsx` `SittingOwl`): Chrome kept it off the graphics card on the `<svg>` itself.
 - Calendar: `DailyBlocks` (each day's meals and timed habits) is memoized (`gridKey` stands for `topOf`); it helped taps that don't move the three-week window (display settings 97 → 76 redraws), but the `onPeek` prop added on `main` the same day is a fresh closure each redraw, so it doesn't skip until part B makes `onPeek` stable.
 
+## Shipped in part A2 (this thread, Dec 24, his three spots)
+
+- Menu (and every drawer): `useRouter` in Next 16 redraws its user on every navigation; `lib/use-app-router.ts` reads only the router (85 files import it `as useRouter`). Menu reopen 1.0–1.3 s → 0.5–0.6 s at 4×.
+- Opening a board: `loadBoard` and `listTasksForBoard` load side by side (1.1–1.35 s → 0.55–0.8 s with 90 ms per database call).
+- New quest: one `editorLookupsAction` instead of three server actions in a row, started when the + sheet opens and cached between opens (`lib/editor-lookups.ts`).
+- Still in the Menu's 0.5 s: style recalculation (part F) and the drawer's own content.
+
 ## Parts still open (each its own branch, so two accounts never touch the same files)
 
 Claim a part in `docs/WAITING.md` "In progress right now" before starting, work on branch `perf/<letter>-<topic>`, measure before and after with the commands above, ship to `main` after the UI check, log in `docs/SHIPPED.md`.

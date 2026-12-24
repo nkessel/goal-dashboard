@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { ToucanArt } from "@/components/toucan/ToucanArt";
 import { useVisualFx, type LoadingLook } from "@/lib/visual-fx";
 import { DAILY_LINES, rotationFor } from "@/lib/greetings";

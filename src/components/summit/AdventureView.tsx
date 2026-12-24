@@ -5,7 +5,7 @@ import { sampleCurve, segments, type Pt } from "@/lib/curves";
 import { addToTopOfTodayAction, completeTaskAction, createQuestAction } from "@/app/actions";
 import { celebrateQuest } from "@/components/celebration/QuestCelebrationHost";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { createPortal } from "react-dom";
 import { TaskRow } from "@/components/tasks/TaskRow";
 import type { TaskWithCategory } from "@/lib/data/tasks";

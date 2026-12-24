@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { applyAutoScheduleAction, schedulerContextAction, unscheduleTaskAction } from "@/app/actions";
 import { SCHEDULER_DEFAULTS, clockOf, mealsOn, planSchedule, type Busy, type SchedulerSettings } from "@/lib/auto-schedule";
 import { localDayKey } from "@/lib/auto-schedule";

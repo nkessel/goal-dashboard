@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { deleteForumPostAction, deleteForumThreadAction, replyForumAction, setIdeaStatusAction, voteForumAction } from "@/app/actions";
 import { Byline, STATUS, type AuthorView, type ThreadView } from "./Forums";
 

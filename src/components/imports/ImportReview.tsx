@@ -5,7 +5,7 @@ import { DiamondIcon } from "@/components/ui/Icons";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import type { ImportItem } from "@/lib/data/rewards";
 import { generateNextImportIconAction, listImportsAction } from "@/app/actions";
 import { QuestEditorDialog } from "@/components/tasks/LazyQuestEditorDialog";

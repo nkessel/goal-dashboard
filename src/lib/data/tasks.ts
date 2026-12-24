@@ -317,27 +317,33 @@ export async function listOpenTasksWithBoardForOwner(
   return decorate(ownerId, ((data ?? []) as Task[]).map((t) => ({ ...t, board_id: t.board_id ?? null })), sequencesP);
 }
 
-/** A quest board's own quests (open first, then finished). */
+/** A quest board's own quests (open first, then finished). Its loads run side by side where they can (Dec 24: opening a board waited on ~6 trips in a row). */
 export async function listTasksForBoard(boardId: string, ownerId: string): Promise<Task[]> {
   const db = supabaseAdmin();
-  const { data, error } = await db
-    .from("tasks")
-    .select("*")
-    .eq("owner_id", ownerId)
-    .eq("board_id", boardId)
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
+  const sequencesP = sequencesEarly(ownerId);
+  const [{ data, error }, res] = await Promise.all([
+    db
+      .from("tasks")
+      .select("*")
+      .eq("owner_id", ownerId)
+      .eq("board_id", boardId)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true }),
+    // Quests that live on another board but are linked here too.
+    db.from("tasks").select("*").eq("owner_id", ownerId).contains("also_on", [boardId]).neq("board_id", boardId),
+  ]);
   if (error) throw new Error(`Failed to list board quests: ${error.message}`);
-  // Quests that live on another board but are linked here too.
   let linked: Task[] = [];
-  const res = await db.from("tasks").select("*").eq("owner_id", ownerId).contains("also_on", [boardId]).neq("board_id", boardId);
   if (!res.error && res.data?.length) {
     const homes = [...new Set((res.data as Task[]).map((t) => t.board_id).filter(Boolean))] as string[];
     const { data: hb } = await db.from("boards").select("id, title").in("id", homes);
     const title = new Map((hb ?? []).map((b) => [b.id as string, b.title as string]));
     linked = (res.data as Task[]).map((t) => ({ ...t, home_board_title: t.board_id ? (title.get(t.board_id) ?? null) : null }));
   }
-  return attachStepCounts(await decorate(ownerId, [...((data ?? []) as Task[]), ...linked]), ownerId);
+  const tasks = [...((data ?? []) as Task[]), ...linked];
+  // Step counts need only the ids, so they load beside the stand-ins and sequences.
+  const [decorated, counts] = await Promise.all([decorate(ownerId, tasks, sequencesP), stepCountsFor(ownerId, tasks.map((t) => t.id))]);
+  return withStepCounts(decorated, counts);
 }
 
 /** Queue a quest for a background-painted portrait (see PortraitPainter). */

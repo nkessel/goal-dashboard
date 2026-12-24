@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { useLayoutEffect, useRef } from "react";
 
 /** The direction the next calendar change should slide (set just before navigating). */

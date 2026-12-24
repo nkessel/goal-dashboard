@@ -2,7 +2,7 @@
 
 import type { CalUi } from "@/lib/cal-ui";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { useState } from "react";
 import type { Task } from "@/lib/data/types";
 import type { ScheduledStep } from "./SubQuestBlock";

@@ -3,7 +3,7 @@
 import { Linked } from "@/components/ui/Linked";
 import { progressWords } from "@/lib/progress-words";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { listQuestStepsAction, saveQuestStepsAction, setTaskProgressAction } from "@/app/actions";
 import { celebrateProgress } from "@/components/celebration/QuestCelebrationHost";
 import { descendants, parentKeys, stepPayload, stepsShare, treeOrder, type StepDraft } from "@/lib/quest-steps";

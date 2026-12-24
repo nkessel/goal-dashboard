@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { settingsPopupContextAction, toucanPrefsAction } from "@/app/actions";
 import { useEscape } from "@/lib/use-escape";
 import { GearIcon } from "./Icons";

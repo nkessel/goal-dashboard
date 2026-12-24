@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { completeRiteAction, deleteCheckNoteAction, logSlipAction, saveStreaksAction } from "@/app/actions";
 import { MILESTONES, streakLabel, streakState, type StreakDef, type StreakNote } from "@/lib/streaks";
 import { DateField } from "@/components/ui/DateField";
