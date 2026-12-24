@@ -16,6 +16,7 @@ export type SettingsSpot =
   | "toucan-spirit"
   | "party-view"
   | "today-calendar"
+  | "boards-look"
   | "notifications"
   | "planning"
   | "menus.quest-editor"

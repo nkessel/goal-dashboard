@@ -36,20 +36,40 @@ export async function listImportCardsAction(): Promise<{ waiting: importCardsDat
 }
 
 /** Snooze until a time, skip (kept, can come back), bring back, or delete for good. */
-export async function decideImportCardAction(id: string, choice: { kind: "snooze"; until: string } | { kind: "skip" } | { kind: "restore" } | { kind: "delete" }) {
+export async function decideImportCardAction(id: string, choice: { kind: "snooze"; until: string } | { kind: "skip"; list?: "completed" | "missed" } | { kind: "restore" } | { kind: "delete" }) {
   const ownerId = await requireProfileId();
   if (choice.kind === "delete") await importCardsData.deleteImportCard(ownerId, id);
   else if (choice.kind === "snooze") {
     const t = Date.parse(choice.until);
     if (!Number.isFinite(t)) throw new Error("Pick a time to snooze it until.");
     await importCardsData.setImportCardStatus(ownerId, id, { status: "snoozed", snoozed_until: new Date(t).toISOString() });
-  } else await importCardsData.setImportCardStatus(ownerId, id, { status: choice.kind === "skip" ? "skipped" : "new" });
+  } else if (choice.kind === "skip") {
+    // Archive, or one of the lists under it (owner, Nov 28: Already completed, Missed opportunity).
+    const list = choice.list === "completed" || choice.list === "missed" ? choice.list : null;
+    await importCardsData.setImportCardStatus(ownerId, id, { status: "skipped", archived_as: list });
+  } else await importCardsData.setImportCardStatus(ownerId, id, { status: "new" });
+  revalidatePath("/");
+  revalidatePath("/import");
+}
+
+/** AR-5: put every waiting "done" card on Already completed in one go; returns the ids for Undo. */
+export async function fileDoneImportCardsAction(): Promise<string[]> {
+  const ownerId = await requireProfileId();
+  const ids = await importCardsData.fileWaitingDoneCards(ownerId);
+  revalidatePath("/");
+  revalidatePath("/import");
+  return ids;
+}
+
+export async function restoreImportCardsAction(ids: string[]) {
+  const ownerId = await requireProfileId();
+  await importCardsData.restoreImportCards(ownerId, Array.isArray(ids) ? ids.filter((x) => typeof x === "string") : []);
   revalidatePath("/");
   revalidatePath("/import");
 }
 
 /** The card became a quest some other way (the full quest editor): mark it imported. */
-export async function editImportCardAction(id: string, patch: { title?: string; description?: string | null; kind?: importCardsData.ImportCard["kind"]; /** How soon it needs a time, in days (owner, Nov 6); null clears it. */ planWithinDays?: number | null; /** Its sub-quests (a buy list's items), as edited on the card: names in order. */ steps?: string[] }) {
+export async function editImportCardAction(id: string, patch: { title?: string; description?: string | null; kind?: importCardsData.ImportCard["kind"]; /** How soon it needs a time, in days (owner, Nov 6); null clears it. */ planWithinDays?: number | null; /** Its sub-quests (a buy list's items), as edited on the card: names in order. */ steps?: string[]; /** Rock, pebble or sand (owner, Dec 6); null unsorts it. */ tier?: importCardsData.Tier | null }) {
   const ownerId = await requireProfileId();
   const KINDS = ["quest", "habit", "schedule", "reward", "project", "shopping", "done", "ritual"];
   const title = patch.title === undefined ? undefined : patch.title.replace(/\s+/g, " ").trim().slice(0, 200);
@@ -60,8 +80,17 @@ export async function editImportCardAction(id: string, patch: { title?: string; 
     kind: patch.kind && KINDS.includes(patch.kind) ? patch.kind : undefined,
     plan_within_days: patch.planWithinDays === undefined ? undefined : patch.planWithinDays === null ? null : Math.max(0, Math.min(999, Math.round(patch.planWithinDays))),
     steps: Array.isArray(patch.steps) ? patch.steps.map((s) => String(s).replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean).slice(0, 30) : undefined,
+    tier: patch.tier === undefined ? undefined : patch.tier && importCardsData.TIERS.includes(patch.tier) ? patch.tier : null,
   });
   revalidatePath("/import");
+}
+
+/** "Put at bottom of list" (Rocks 7), or back where it was (Undo). */
+export async function setImportCardSortAction(id: string, to: number | "bottom"): Promise<{ prev: number; sort: number }> {
+  const ownerId = await requireProfileId();
+  const out = await importCardsData.setImportCardSort(ownerId, id, to === "bottom" ? "bottom" : Number(to) || 0);
+  revalidatePath("/import");
+  return out;
 }
 
 export async function markImportCardImportedAction(id: string, taskId: string | null) {
@@ -104,6 +133,8 @@ export async function importCardAction(
     stepXp?: Record<string, number>;
     /** Coins a sub-quest pays when done, by its name (owner, Nov 14). */
     stepCoins?: Record<string, number>;
+    /** Rock, pebble or sand, picked on the card (owner, Dec 6). Left out = the card's own. */
+    tier?: importCardsData.Tier | null;
   }
 ): Promise<{ kind: "quest" | "habit" | "board" | "reward" | "ritual"; id: string }> {
   const ownerId = await requireProfileId();
@@ -184,6 +215,9 @@ export async function importCardAction(
     if (steps.length) await stepsData.replaceSteps(taskId, ownerId, steps.map((s) => ({ title: s.slice(0, 200), done: false, ...stepXp(s), ...stepCoins(s) }))).catch(() => null);
     // Files kept with the card (a form to fill in) stay handy on the quest.
     if (card.attachments?.length) await supabaseAdmin().from("tasks").update({ attachments: card.attachments }).eq("owner_id", ownerId).eq("id", taskId);
+    // Its rock, pebble or sand goes with it, so the scheduler places rocks first (owner, Dec 6).
+    const tier = input.tier !== undefined ? input.tier : card.tier;
+    if (tier && importCardsData.TIERS.includes(tier)) await supabaseAdmin().from("tasks").update({ tier }).eq("owner_id", ownerId).eq("id", taskId);
     const planBy = input.planBy && Number.isFinite(Date.parse(input.planBy)) ? new Date(input.planBy).toISOString() : null;
     if (planBy) {
       await importCardsData.queueToSchedule(ownerId, taskId, planBy);
@@ -286,8 +320,9 @@ export async function translatePhraseAction(phrase: string, languages: string[])
   if (!accountId || !apiToken) return { results: [], error: "Translation isn't set up yet." };
   const system =
     "You are a careful translator and language teacher. Translate the user's phrase into each listed language. " +
-    "Reply ONLY with JSON: an array of objects {\"language\": string, \"text\": string, \"say\": string}. " +
-    "\"text\" is the phrase in that language's own script. \"say\" is a simple English-letters pronunciation guide (always give it). " +
+    "Reply ONLY with JSON: an array of objects {\"language\": string, \"text\": string, \"say\": string, \"words\": [{\"w\": string, \"say\": string, \"means\": string}]}. " +
+    "\"text\" is the phrase in that language's own native script (Japanese in kana/kanji, Russian in Cyrillic, Hindi in Devanagari, Hebrew and Arabic in their letters, and so on), never romanized when the language has its own script. \"say\" is a simple English-letters pronunciation guide (always give it). " +
+    "\"words\" breaks \"text\" up word by word, in order: \"w\" is the word as written in \"text\", \"say\" its pronunciation, \"means\" its English meaning in a few words. " +
     "For reconstructed or sparsely attested languages (e.g. Phoenician, Natick Algonquin / Massachusett), give your best reconstruction from known vocabulary; for Phoenician use Phoenician script if you can, else a Latin transliteration. Never refuse; keep the same order as the list.";
   const user = `Phrase: "${p}"\nLanguages: ${langs.join(", ")}`;
   let raw = "";
@@ -296,7 +331,7 @@ export async function translatePhraseAction(phrase: string, languages: string[])
       const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`, {
         method: "POST",
         headers: { Authorization: `Bearer ${apiToken}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ max_tokens: 1800, temperature: 0.2, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
+        body: JSON.stringify({ max_tokens: 3600, temperature: 0.2, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
       });
       if (!res.ok) continue;
       const json = await res.json();
@@ -308,7 +343,7 @@ export async function translatePhraseAction(phrase: string, languages: string[])
     }
   }
   const m = raw.match(/\[[\s\S]*\]/);
-  let rows: { language?: unknown; text?: unknown; say?: unknown }[] = [];
+  let rows: { language?: unknown; text?: unknown; say?: unknown; words?: unknown }[] = [];
   try {
     rows = m ? (JSON.parse(m[0]) as typeof rows) : [];
   } catch {
@@ -320,7 +355,11 @@ export async function translatePhraseAction(phrase: string, languages: string[])
     const r = byLang.get(l.toLowerCase()) ?? rows[i] ?? {};
     const text = String(r.text ?? "").trim().slice(0, 300);
     const say = String(r.say ?? "").trim().slice(0, 300);
-    return { language: l, text: text || "—", say: say && say !== text ? say : undefined, approx: approxNote(l) || undefined };
+    const words = (Array.isArray(r.words) ? r.words : [])
+      .slice(0, 30)
+      .map((x: { w?: unknown; say?: unknown; means?: unknown }) => ({ w: String(x?.w ?? "").trim().slice(0, 60), say: String(x?.say ?? "").trim().slice(0, 60) || undefined, means: String(x?.means ?? "").trim().slice(0, 60) || undefined }))
+      .filter((x) => x.w);
+    return { language: l, text: text || "—", say: say && say !== text ? say : undefined, approx: approxNote(l) || undefined, words: words.length > 1 ? words : undefined };
   });
   return { results };
 }

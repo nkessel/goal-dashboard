@@ -542,6 +542,13 @@ export const FLOWS = [
           await h.check("habit editor: ticked sub-habit shown");
           const ok = await h.page.getByRole("dialog").getByRole("checkbox", { name: /^untick b12/i }).count().catch(() => 0);
           if (!ok) h.record({ kind: "sub-habit-tick", severity: "error", target: "habit editor", detail: "B12 ticked on its card but not in the habit editor" });
+          // "Done after any one" (owner, Nov 28): the gold switch under Sub-habits; on hides "optional", off again leaves nothing to save.
+          if (await h.tap((p) => p.getByRole("dialog").getByRole("switch", { name: /done after any one/i }).first(), "habit editor: done after any one on", { optional: true })) {
+            await h.settle(300);
+            await h.check("habit editor: done after any one on");
+            await h.tap((p) => p.getByRole("dialog").getByRole("switch", { name: /done after any one/i }).first(), "habit editor: done after any one off", { optional: true });
+            await h.settle(300);
+          } else h.record({ kind: "steps-any", severity: "error", target: "habit editor", detail: "No \"Done after any one\" switch for a habit with three sub-habits" });
           await h.tap((p) => p.getByRole("dialog").getByRole("button", { name: /^close$/i }).last(), "close habit editor", { optional: true, expectMove: true });
           await h.settle(400);
           // A real click to fold the card again, so its shrinking counts as an answer to input.
@@ -1042,11 +1049,20 @@ export const FLOWS = [
           await h.settle(400);
           await h.check("sub-quests: two cards");
           if (await h.tap((p) => p.getByRole("button", { name: /^More for Bring the insurance card$/ }).first(), "a sub-quest's ⋯", { optional: true, expectMove: true })) {
-            await h.settle(300);
+            await h.settle(800);
             await h.check("sub-quests: its ⋯ menu");
-            if (await h.tap((p) => p.getByRole("menuitem", { name: /Time, progress/ }).first(), "time, progress & XP share", { optional: true, expectMove: true })) {
+            await h.tap((p) => p.getByRole("button", { name: /^More for Bring the insurance card$/ }).first(), "a sub-quest's ⋯ closed", { optional: true });
+            // Its fields open from its ✎ only (owner, Nov 22).
+            if (await h.tap((p) => p.getByRole("button", { name: /^Edit Bring the insurance card$/ }).first(), "a sub-quest's ✎", { optional: true, expectMove: true })) {
               await h.settle(400);
-              await h.check("sub-quests: its time and details");
+              await h.check("sub-quests: its card editor (pills)");
+              const card = (name) => (p) => p.locator("[data-step-card-editor]").getByRole("button", { name }).first();
+              for (const [label, re] of [["time", /^(Time|\d+ min|\d+h)/], ["XP", /\d+ XP$/], ["stats", /^(Stats|[A-Z]{3} \d+%)/], ["when", /^(When|[A-Z][a-z]{2},? )/]]) {
+                if (await h.tap(card(re), `sub-quest card: ${label} pill`, { optional: true, expectMove: true })) {
+                  await h.settle(500);
+                  await h.check(`sub-quests: card ${label} tray`);
+                }
+              }
             }
           }
         }
@@ -1287,6 +1303,12 @@ export const FLOWS = [
       // Snooze sits at the card's lower left and opens its choices in place.
       await h.tap((p) => p.getByRole("button", { name: /snooze or skip the walkthrough/i }), "tour: snooze choices", { expectMove: true });
       await h.check("tour: snooze choices");
+
+      // Other… › Pick a day… (owner, Nov 26: another snooze length).
+      await h.tap((p) => card(p).getByRole("button", { name: /^other/i }), "tour: snooze other", { optional: true, expectMove: true });
+      await h.check("tour: snooze other");
+      await h.tap((p) => card(p).getByRole("button", { name: /^pick a day/i }), "tour: snooze pick a day", { optional: true, expectMove: true });
+      await h.check("tour: snooze pick a day");
       await h.tap((p) => p.getByRole("button", { name: /close the snooze choices/i }), "tour: snooze choices closed", { optional: true });
       await h.page.locator("#tour-name").fill("Robin").catch(() => {});
       await next("let's begin", "character");
@@ -1301,6 +1323,9 @@ export const FLOWS = [
       await h.check("tour: character described");
       // The fake database can't paint: skip the step, which sets out the two starter quests and tours the home screen.
       await next("skip this step", "home: you");
+      await next("next", "home: due soon");
+      // ‹ Back, the opposite of Skip (owner, Nov 26).
+      await next("‹ back", "home: back to you");
       for (const shot of ["home: due soon", "home: daily habits", "home: today's quests", "home: additional quests", "home: victories today"]) await next("next", shot);
       await next("next", "two starter quests");
       if ((await h.page.getByText(/explore the realm/i).count()) < 2) throw new Error("Starter quest “Explore the realm” isn't on Today");
@@ -1356,6 +1381,13 @@ export const FLOWS = [
       }
       await h.page.evaluate(() => (localStorage.removeItem("tour-look"), window.dispatchEvent(new Event("tour-look-change"))));
       // Leave the walkthrough finished for the flows after this one.
+      // Skipped part-way: Settings › Help offers to pick up where it was left (owner, Nov 26).
+      await h.page.evaluate(() => localStorage.setItem("tour-state", JSON.stringify({ step: "end", done: true, left: "home-habits", at: Date.now() + 2e9 })));
+      await h.goto("/settings?open=help-support", { name: "tour: settings help" });
+      await h.settle(800);
+      if (!(await h.page.getByRole("button", { name: /pick up where i left off/i }).count())) throw new Error("Settings › Help has no “Pick up where I left off”");
+      await h.page.getByRole("button", { name: /pick up where i left off/i }).first().scrollIntoViewIfNeeded().catch(() => {});
+      await h.check("tour: settings pick up");
       await h.page.evaluate(() => localStorage.setItem("tour-state", JSON.stringify({ step: "end", done: true, at: Date.now() + 2e9 })));
     },
   },
@@ -1384,7 +1416,57 @@ export const FLOWS = [
       await h.settle(900);
       if ((await h.page.locator(".create-sheet").count()) === 0) throw new Error("+ sheet closed itself after reopening");
       await h.check("+ sheet reopened");
+      // A journal entry from the + sheet: its "Written in your journal" screen links to past entries (owner, Nov 20 [61806de0]).
+      if (await h.tap((p) => p.locator(".create-sheet button", { hasText: /journal entry/i }).first(), "journal entry", { optional: true, expectMove: true })) {
+        await h.typeIn((p) => p.locator(".create-sheet textarea:visible").first(), "a short journal note");
+        if (await h.tap((p) => p.locator(".create-sheet button", { hasText: /^(save|write it|keep it)/i }).first(), "save journal entry", { optional: true, expectMove: true })) {
+          await h.settle(500);
+          const seeAll = await h.page.locator("a[href='/journal']", { hasText: /see all entries/i }).count();
+          await h.check("journal written: see all entries");
+          if (!seeAll) h.record({ kind: "journal-see-all", severity: "error", target: "journal written", detail: "No See all entries link after writing in the journal" });
+          await h.settle(2400);
+          return;
+        }
+      }
       await esc(h);
+    },
+  },
+  {
+    // Full screen quest editor (owner, Dec 6: "a simple full screen icon button to the left of the setting cog").
+    name: "qefull",
+    async run(h) {
+      await h.goto("/", { name: "qefull" });
+      await h.page.evaluate(() => localStorage.removeItem("qe-full-always"));
+      if (await h.tap("text=Pick up medication", "open quest editor", { optional: true, expectMove: true })) {
+        await h.settle(900);
+        await h.check("qefull: popup");
+        if (await h.tap((p) => p.locator("[data-qe-full]").first(), "full screen", { expectMove: true })) {
+          await h.settle(600);
+          await h.check("qefull: full screen");
+          await h.tap((p) => p.locator("[data-qe-full]").first(), "leave full screen", { expectMove: true });
+          await h.settle(600);
+          await h.check("qefull: back to popup");
+        }
+        // Fullscreen 3B: "Always open full screen" in the gear; the next quest opened then opens full screen.
+        if (await h.tap((p) => p.getByRole("button", { name: /arrange the editor/i }).first(), "editor gear", { optional: true, expectMove: true })) {
+          await h.settle(500);
+          if (await h.tap((p) => p.locator("[data-qe-full-always]").first(), "always open full screen", { optional: true, expectMove: true })) {
+            await h.settle(500);
+            await h.check("qefull: gear switch");
+            await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^done$/i }).first(), "arrange done", { optional: true, expectMove: true });
+            await h.settle(400);
+            await esc(h);
+            await esc(h);
+            await h.settle(600);
+            if (await h.tap("text=Pick up medication", "open quest editor again", { optional: true, expectMove: true })) {
+              await h.settle(900);
+              await h.check("qefull: opens full screen");
+            }
+          }
+        }
+        await esc(h);
+      }
+      await h.page.evaluate(() => localStorage.removeItem("qe-full-always"));
     },
   },
   {
@@ -1500,6 +1582,14 @@ export const FLOWS = [
     async run(h) {
       await h.goto("/import", { name: "import" });
       await h.check("one by one");
+      // AR-1A/AR-4A (owner, Nov 28): the card's Archive button opens a sheet: Archive, Already completed, Missed opportunity, Delete, Cancel.
+      if (await h.tap((p) => p.locator("[data-import-foot]").getByRole("button", { name: /^archive or delete/i }).first(), "card: archive sheet", { optional: true, expectMove: true })) {
+        await h.settle(400);
+        await h.page.locator("[data-archive-ask]").first().evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+        await h.settle(300);
+        await h.check("archive sheet on the card");
+        await h.tap((p) => p.locator("[data-archive-ask]").getByRole("button", { name: /^cancel$/i }).first(), "card: archive sheet cancel", { optional: true, expectMove: true });
+      }
       // Sub-quests as in the quest editor: the label folds them, rows rename in place, XP on the row, ⋯ for Remove, + Add (owner, Nov 12).
       if (await h.tap((p) => p.locator("[data-import-steps]").getByRole("button", { name: /^sub-quests/i }).first(), "sub-quests: fold", { optional: true, expectMove: true })) {
         await h.check("sub-quests folded");
@@ -1522,6 +1612,11 @@ export const FLOWS = [
       }
       if (await h.tap((p) => p.locator("[data-import-foot]").getByRole("button", { name: /^snooze…$/i }).first(), "foot: snooze", { optional: true, expectMove: true })) {
         await h.check("foot: snooze row");
+        // Rocks 7: Custom opens a day and the time wheels, ‹ goes back.
+        if (await h.tap((p) => p.locator("[data-snooze-choices] button", { hasText: /^Custom$/ }).first(), "snooze: custom", { optional: true, expectMove: true })) {
+          await h.check("snooze: custom");
+          await h.tap((p) => p.getByRole("button", { name: /back to the snooze choices/i }).first(), "snooze: custom back", { optional: true, expectMove: true });
+        }
         await h.tap((p) => p.locator("[data-import-foot]").getByRole("button", { name: /^snooze…$/i }).first(), "foot: snooze close", { optional: true, expectMove: true });
       }
       await h.find((p) => p.locator("[data-import-foot]").getByRole("button", { name: /^already done$/i }).first()).waitFor({ timeout: 3000 }).catch(() => h.note?.("import foot: no Already done check"));
@@ -1563,12 +1658,32 @@ export const FLOWS = [
         await h.check("import gear open");
         await h.tap((p) => p.getByRole("button", { name: /import settings/i }).first(), "import gear close", { optional: true });
       }
+      // Rock · Pebble · Sand on the card, and the meters it adds (Rocks 2A, 4B; owner, Dec 6).
+      if (await h.tap((p) => p.locator("[data-import-tier]").getByRole("radio", { name: /rock/i }).first(), "tier: rock", { optional: true })) await h.check("tier: rock");
+      if (await h.tap((p) => p.getByRole("button", { name: /^\+ importance$/i }).first(), "tier: + importance", { optional: true, expectMove: true })) await h.check("tier: importance meter");
       // Snooze lives in the ⋯ menu one by one (owner, Nov 6).
       if (await h.tap((p) => p.getByRole("button", { name: /^more choices$/i }).first(), "card menu", { optional: true })) {
         if (await h.tap((p) => p.getByRole("button", { name: /^snooze…$/i }).first(), "snooze from menu", { optional: true, expectMove: true })) await h.check("snooze row");
       }
       if (await h.tap((p) => p.getByRole("button", { name: /^list$/i }).first(), "list view", { optional: true })) {
         await h.check("list view");
+        // The columns (Rocks 1A): tap a card to open it under them.
+        if (await h.tap((p) => p.locator('[data-tier-zone="rock"] button').first(), "columns: open a rock", { optional: true, expectMove: true })) await h.check("columns: card open");
+        // Rocks 6B: the bar at the foot, its snooze choices (Rocks 7), Put at bottom of list, then open a card again.
+        if (await h.tap((p) => p.locator("[data-import-bar] [data-import-foot]").getByRole("button", { name: /^snooze…$/i }).first(), "bar: snooze", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.check("bar: snooze choices");
+          if (await h.tap((p) => p.locator("[data-import-bar] [data-snooze-choices] button", { hasText: /^Custom$/ }).first(), "bar: custom", { optional: true, expectMove: true })) {
+            await h.settle(400);
+            await h.check("bar: custom");
+            await h.tap((p) => p.locator("[data-import-bar]").getByRole("button", { name: /back to the snooze choices/i }).first(), "bar: custom back", { optional: true, expectMove: true });
+          }
+          if (await h.tap((p) => p.locator("[data-import-bar] [data-snooze-choices] button", { hasText: /^Put at bottom of list$/ }).first(), "bar: put at bottom", { optional: true, expectMove: true })) {
+            await h.settle(500);
+            await h.check("bar: moved to the bottom");
+          }
+          await h.tap((p) => p.locator('[data-tier-zone="none"] button').first(), "columns: open a card again", { optional: true, expectMove: true });
+        }
         if (await h.tap((p) => p.locator("[data-import-attrs]").getByRole("button", { name: /^(when|within|by |around)/i }).first(), "list: when", { optional: true })) {
           await h.tap((p) => p.locator("[data-import-attrs] button", { hasText: /^Within a week$/ }).first(), "list: within a week", { optional: true });
           await h.check("list: within a week");
@@ -1585,6 +1700,27 @@ export const FLOWS = [
           }
         }
         if (await h.find((p) => p.getByPlaceholder(/search/i).first()).isVisible().catch(() => false)) await h.typeIn((p) => p.getByPlaceholder(/search/i).first(), "import search");
+        // Archive choices from a List row (AR-1A), the toast after Already completed (AR-2A), the Archive fold's three tabs (AR-3A).
+        if (await h.tap((p) => p.locator("[data-import-foot]").getByRole("button", { name: /^archive or delete/i }).first(), "list: archive sheet", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.page.locator("[data-archive-ask]").first().evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+          await h.settle(300);
+          await h.check("archive sheet in the list");
+          if (await h.tap((p) => p.locator("[data-archive-choice=completed]").first(), "list: already completed", { optional: true, expectMove: true })) {
+            await h.settle(700);
+            await h.check("toast: already completed");
+          }
+        }
+        if (await h.tap((p) => p.locator("[data-archive-section]").getByRole("button", { name: /^archive \(/i }).first(), "archive fold: open", { optional: true, expectMove: true })) {
+          await h.settle(500);
+          await h.check("archive fold: archived");
+          for (const tab of ["Already completed", "Missed"]) {
+            if (await h.tap((p) => p.locator("[data-archive-section]").getByRole("tab", { name: new RegExp(`^${tab}`) }).first(), `archive fold: ${tab}`, { optional: true, expectMove: true })) {
+              await h.settle(400);
+              await h.check(`archive fold: ${tab}`);
+            }
+          }
+        }
       }
     },
   },
@@ -1593,6 +1729,28 @@ export const FLOWS = [
     async run(h) {
       await h.goto("/settings", { name: "settings" });
       await h.check("top");
+      // The empty cage tile opens his settings, no link on it (owner, Nov 26, 0dc0e616).
+      await h.goto("/settings", { name: "settings cage" });
+      if (await h.tap((p) => p.locator("[data-owl-cage]").first(), "cage tile: open toucan settings", { optional: true, expectMove: true })) {
+        await h.settle(900);
+        await h.check("cage: toucan settings");
+        // "How much he does" opened: its line on wisdom vs a guide and the check-in quiz (owner, Nov 26, 2220252c).
+        if (await h.tap((p) => p.getByText("How much he does").first(), "cage: how much he does", { optional: true, expectMove: true })) {
+          await h.settle(700);
+          await h.check("cage: how much he does open");
+        }
+      }
+      // Character portrait: tips open, the plain backdrop is the box you tick (owner, 0bd0922b).
+      await h.goto("/settings/avatar", { name: "settings avatar" });
+      if (await h.tap((p) => p.getByText("Tips for a great character portrait").first(), "avatar: tips", { optional: true })) {
+        await h.check("avatar: tips open");
+        // The backdrop box and the sample characters sit further down: bring each up clear of the nav bar.
+        for (const [text, label] of [["Plain painted backdrop", "avatar: backdrop box"], ["Or start from one of these", "avatar: sample characters"]]) {
+          await h.page.getByText(text).first().evaluate((el) => { el.scrollIntoView({ block: "center" }); }).catch(() => {});
+          await h.settle(500);
+          await h.check(label);
+        }
+      }
       // Roller trim (owner, Nov 20): Settings › Boards offers Ornaments · Lines · Plain with a preview.
       await h.goto("/settings?open=boards-look", { name: "settings roller trim" });
       await h.check("roller trim: ornaments");
@@ -1665,12 +1823,15 @@ export const FLOWS = [
   },
   {
     name: "insights",
+    // The check-in rework, Streaks, the chart and the wheel all walk here now: more than the usual 4 minutes.
+    timeoutMs: 420_000,
     async run(h) {
       await h.goto("/insights", { name: "insights" });
       await h.check("top");
       // The check-in log (owner, Nov 10 and 18): today's by default, a longer range from its drop-down, and each one's
       // ⋯ with Star, Change and Remove.
-      if (await h.tap((p) => p.locator("[data-checkin-log] button[aria-label='Check-in options']").first(), "check-in ⋯", { optional: true, expectMove: true })) {
+      // Today is one row of chips now (owner, Dec 6 CK-5): a check-in's chip opens the same Star, Change and Remove.
+      if (await h.tap((p) => p.locator("[data-today-strip] button[aria-expanded]").first(), "check-in chip", { optional: true, expectMove: true })) {
         await h.settle(400);
         await h.check("check-in log: options");
         await h.tap((p) => p.locator("[data-checkin-log] [role=menuitem]", { hasText: /^Star$/ }).first(), "star a check-in", { optional: true });
@@ -1683,6 +1844,46 @@ export const FLOWS = [
         await h.check("check-in log: this week");
         await h.tap((p) => p.locator("[data-checkin-log] button[aria-expanded]").first(), "check-in log range again", { optional: true, expectMove: true });
         await h.tap((p) => p.locator("[data-checkin-log] [role=radio]", { hasText: "Today" }).first(), "today", { optional: true, expectMove: true });
+      }
+      // Streaks (owner, Nov 9): keep-away streaks look like habits (Log it · Another time…), and habits have ⋯ › Edit habit.
+      {
+        const sec = h.page.locator("section[aria-label='Streaks']").first();
+        if (await sec.count()) {
+          await sec.scrollIntoViewIfNeeded().catch(() => {});
+          await h.settle(300);
+          await h.check("streaks");
+          if (await h.tap((p) => p.getByRole("button", { name: /^another time…$/i }).first(), "streak: another time", { optional: true, expectMove: true })) {
+            await h.settle(300);
+            await h.check("streaks: another time");
+            await h.tap((p) => p.getByRole("button", { name: /^another time…$/i }).first(), "streak: another time closes", { optional: true });
+          }
+          if (await h.tap((p) => p.locator("[aria-label^='More for'][aria-haspopup=menu]").last(), "habit streak ⋯", { optional: true, expectMove: true })) {
+            await h.settle(300);
+            await h.check("streaks: habit menu");
+            if (await h.tap((p) => p.locator("[data-menu=habit-streak] [role=menuitem]").first(), "edit habit from streaks", { optional: true, expectMove: true })) {
+              await h.settle(700);
+              await h.check("streaks: habit editor");
+              await h.page.keyboard.press("Escape");
+              await h.settle(400);
+            }
+          }
+          await h.page.evaluate(() => window.scrollTo(0, 0));
+        } else h.record({ kind: "streaks", severity: "error", target: "streaks", detail: "No Streaks section on Insights (the fixtures have a streak)" });
+      }
+      // A tracked event's options (owner, Nov 9): right-click a pill for the wheels and Stop tracking.
+      {
+        const pill = h.page.getByRole("button", { name: /^◉?\s*Late sugar$/ }).first();
+        if (await pill.count()) {
+          await pill.scrollIntoViewIfNeeded().catch(() => {});
+          await pill.click({ button: "right" }).catch(() => {});
+          await h.settle(500);
+          if (!(await h.page.locator("[data-tracked-options]").first().isVisible().catch(() => false))) h.record({ kind: "tracked-options", severity: "error", target: "tracked event", detail: "Right-clicking a tracked event didn't open its options" });
+          await h.check("tracked event: options");
+          // Cancel folds its own options away (a plain click: the tap check would read the fold closing as the button jumping).
+          await h.page.locator("[data-tracked-options] button", { hasText: /^Cancel$/ }).first().click().catch(() => {});
+          await h.settle(500);
+          if (await h.page.locator("[data-tracked-options]").first().isVisible().catch(() => false)) h.record({ kind: "tracked-options", severity: "error", target: "tracked event", detail: "Cancel didn't fold a tracked event's options away" });
+        }
       }
       // The chart waits behind a plain button (owner, Nov 9).
       if (await h.tap(/show insights chart/i, "show the chart", { optional: true })) {
@@ -1752,6 +1953,19 @@ export const FLOWS = [
               await h.settle(400);
               if (on) await h.check("chart: a month, XP as coins");
             }
+            // XP totals line: hidden by default, a checkbox in the gear shows it (owner, Nov 24, note a82f71a1).
+            for (const on of [true, false]) {
+              await h.tap((p) => p.getByRole("button", { name: /^chart view settings$/i }).first(), `chart gear, XP totals ${on}`, { optional: true, expectMove: true });
+              if (on) {
+                await h.page.getByRole("dialog", { name: /chart view settings/i }).getByText(/xp totals and daily average/i).first().scrollIntoViewIfNeeded().catch(() => {});
+                await h.settle(300);
+                await h.check("chart: view settings, XP totals checkbox");
+              }
+              await h.tap((p) => p.getByRole("dialog", { name: /chart view settings/i }).getByText(/xp totals and daily average/i).first(), `XP totals ${on ? "on" : "off"}`, { optional: true });
+              await h.page.keyboard.press("Escape");
+              await h.settle(400);
+              if (on) await h.check("chart: a month, XP totals line on");
+            }
           }
           await h.tap((p) => p.getByRole("button", { name: /^chart view settings$/i }).first(), "chart gear, week again", { optional: true, expectMove: true });
           await h.tap((p) => p.getByRole("dialog", { name: /chart view settings/i }).getByRole("radio", { name: /^week$/i }).first(), "chart: week again", { optional: true });
@@ -1793,6 +2007,16 @@ export const FLOWS = [
         await h.check("check-in: kept from earlier");
         await h.tap((p) => p.locator("[data-checkin-draft] button").first(), "start fresh", { optional: true, expectMove: true });
       }
+      // Saved to the journal: "✓ In your journal" with a See all link to past entries (owner, Nov 20 [61806de0]).
+      if (await h.tap((p) => p.locator("section[aria-label='Check in'] button", { hasText: /^✎ Journal$|^Journal$/ }).first(), "check-in journal again", { optional: true, expectMove: true })) {
+        await h.settle(400);
+        await h.page.locator("[data-checkin-journal] textarea").first().fill("A calm morning").catch(() => {});
+        if (await h.tap((p) => p.getByRole("button", { name: /^save to journal$/i }).first(), "save to journal", { optional: true, expectMove: true })) {
+          await h.settle(600);
+          await h.check("check-in journal saved: see all");
+          if (!(await h.page.locator("a[href='/journal']", { hasText: /^see all$/i }).count())) h.record({ kind: "journal-see-all", severity: "error", target: "check-in journal saved", detail: "No See all link after saving to the journal" });
+        }
+      }
       // Spin the Wheel of Time by hand (owner, Nov 9; Nov 21): it spins freely and never asks or moves the count.
       {
         const wheel = h.page.locator("[data-wheel-spin]").first();
@@ -1812,20 +2036,40 @@ export const FLOWS = [
         }
       }
       // Wheel factors move by dragging (owner, Nov 17).
-      if (await h.tap((p) => p.getByRole("button", { name: /edit what's on the wheel/i }).first(), "edit the wheel", { optional: true, expectMove: true })) {
+      if (await h.tap((p) => p.getByRole("button", { name: /edit what.s on the wheel/i }).first(), "edit the wheel", { optional: true, expectMove: true })) {
         await h.settle(500);
         await h.check("wheel: its lists, dragged to reorder");
+        // Done sits at the end of the lists it closes (owner, Nov 20, c63a6861).
+        await h.page.getByRole("button", { name: /^done$/i }).first().scrollIntoViewIfNeeded().catch(() => {});
+        await h.settle(300);
+        await h.check("wheel: Done at the end of the lists");
         await h.tap((p) => p.getByRole("button", { name: /^done$/i }).first(), "wheel lists done", { optional: true, expectMove: true });
       }
-      await h.toggle(/last night/i, "last night", {});
+      // Sleep sits behind one Sleep check-in button (owner, Dec 6 CK-4).
+      if (await h.tap((p) => p.locator("[data-sleep-checkin]").first(), "sleep check-in", { optional: true, expectMove: true })) {
+        await h.settle(600);
+        await h.check("sleep check-in open");
+        await h.tap((p) => p.locator("[data-sleep-checkin]").first(), "sleep check-in closed", { optional: true, expectMove: true });
+      }
       await h.tap(/did it/i, "ritual did it", { optional: true });
       await h.check("after ritual");
-      // The leaf button by the tracked events (owner, Nov 12): time wheels, now by default, then Log it.
-      if (await h.tap((p) => p.locator("[data-leaf-log]").first(), "leaf button", { optional: true, expectMove: true })) {
+      // The one-tap row (owner, Dec 6 CK-1..3): tap → Now / Earlier…, logged → gold halo and its time.
+      await h.goto("/insights", { name: "insights" });
+      if (await h.tap((p) => p.locator("[data-quick-event='Ejaculation']").first(), "quick: ejaculation", { optional: true, expectMove: true })) {
         await h.settle(500);
-        await h.check("leaf: time wheels");
-        // Tap the chosen hour to type the time (owner, Nov 17).
-        {
+        await h.check("quick: now or earlier");
+        await h.tap((p) => p.getByRole("button", { name: /^now$/i }).first(), "quick: now", { optional: true, expectMove: true });
+        await h.settle(1200);
+        await h.check("quick: logged, gold halo");
+        if (!(await h.page.locator("[data-quick-event='Ejaculation'][data-logged]").count())) h.record({ kind: "quick-log", severity: "error", target: "quick log", detail: "Logging Ejaculation didn't give its button the logged look" });
+      }
+      // Earlier…: time wheels, now by default, then Log it.
+      if (await h.tap((p) => p.locator("[data-quick-event='Cannabis']").first(), "quick: cannabis", { optional: true, expectMove: true })) {
+        await h.settle(400);
+        if (await h.tap((p) => p.getByRole("button", { name: /^earlier/i }).first(), "quick: earlier", { optional: true, expectMove: true })) {
+          await h.settle(500);
+          await h.check("quick: earlier, time wheels");
+          // Tap the chosen hour to type the time (owner, Nov 17).
           const hour = await h.page.locator("[data-time-wheels] [role=spinbutton][aria-label=Hour]").first().boundingBox().catch(() => null);
           if (hour) {
             await h.page.mouse.click(hour.x + hour.width / 2, hour.y + 34 * 1.5);
@@ -1839,10 +2083,35 @@ export const FLOWS = [
               await h.settle(400);
             }
           }
+          await h.tap((p) => p.getByRole("button", { name: /^log it$/i }).first(), "log it", { optional: true, expectMove: true });
+          await h.settle(1200);
+          await h.check("quick: cannabis logged earlier");
         }
-        await h.tap((p) => p.getByRole("button", { name: /^log it$/i }).first(), "log it", { optional: true, expectMove: true });
-        await h.settle(700);
-        await h.check("leaf: logged");
+      }
+      // Hold a button: its icon, or stop tracking it.
+      {
+        const b = await h.page.locator("[data-quick-event='Ejaculation']").first().boundingBox().catch(() => null);
+        if (b) {
+          await h.page.mouse.move(b.x + b.width / 2, b.y + 20);
+          await h.page.mouse.down();
+          await h.page.waitForTimeout(700);
+          await h.page.mouse.up();
+          await h.settle(500);
+          await h.check("quick: hold, its icon");
+          await h.tap((p) => p.getByRole("button", { name: /^done$/i }).first(), "quick: icon done", { optional: true, expectMove: true });
+        }
+      }
+      // + Add: a name and its icon.
+      if (await h.tap((p) => p.locator("[data-quick-log] button[title='Track something new']").first(), "quick: add", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        await h.page.keyboard.type("Coffee");
+        await h.check("quick: add, name and icon");
+        await h.tap((p) => p.getByRole("button", { name: /^cancel$/i }).first(), "quick: add cancel", { optional: true, expectMove: true });
+      }
+      // Today as one row of chips (CK-5); a tap opens what it can do.
+      if (await h.tap((p) => p.locator("[data-today-strip] button").last(), "today strip chip", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        await h.check("today strip: a chip open");
       }
       // Check in, then: Edit check-in opens the latest to change, and Check in again is a gold button (owner, Nov 18).
       await h.goto("/insights", { name: "insights" });
@@ -1975,6 +2244,48 @@ export const FLOWS = [
     },
   },
   {
+    // His own Google event in the quest editor's frame (TK-3 A, Dec 3): ✎ in its popup, the When pill's small
+    // calendar, the Location pill, Save to Google (the fake's 200). Needs --google; without it there are no events.
+    name: "gevent",
+    async run(h) {
+      await h.goto("/calendar?view=day", { name: "calendar" });
+      await h.settle(1500);
+      const chip = h.page.locator(".cal-chip", { hasText: "Haircut" }).first();
+      if (!(await chip.count())) return h.record({ kind: "step-skipped", severity: "info", target: "gevent", detail: "no Haircut event (run with --google)" });
+      await chip.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await h.settle(300);
+      if (!(await h.tap(() => chip, "event: open its popup", { expectMove: true }))) return;
+      await h.check("event popup with its pencil");
+      if (!(await h.tap((p) => p.getByRole("button", { name: /^edit event$/i }).first(), "event: ✎ edit", { expectMove: true }))) return;
+      await h.settle(600);
+      await h.check("event editor");
+      const ed = (p) => p.locator("[data-event-editor]");
+      if (await h.tap((p) => ed(p).getByRole("button", { name: /^when: /i }).first(), "event editor: When", { expectMove: true })) {
+        await h.find((p) => p.locator("[data-event-editor] [data-mini-calendar] [data-cal-hit]").first()).waitFor({ timeout: 8000 }).catch(() => h.note?.("event editor: no mini calendar grid"));
+        await h.settle(400);
+        await h.check("event editor: When open");
+        if (await h.tap((p) => p.locator("[data-event-editor] [data-mini-calendar] [data-cal-hit]").first(), "event editor: tap a time", { optional: true, expectMove: true })) await h.check("event editor: moved");
+        await h.tap((p) => ed(p).getByRole("button", { name: /^done$/i }).first(), "event editor: When done", { optional: true, expectMove: true });
+      }
+      if (await h.tap((p) => ed(p).getByRole("button", { name: /location/i }).first(), "event editor: Location", { expectMove: true })) {
+        await h.page.keyboard.type("Main St barber");
+        await h.settle(300);
+        await h.check("event editor: location typed");
+        await h.page.keyboard.press("Enter");
+        await h.settle(300);
+      }
+      // Closing with changes asks first; Keep editing goes back.
+      if (await h.tap((p) => ed(p).getByRole("button", { name: /^close$/i }).first(), "event editor: close with changes", { expectMove: true })) {
+        await h.check("event editor: leave without saving?");
+        await h.tap((p) => p.getByRole("button", { name: /^keep editing$/i }).first(), "event editor: keep editing", { optional: true });
+      }
+      await h.tap((p) => ed(p).locator(".qe-actions").getByRole("button", { name: /^save$/i }).first(), "event editor: Save", { expectMove: true });
+      await h.settle(2000);
+      if (await h.page.locator("[data-event-editor]").count()) h.record({ kind: "not-saved", severity: "error", target: "event editor", detail: `still open after Save: ${(await h.page.locator("[data-event-editor] [role=alert]").first().textContent().catch(() => "")) || "no error shown"}` });
+      await h.check("event editor: saved");
+    },
+  },
+  {
     // Completing a quest from its calendar menu (owner, Nov 19: "The completed screen should show before the check
     // goes onto the quest card"): the celebration first, the card still open behind it; the check once it closes.
     name: "calcomplete",
@@ -2015,6 +2326,30 @@ export const FLOWS = [
         if (html && (cols > want || cards > 0)) h.record({ kind: "first-picture", severity: "error", target: `calendar ${view}`, detail: `the server's page has ${cols} day columns (want ${want}) and ${cards} cards (want 0: cards are placed in the browser, in its time zone)` });
       }
       await h.check("week");
+      // A sub-quest with its own slot is a block of its own, with its quest's name under it.
+      const subBlocks = await h.page.locator("[data-subquest-block]").count();
+      if (subBlocks === 0) h.record({ kind: "missing", severity: "error", target: "calendar", detail: "the scheduled sub-quest (Highlight three ideas) has no block on the week" });
+      else await h.check("week: a sub-quest block");
+      // CAL-1 (owner, Nov 22): in days too narrow for words, cards are icons; a tap shows what one is.
+      // One in view (the week keeps days on either side, out of sight), tapped where it is.
+      const spot = await h.page.evaluate(() => {
+        for (const el of document.querySelectorAll("[data-icon-only] .cal-chip")) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 8 && r.left >= 72 && r.right <= innerWidth && r.top >= 80 && r.bottom <= innerHeight - 120) {
+            const x = r.left + r.width / 2, y = r.top + Math.min(12, r.height / 2);
+            // Only one that is really under the finger (not behind the hours bar or another card).
+            if (el.closest("[data-icon-only]")?.contains(document.elementFromPoint(x, y))) return { x, y };
+          }
+        }
+        return null;
+      });
+      if (spot) {
+        await h.page.mouse.click(spot.x, spot.y);
+        await h.settle(400);
+        await h.check("week: an icon's name shown");
+        await h.page.mouse.click(5, 5).catch(() => {});
+        await h.settle(300);
+      }
       // 7 AM–10:30 PM by default, the rest behind a button each (owner, Nov 6), and the day headings pinned once scrolled (Nov 12).
       if (await h.tap((p) => p.locator("[data-hours='early']").first(), "before 7 AM", { optional: true, expectMove: true })) {
         await h.settle(500);
@@ -2070,11 +2405,16 @@ export const FLOWS = [
       await h.page.locator("[title^='Edit \"Goblin']").first().evaluate((el) => el.scrollIntoView({ block: "start" })).catch(() => {});
       await h.settle(400);
       await h.check("week: the cards");
+      // The calendars list, with a switch per calendar that turns its events into quests (EQ-1B). It shows
+      // only with Google calendars, which the fake run has none of: the step is skipped until it has some.
+      if (await h.tap((p) => p.getByRole("button", { name: /^choose which calendars show$/i }).first(), "calendars list", { optional: true, expectMove: true })) {
+        await h.check("calendars list");
+        if (await h.page.locator("[data-event-quests]").count()) await h.check("calendars: events as quests switches");
+        await esc(h);
+      }
       // Display settings: what quest cards show (creature, time, XP, coins).
       if (await h.tap((p) => p.getByRole("button", { name: /display settings|calendar settings/i }).first(), "calendar display", { optional: true, expectMove: true })) {
         await h.check("display settings");
-        // Calendar events as quests (owner, Nov 18–19): shows only with Google calendars, which the fake run has none of.
-        if (await h.page.locator("[data-event-quests]").count()) await h.check("display: calendar events as quests");
         await h.tap((p) => p.getByRole("button", { name: /^creature$/i }).first(), "hide creature", { optional: true });
         await h.check("cards without creatures");
         await h.tap((p) => p.getByRole("button", { name: /^creature$/i }).first(), "show creature", { optional: true });
@@ -2093,6 +2433,16 @@ export const FLOWS = [
       if (await h.page.getByRole("button", { name: /add a daily event/i }).count()) {
         if (await h.tap((p) => p.getByRole("button", { name: /wind-down/i }).first(), "daily event: wind-down", { optional: true, expectMove: true })) {
           await h.check("daily event editor");
+          // FL-2A: the one window bar. Arrow keys on "Best from" make a green best range inside the gold one.
+          const bestFrom = h.page.getByRole("slider", { name: /^best from/i }).first();
+          if (await bestFrom.count()) {
+            await bestFrom.focus().catch(() => {});
+            for (let i = 0; i < 4; i++) await h.page.keyboard.press("ArrowRight");
+            await h.settle(900);
+            await h.check("daily event: best range");
+            if (!(await h.page.locator("[data-window-bar]", { hasText: /Best \d/ }).count()))
+              h.record({ kind: "not-saved", severity: "error", target: "daily event window bar", detail: "Moving Best from didn't make a best range" });
+          } else h.record({ kind: "missing", severity: "error", target: "daily event window bar", detail: "No window bar in the daily event editor" });
           await h.tap((p) => p.getByRole("button", { name: /wind-down/i }).first(), "daily event folded", { optional: true });
         }
         if (await h.tap((p) => p.getByRole("button", { name: /^\+ add a daily event$/i }).first(), "add a daily event", { optional: true, expectMove: true })) {
@@ -2217,6 +2567,7 @@ export const FLOWS = [
       await h.page.locator("[title^='Edit \"Goblin']").first().evaluate((el) => el.scrollIntoView({ block: "start" })).catch(() => {});
       await h.settle(400);
       await h.check("day");
+      if ((await h.page.locator("[data-subquest-block]").count()) > 0) await h.check("day: a sub-quest block");
       // A non-negotiable's menu (owner, Nov 4): right-click a meal hold that's on screen for keep / edit / remove.
       {
         const spot = await h.page.evaluate(() => {
@@ -2260,6 +2611,44 @@ export const FLOWS = [
             await h.settle(300);
           }
         }
+      }
+      // HQ (Run G): a floating hold is dashed with a ✓ Confirm on it; press and hold, then drag it to another time on
+      // that day (HQ-1A, HQ-2A); dropping it keeps it there, solid (HQ-3A). The fake run has no Google, so nothing is written there.
+      {
+        const spot = await h.page.evaluate(() => {
+          const n = [...document.querySelectorAll("[data-hold-key=lunch]")].find((el) => { const r = el.getBoundingClientRect(); return r.left >= 40 && r.width > 60; });
+          if (!n) return null;
+          n.scrollIntoView({ block: "center", inline: "nearest" });
+          const r = n.getBoundingClientRect();
+          for (const fx of [0.4, 0.2, 0.6]) {
+            const x = r.left + r.width * fx, y = r.top + Math.min(r.height / 2, 14);
+            const at = document.elementFromPoint(x, y);
+            if (at && at.closest(".cal-days-scroll") && !at.closest(".cal-chip, .quest-card, button, [role=menu]")) return { x, y };
+          }
+          return null;
+        });
+        if (spot) {
+          await h.settle(300);
+          await h.check("hold: dashed, with Confirm");
+          await h.page.mouse.move(spot.x, spot.y);
+          await h.page.mouse.down();
+          await h.page.waitForTimeout(500);
+          for (let i = 1; i <= 6; i++) await h.page.mouse.move(spot.x, spot.y + i * 15);
+          await h.settle(200);
+          await h.check("hold: lifted, being dragged");
+          await h.page.mouse.up();
+          await h.settle(900);
+          await h.check("hold: dropped, kept solid");
+          const solid = await h.page.evaluate(() => {
+            // The one on the day in view (the day view keeps the days either side drawn too).
+            const n = [...document.querySelectorAll("[data-hold-key=lunch]")].find((el) => { const r = el.getBoundingClientRect(); return r.left >= 40 && r.right <= innerWidth + 4 && r.width > 60; });
+            return n ? getComputedStyle(n).borderTopStyle !== "dashed" || n.classList.contains("quest-card") : null;
+          });
+          if (solid === false) h.record({ kind: "hold-drag", severity: "error", target: "hold drag", detail: "Lunch is still dashed after it was dragged and dropped" });
+          await h.page.keyboard.press("Escape");
+          await h.settle(300);
+        } else h.record({ kind: "hold-drag", severity: "warning", target: "hold drag", detail: "No free spot on the lunch hold to drag" });
+        if (await h.tap((p) => p.locator("[data-hold-key=dinner] [data-hold-confirm]").first(), "hold: confirm dinner", { optional: true })) await h.check("hold: confirmed");
       }
       await h.page.locator("[title^='Edit \"Take out the trash']").first().evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest" })).catch(() => {});
       await h.settle(400);
@@ -2581,6 +2970,33 @@ export const FLOWS = [
         await h.tap((p) => p.getByRole("dialog", { name: /learn a language/i }).getByRole("button", { name: /^minimize$/i }).first(), "minimize language", { optional: true, expectMove: true });
         await h.check("language chip");
       }
+      // The learning sheet (owner, Nov 12): once a phrase is learned, only the sheet, words one by one,
+      // Learn / New phrase in the bottom-right corner, past phrases behind "My phrases", ideas you can edit.
+      await h.page.evaluate(() => {
+        const rows = [
+          { language: "Japanese", text: "ありがとう", say: "ah-ree-gah-toh", words: [{ w: "あり", say: "ah-ree", means: "exist" }, { w: "がとう", say: "gah-toh", means: "(it is) hard" }] },
+          { language: "Spanish", text: "Muchas gracias", say: "MOO-chahs GRAH-syahs", words: [{ w: "Muchas", say: "MOO-chahs", means: "many" }, { w: "gracias", say: "GRAH-syahs", means: "thanks" }] },
+          { language: "Phoenician", text: "𐤁𐤓𐤊", say: "barak", approx: "Known only from inscriptions: a reconstruction, approximate." },
+        ];
+        localStorage.setItem("learn-language-last", JSON.stringify({ phrase: "Thank you", rows }));
+        const day = (n) => new Date(Date.now() - n * 864e5).toISOString();
+        localStorage.setItem("learn-language-sheets", JSON.stringify([{ phrase: "Thank you", rows, at: day(0) }, { phrase: "Good morning, friend", rows, at: day(1) }, { phrase: "Where is the bathroom?", rows, at: day(3) }]));
+        localStorage.setItem("language-window", "open");
+      });
+      await h.goto("/", { name: "language sheet" });
+      await h.settle(700);
+      if (await h.page.getByRole("dialog", { name: /learn a language/i }).first().isVisible().catch(() => false)) {
+        await h.check("language sheet");
+        await h.tap((p) => p.getByRole("button", { name: /^my phrases$/i }).first(), "my phrases", { optional: true, expectMove: true });
+        await h.check("language: my phrases");
+        await h.tap((p) => p.getByRole("button", { name: /^new phrase$/i }).first(), "new phrase", { optional: true, expectMove: true });
+        await h.settle(400);
+        await h.check("language: new phrase");
+        await h.page.getByRole("button", { name: /^hello$/i }).first().click({ button: "right", timeout: 3000 }).catch(() => {});
+        await h.settle(300);
+        await h.check("language: edit an idea");
+      }
+      await h.page.evaluate(() => ["learn-language-last", "learn-language-sheets", "language-window"].forEach((k) => localStorage.removeItem(k)));
     },
   },
   {
@@ -2782,6 +3198,13 @@ export const FLOWS = [
         await h.check("boards: rolled up");
         await h.tap((p) => p.locator("main .board-card .scroll-rod-tap.top").first(), "boards: unroll it", { optional: true });
       }
+      // The boards' gear, top right: their view settings in the app's settings popup (owner, Nov 30 [1e961275]).
+      await h.goto("/boards");
+      if (await h.tap((p) => p.getByRole("button", { name: /board view settings/i }).first(), "boards: settings gear", { optional: true, expectMove: true })) {
+        await h.settle(700);
+        await h.check("boards: view settings");
+        await h.page.keyboard.press("Escape").catch(() => {});
+      }
       // All Quests › List, by due date: each row says its due day, and past-due ones can be hidden (owner, Nov 13).
       await h.goto("/quests");
       if (await h.tap((p) => p.getByRole("radio", { name: /due soonest/i }).first(), "list: due soonest", { optional: true })) {
@@ -2829,6 +3252,13 @@ export const FLOWS = [
         h.screen = "board";
         await h.settle(1500);
         await h.check("board");
+        // The open board's title renames where it sits (owner, Nov 20: "Why can't I edit the board title").
+        if (await h.tap((p) => p.locator("[data-board-rename]").first(), "board: rename title", { optional: true, expectMove: true })) {
+          await h.settle(300);
+          await h.check("board: title being renamed");
+          await h.page.keyboard.press("Escape").catch(() => {});
+          await h.settle(300);
+        }
         // A board's quests in an order you pick (owner, Nov 5): My order, Due soonest, Newest, Most XP, A–Z.
         if (await h.tap((p) => p.getByRole("button", { name: /my order|due soonest|newest|most xp|a–z/i }).first(), "board: order", { optional: true })) {
           await h.settle(400);
@@ -2889,6 +3319,112 @@ export const FLOWS = [
       await h.page.locator("[title^='Edit \"Goblin']").first().evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
       await h.settle(300);
       await h.check("calendar: card colour and place");
+    },
+  },
+  {
+    // Prep lists (owner, Nov 28: PL-1A to PL-8A): a packing list tied to a quest or a habit. The fixtures link "Chester walk"
+    // (Water ticked, Headphones not) to the habit "Chester Care" and "Car cleaning" (3 things) to the quest "Clean the car".
+    name: "preplists",
+    async run(h) {
+      await h.goto("/", { name: "preplists", reset: true });
+      await h.settle(1800);
+      const car = (p) => p.locator("li", { hasText: "Clean the car" }).first();
+      await car(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+      await h.settle(300);
+      // PL-3A: the chip on a quest card, tapping it opens the list right under it (and doesn't open the editor).
+      await h.check("prep: chip on the quest card (3 to pack)");
+      if (await h.tap((p) => car(p).getByRole("button", { name: /^car cleaning: 3 to pack/i }), "prep: open the quest chip", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        if (await h.page.getByRole("dialog", { name: /edit quest|new quest/i }).count()) h.record({ kind: "prep-chip", severity: "error", target: "prep chip", detail: "Tapping the prep chip opened the quest editor" });
+        await h.check("prep: the quest's list open under its card");
+        await h.tap((p) => car(p).getByRole("checkbox", { name: /^pack bucket/i }), "prep: pack the bucket", { optional: true });
+        await h.settle(300);
+        await h.check("prep: one thing packed (2 to pack)");
+      } else h.record({ kind: "step-skipped", severity: "info", target: "preplists", detail: "no prep chip on the quest card" });
+      // PL-3A and PL-7A: the habit's chip; ticking both things makes it "Packed", and the quest's ticks are its own.
+      await h.tap(/^daily habits/i, "prep: open daily habits", { optional: true, expectMove: true });
+      const chester = (p) => p.locator("li", { hasText: "Chester Care" }).first();
+      await chester(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+      await h.settle(300);
+      await h.check("prep: chip on the habit card (1 to pack)");
+      if (await h.tap((p) => chester(p).getByRole("button", { name: /^chester walk: 1 to pack/i }), "prep: open the habit chip", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        await h.check("prep: the habit's list open");
+        await h.tap((p) => chester(p).getByRole("checkbox", { name: /^pack headphones/i }), "prep: pack the headphones", { optional: true });
+        await h.settle(400);
+        await h.check("prep: habit packed");
+      }
+      // PL-8A: the gold switch behind the Daily Habits gear hides the chips, and back.
+      if (await h.tap((p) => p.getByRole("button", { name: /how the daily habits header looks/i }).first(), "prep: habit gear", { optional: true, expectMove: true })) {
+        await h.settle(300);
+        await h.check("prep: the gear's switch");
+        if (await h.tap((p) => p.getByRole("switch", { name: /prep list chips on cards/i }).first(), "prep: chips off", { optional: true, expectMove: true })) {
+          await h.settle(300);
+          if (await h.page.locator("[data-prep-chip]").count()) h.record({ kind: "prep-chip", severity: "error", target: "prep chips off", detail: "The prep chips still show with the switch off" });
+          await h.check("prep: chips off");
+          await h.tap((p) => p.getByRole("switch", { name: /prep list chips on cards/i }).first(), "prep: chips back on", { optional: true, expectMove: true });
+        }
+        await esc(h);
+      }
+      // PL-2A: the editors' "Prep list" part, opened in place.
+      if (await h.tap((p) => chester(p).getByRole("button", { name: /^chester care/i }).first(), "prep: edit the habit", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        if (await h.tap((p) => p.locator("[data-prep-part]").getByRole("button", { name: /^prep list/i }).first(), "prep: habit editor part", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.check("prep: habit editor, Prep list open");
+        } else h.record({ kind: "step-skipped", severity: "info", target: "preplists", detail: "no Prep list part in the habit editor" });
+        await esc(h);
+      }
+      await h.tap(/^daily habits/i, "prep: close daily habits", { optional: true, expectMove: true });
+      if (await h.tap("text=Clean the car", "prep: open the quest editor", { optional: true, expectMove: true })) {
+        await h.settle(600);
+        if (await h.tap((p) => p.getByRole("group", { name: "More details" }).getByRole("button", { name: /prep list/i }).first(), "prep: quest editor part", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.check("prep: quest editor, Prep list pills");
+        } else h.record({ kind: "step-skipped", severity: "info", target: "preplists", detail: "no Prep list pill under More in the quest editor" });
+        await esc(h);
+      }
+      // PL-6A: the Packing window names who a list is linked to and offers a separate copy.
+      await h.page.evaluate(() => window.dispatchEvent(new Event("packing-window")));
+      await h.settle(1200);
+      if (await h.page.locator("[data-packing-window]").count()) {
+        await h.check("prep: packing window, linked line");
+        if (await h.tap((p) => p.locator("[data-packing-window]").getByRole("button", { name: /^more for this list$/i }).first(), "prep: list menu", { optional: true, expectMove: true })) {
+          await h.settle(300);
+          await h.check("prep: make a separate copy for…");
+        }
+        await h.tap((p) => p.locator("[data-packing-window]").getByRole("button", { name: /^close$/i }).first(), "prep: close the packing window", { optional: true, expectMove: true });
+      }
+      // PL-4A and PL-5A: Get ready on Engage Quest; completing clears the ticks and Undo puts them back.
+      await h.settle(400);
+      if (await h.tap((p) => car(p).getByRole("button", { name: /^quest actions$/i }).first(), "prep: quest menu", { optional: true, expectMove: true })) {
+        await h.settle(400);
+        if (await h.tap((p) => p.getByRole("menuitem", { name: /engage quest/i }).first(), "prep: engage quest", { optional: true, expectMove: true })) {
+          await h.settle(900);
+          await h.check("prep: Get ready above the timer");
+          const boxes = h.page.locator("[data-get-ready]").getByRole("checkbox");
+          for (let i = 0, n = await boxes.count(); i < n; i++) {
+            const box = h.page.locator("[data-get-ready]").getByRole("checkbox", { name: /^pack / }).first();
+            if (await box.count()) await box.click({ timeout: 2000 }).catch(() => {});
+          }
+          await h.settle(900);
+          await h.check("prep: Get ready folds to All packed");
+          await h.tap((p) => p.locator("[data-get-ready]").getByRole("button", { name: /all packed/i }).first(), "prep: reopen the fold", { optional: true, expectMove: true });
+          await h.settle(400);
+          await h.check("prep: All packed, opened again");
+          if (await h.tap((p) => p.locator(".one-thing").getByRole("button", { name: /complete/i }).first(), "prep: complete in engage", { optional: true, expectMove: true })) {
+            await h.settle(2500);
+            if (await h.tap((p) => p.getByRole("button", { name: /^undo quest completion$/i }).first(), "prep: undo the completion", { optional: true, expectMove: true })) {
+              await h.settle(1500);
+              await h.goto("/", { name: "preplists-after-undo" });
+              await h.settle(1200);
+              await car(h.page).evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+              await h.check("prep: after Undo, the ticks are back");
+            }
+          }
+        }
+        await esc(h);
+      }
     },
   },
 ];

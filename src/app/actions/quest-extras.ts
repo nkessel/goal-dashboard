@@ -145,10 +145,31 @@ export async function setCalCardLookAction(taskId: string, look: CalCardLook | n
 }
 
 // Calendar events as quests (owner, Nov 18; XP by the event's length, Nov 19), and one look for a repeating event's quests (owner, Nov 18)
-/** Whether upcoming calendar events become quests by themselves. */
-export async function eventQuestsSettingAction(): Promise<{ on: boolean }> {
+/** Whether upcoming calendar events become quests by themselves: `calendars` lists the calendars switched on (EQ-1B); missing, `on` stands for the main one. */
+export async function eventQuestsSettingAction(): Promise<{ on: boolean; calendars: string[] | null }> {
   const ownerId = await requireProfileId();
-  return { on: readEventQuestSettingsOf(await readExtras(ownerId)).on };
+  const s = readEventQuestSettingsOf(await readExtras(ownerId));
+  return { on: s.on, calendars: s.calendars ? Object.keys(s.calendars) : null };
+}
+
+/**
+ * EQ-1B (owner, Nov 28): turn one calendar's events into quests, or stop. `mainId` is the main calendar's
+ * id, so the setting saved before per-calendar switches (main only) carries over. Switching one on starts
+ * from now: its events already past stay as they are.
+ */
+export async function setEventQuestCalendarAction(calendarId: string, on: boolean, mainId: string) {
+  const ownerId = await requireProfileId();
+  if (!calendarId || calendarId.length > 300 || !mainId || mainId.length > 300) return { calendars: [] as string[] };
+  const cur = readEventQuestSettingsOf(await readExtras(ownerId));
+  const cals: Record<string, string> = { ...(cur.calendars ?? (cur.on ? { [mainId]: cur.since ?? new Date(0).toISOString() } : {})) };
+  if (on) cals[calendarId] ??= new Date().toISOString();
+  else delete cals[calendarId];
+  const anyOn = Object.keys(cals).length > 0;
+  const { error } = await writeExtra(ownerId, "eventQuests", { ...cur, on: anyOn, calendars: cals });
+  if (error) throw new Error(`Couldn't save: ${error.message}`);
+  revalidatePath("/calendar");
+  revalidatePath("/");
+  return { calendars: Object.keys(cals) };
 }
 
 export async function setEventQuestsAction(on: boolean) {

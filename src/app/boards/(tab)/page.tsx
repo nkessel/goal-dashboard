@@ -1,5 +1,6 @@
 import { requireSession } from "@/lib/session";
 import { AppShell, preloadShell } from "@/components/layout/AppShell";
+import { SettingsGear } from "@/components/ui/SettingsGear";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { QuestsTabs } from "@/components/layout/QuestsTabs";
 import { CreateBoardForm } from "@/components/boards/CreateBoardForm";
@@ -29,7 +30,9 @@ export default async function BoardsPage() {
   return (
     <AppShell userLabel={session.user.email ?? ""} profileId={session.user.id} wide>
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
+        {/* The boards' view settings sit behind the app's one gear, top right (owner, Nov 30 [1e961275]). */}
+        <div className="relative flex flex-col gap-1">
+          <SettingsGear to="boards-look" label="Board view settings" tone={isAdventure ? "adventure" : "calm"} size={28} className="absolute right-0 top-0 z-[3]" />
           <PageHeader isAdventure={isAdventure} title="All Quests" calmTitle="All quests" subtitle="Your quests by board" />
         </div>
         <QuestsTabs active="boards" isAdventure={isAdventure} />

@@ -124,6 +124,21 @@ function CloseIconBase({ size = 14, strokeWidth = 2.4 }: { size?: number; stroke
 
 export const CloseIcon = memo(CloseIconBase);
 
+/** Full screen: four corner arrows, out to fill the screen or in to shrink back (the board popup's own icon). */
+export function FullScreenIcon({ on, size = 17 }: { on: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden style={{ display: "block", flexShrink: 0 }}>
+      <path
+        d={on ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"}
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /** The magic calendar (owner's pick, Nov 9: "Bd"): a calendar with a star and a dot of time. For Auto-schedule and Plan my day. */
 export function MagicCalendarIcon({ size = 16 }: { size?: number }) {
   return (
@@ -163,6 +178,83 @@ export function ExpandIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
       <path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Rocks, pebbles and sand (owner, Dec 6): how much a thing matters, and so the order it's scheduled in. Flat line icons in the ink around them. */
+export function RockIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <path d="M3.5 17.5 6 9.5l5-4 6.5 2 3.5 6-2 4.5Z M6 9.5l5 3 6.5-5 M11 12.5l-2 5.5 M11 12.5l6.5 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function PebbleIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <ellipse cx="8" cy="15.5" rx="4.5" ry="3" stroke="currentColor" strokeWidth="1.5" />
+      <ellipse cx="16.5" cy="16.5" rx="3.5" ry="2.4" stroke="currentColor" strokeWidth="1.5" />
+      <ellipse cx="13" cy="9" rx="3.2" ry="2.3" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+export function SandIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <g fill="currentColor">
+        <circle cx="5" cy="17" r="1.1" />
+        <circle cx="9" cy="18.5" r="1" />
+        <circle cx="13" cy="17.2" r="1.1" />
+        <circle cx="17" cy="18.6" r="1" />
+        <circle cx="20" cy="16.8" r=".9" />
+        <circle cx="7" cy="14" r=".9" />
+        <circle cx="11" cy="14.6" r="1" />
+        <circle cx="15" cy="14" r=".9" />
+        <circle cx="18.5" cy="13.4" r=".8" />
+        <circle cx="9.5" cy="11.2" r=".8" />
+        <circle cx="13.5" cy="11" r=".8" />
+      </g>
+      <path d="M2.5 20.5h19" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  );
+}
+
+/** A tick drawn as one stroke, in the surrounding ink (Already completed). */
+export function CheckLineIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** An hourglass in line style, for something whose time has run out (Missed opportunity). */
+export function HourglassIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <path d="M6.5 3.5h11M6.5 20.5h11M7.5 3.5c0 4 4.5 5.5 4.5 8.5S7.5 16.5 7.5 20.5M16.5 3.5c0 4-4.5 5.5-4.5 8.5s4.5 4.5 4.5 8.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** A chain link (a prep list's tie to a quest or habit). */
+export function LinkIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** A plain tick, for "Packed" and "All packed". */
+export function TickIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

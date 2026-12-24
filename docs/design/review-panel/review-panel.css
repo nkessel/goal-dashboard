@@ -69,3 +69,7 @@ section.review.rv-hidden { display: none; }
 .rv-group[open] summary { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .rv-switch .rv-knob, .rv-switch .rv-knob::after { transition: none; } }
 .rv-chip-sec { white-space: normal; text-align: left; line-height: 1.25; padding: 6px 12px; max-width: 100%; }
+/* Yes/no questions are plain questions: no orange code, no option letters (owner, Dec 24). */
+.ask.ask-yn > .code, .ask.ask-yn .q .code { display: none; }
+.ask[data-s="yn"] { border-left-color: #8a6116; }
+.rv-state[data-s="yn"], .rv-chip[data-s="yn"] { background: rgba(255, 250, 238, 0.8); border-color: #8a6116; color: #2a1c10; }

@@ -79,7 +79,7 @@ export function WindowBar({ value, onChange }: { value: WindowValue; onChange: (
   );
   return (
     <div data-window-bar className="flex flex-col gap-1">
-      <div ref={bar} className="relative h-6 w-full" style={{ touchAction: "none" }}>
+      <div ref={bar} className="relative mb-2.5 h-6 w-full" style={{ touchAction: "none" }}>
         <div className="absolute inset-x-0 top-2.5 h-1.5 rounded-full" style={{ background: "rgba(139,112,64,.25)" }} />
         <div className="absolute top-2 h-2.5 rounded-full" style={{ left: pct(from), width: `calc(${pct(to)} - ${pct(from)})`, background: "rgba(217,180,95,.8)" }} />
         {hasBest && <div className="absolute top-2 h-2.5 rounded-full" style={{ left: pct(bf), width: `calc(${pct(bt)} - ${pct(bf)})`, background: "rgba(90,140,80,.9)" }} />}

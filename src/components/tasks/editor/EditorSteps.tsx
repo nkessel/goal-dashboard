@@ -7,6 +7,7 @@ import { CoinIcon } from "@/components/ui/Icons";
 import { progressWords } from "@/lib/progress-words";
 import { descendants, stepsShare, stepWeights, treeOrder, type StepDraft } from "@/lib/quest-steps";
 import { AutoGrowText } from "./AutoGrowText";
+import { StepCardEditor } from "../StepCardEditor";
 import type { useQuestSteps } from "./use-quest-steps";
 
 type Steps = ReturnType<typeof useQuestSteps>;
@@ -16,8 +17,15 @@ type Steps = ReturnType<typeof useQuestSteps>;
  * and its operations come from `useQuestSteps` in the dialog; only which ⋯ menu and which detail row are
  * open live here.
  */
-export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdventure, addingStep, setAddingStep, openSteps, setOpenSteps, holders, isCompleted, updateStep, setStepDone, renameStep, addSubStep, removeStep, addStep, newStepRef, xp, newStep, setNewStep, newStepMore, setNewStepMore, newStepMinutes, setNewStepMinutes }: {
+export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdventure, addingStep, setAddingStep, openSteps, setOpenSteps, holders, isCompleted, updateStep, setStepDone, renameStep, addSubStep, removeStep, addStep, newStepRef, xp, newStep, setNewStep, newStepMore, setNewStepMore, newStepMinutes, setNewStepMinutes, questStats, onMakeQuest, madeQuest, madeQuestError, onUndoMadeQuest }: {
   subPillRef: React.RefObject<HTMLButtonElement | null>;
+  /** The quest has stats set (the sub-quest card's Stats pill uses them). */
+  questStats: boolean;
+  /** "Make it a quest" from a sub-quest's ⋯, with its Undo line. */
+  onMakeQuest: (key: string) => void;
+  madeQuest: { id: string; step: StepDraft; index: number } | null;
+  madeQuestError: boolean;
+  onUndoMadeQuest: () => void;
   steps: StepDraft[] | null;
   stepXpPop: number | null;
   stepsTotal: number;
@@ -228,6 +236,20 @@ export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdvent
                               <CoinIcon size={13} />
                             </span>
                           )}
+                          {/* Its ✎ opens its fields (time, XP, stats, when); nothing shows until then (owner, Nov 22). */}
+                          {!isHolder && !isCompleted && (
+                            <button
+                              type="button"
+                              onClick={() => setStepDetail((d) => (d === st.key ? null : st.key))}
+                              aria-expanded={stepDetail === st.key}
+                              aria-label={`Edit ${st.title}`}
+                              title="Edit this sub-quest"
+                              className="mt-[3px] flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px]"
+                              style={{ color: "#a88a3f", background: stepDetail === st.key ? "rgba(217,180,95,.25)" : undefined }}
+                            >
+                              ✎
+                            </button>
+                          )}
                           <span className="relative shrink-0" data-step-menu>
                             <button
                               type="button"
@@ -252,8 +274,9 @@ export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdvent
                                 {(
                                   [
                                     // Order and words from the owner (Nov 4): Skip, then Remove, Failed last, all in black ink.
-                                    ...(!isHolder ? [["detail", "◷", "Time, progress & XP share", "var(--t-ink)"]] : []),
+                                    ...(!isHolder ? [["detail", "✎", "Edit", "var(--t-ink)"]] : []),
                                     ["sub", "＋", "Add a sub-task", "var(--t-ink)"],
+                                    ...(!isHolder && !isCompleted ? [["quest", "↗", "Make it a quest", "var(--t-ink)"]] : []),
                                     ...(!isHolder && !(st.coins ?? 0) ? [["coins", "◎", "Give coins", "var(--t-ink)"]] : []),
                                     ...(st.state || st.done ? [["open", "↺", "Back to open", "var(--t-ink)"]] : []),
                                     ...(st.state !== "skipped" ? [["skip", "»", "Skip", "var(--t-ink)"]] : []),
@@ -268,6 +291,7 @@ export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdvent
                                     onClick={() => {
                                       setStepMenu(null);
                                       if (k === "sub") addSubStep(st.key);
+                                      if (k === "quest") onMakeQuest(st.key);
                                       if (k === "detail") setStepDetail((d) => (d === st.key ? null : st.key));
                                       if (k === "coins") updateStep(st.key, { coins: 1 });
                                       if (k === "skip") updateStep(st.key, { state: "skipped", done: false, progress: 0 });
@@ -286,55 +310,18 @@ export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdvent
                             )}
                           </span>
                         </div>
-                        {/* Labelled, and each number is typed over in place (owner, Nov 4): how far along it is, and its share of the quest's XP. */}
-                        {!isHolder && !isCompleted && stepDetail === st.key && (
-                          <div className="reveal ml-[26px] mr-9 flex flex-col gap-0.5 pb-1 text-[12.5px]" style={{ color: "var(--t-ink-soft)" }}>
-                            <span className="flex items-center gap-2">
-                              <span className="w-[74px] shrink-0">Time</span>
-                              <InlineNumber value={st.minutes ?? 0} min={0} max={1440} suffix=" min" label={`Time estimate for ${st.title}, in minutes`} onChange={(v) => updateStep(st.key, { minutes: v > 0 ? v : null })} className="justify-end font-semibold" style={{ color: "var(--t-ink)" }} />
-                            </span>
-                            {!st.done && !st.state && (
-                              <span className="flex items-center gap-2">
-                                <span className="w-[74px] shrink-0">Done</span>
-                                <InlineNumber value={st.progress ?? 0} label={`How far along ${st.title} is, in percent`} onChange={(v) => updateStep(st.key, { progress: v, done: v >= 100 })} className="w-[38px] justify-end font-semibold" style={{ color: "var(--t-ink)" }} />
-                                <input
-                                  type="range"
-                                  min={0}
-                                  max={100}
-                                  step={5}
-                                  value={st.progress ?? 0}
-                                  onChange={(e) => {
-                                    const v = Number(e.target.value);
-                                    updateStep(st.key, { progress: v, done: v >= 100 });
-                                  }}
-                                  aria-label={`How far along ${st.title} is`}
-                                  className="step-progress min-w-0 flex-1"
-                                  style={{ ["--p" as string]: `${st.progress ?? 0}%` }}
-                                />
-                              </span>
-                            )}
-                            <span className="flex items-center gap-2">
-                              {/* The slider moves in steps of 5 (owner, Nov 16); typing still takes any number. */}
-                              <span className="w-[74px] shrink-0">Share of XP</span>
-                              <InlineNumber value={st.weight ?? Math.round((wOf.get(st.key) ?? 0) * 100)} min={1} label={`Share of the quest's XP for ${st.title}, in percent`} onChange={(v) => updateStep(st.key, { weight: v })} className="w-[38px] justify-end font-semibold" style={{ color: "var(--t-ink)" }} />
-                              <input
-                                type="range"
-                                min={5}
-                                max={100}
-                                step={5}
-                                value={st.weight ?? Math.round((wOf.get(st.key) ?? 0) * 100)}
-                                onChange={(e) => updateStep(st.key, { weight: Number(e.target.value) })}
-                                aria-label={`Share of the quest's XP for ${st.title}, in percent`}
-                                className="step-progress min-w-0 flex-1"
-                                style={{ ["--p" as string]: `${st.weight ?? Math.round((wOf.get(st.key) ?? 0) * 100)}%` }}
-                              />
-                              {st.weight != null && (
-                                <button type="button" onClick={() => updateStep(st.key, { weight: null })} className="shrink-0 underline underline-offset-2" title="Back to an equal share">
-                                  equal
-                                </button>
-                              )}
-                            </span>
-                          </div>
+                        {!isHolder && !isCompleted && (
+                          // No Fold here: it would clip When's drawer, which runs to the card's edges.
+                          stepDetail === st.key && (
+                            <StepCardEditor
+                              step={st}
+                              xpTotal={Math.round((wOf.get(st.key) ?? 0) * xp) + (st.xp ?? 0)}
+                              defaultShare={Math.round((wOf.get(st.key) ?? 0) * 100)}
+                              questStats={questStats}
+                              isAdventure={isAdventure}
+                              onUpdate={(patch) => updateStep(st.key, patch)}
+                            />
+                          )
                         )}
                         </li>
                         );
@@ -404,6 +391,18 @@ export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdvent
                     >
                       <span aria-hidden className="text-[16px] leading-none">+</span> Add sub-quest
                     </button>
+                  )}
+                  {(madeQuest || madeQuestError) && (
+                    <p role="status" className="reveal m-0 flex items-center gap-2 px-1 pt-1 text-[12.5px]" style={{ color: "var(--t-ink-soft)" }}>
+                      {madeQuest ? (
+                        <>
+                          <span>Made a quest of “{madeQuest.step.title}”.</span>
+                          <button type="button" onClick={onUndoMadeQuest} className="font-semibold underline underline-offset-2" style={{ color: "var(--t-ink)" }}>Undo</button>
+                        </>
+                      ) : (
+                        <span>Couldn&apos;t make that a quest. Try again.</span>
+                      )}
+                    </p>
                   )}
     </div>
   );

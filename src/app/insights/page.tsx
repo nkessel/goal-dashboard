@@ -9,7 +9,7 @@ import { CreateFab } from "@/components/create/CreateFab";
 import { InsightsView } from "@/components/insights/InsightsView";
 import { ScreenArrange } from "@/components/ui/ScreenArrange";
 import { layoutCookie, parseLayoutCookie } from "@/lib/screen-layout";
-import { CheckInHub } from "@/components/insights/CheckInHub";
+import { CheckInHub, InsightsChart } from "@/components/insights/CheckInHub";
 import { getProfileById } from "@/lib/data/profiles";
 import { getCheckMetrics, listCheckInsSince, listCheckNotesSince, listEnergySince } from "@/lib/data/energy";
 import { appDayKey, appTimeZone } from "@/lib/data/tomorrow";
@@ -21,9 +21,19 @@ import { Streaks } from "@/components/insights/Streaks";
 import { Rituals } from "@/components/insights/Rituals";
 import { cleanRituals } from "@/lib/rituals";
 import { slipMatcher } from "@/lib/streaks";
-import { listRites, listCompletionsFor, listHabitSkips } from "@/lib/data/rites";
+import { listRites, listCompletionsFor, listHabitSkips, cleanRiteSteps } from "@/lib/data/rites";
+import { cleanRepeat } from "@/lib/habit-repeat";
 import { WheelOfTime } from "@/components/insights/WheelOfTime";
 import { cleanWheel } from "@/lib/wheel-of-time";
+import { QuickLog } from "@/components/insights/QuickLog";
+
+function trackedList(v: unknown): string[] {
+  return Array.isArray(v) ? v.map((x) => String(x ?? "").trim()).filter(Boolean).slice(0, 30) : [];
+}
+function iconMap(v: unknown): Record<string, string> {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+  return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, String(x ?? "")]));
+}
 
 export default async function InsightsPage() {
   const session = await requireSession();
@@ -67,6 +77,8 @@ export default async function InsightsPage() {
   const streakDefs = profile?.life_wheel?.streaks ?? [];
   const slipChecks = streakDefs.map((d) => slipMatcher(d.word));
   const isSlip = (body: string) => slipChecks.some((f) => f(body));
+  // Tracked events and their icons, for the check-in's one-tap row (owner, Dec 6 CK-1..3).
+  const lw = (profile?.life_wheel ?? null) as Record<string, unknown> | null;
   const streakNotes = yearNotes.filter((n) => isSlip(n.body)).map((n) => ({ id: n.id, body: n.body, created_at: n.created_at }));
   // Habits join the streaks (counted on the days they're due).
   const habitStreaks = habitRows.map((h) => ({
@@ -76,6 +88,8 @@ export default async function InsightsPage() {
     icon: h.icon_source ? (h.icon_key ?? null) : null,
     done: habitDone.filter((c) => c.rite_id === h.id).map((c) => c.day),
     skipped: habitSkipped.filter((c) => c.rite_id === h.id).map((c) => c.day),
+    // What the habit editor needs, so its card's ⋯ › Edit habit opens the same editor as Today (owner, Nov 9).
+    view: { id: h.id, title: h.title, description: h.description, is_core: h.is_core, xp_value: h.xp_value, slot: "day", days: (h.days as number[] | null) ?? null, due_time: h.due_time ?? null, window_to: h.window_to ?? null, kind: h.kind ?? null, icon_key: h.icon_source ? h.icon_key : null, icon_source: h.icon_source ?? null, coin_value: h.coin_value ?? null, estimate_minutes: h.estimate_minutes ?? null, steps: cleanRiteSteps(h.steps), repeat: cleanRepeat(h.repeat) },
   }));
   // The life wheel's readings are kept apart from the chart's metrics.
   const WHEEL = "◎ ";
@@ -129,12 +143,20 @@ export default async function InsightsPage() {
                 <h2 className={`m-0 text-center ${isAdventure ? "font-display text-[20px]" : "text-[16px] font-bold"}`} style={{ color: "var(--t-ink)" }}>
                   Check in
                 </h2>
+                {/* One tap per tracked event, at the very top (owner, Dec 6 CK-1..3). */}
+                <QuickLog zone={appTimeZone()} tracked={trackedList(lw?.trackedEvents)} icons={iconMap(lw?.trackedEventIcons)} today={notes.filter((n) => appDayKey(new Date(n.created_at)) === appDayKey()).map((n) => ({ id: n.id, body: n.body, at: n.created_at }))} />
                 {/* A fresh check-in each visit; today's earlier ones are listed under it, with the chart. */}
-                <EnergyCheck full sleepLink={false} today={null} init={buildCheckInInit(profile?.life_wheel, appDayKey(), (await cookies()).get(DRAFT_COOKIE)?.value)} metrics={metrics} notesToday={notes.filter((n) => appDayKey(new Date(n.created_at)) === appDayKey() && !isSlip(n.body)).map((n) => ({ id: n.id, body: n.body, at: n.created_at }))} />
-                <CheckInHub zone={appTimeZone()} readings={readings} metrics={["Energy", ...metrics]} wins={chartWins} starred={marks.star ?? []} nights={cleanWheel((profile?.life_wheel as Record<string, unknown> | null | undefined)?.wheelOfTime).log} chartOpen={chartCookie?.startsWith("open") ? true : chartCookie === "shut" ? false : undefined} chartHeight={Number(chartCookie?.split(":")[1]) || undefined} />
+                <EnergyCheck sleepButton full sleepLink={false} today={null} init={buildCheckInInit(profile?.life_wheel, appDayKey(), (await cookies()).get(DRAFT_COOKIE)?.value)} metrics={metrics} notesToday={notes.filter((n) => appDayKey(new Date(n.created_at)) === appDayKey() && !isSlip(n.body)).map((n) => ({ id: n.id, body: n.body, at: n.created_at }))} />
+                <CheckInHub events={notes.filter((n) => appDayKey(new Date(n.created_at)) === appDayKey()).map((n) => ({ id: n.id, body: n.body, at: n.created_at }))} icons={iconMap(lw?.trackedEventIcons)} zone={appTimeZone()} readings={readings} metrics={["Energy", ...metrics]} starred={marks.star ?? []} />
                 </div>
               </section>
               ),
+            },
+            {
+              key: "chart",
+              label: "Insights chart",
+              hint: "Your check-ins, quests and events over time",
+              node: <InsightsChart readings={readings} metrics={["Energy", ...metrics]} wins={chartWins} nights={cleanWheel((profile?.life_wheel as Record<string, unknown> | null | undefined)?.wheelOfTime).log} chartOpen={chartCookie?.startsWith("open") ? true : chartCookie === "shut" ? false : undefined} chartHeight={Number(chartCookie?.split(":")[1]) || undefined} />,
             },
             {
               key: "wheel",

@@ -62,7 +62,7 @@ export function useQuestSteps({ hasTask, setProgress }: { hasTask: boolean; setP
   function addStep() {
     const t = newStep.trim();
     if (!t) return;
-    setSteps((list) => [...(list ?? []), { key: `new-${Date.now()}`, title: t, done: false, ...(newStepMinutes ? { minutes: newStepMinutes } : {}) }]);
+    setSteps((list) => [...(list ?? []), { key: freshKey("new-"), title: t, done: false, ...(newStepMinutes ? { minutes: newStepMinutes } : {}) }]);
     setStepsDirty(true);
     setNewStep("");
     setNewStepMinutes(null);

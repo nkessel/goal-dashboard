@@ -34,35 +34,16 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 
 **All of it is on the review page https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa, each decision with its code** (rebuilt Dec 2 from the branches; his questions are TK-1..TK-7 there). Details, wording he has chosen and branches are in `docs/WAITING.md`. Read the topic's entry there before touching it. When something new waits on him (a design review, a pick), add it there with its branch, review page link and date, and add its name to this list.
 
+- Dec 24: the 21 designs he had picked went live (see `docs/SHIPPED.md`). Still waiting: Rocks mockups TP-1..3, ME-1, CO-1..3; the Insights leaf panel (`review/leaf-why`, must be rebuilt on the check-in rework before it can go live); Fanfare CS-2.
 - Dec 24 mockups, nothing built: an Engage Quest button in the quest editor (Engage 1–3, `#editor-engage`), − and + by the progress count and 4 other percent/count switchers (Count 1–2, `#progress-count`), a gear on inventory lists (Lists 1–4, `#list-gear`).
-- Rocks, pebbles and sand: built on `review/rocks-pebbles-sand`, RS-8 waits on his OK to go live (larger screens reworked Dec 7); snooze built from his RS-6B pick and RS-7 note, RS-9 waits on his OK. New Dec 7 mockups: sort screen top TP-1..3, filled-bar meters ME-1, Complete by gear CO-1..3.
-- Quest editor full screen: a button left of the gear, QF-1..3, his answers built Dec 7, waiting on his OK (`review/editor-full-screen`, Dec 6).
 - Inventory: a bag for his car (his Dec 4 "Priority 1"), IC-1..2 unanswered (mockups, `review/inventory-car`, Dec 4; the green check shipped Dec 24).
-- Call Dad floats FL-1A..4B, holds on the calendar HQ-1A..4A and the per-calendar "As quests" switch EQ-1B (`review/calendar-upgrades`, Dec 2), on the review page; FL-4B asks him to delete his 5:15 PM Google event himself.
 - Calendar marks for done, failed and skipped quests, CM-1..5 (mockups, design round 1, Dec 2).
 - Quest editor: one Prioritize pill and one Progress pill, Pills 1–9 (PR-1..5, CB-1..4; mockups, `review/editor-pill-merge`, Nov 30; redrawn Dec 6 from his notes: the matrix button stays, the Progress pill's face, three layouts instead of chips).
 - A penalty for missing a habit, chosen per habit (Nothing, coins, XP or his own words), MP-1..4 (mockups, his TK-2 answer, Dec 2).
 - Celebration sound: the app's own fanfare (pick A, B or C by ear), Your own YouTube links or a sound file, CS-1..4 (mockups, his TK-7 answer, Dec 3).
-- His answers TK-6 and TK-7 (Dec 2): a new email to Daniel drafted in the lead thread, sent only on his Send; an original fanfare he can change or swap for YouTube links, designs next. TK-3 (edit his Google events in the quest editor) is built on `review/google-event-edit` (Dec 3), for the review page.
-- Completion-screen editor opens its XP tray, portrait tips and backdrop, PT-1..3, AV-1/AV-2 (`review/portrait-tips-xp-open`, Dec 1).
-- Boards: a settings gear top right and a quieter, flat roller "N more", BG-1/BG-2 (`review/boards-gear`, Nov 30, BG-1 flattened Dec 2).
 - The meditation timer: his Dec 2 notes built; the timer on the card redrawn as MT-1B with MT-3B, MT-7B, MT-9 (mockups) for his pick before merging (`review/meditation-timer`, Nov 28).
-- The habit editor's "Done after any one" switch, SA-1 (`review/steps-any-switch`, Nov 28).
-- Import archive choices: Already completed and Missed opportunity lists, AR-1A..AR-5A (`review/import-archive`, Nov 28).
-- The walkthrough: ‹ Back, more snooze lengths, pick up from Settings, TB-1..3, and TB-4 (editing its words) (`review/tour-back`, Nov 26).
-- The sleep faces inside the Last night card, SL-1 (`review/sleep-faces-in-card`, Nov 26).
-- Settings: "items to import", the cage tile opening Toucan settings and saying wisdom or guide, ST-1/2/3 (`review/settings-nov26`, Nov 26).
-- The language window's learning sheet (`review/language-window`, Nov 22).
-- Insights: the XP totals line hidden by default, a checkbox to show it (`review/insights-xp-totals`, Nov 24).
-- A See all link to past journal entries after saving (`review/journal-see-all`, Nov 23).
-- Streaks and tracked events: keep-away cards like habits, Edit habit, log a tracked event earlier (`review/anti-habits`, Nov 22).
-- The walkthrough's first words (`review/walkthrough-intro`, Nov 22).
-- Renaming a board where its title sits (`review/board-title`, Nov 22).
-- Sub-quest card editor SQ-1..7 and icon-only narrow calendar CAL-1/2 (`review/subquest-calendar`, `review/calendar-icons`, Nov 22).
-- Insights: greyed unset meters, chart beneath the check-in, Wheel of Time Done (`review/insights-nov21`, Nov 22).
 - Insights on one graph for every metric (owner, Nov 16): not built. The toucan offering habits: on hold (both in WAITING).
 - Merging Daily Habits and Today's Quests on Today: brainstorm with him first.
-- Insights check-in rework CK-1..5 (one-tap event buttons with icons and a gold halo, Now or Earlier, Sleep check-in button, today as chips): all OK'd Dec 6, built, waiting on his OK of the built screens (`review/checkin-rework`, page https://claude.ai/artifact/2f9gmyoaNWgwQk3BeBGgFZ#built).
 - Waiting on his iPhone: a list of things cloud sessions can't check (in `docs/WAITING.md` and `docs/PRIORITIES.md`).
 - When weekly / monthly / yearly reviews are built: remind him of the lines he saved (in `docs/WAITING.md`).
 

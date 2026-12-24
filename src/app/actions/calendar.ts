@@ -18,6 +18,8 @@ import * as boardsData from "@/lib/data/boards";
 import { oneStepPerProject } from "@/lib/next-action";
 import * as importCardsData from "@/lib/data/import-cards";
 import { mirrorEssentialDays } from "@/lib/data/calendar-planner";
+import { syncHoldEvents } from "@/lib/data/hold-google";
+import type { DayHold, SchedulerSettings } from "@/lib/auto-schedule";
 import { writeExtra } from "@/lib/data/extras";
 import { requireSessionMaybeGoogle, attachCalendarEvent, requireProfileId, readExtras, googleSide } from "./_shared";
 import { applyCalendarOps, type CalOp } from "@/lib/data/calendar-ops";
@@ -300,7 +302,7 @@ export async function rsvpGoogleEventAction(eventId: string, calendarId: string,
 export async function updateGoogleEventAction(
   eventId: string,
   calendarId: string,
-  input: { startISO?: string; endISO?: string; title?: string; description?: string | null }
+  input: { startISO?: string; endISO?: string; title?: string; description?: string | null; location?: string | null }
 ) {
   const { accessToken } = await requireSessionMaybeGoogle();
   if (!accessToken) throw new Error("Connect Google Calendar first.");
@@ -315,6 +317,7 @@ export async function updateGoogleEventAction(
         end: input.endISO ? new Date(input.endISO) : undefined,
         title: input.title?.trim() || undefined,
         description: input.description,
+        location: input.location === undefined ? undefined : input.location?.trim() || null,
       },
       calendarId || "primary"
     );
@@ -514,15 +517,21 @@ export async function moveOffSchedulingAction(taskId: string, toToday: boolean) 
 }
 
 /** Remember the scheduler's settings and time-of-day choices (on every device). */
-export async function saveSchedulerSettingsAction(settings: Record<string, unknown>) {
-  const ownerId = await requireProfileId();
+export async function saveSchedulerSettingsAction(settings: Record<string, unknown>): Promise<{ essentialDays?: Record<string, Record<string, DayHold>> }> {
+  const { profileId: ownerId, accessToken } = await requireSessionMaybeGoogle();
   const clean = JSON.parse(JSON.stringify(settings ?? {}));
   // Merged onto what's saved (planner step 2d): a copy from another tab or an older screen that lacks a part
   // no longer wipes it ("Keep it here on lunch made it disappear").
   const { data: cur } = await supabaseAdmin().from("profiles").select("scheduler").eq("id", ownerId).maybeSingle<{ scheduler: Record<string, unknown> | null }>();
+  // HQ-4A: confirmed holds go to his main Google calendar (and carry the event's id).
+  if (clean.essentialDays && typeof clean.essentialDays === "object") {
+    const merged = { ...(cur?.scheduler ?? {}), ...clean } as Partial<SchedulerSettings>;
+    clean.essentialDays = await syncHoldEvents(ownerId, accessToken, merged, (cur?.scheduler as Partial<SchedulerSettings> | null)?.essentialDays, clean.essentialDays);
+  }
   const { error } = await supabaseAdmin().from("profiles").update({ scheduler: { ...(cur?.scheduler ?? {}), ...clean } }).eq("id", ownerId);
   if (error) throw new Error(/scheduler/.test(error.message) ? "Saved on this device (your account needs a quick database update to keep it everywhere)." : `Couldn't save: ${error.message}`);
   if ("essentialDays" in clean) await mirrorEssentialDays(ownerId, clean.essentialDays); // planner step 3: calendar_blocks follows until readers switch over
+  return { essentialDays: clean.essentialDays };
 }
 
 /**
@@ -530,8 +539,8 @@ export async function saveSchedulerSettingsAction(settings: Record<string, unkno
  * copy of the other days (another tab, an older screen) can never wipe them ("Keep it here on lunch, but it
  * disappeared"). Null lets it float again. Holds older than a week are dropped, as before.
  */
-export async function saveDayHoldAction(dayKey: string, key: string, hold: { at?: number; minutes?: number; off?: boolean } | null) {
-  const ownerId = await requireProfileId();
+export async function saveDayHoldAction(dayKey: string, key: string, hold: { at?: number; minutes?: number; off?: boolean; gid?: string } | null) {
+  const { profileId: ownerId, accessToken } = await requireSessionMaybeGoogle();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey) || !key) throw new Error("Couldn't save that.");
   const db = supabaseAdmin();
   const { data: cur } = await db.from("profiles").select("scheduler").eq("id", ownerId).maybeSingle<{ scheduler: Record<string, unknown> | null }>();
@@ -540,9 +549,19 @@ export async function saveDayHoldAction(dayKey: string, key: string, hold: { at?
   const cutoff = new Date(Date.now() - 8 * 86_400_000).toISOString().slice(0, 10);
   for (const k of Object.keys(days)) if (k < cutoff) delete days[k];
   const day = { ...(days[dayKey] ?? {}) };
+  const dropGid = !hold && (day[key] as DayHold | undefined)?.gid;
   if (hold) day[key] = JSON.parse(JSON.stringify(hold));
+  else if (dropGid) day[key] = { ...(day[key] as DayHold), off: true }; // its Google event goes (HQ-4A), then the hold
   else delete day[key];
   days[dayKey] = day;
+  // HQ-4A: a hold confirmed or moved goes on his main Google calendar; this day's hold carries the event's id.
+  const synced = await syncHoldEvents(ownerId, accessToken, scheduler as Partial<SchedulerSettings>, cur?.scheduler?.essentialDays as Record<string, Record<string, DayHold>> | undefined, days as Record<string, Record<string, DayHold>>);
+  Object.assign(days, synced);
+  if (dropGid) {
+    const d = { ...(days[dayKey] ?? {}) };
+    delete d[key];
+    days[dayKey] = d;
+  }
   const { error } = await db.from("profiles").update({ scheduler: { ...scheduler, essentialDays: days } }).eq("id", ownerId);
   if (error) throw new Error(`Couldn't save: ${error.message}`);
   await mirrorEssentialDays(ownerId, days);

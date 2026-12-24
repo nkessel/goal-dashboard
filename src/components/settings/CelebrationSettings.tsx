@@ -326,7 +326,7 @@ export function CelebrationSettings({ welcomeOnly = false }: { welcomeOnly?: boo
             <div key={k} className="flex flex-col gap-1">
               <div className="flex justify-between text-sm">
                 <span>{label}</span>
-                <span className="font-semibold tabular-nums" style={{ color: "var(--t-gold-deep)" }}>{fmt(fx[k])}</span>
+                <span data-allow-zero className="font-semibold tabular-nums" style={{ color: "var(--t-gold-deep)" }}>{fmt(fx[k])}</span>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" className={btn} style={btnStyle} aria-label={`Decrease ${label}`} onClick={() => nudge(k, -1, min, max, step)}>−</button>

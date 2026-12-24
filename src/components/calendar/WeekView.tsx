@@ -1,11 +1,12 @@
 "use client";
 
 import { useHiddenEvents } from "@/lib/hidden-events";
+import { createPortal } from "react-dom";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useNowMinute } from "@/lib/use-now-minute";
 import { daySummary, useWeatherRange } from "@/lib/use-weather";
 import { useRouter } from "next/navigation";
-import { scheduleTaskAction, updateGoogleEventAction } from "@/app/actions";
+import { scheduleStepAction, scheduleTaskAction, updateGoogleEventAction } from "@/app/actions";
 import { saveDayHold } from "@/lib/day-holds";
 import { carryQuest, useCarried, QUEST_DRAG_TYPE, registerCalendarDrop, type Carried } from "@/lib/schedule-carry";
 import { WeatherLocation, useWeatherPlaceName } from "@/components/ui/WeatherLocation";
@@ -29,6 +30,7 @@ import { CalendarItemMenu, type MenuTarget } from "./CalendarItemMenu";
 import { CalendarTaskChip, getTaskDisplayWindow, roomyScale } from "./CalendarTaskChip";
 import { holdStill } from "./CalendarNav";
 import { sessionRef, showsOnCalendar } from "@/lib/calendar-task-window";
+import { SubQuestBlock, type ScheduledStep } from "./SubQuestBlock";
 import type { CardShow } from "./CalendarLayers";
 import { GoogleEventChip } from "./GoogleEventChip";
 import type { DailyLayer, EssentialsLook, HabitLook } from "./CalendarLayers";
@@ -39,7 +41,8 @@ import { DEFAULT_HOUR_PX, savedCalHour, ADVENTURE_HOUR_PX, MIN_HOUR_PX, MAX_HOUR
 import { DaysZoom, HoursButton, GoToday, TodayCrest } from "./week/controls";
 import { useTodayCalLook } from "@/lib/today-cal-look";
 import { RainPct, RainCloud } from "./week/weather";
-import { holdMenuAt, DailyBlocks } from "./week/DailyBlocks";
+import { holdMenuAt, holdUnder, dropHold, DailyBlocks } from "./week/DailyBlocks";
+import { useDailySettings } from "./DailyEvents";
 import { laneLayout, placeOnGrid, type GridItem } from "./week/lanes";
 import { calendarItems } from "@/lib/calendar-items";
 
@@ -73,6 +76,7 @@ const TIME_BG = "linear-gradient(90deg, #f3e6c8 85%, #efe0bd)";
 export function WeekView({
   dayKeys,
   tasks,
+  steps = [],
   events = [],
   theme = "calm",
   portraits = false,
@@ -109,6 +113,8 @@ export function WeekView({
   /** The columns to show (YYYY-MM-DD, read in the viewer's own time zone) — 7 for a week, 1 for a day. */
   dayKeys: string[];
   tasks: Task[];
+  /** Sub-quests with their own slot, drawn as blocks of their own. */
+  steps?: ScheduledStep[];
   events?: GoogleCalendarEvent[];
   theme?: "calm" | "adventure";
 }) {
@@ -140,6 +146,21 @@ export function WeekView({
   const H0 = early ? HOUR_START : DAY_FROM;
   const [gripY, setGripY] = useState<number | null>(null);
   const [itemMenu, setItemMenu] = useState<{ x: number; y: number; target: MenuTarget } | null>(null);
+  // Days too narrow for words show each card as its icon; a tap shows what it is beside it (owner, Nov 22, CAL-1).
+  const [peek, setPeek] = useState<{ key: string; x: number; y: number; right: boolean; title: string; label: string } | null>(null);
+  useEffect(() => {
+    if (!peek) return;
+    const off = (e: PointerEvent) => {
+      if (!(e.target as Element | null)?.closest?.("[data-icon-only]")) setPeek(null);
+    };
+    const shut = () => setPeek(null);
+    window.addEventListener("pointerdown", off);
+    window.addEventListener("scroll", shut, true);
+    return () => {
+      window.removeEventListener("pointerdown", off);
+      window.removeEventListener("scroll", shut, true);
+    };
+  }, [peek]);
   const HOUR_PX = hourPx;
   useEffect(() => {
     if (ui?.zoom || picking) return;
@@ -259,7 +280,11 @@ export function WeekView({
   // same height (it holds the earlier-hours button, and the hours don't move when the look is switched).
   const titleDate = embedded && calLook.dateInTitle;
   const hydrated = useHydrated();
-  const hiddenEvents = useHiddenEvents();
+  const hiddenByYou = useHiddenEvents();
+  // A confirmed hold's own Google event (HQ-4A) is drawn as the hold, not a second time as an event.
+  const dailyNow = useDailySettings(daily?.settings);
+  const holdGids = Object.values(dailyNow?.essentialDays ?? {}).flatMap((d) => Object.values(d ?? {}).map((h) => h?.gid).filter((g): g is string => !!g));
+  const hiddenEvents: ReadonlySet<string> = daily && holdGids.length ? new Set([...hiddenByYou, ...holdGids]) : hiddenByYou;
   // A quest on a shown day that starts before the 10:30 PM fold and ends after it would be cut at the fold: the
   // late hours open by themselves (until you fold them with the button).
   const crossesLate =
@@ -305,6 +330,14 @@ export function WeekView({
       e.preventDefault();
       void placeCarried(carried, dayIndex, m);
       return;
+    }
+    // Press and hold on a hold, then drag it (HQ-2A); a quick mouse drag still picks a time.
+    if (!pickMode && days[dayIndex]) {
+      const h = holdUnder(days[dayIndex], e.clientX, e.clientY);
+      if (h) {
+        const top = offset(new Date(h.at), days[dayIndex]);
+        startItemDrag(e, `hold:${h.key}`, { dayIndex, top, bottom: top + h.minutes }, { kind: "hold", key: h.key });
+      }
     }
     const mouse = e.pointerType === "mouse";
     pick.current = { dayIndex, startMin: m, x: e.clientX, y: e.clientY, mouse, moved: false, lo: m, hi: m + SNAP };
@@ -1017,7 +1050,8 @@ export function WeekView({
   // edge to change how long it runs — snapping to the quarter hour. A mouse
   // drags after a few pixels; a finger holds for a moment first.
   type Span = { dayIndex: number; top: number; bottom: number };
-  type DragItem = { kind: "task"; task: Task } | { kind: "event"; event: GoogleCalendarEvent } | { kind: "pick" };
+  /** A hold (a daily event or timed habit, HQ-1A): moved for that day only. */
+  type DragItem = { kind: "task"; task: Task } | { kind: "event"; event: GoogleCalendarEvent } | { kind: "pick" } | { kind: "step"; step: ScheduledStep } | { kind: "hold"; key: string };
   const [moving, setMoving] = useState<(Span & { key: string }) | null>(null);
   const [pending, setPending] = useState<Record<string, Span>>({});
   const [seenData, setSeenData] = useState({ tasks, events });
@@ -1059,13 +1093,19 @@ export function WeekView({
     // pointer events still bubble here through React: dragging inside it moved the quest (owner, Nov 5).
     if (!(e.currentTarget as HTMLElement).contains(e.target as Node)) return;
     const kind = (e.target as HTMLElement).closest("[data-resize]") ? "resize" : "move";
-    const touch = e.pointerType !== "mouse";
+    // A finger, or anything on a hold (HQ-2A: press and hold, then drag), holds for a moment first.
+    const touch = e.pointerType !== "mouse" || item.kind === "hold";
     const d = { key, kind, pointerId: e.pointerId, touch, x0: e.clientX, y0: e.clientY, from: span, to: span, active: false, timer: undefined as number | undefined, item, s0: hourScroll(), x: e.clientX, y: e.clientY } as NonNullable<typeof drag.current>;
     if (touch) {
       d.timer = window.setTimeout(() => {
         if (drag.current !== d) return;
         d.active = true;
         navigator.vibrate?.(8);
+        if (item.kind === "hold") {
+          // The time pick that started under it gives way to the drag.
+          pick.current = null;
+          setSel(null);
+        }
         setMoving({ key, ...span });
       }, 320);
     }
@@ -1080,7 +1120,8 @@ export function WeekView({
     if (d.kind === "resize") {
       to = { ...d.from, bottom: Math.max(d.from.top + SNAP, Math.min(gridMinutes, d.from.bottom + dMin)) };
     } else {
-      const dDay = colWidth > 0 ? Math.round((d.x - d.x0) / (colWidth + 2)) : 0;
+      // A hold stays on its own day (HQ-1A: moved for that day only).
+      const dDay = colWidth > 0 && d.item.kind !== "hold" ? Math.round((d.x - d.x0) / (colWidth + 2)) : 0;
       const top = Math.max(0, Math.min(gridMinutes - len, Math.round((d.from.top + dMin) / SNAP) * SNAP));
       to = { dayIndex: Math.max(0, Math.min(days.length - 1, d.from.dayIndex + dDay)), top, bottom: top + len };
     }
@@ -1146,7 +1187,12 @@ export function WeekView({
     if (dayIndex === d.from.dayIndex && top === d.from.top && bottom === d.from.bottom) {
       // A finger held still and let go: that's a long press, so open the card's menu (iPhone fires no contextmenu).
       const fromDay = days[d.from.dayIndex];
-      if (d.touch && fromDay && d.item.kind !== "pick") {
+      // A hold held still: its own menu.
+      if (d.item.kind === "hold") {
+        if (fromDay) holdMenuAt(fromDay, d.x0, d.y0, "menu", e.timeStamp);
+        return;
+      }
+      if (d.touch && fromDay && d.item.kind !== "pick" && d.item.kind !== "step") {
         const start = minuteDate(fromDay, d.from.top);
         const end = minuteDate(fromDay, d.from.bottom);
         setItemMenu({
@@ -1163,12 +1209,15 @@ export function WeekView({
     const end = minuteDate(day, bottom).toISOString();
     // Pick mode writes nothing: the host gets the new time.
     if (d.item.kind === "pick") return pickMode?.onChange({ start, end });
+    // Dropped: kept there for that day (HQ-3A: dropping it confirms the time).
+    if (d.item.kind === "hold") return dropHold(day, d.item.key, minuteDate(day, top).getTime());
     const item = d.item;
     setPending((p) => ({ ...p, [d.key]: d.to }));
     setPlaceError(null);
     void (async () => {
       try {
         if (item.kind === "task") await scheduleTaskAction(sessionRef(item.task), start, end);
+        else if (item.kind === "step") await scheduleStepAction(item.step.id, start, end);
         else await updateGoogleEventAction(item.event.id, item.event.calendarId ?? "primary", { startISO: start, endISO: end });
         router.refresh();
       } catch (err) {
@@ -1222,7 +1271,7 @@ export function WeekView({
   const placed = placeOnGrid(calendarItems(hydrated ? tasks : [], hydrated ? events : [], { hiddenEvents }), { days, h0: H0, gridMinutes, hourPx: HOUR_PX });
   const hidden = placed.hidden;
   // Pick mode adds one more kind: the quest being placed.
-  type Item = GridItem | { kind: "pick"; key: "pick"; dayIndex: number; top: number; bottom: number; start: Date; end: Date };
+  type Item = GridItem | { kind: "pick"; key: "pick"; dayIndex: number; top: number; bottom: number; start: Date; end: Date } | { kind: "step"; key: string; dayIndex: number; top: number; bottom: number; start: Date; end: Date; step: ScheduledStep };
   const items: Item[] = [...placed.items];
 
   // Pick mode: the quest being placed, as a card of its own (dashed, "tentative") at its picked time.
@@ -1234,6 +1283,17 @@ export function WeekView({
       const top = offset(start, days[dayIndex]);
       items.push({ kind: "pick", key: "pick", dayIndex, top, bottom: Math.max(top + 20, offset(end, days[dayIndex])), start, end });
     }
+  }
+
+  for (const step of hydrated ? steps : []) {
+    if (!step.scheduled_start || !step.scheduled_end) continue;
+    const start = new Date(step.scheduled_start);
+    const end = new Date(step.scheduled_end);
+    const dayIndex = days.findIndex((d) => isSameDay(d, start));
+    if (dayIndex === -1 || offset(end, days[dayIndex]) <= 0 || offset(start, days[dayIndex]) >= gridMinutes) continue;
+    const minMins = Math.max(20, (30 / HOUR_PX) * 60);
+    const top = Math.max(0, Math.min(offset(start, days[dayIndex]), gridMinutes - minMins));
+    items.push({ kind: "step", key: `s-${step.id}`, dayIndex, top, bottom: Math.max(top + minMins, offset(end, days[dayIndex])), start, end, step });
   }
 
   // An item being dragged (or just dropped, until fresh data arrives) shows at its new spot.
@@ -1649,6 +1709,8 @@ export function WeekView({
           const showNow = nowTop !== null && nowTop > 0 && nowTop < gridMinutes;
           return (
             <div key={`col-${dayIndex}`} className="pointer-events-none relative" style={{ gridColumn: col(dayIndex), gridRow: `2 / ${hourCount + 2}` }}>
+              {/* A hairline between the days (owner, Nov 22, CAL-2). */}
+              {dayIndex > 0 && <span aria-hidden className="cal-day-line absolute inset-y-0 -left-[1.5px] w-px" />}
 
               {daily && hydrated && (
                 <DailyBlocks
@@ -1663,6 +1725,13 @@ export function WeekView({
                   topOf={(d) => (offset(d, day) / 60) * HOUR_PX}
                   gridKey={`${gridStart(day)}:${gridMinutes}:${HOUR_PX}`}
                   isAdventure={isAdventure}
+                  narrow={colWidth > 0 && colWidth < 54}
+                  onPeek={(el, key, title, label) => {
+                    const r = el.getBoundingClientRect();
+                    const right = r.left + r.width / 2 < window.innerWidth / 2;
+                    setPeek({ key, x: right ? r.right + 4 : r.left - 4, y: r.top, right, title, label });
+                  }}
+                  dragging={moving && moving.key.startsWith("hold:") && moving.dayIndex === dayIndex ? { key: moving.key.slice(5), at: minuteDate(day, moving.top).getTime() } : null}
                 />
               )}
               {dayItems.flatMap((it) => {
@@ -1731,25 +1800,37 @@ export function WeekView({
                 // Too narrow to split (phones, multi-day views): fan out instead.
                 const fan = l.count > 1 && colWidth > 0 && colWidth / l.count < 46;
                 const step = Math.min(8, colWidth / (l.count + 2));
-                const canDrag = it.kind === "task" || (it.event.editable !== false && !it.event.isAllDay);
+                const canDrag = it.kind === "task" || it.kind === "step" || (it.event.editable !== false && !it.event.isAllDay);
                 const isMoving = moving?.key === it.key;
                 const cardW = fan ? colWidth - l.lane * step - 1 : colWidth / l.count - 2;
+                const iconOnly = colWidth > 0 && cardW < 52;
+                const peeking = iconOnly && peek?.key === it.key;
                 // Adventure: a finished quest is a victory, so it keeps its colour; past ones only soften.
                 const fade = !past || isMoving ? undefined : isAdventure && it.kind === "task" ? (it.task.status === "completed" ? undefined : "saturate(.6) brightness(1.03)") : "saturate(.2) contrast(.6) brightness(1.12)";
                 return (
                   <div
                     key={it.key}
-                    onPointerDownCapture={canDrag ? (e) => startItemDrag(e, it.key, { dayIndex: it.dayIndex, top: it.top, bottom: it.bottom }, it.kind === "task" ? { kind: "task", task: it.task } : { kind: "event", event: it.event }) : undefined}
+                    onPointerDownCapture={canDrag ? (e) => startItemDrag(e, it.key, { dayIndex: it.dayIndex, top: it.top, bottom: it.bottom }, it.kind === "task" ? { kind: "task", task: it.task } : it.kind === "step" ? { kind: "step", step: it.step } : { kind: "event", event: it.event }) : undefined}
                     onClickCapture={(e) => {
                       // The end of a drag isn't a tap on the chip.
                       if (justDragged.current) {
                         e.stopPropagation();
                         e.preventDefault();
+                        return;
+                      }
+                      // Icon only: the first tap shows what it is; the next one opens it as usual.
+                      if (iconOnly && !peeking) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                        const right = r.left + r.width / 2 < window.innerWidth / 2;
+                        setPeek({ key: it.key, x: right ? r.right + 4 : r.left - 4, y: r.top, right, title: it.kind === "task" ? it.task.title : it.kind === "event" ? it.event.title : it.step.title, label });
                       }
                     }}
+                    data-icon-only={iconOnly ? "" : undefined}
                     onContextMenu={(e) => {
                       e.preventDefault();
-                      if (pickMode) return;
+                      if (pickMode || it.kind === "step") return;
                       setItemMenu({
                         x: e.clientX,
                         y: e.clientY,
@@ -1764,7 +1845,7 @@ export function WeekView({
                       height,
                       left: fan ? l.lane * step : `${(100 / l.count) * l.lane}%`,
                       width: fan ? `calc(100% - ${l.lane * step + 1}px)` : `calc(${100 / l.count}% - 2px)`,
-                      zIndex: (it.kind === "task" ? 2 : 1) + (fan ? l.lane * 2 : 0),
+                      zIndex: (it.kind === "task" || it.kind === "step" ? 2 : 1) + (fan ? l.lane * 2 : 0),
                       boxShadow: fan && l.lane > 0 ? "-2px 0 4px rgba(60,40,10,.25)" : undefined,
                       borderRadius: 6,
                       // Faded but still opaque, so past items fanned over each other stay legible.
@@ -1773,12 +1854,14 @@ export function WeekView({
                       touchAction: canDrag ? (seamless ? "pan-x pan-y" : "pan-y") : undefined,
                     }}
                   >
-                    {it.kind === "event" ? (
+                    {it.kind === "step" ? (
+                      <SubQuestBlock step={it.step} theme={theme} timeLabel={label} oneLine={oneLine} />
+                    ) : it.kind === "event" ? (
                       <GoogleEventChip event={it.event} theme={theme} compact timeLabel={label} oneLine={oneLine} scale={colWidth > 0 && !oneLine ? roomyScale(cardW, height) : 1} boxH={height} />
                     ) : (
-                      <CalendarTaskChip task={it.task} theme={theme} compact timeLabel={label} oneLine={oneLine || (portraits && height < 64)} portrait={portraits} show={card} box={colWidth > 0 ? { w: cardW, h: height } : undefined} />
+                      <CalendarTaskChip task={it.task} theme={theme} compact timeLabel={label} oneLine={oneLine || (portraits && height < 64)} portrait={portraits} show={card} box={colWidth > 0 ? { w: cardW, h: height } : undefined} iconOnly={iconOnly} />
                     )}
-                    {canDrag && height >= 18 && (
+                    {canDrag && height >= 18 && !iconOnly && (
                       <div data-resize aria-hidden title="Drag to change how long it runs" className="cal-resize absolute inset-x-1 bottom-0 h-[7px] cursor-ns-resize" />
                     )}
                   </div>
@@ -1804,6 +1887,20 @@ export function WeekView({
       </div>
       {todayOff && !embedded && <GoToday onClick={goToday} />}
 
+      {/* CAL-1: what an icon is, beside it (fixed, so nothing on the grid draws over it). */}
+      {peek &&
+        createPortal(
+          <span
+            role="tooltip"
+            className="card-pop-in cal-peek fixed z-[200] w-max max-w-[180px] rounded-lg px-2 py-1 text-[12.5px] leading-snug"
+            // Kept clear of the bottom bar and the + button.
+            style={{ top: Math.max(8, Math.min(peek.y, window.innerHeight - 210)), ...(peek.right ? { left: peek.x } : { right: window.innerWidth - peek.x }) }}
+          >
+            <span className="font-display block font-semibold">{peek.title}</span>
+            <span className="block text-[11px] opacity-75">{peek.label}</span>
+          </span>,
+          document.body
+        )}
       {itemMenu && <CalendarItemMenu target={itemMenu.target} x={itemMenu.x} y={itemMenu.y} theme={theme} onClose={() => setItemMenu(null)} />}
       {addRange && (
         <CalendarAddPopup

@@ -1,18 +1,20 @@
 "use client";
 
 import { Fold } from "@/components/ui/Fold";
-import { SnoozeIcon } from "@/components/ui/Icons";
+import { CheckLineIcon, HourglassIcon, SnoozeIcon } from "@/components/ui/Icons";
 import { FileChips } from "@/components/ui/FileChips";
-import { useContext, useState } from "react";
-import type { ImportCard } from "@/lib/data/import-cards";
+import { useContext, useState, type ReactNode } from "react";
+import type { ImportCard, Tier } from "@/lib/data/import-cards";
 import { dueChipLabel, slotWords } from "@/components/tasks/editor/dates";
 import { ScheduleWithin as SchedRate } from "@/components/tasks/ScheduleWithin";
 import { AttrKey, Attrs, BoardsCtx, GOLD, KINDS, KIND_ONE, Kind, chip, dayLabel, findBoard, importLabel, importWhere, minutesLabel, rateable, withAttrs } from "./types";
 import { BoardFold, PortraitBoard } from "./Boards";
 import { SubQuests } from "./SubQuests";
 import { AttrPills, firmOf, rangeLabel } from "./AttrPills";
+import { AddMeters, TierRow, tiered } from "./Tier";
+import { SnoozeChoices } from "./Snooze";
 
-export function CardView({ card, frame, onEdit, onRetag, onRate, attrs, shownAttrs, onAttrs, onImport, onDone, onSnooze, onQuick, onSkip, menu, setMenu, onDelete }: { card: ImportCard; frame: React.CSSProperties; onRate: (days: number | null) => void; attrs: Attrs; shownAttrs: AttrKey[]; onAttrs: (a: Attrs) => void; onQuick: (until: Date, label: string) => void; onEdit: (p: { title: string; description: string }) => void; onRetag: (k: Kind) => void; onImport: () => void; onDone: () => void; onSnooze: () => void; onSkip: () => void; menu: boolean; setMenu: (v: boolean) => void; onDelete: () => void }) {
+export function CardView({ card, frame, onTier, onEdit, onRetag, onRate, attrs, shownAttrs, onAttrs, onImport, onDone, onBottom, onQuick, onSkip, onCompleted, onMissed, menu, setMenu, onDelete }: { card: ImportCard; frame: React.CSSProperties; /** Rock, pebble or sand (Rocks 2A). */ onTier: (t: Tier | null) => void; onRate: (days: number | null) => void; attrs: Attrs; shownAttrs: AttrKey[]; onAttrs: (a: Attrs) => void; onQuick: (until: Date, label: string) => void; onEdit: (p: { title: string; description: string }) => void; onRetag: (k: Kind) => void; onImport: () => void; onDone: () => void; /** Put at bottom of list. */ onBottom: () => void; onSkip: () => void; onCompleted: () => void; onMissed: () => void; menu: boolean; setMenu: (v: boolean) => void; onDelete: () => void }) {
   const [source, setSource] = useState(false);
   const [picking, setPicking] = useState(false);
   const [later, setLater] = useState(false);
@@ -68,6 +70,12 @@ export function CardView({ card, frame, onEdit, onRetag, onRate, attrs, shownAtt
       )}
       {rateable(card.kind) && !withAttrs(card.kind) && <SchedRate days={card.plan_within_days} onRate={onRate} />}
       {withAttrs(card.kind) && <AttrPills card={card} attrs={attrs} shown={shownAttrs} onChange={onAttrs} onRate={onRate} />}
+      {tiered(card.kind) && (
+        <>
+          <TierRow tier={card.tier} onPick={onTier} />
+          {withAttrs(card.kind) && <AddMeters attrs={attrs} onAttrs={onAttrs} />}
+        </>
+      )}
       {(card.source_label || card.source_text) && (
         <div className="flex flex-col gap-1">
           <button type="button" onClick={() => setSource(!source)} disabled={!card.source_text} aria-expanded={source} className="flex items-center gap-1 self-start text-[12.5px]" style={{ color: "#7a6440" }}>
@@ -86,8 +94,8 @@ export function CardView({ card, frame, onEdit, onRetag, onRate, attrs, shownAtt
       <span className="text-[12.5px] leading-snug" style={{ color: "#6b5631" }}>
         <LandsLine card={card} attrs={attrs} />
       </span>
-      <ImportFoot card={card} later={later} onLater={() => setLater((v) => !v)} onImport={onImport} onDone={onDone} onArchive={onSkip} onDelete={onDelete} />
-      <LaterRow open={later} done={card.kind === "done"} onSnooze={onSnooze} onSkip={onSkip} onDelete={onDelete} onQuick={onQuick} />
+      <ImportFoot card={card} later={later} onLater={() => setLater((v) => !v)} onImport={onImport} onDone={onDone} onArchive={onSkip} onCompleted={onCompleted} onMissed={onMissed} onDelete={onDelete} />
+      <LaterRow open={later} done={card.kind === "done"} onBottom={onBottom} onSkip={onSkip} onDelete={onDelete} onQuick={onQuick} />
     </div>
   );
 }
@@ -135,28 +143,47 @@ export function withinWords(days: number): string {
  * The card's foot (owner, Nov 12): a trash can at the lower left (deleted after a moment, with Undo),
  * "Already done ✓" beside Import as in the quest editor (logs it done: XP now, nothing left open), then Import.
  */
-export function ImportFoot({ card, small = false, later, onLater, onImport, onDone, onArchive, onDelete }: { card: ImportCard; small?: boolean; later: boolean; onLater: () => void; onImport: () => void; onDone: () => void; onArchive: () => void; onDelete: () => void }) {
+export function ImportFoot({ card, small = false, later, onLater, onImport, onArchive, onCompleted, onMissed, onDelete }: { card: ImportCard; small?: boolean; later: boolean; onLater: () => void; onImport: () => void; /** Unused since AR-2A (the check files Already completed); kept so callers stay the same. */ onDone?: () => void; onArchive: () => void; /** Onto Already completed (done before the app, no XP). */ onCompleted: () => void; /** Onto Missed opportunity. */ onMissed: () => void; onDelete: () => void }) {
   const canDone = card.kind === "quest" || card.kind === "schedule" || card.kind === "shopping" || card.kind === "project";
-  // Archive (owner, Nov 25): asks Archive, Delete or Cancel, right here in the foot.
+  // Archive (owner, Nov 25; more lists Nov 28, AR-1A): a small sheet with one row per choice,
+  // Archive at the top, Delete at the bottom, Cancel under it.
   const [asking, setAsking] = useState(false);
-  const h = small ? "h-8 px-3 text-[13px]" : "h-9 px-3.5 text-[13.5px]";
-  if (asking)
+  if (asking) {
+    const rows: { key: string; icon: ReactNode; label: string; sub: string; run: () => void; danger?: boolean }[] = [
+      { key: "archive", icon: <ArchiveIcon size={16} />, label: "Archive", sub: "Keep it, out of the way", run: onArchive },
+      { key: "completed", icon: <CheckLineIcon size={16} />, label: "Already completed", sub: "Done before the app", run: onCompleted },
+      { key: "missed", icon: <HourglassIcon size={16} />, label: "Missed opportunity", sub: "Too late for this one", run: onMissed },
+      { key: "delete", icon: <TrashIcon size={16} />, label: "Delete", sub: "Gone for good", run: onDelete, danger: true },
+    ];
     return (
-      <div className="reveal flex flex-wrap items-center gap-1.5" data-import-foot data-archive-ask>
-        <span className="text-[13px]" style={{ color: "#6b5631" }}>
+      <div className="reveal flex flex-col gap-1.5" data-import-foot data-archive-ask role="group" aria-label="Put it away?">
+        <span className="text-[11px] font-bold uppercase tracking-[.08em]" style={{ color: "#7a6440" }}>
           Put it away?
         </span>
-        <button type="button" onClick={() => (setAsking(false), onArchive())} title="Into the Archived list at the bottom (bring it back any time)" className={`${h} rounded-full font-semibold`} style={chip(false)}>
-          Archive
-        </button>
-        <button type="button" onClick={() => (setAsking(false), onDelete())} title="Deleted for good (Undo for a few seconds)" className={`${h} rounded-full font-semibold`} style={{ color: "#fff", background: "#8b2c1a", border: "1px solid #6b1f12" }}>
-          Delete
-        </button>
-        <button type="button" onClick={() => setAsking(false)} className={`${h} rounded-full`} style={{ color: "#6b5631" }}>
+        {rows.map((r) => (
+          <button
+            key={r.key}
+            type="button"
+            data-archive-choice={r.key}
+            onClick={() => (setAsking(false), r.run())}
+            className={`flex flex-col items-start rounded-xl text-left ${small ? "px-3 py-1.5" : "px-3.5 py-2"}`}
+            style={r.danger ? { border: "1.5px solid rgba(139,44,26,.6)", background: "rgba(139,44,26,.07)", color: "#8b2c1a" } : { ...chip(false), minHeight: undefined }}
+          >
+            <span className={`${small ? "text-[13px]" : "text-[14px]"} flex items-center gap-1.5 font-bold`}>
+              {r.icon}
+              {r.label}
+            </span>
+            <span className="text-[11.5px]" style={{ color: r.danger ? "#8b2c1a" : "#6b5631", opacity: r.danger ? 0.85 : 1 }}>
+              {r.sub}
+            </span>
+          </button>
+        ))}
+        <button type="button" onClick={() => setAsking(false)} className="self-center px-2 py-1 text-[12.5px] underline underline-offset-2" style={{ color: "#6b5631" }}>
           Cancel
         </button>
       </div>
     );
+  }
   return (
     <div className="flex items-center gap-1.5" data-import-foot>
       <button type="button" onClick={() => setAsking(true)} aria-label="Archive or delete…" title="Archive or delete" className={`${small ? "h-8 w-8" : "h-10 w-10"} flex shrink-0 items-center justify-center rounded-full hover:bg-black/[.06]`} style={{ color: "#6b5631" }}>
@@ -168,7 +195,7 @@ export function ImportFoot({ card, small = false, later, onLater, onImport, onDo
       </button>
       {/* Already done: a green check, the third quiet button at the lower left (owner, Nov 12). */}
       {canDone && (
-        <button type="button" onClick={onDone} aria-label="Already done" title="Already done: log it as done now (its XP, nothing left open)" className={`${small ? "h-8 w-8" : "h-10 w-10"} flex shrink-0 items-center justify-center rounded-full hover:bg-black/[.06]`} style={{ color: "#2f7d4f" }}>
+        <button type="button" onClick={onCompleted} aria-label="Already completed" title="Already completed: onto that list under Archive (Give XP if you did it lately)" className={`${small ? "h-8 w-8" : "h-10 w-10"} flex shrink-0 items-center justify-center rounded-full hover:bg-black/[.06]`} style={{ color: "#2f7d4f" }}>
           <svg width={small ? 17 : 20} height={small ? 17 : 20} viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -198,35 +225,24 @@ export function TrashIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-/** "Snooze…": snooze it (quick picks here, Other… for the full picker), archive it, or delete it. */
-export function LaterRow({ open, small = false, done, onSnooze, onSkip, onDelete, onQuick }: { open: boolean; small?: boolean; done: boolean; onSnooze: () => void; onSkip: () => void; onDelete: () => void; onQuick: (until: Date, label: string) => void }) {
+/**
+ * "Snooze…": how long, with his four choices (owner, Dec 6, Rocks 7: 1hr, 1day, Put at bottom of list, Custom),
+ * opened right under the button. Already-done cards can't be snoozed: they get Archive or Delete here.
+ */
+export function LaterRow({ open, small = false, done, onSkip, onDelete, onQuick, onBottom }: { open: boolean; small?: boolean; done: boolean; onSkip: () => void; onDelete: () => void; onQuick: (until: Date, label: string) => void; /** Put at bottom of list. */ onBottom: () => void }) {
   const [sure, setSure] = useState(false);
   const h = small ? "h-8 px-3 text-[13px]" : "h-9 px-3.5 text-[13.5px]";
-  const at = (days: number) => {
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    d.setHours(8, 0, 0, 0);
-    return d;
-  };
+  if (!done)
+    return (
+      <Fold open={open}>
+        <div className="pt-1.5">
+          <SnoozeChoices small={small} onPick={(to) => ("bottom" in to ? onBottom() : onQuick(to.until, to.label))} />
+        </div>
+      </Fold>
+    );
   return (
     <Fold open={open}>
       <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
-        {!done && (
-          <>
-            <button type="button" onClick={() => onQuick(at(1), "until tomorrow")} className={`${h} rounded-full font-semibold`} style={chip(false)}>
-              Tomorrow
-            </button>
-            <button type="button" onClick={() => onQuick(at(7), "for a week")} className={`${h} rounded-full font-semibold`} style={chip(false)}>
-              Next week
-            </button>
-            <button type="button" onClick={() => onQuick(at(30), "for a month")} className={`${h} rounded-full font-semibold`} style={chip(false)}>
-              Next month
-            </button>
-            <button type="button" onClick={onSnooze} className={`${h} rounded-full font-semibold`} style={chip(false)}>
-              Other…
-            </button>
-          </>
-        )}
         <button type="button" onClick={onSkip} title="Into the Archived list at the bottom (bring it back any time)" className={`${h} rounded-full font-semibold`} style={chip(false)}>
           Archive (keep for later)
         </button>

@@ -79,6 +79,9 @@ export function makeFixtures() {
     task("Call the venue about the deposit", { status: "completed", completed_at: inHours(-20), failed_at: inHours(-20), ...at(-21, 60) }),
     task("Take out the trash", { is_tiny: true, is_manual_priority: true, due_at: inHours(8), estimate_minutes: 15 }),
   );
+  // A quest with a prep list (owner, Nov 28: prep lists): "Car cleaning" is linked to it, below.
+  const carQuest = task("Clean the car", { board_id: home.id, is_manual_priority: true, estimate_minutes: 40 });
+  tasks.push(carQuest);
   // A repeating calendar event made into quests: two weekly gym sessions in one series (owner, Nov 18).
   const gym1 = task("Gym with Sam", { ...at(2.5, 60), google_calendar_event_id: "ev-gym-1" });
   const gym2 = task("Gym with Sam", { ...at(2.5 + 24 * 7, 60), google_calendar_event_id: "ev-gym-2" });
@@ -96,6 +99,8 @@ export function makeFixtures() {
   tasks.push(task("Post the reflection link in the course chat", { board_id: course.id, locked_by_task_id: reading.id }));
   const steps = ["Skim the chapter", "Highlight three ideas", "Write one page", "Post it in the forum"].map((title, i) => ({
     id: randomUUID(), owner_id: OWNER_ID, task_id: reading.id, title, sort_order: i, done: i === 0, done_at: i === 0 ? inHours(-2) : null,
+    // One sub-quest has its own slot on the calendar (a block with the quest's name under it).
+    ...(i === 1 ? { scheduled_start: inHours(1.2), scheduled_end: inHours(1.7), minutes: 30 } : {}),
   }));
 
   const rite = (title, slot, extra = {}) => ({ id: randomUUID(), owner_id: OWNER_ID, title, slot, sort_order: sort++, xp_value: 5, ...extra });
@@ -104,6 +109,8 @@ export function makeFixtures() {
     rite("Read a chapter 📘", "day", { kind: "habit", estimate_minutes: 30, window_to: "14:00" }),
     rite("20 mins of house cleaning", "day", { kind: "habit" }),
     rite("Walk Chester 🐶", "day", { kind: "habit" }),
+    // A habit with a prep list (owner, Nov 28): "Chester walk" is linked to it, below.
+    rite("Chester Care 🐕", "day", { kind: "habit", estimate_minutes: 30 }),
     rite("Learn a language 🗣", "day", { kind: "habit" }),
     rite("Morning routine ☀️", "day", { kind: "habit", steps: [{ id: "m1", title: "Read the book with Tiffany" }, { id: "m2", title: "Walk Chester" }, { id: "m3", title: "Make breakfast for Tiffany and me" }] }),
     // Not up today (three weekdays away, so the app's own day never lands on it): Additional habits (Nov 18).
@@ -114,6 +121,25 @@ export function makeFixtures() {
     rite("Calendar check-in with Tiffany", "evening", { is_core: true, steps: [{ id: "e1", title: "Check if Tiffany has any morning meetings the bedroom door needs to be closed for (so I can sleep)" }] }),
   ];
 
+  // Prep lists are packing lists linked to a quest or a habit (links live in the list; ticks per link).
+  const chesterCare = rites.find((r) => r.title.startsWith("Chester Care"));
+  const packing = [
+    {
+      id: "pl-chester",
+      name: "Chester walk",
+      sections: [{ id: "pl-chester-s", name: "", items: [{ id: "pk-water", name: "Water", done: false, subs: [] }, { id: "pk-phones", name: "Headphones", done: false, subs: [] }] }],
+      links: [{ kind: "habit", id: chesterCare.id, ticks: ["pk-water"], name: "Chester Care" }],
+    },
+    {
+      id: "pl-car",
+      name: "Car cleaning",
+      sections: [{ id: "pl-car-s", name: "", items: [{ id: "pk-bucket", name: "Bucket", done: false, subs: [] }, { id: "pk-cloths", name: "Microfiber cloths", done: false, subs: [] }, { id: "pk-vac", name: "Vacuum", done: false, subs: [] }] }],
+      links: [{ kind: "quest", id: carQuest.id, ticks: [], name: "Clean the car" }],
+    },
+    // Not linked to anything: shows as a plain pill in the editors' "Prep list" part.
+    { id: "pl-gym", name: "Gym bag", sections: [{ id: "pl-gym-s", name: "", items: [{ id: "pk-towel", name: "Towel", done: false, subs: [] }] }] },
+  ];
+
   const rewards = [
     { id: randomUUID(), owner_id: OWNER_ID, title: "A slow morning at the café", cost_coins: 3, sort_order: 0 },
     { id: randomUUID(), owner_id: OWNER_ID, title: "New sketchbook", cost_coins: 8, sort_order: 1 },
@@ -122,11 +148,21 @@ export function makeFixtures() {
   const card = (title, kind, extra = {}) => ({ id: randomUUID(), owner_id: OWNER_ID, title, kind, status: "new", sort: sort++, source_label: "Notes", ...extra });
   const import_cards = [
     card("Claim unclaimed money from the state treasurer", "quest", { description: "Form is in the files.", steps: ["Find the claim number", "Fill in the form", "Mail it"], board_hint: "Errands" }),
-    card("Apply for subway performer permit", "schedule", { plan_within_days: 14 }),
+    card("Apply for subway performer permit", "schedule", { plan_within_days: 14, tier: "rock" }),
+    // Rocks, pebbles and sand (owner, Dec 6): a few already sorted, so the List view's columns show.
+    card("Alliance Jiu Jitsu trial class", "quest", { tier: "rock" }),
+    card("Date night", "quest", { tier: "pebble" }),
+    card("Napkins for the car", "quest", { tier: "sand" }),
     card("Stretch every morning", "habit", { repeat: "daily", minutes: 10 }),
     card("Groceries: oat milk, lentils, lemons, rice, tea", "shopping", { steps: ["Oat milk", "Lentils", "Lemons", "Rice", "Tea"] }),
     card("Couples covenant", "ritual"),
     card("A long weekend away somewhere with a lake and no phone signal at all", "reward"),
+    // Done things waiting (the green "marked as done" line) and cards already filed under Archive's three lists.
+    card("Renewed the car registration", "done"),
+    card("Booked the dentist", "done"),
+    card("Old idea: build a treehouse", "quest", { status: "skipped", decided_at: inHours(-30) }),
+    card("Passport renewal, finished in the spring", "quest", { status: "skipped", archived_as: "completed", decided_at: inHours(-52) }),
+    card("Early-bird concert tickets", "quest", { status: "skipped", archived_as: "missed", decided_at: inHours(-76) }),
   ];
 
   const check_ins = [
@@ -162,6 +198,7 @@ export function makeFixtures() {
         life_wheel: {
           // The walkthrough is finished for the test account (its own flow, "tour", starts it again).
           tour: { step: "end", done: true, at: 1 },
+          inventory: { packing },
           cleaning: {
             spaces: [
               { id: "kitchen", name: "Kitchen", mess: 7 },
@@ -170,6 +207,11 @@ export function makeFixtures() {
             ],
           },
           rituals: [{ id: "r1", name: "Couples covenant", done: [day(-12), day(-40)] }],
+          // The check-in's one-tap row (owner, Dec 6 CK-1..3).
+          trackedEvents: ["Ejaculation", "Late medication"],
+          trackedEventIcons: { ejaculation: "drop", "late medication": "pill" },
+          // A keep-away streak (Insights › Streaks).
+          streaks: [{ id: "s-sugar", name: "No late sugar", word: "sugar", since: inHours(-24 * 20) }],
           questSeries: { [gym1.id]: "g:ev-gym", [gym2.id]: "g:ev-gym" },
           eventQuests: { on: false, made: { "ev-gym-1": gym1.id, "ev-gym-2": gym2.id } },
           // Per-quest extras live in tasks columns (place, card_look, progress_unit; split plan D3); only the driving time is still a key.

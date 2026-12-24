@@ -456,6 +456,20 @@ export async function saveTrackedEventsAction(list: string[]): Promise<string[]>
   return clean;
 }
 
+/** Each tracked event's icon (owner, Dec 6 CK-3), keyed by the event's name in lower case. */
+export async function saveTrackedIconsAction(map: Record<string, string>): Promise<Record<string, string>> {
+  const ownerId = await requireProfileId();
+  const clean: Record<string, string> = {};
+  for (const [k, v] of Object.entries(map ?? {}).slice(0, 40)) {
+    const key = String(k).trim().toLowerCase().slice(0, 60);
+    const val = String(v ?? "").replace(/[^a-z]/g, "").slice(0, 12);
+    if (key && val) clean[key] = val;
+  }
+  const { error } = await writeExtra(ownerId, "trackedEventIcons", clean);
+  if (error) throw new Error(`Couldn't save: ${error.message}`);
+  return clean;
+}
+
 /** Focusing questions on Today (owner, Nov 4: "What helps me thrive?"), shown one at a time beside Today's Quests. */
 export async function focusQuestionsAction(): Promise<string[]> {
   const ownerId = await requireProfileId();

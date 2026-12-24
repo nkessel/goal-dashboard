@@ -55,7 +55,7 @@ import { addOptimisticQuest, markOptimisticQueued, resolveOptimisticQuest } from
 import { EditorScale } from "./editor/EditorScales";
 import { coinsForXp } from "@/lib/coins";
 import type { QuestTemplate } from "@/lib/quest-templates";
-import { stepPayload, treeOrder } from "@/lib/quest-steps";
+import { stepPayload, stepWeights, treeOrder, type StepDraft } from "@/lib/quest-steps";
 import { EditorArrange } from "./EditorArrange";
 import { readEditorLayout, serverEditorLayout, subscribeEditorLayout, type EditorPart } from "@/lib/quest-editor-layout";
 import { DateField } from "@/components/ui/DateField";
@@ -66,6 +66,8 @@ import { PlacePanel, PlacePill } from "./editor/EditorPlaceLook";
 import { AutoGrowText } from "./editor/AutoGrowText";
 import { EditorTime } from "./editor/EditorTime";
 import { EditorShowsIn } from "./editor/EditorShowsIn";
+import { PrepEditorPart } from "@/components/prep/PrepEditorPart";
+import { BackpackIcon } from "@/components/settings/BackpackIcon";
 import { EditorMatrix } from "./editor/EditorMatrix";
 import { EditorSequence } from "./editor/EditorSequence";
 import { EditorHeader } from "./editor/EditorHeader";
@@ -110,6 +112,7 @@ const MORE_NAMES: Partial<Record<EditorPart, string>> = {
   place: "location",
   file: "add a file",
   color: "color",
+  prep: "prep list",
 };
 /**
  * One compact dialog for creating and editing quests, laid out like a quest
@@ -132,7 +135,10 @@ export function QuestEditorDialog({
   onPlot,
   review,
   altAction,
+  openXp = false,
 }: {
+  /** Open with the XP and coins pill already expanded (e.g. opened from a completion screen). */
+  openXp?: boolean;
   /** A secondary choice shown under the header (e.g. "Put an existing quest here instead"). */
   altAction?: { label: string; onClick: () => void };
   mode: QuestEditorMode;
@@ -149,7 +155,7 @@ export function QuestEditorDialog({
 }) {
   const embedded = useIsEmbedded();
   // Which quick-detail chip is open (one at a time).
-  const [factOpen, setFactOpen] = useState<EditorPart | "due" | "bonus" | "place" | "look" | null>(null);
+  const [factOpen, setFactOpen] = useState<EditorPart | "due" | "bonus" | "place" | "look" | null>(openXp ? "xp" : null);
   const [boardCard, setBoardCard] = useState(false);
   const isAdventure = theme === "adventure";
   const task = mode.kind === "edit" ? mode.task : null;
@@ -209,6 +215,22 @@ export function QuestEditorDialog({
   const layout = useSyncExternalStore(subscribeEditorLayout, readEditorLayout, serverEditorLayout);
   // Arranging the editor in place (its gear).
   const [arranging, setArranging] = useState(false);
+  // Full screen (Fullscreen 1). It opens as the popup (Fullscreen 3B) unless "Always open full screen" is on in the gear.
+  const [fullAlways, setFullAlwaysState] = useState(() => {
+    try {
+      return typeof window !== "undefined" && localStorage.getItem("qe-full-always") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [full, setFull] = useState(fullAlways);
+  const setFullAlways = (b: boolean) => {
+    setFullAlwaysState(b);
+    setFull(b);
+    try {
+      localStorage.setItem("qe-full-always", b ? "1" : "0");
+    } catch {}
+  };
   const coarsePointer = useSyncExternalStore(noSubscribe, () => window.matchMedia("(pointer: coarse)").matches, () => false);
   // Which of the extra pills (what used to sit under "More") is open.
   const [morePick, setMorePick] = useState<string | null>(null);
@@ -309,6 +331,32 @@ export function QuestEditorDialog({
   };
   // Steps: a small checklist inside the quest (editor/use-quest-steps.ts). Loaded below, after the board options.
   const { steps, setSteps, stepsUnavailable, setStepsUnavailable, stepsDirty, setStepsDirty, newStep, setNewStep, addingStep, setAddingStep, newStepMinutes, setNewStepMinutes, newStepMore, setNewStepMore, openSteps, setOpenSteps, updateStep, setStepDone, addSubStep, addStep, renameStep, removeStep, holders, stepsDone } = useQuestSteps({ hasTask: !!task, setProgress });
+  /** "Make it a quest": a quest from this sub-quest (title, time, XP, stats, same board), and it leaves the list. */
+  const [madeQuest, setMadeQuest] = useState<{ id: string; step: StepDraft; index: number } | null>(null);
+  const [madeQuestError, setMadeQuestError] = useState(false);
+  async function makeStepQuest(key: string) {
+    const st = steps?.find((x) => x.key === key);
+    if (!st || !steps) return;
+    const wl = stepWeights(steps);
+    const share = wl[steps.indexOf(st)] ?? 0;
+    try {
+      const id = await createQuestAction({ title: st.title.trim() || "New quest", importance, urgency, xpValue: Math.round(share * xp) + (st.xp ?? 0), estimateMinutes: st.minutes ?? null, boardId, placement: "none" });
+      const own = st.statSplit && Object.keys(st.statSplit).length ? st.statSplit : statSplit;
+      if (Object.keys(own).length) await setTaskStatSplitAction(id, own).catch(() => {});
+      setMadeQuest({ id, step: st, index: steps.indexOf(st) });
+      removeStep(key);
+    } catch {
+      setMadeQuestError(true);
+    }
+  }
+  async function undoMadeQuest() {
+    if (!madeQuest) return;
+    const m = madeQuest;
+    setMadeQuest(null);
+    await deleteTaskAction(m.id).catch(() => {});
+    setSteps((list) => { const l = [...(list ?? [])]; l.splice(Math.min(m.index, l.length), 0, m.step); return l; });
+    setStepsDirty(true);
+  }
   // The steps list folds away under its header.
   const [stepsFolded, setStepsFolded] = useState(false);
   const [stepXpPop, setStepXpPop] = useState<number | null>(null);
@@ -418,7 +466,7 @@ export function QuestEditorDialog({
     listQuestStepsAction(taskId)
       .then((rows) => {
         if (rows === null) setStepsUnavailable(true);
-        setSteps(treeOrder((rows ?? []).map((r) => ({ key: r.id, id: r.id, title: r.title, done: r.done, xp: r.xp ?? 0, coins: r.coins ?? 0, minutes: r.minutes ?? null, statSplit: r.stat_split ?? null, weight: r.weight ?? null, progress: r.progress ?? (r.done ? 100 : 0), state: r.state ?? null, parentKey: r.parent_id ?? null }))));
+        setSteps(treeOrder((rows ?? []).map((r) => ({ key: r.id, id: r.id, title: r.title, done: r.done, xp: r.xp ?? 0, coins: r.coins ?? 0, minutes: r.minutes ?? null, statSplit: r.stat_split ?? null, weight: r.weight ?? null, progress: r.progress ?? (r.done ? 100 : 0), state: r.state ?? null, parentKey: r.parent_id ?? null, slotStart: r.scheduled_start ?? null, slotEnd: r.scheduled_end ?? null }))));
       })
       .catch(() => {
         setStepsUnavailable(true);
@@ -992,7 +1040,7 @@ export function QuestEditorDialog({
   const stepsHas = (steps ?? []).length > 0 || (steps === null && (task?.steps_total ?? 0) > 0);
   const stepsOpen = !stepsFolded && (addingStep || stepsHas);
   const stepsDrawer = (
-    <EditorSteps subPillRef={subPillRef} steps={steps} stepXpPop={stepXpPop} stepsTotal={task?.steps_total ?? 0} isAdventure={isAdventure} addingStep={addingStep} setAddingStep={setAddingStep} openSteps={openSteps} setOpenSteps={setOpenSteps} holders={holders} isCompleted={isCompleted} updateStep={updateStep} setStepDone={setStepDone} renameStep={renameStep} addSubStep={addSubStep} removeStep={removeStep} addStep={addStep} newStepRef={newStepRef} xp={xp} newStep={newStep} setNewStep={setNewStep} newStepMore={newStepMore} setNewStepMore={setNewStepMore} newStepMinutes={newStepMinutes} setNewStepMinutes={setNewStepMinutes} />
+    <EditorSteps subPillRef={subPillRef} steps={steps} stepXpPop={stepXpPop} stepsTotal={task?.steps_total ?? 0} isAdventure={isAdventure} addingStep={addingStep} setAddingStep={setAddingStep} openSteps={openSteps} setOpenSteps={setOpenSteps} holders={holders} isCompleted={isCompleted} updateStep={updateStep} setStepDone={setStepDone} renameStep={renameStep} addSubStep={addSubStep} removeStep={removeStep} addStep={addStep} newStepRef={newStepRef} xp={xp} newStep={newStep} setNewStep={setNewStep} newStepMore={newStepMore} setNewStepMore={setNewStepMore} newStepMinutes={newStepMinutes} setNewStepMinutes={setNewStepMinutes} questStats={statTotal > 0} onMakeQuest={(k) => void makeStepQuest(k)} madeQuest={madeQuest} madeQuestError={madeQuestError} onUndoMadeQuest={() => void undoMadeQuest()} />
   );
   /** "+ Sub-quests" and "+ Sequence": in the quick-details row, before Due (owner, Nov 20); their place among the
       other quick details follows the editor's layout (gear). */
@@ -1162,6 +1210,8 @@ export function QuestEditorDialog({
               {task && !review && title.trim() && <EditorSaveTemplate build={buildTemplate} onSaved={setTemplates} />}
       </>
     ),
+    // The packing list tied to this quest (owner, Nov 28: prep lists), picked in place under More.
+    prep: <PrepEditorPart kind="quest" id={task?.id ?? null} title={title} flat />,
   };
   // The board's own settings (stands for, also on) sit in the board tray; Private is a lock in the footer.
   partNodes.board = (
@@ -1243,6 +1293,7 @@ export function QuestEditorDialog({
     place: !!task && !doingNow,
     file: !!task,
     color: !!task,
+    prep: !doingNow && !review,
   };
   // A quest with progress on it shows its progress bar in the main list, even when Progress sits under the + pills (owner, Nov 17: "progress bar should show if has value =/= 0").
   const folded = task && !isCompleted && initialProgress > 0 ? layout.folded.filter((k) => k !== "progress") : layout.folded;
@@ -1278,7 +1329,7 @@ export function QuestEditorDialog({
   );
   return createPortal(
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${phase === "closing" ? "overlay-fade-out" : "overlay-fade-in"}`}
+      className={`fixed inset-0 z-50 flex items-center justify-center ${full ? "p-0" : "p-4"} ${phase === "closing" ? "overlay-fade-out" : "overlay-fade-in"}`}
       style={{ background: "var(--t-overlay)" }}
       onClick={(e) => {
         e.stopPropagation();
@@ -1311,12 +1362,15 @@ export function QuestEditorDialog({
             t.blur();
           }
         }}
-        className={`relative flex max-h-[94dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl parchment parchment-framed shadow-2xl ${
+        data-qe-fullscreen={full ? "" : undefined}
+        className={`relative flex w-full flex-col overflow-hidden parchment shadow-2xl transition-[max-width,max-height,border-radius] duration-300 ease-out motion-reduce:transition-none ${
+          full ? "h-[100dvh] max-h-[100dvh] max-w-[100vw] rounded-none" : "max-h-[94dvh] max-w-md rounded-2xl parchment-framed"
+        } ${
           phase === "closing" ? exitCls : enterCls
         }`}
         style={{
           background: isAdventure ? "var(--t-panel)" : "var(--t-card)",
-          border: `2px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}`,
+          border: full ? "none" : `2px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}`,
           color: "var(--t-ink)",
         }}
       >
@@ -1344,8 +1398,12 @@ export function QuestEditorDialog({
             )}
           </div>
         )}
-        <div className="qe-body relative z-[1] flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4">
-          <EditorHeader isAdventure={isAdventure} heading={heading} toolbar={!toolbarHost && toolbarButtons} arranging={arranging} setArranging={setArranging} requestClose={requestClose} />
+        <div
+          className="qe-body relative z-[1] flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4"
+          // Full screen: the editor stays a readable column in the middle of the screen, across and up and down (Fullscreen 2A), and clears the iPhone's notch.
+          style={full ? { ["--qe-pad" as string]: "max(16px, calc((100vw - 640px) / 2))", paddingInline: "var(--qe-pad)", justifyContent: "safe center", paddingTop: "max(16px, env(safe-area-inset-top))", paddingBottom: "max(16px, env(safe-area-inset-bottom))" } : undefined}
+        >
+          <EditorHeader isAdventure={isAdventure} heading={heading} toolbar={!toolbarHost && toolbarButtons} arranging={arranging} setArranging={setArranging} full={full} setFull={setFull} requestClose={requestClose} />
 
           {altAction && (
             <button type="button" onClick={altAction.onClick} className="-mt-1.5 self-start text-[13.5px] underline underline-offset-2" style={{ color: "var(--t-ink-soft)" }}>
@@ -1538,7 +1596,7 @@ export function QuestEditorDialog({
           )}
           {toolbarHost && toolbarButtons && createPortal(toolbarButtons, toolbarHost)}
 
-          {arranging && <EditorArrange layout={layout} shown={partShown} names={MORE_NAMES} previews={partNodes} onDone={() => setArranging(false)} />}
+          {arranging && <EditorArrange layout={layout} shown={partShown} names={MORE_NAMES} previews={partNodes} onDone={() => setArranging(false)} fullAlways={fullAlways} setFullAlways={setFullAlways} />}
           {/* Shown parts first (in your order), then the Advanced settings fold with the rest. */}
           {!arranging && layout.order.filter((k) => !folded.includes(k)).map((k) => {
             // Where it shows, its time, its XP and its board: one calm row of chips, each opening its control.
@@ -1916,8 +1974,11 @@ const PILL_ICONS: Record<string, string> = {
   file: "M20 11l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7",
   // Color: the card's own colour, filled (drawn below).
   color: "",
+  // Prep list: drawn as the backpack (below).
+  prep: "",
 };
 function PillIconBase({ k, color }: { k: string; color?: string | null }) {
+  if (k === "prep") return <BackpackIcon size={14} />;
   if (k === "color")
     return <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-full" style={{ border: "1.4px solid #8a6116", background: color ?? "linear-gradient(180deg, #fbf3dc, #e6cf98)" }} />;
   return (

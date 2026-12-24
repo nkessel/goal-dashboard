@@ -32,6 +32,7 @@ import { SnoozePicker, type SnoozeChoice } from "./SnoozePicker";
 import { QuestActionMenu, SnoozeGlyph, type QuestAction } from "./QuestActionMenu";
 import { SequenceDialog, SequenceStack, stackPad } from "./Sequence";
 import { StepsTray } from "./StepsTray";
+import { PrepChip } from "@/components/prep/PrepChip";
 import { BoardCard } from "./BoardCard";
 import { SwipeReveal } from "@/components/ui/SwipeReveal";
 import { celebrateQuest, updateQuestCelebration } from "@/components/celebration/QuestCelebrationHost";
@@ -883,6 +884,8 @@ function TaskRowView({
           <Fold open={logOpen && task.status === "open"}>
             <ProgressLog task={task} unit={countUnit} isAdventure={isAdventure} onComplete={() => (setLogOpen(false), pick("complete"))} />
           </Fold>
+          {/* The prep list tied to this quest (owner, Nov 28): "2 to pack", opening its list right here. */}
+          {!done && task.status === "open" && <PrepChip kind="quest" id={task.id} title={task.title} className="mt-1.5" />}
         </div>
 
         <div className="shrink-0" style={{ width: 1, background: dividerColor }} aria-hidden />

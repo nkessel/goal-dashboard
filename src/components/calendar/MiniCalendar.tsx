@@ -31,7 +31,7 @@ function dayWords(key: string, today: string) {
  * Swipe sideways or use ‹ › for other days. Tap a spot to put the quest there, drag it, drag its foot to change
  * its length; Auto-schedule puts it in the first free spot. It writes nothing: the host gets `onChange`.
  */
-export function MiniCalendar({ title, minutes, value, onChange, taskId, hideStart, dueAt, planBy, theme = "adventure" }: {
+export function MiniCalendar({ title, minutes, value, onChange, taskId, hideStart, hideEventId, dueAt, planBy, theme = "adventure" }: {
   title: string;
   minutes: number;
   value: Slot | null;
@@ -39,6 +39,8 @@ export function MiniCalendar({ title, minutes, value, onChange, taskId, hideStar
   /** The quest's own id: its block at `hideStart` (the time being changed) isn't drawn twice. */
   taskId?: string | null;
   hideStart?: string | null;
+  /** A Google event being moved (its editor): not drawn where it was, only as the picked spot. */
+  hideEventId?: string | null;
   dueAt?: string | null;
   planBy?: string | null;
   theme?: "calm" | "adventure";
@@ -80,7 +82,7 @@ export function MiniCalendar({ title, minutes, value, onChange, taskId, hideStar
 
   const layers = useCalendarLayers();
   const tasks = (win?.tasks ?? []).filter((t) => (layers.quests ? layers.done || t.status !== "completed" : false) && !(taskId && t.id === taskId && hideStart && t.scheduled_start === hideStart));
-  const events = (win?.events ?? []).filter((e) => !layers.hidden.includes(e.calendarId ?? "primary") && (layers.allDay || !e.isAllDay));
+  const events = (win?.events ?? []).filter((e) => !layers.hidden.includes(e.calendarId ?? "primary") && (layers.allDay || !e.isAllDay) && e.id !== hideEventId);
 
   const shift = (d: number) => setFirst((f) => {
     const next = addDaysYmd(f, d);

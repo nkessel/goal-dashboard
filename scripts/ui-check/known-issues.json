@@ -100,6 +100,10 @@
     "reason": "The kept target (owner, Nov 19, after 'Keep it' on the toucan's question): a small floating marker you drag anywhere, like the feedback bubble; it can sit over whatever is under it. By design."
   },
   {
+    "match": "^language sheet\\|covered-by-bar\\|<div \\.reveal> \"🗣 Learn a language",
+    "reason": "The open Learn a language window floats over the page by design (owner, Nov 3: moves by its title, minimizes to a chip), so it covers the cards under it until it's moved or minimized."
+  },
+  {
     "match": "\\|(covered-by-bar|floating-overlap)\\|.*🈲 Language",
     "reason": "The Language chip (on main before Nov 20): a floating chip you can drag aside, like the feedback bubble. By design."
   },
@@ -114,6 +118,10 @@
   {
     "match": "^faces\\|console-error\\|.*net::ERR_FAILED",
     "reason": "The faces flow aborts one server action on purpose to check that a chest that can't be read says so with Try again (b285e3e2); the browser logs that aborted request."
+  },
+  {
+    "match": "^insights\\|popup-behind\\|.*\"Chart view settings\".*owl-perched",
+    "reason": "Old, not from the XP totals checkbox: the chart's gear panel opens in the page and the perched owl (fixed, z-45) floats above everything; this is the only step that photographs the panel open. Fix separately (portal the panel, or let the owl duck under open popups). Dev loop 2 run 91, Nov 24."
   },
   {
     "match": "^tabsinstant\\|console-error\\|.*Failed to load resource: net::ERR_FAILED",
@@ -138,6 +146,18 @@
   {
     "match": "^subdrag\\|(off-screen-edge|covered-by-bar)\\|.*(quest over Garden beds|holding a quest)",
     "reason": "Mid-drag on purpose (Dec 5): the held quest card floats over the sub-board it's being dropped on and runs past the screen's edge with the finger. Gone once it's let go (see 'quest moved into Garden beds')."
+  },
+  {
+    "match": "^qefull\\|clipped\\|.*cut off by <div> \"(🚗 Drive|Board Errands)",
+    "reason": "Editor arrange mode (the gear): each part shows a short preview that is cut off at its foot on purpose, so the Location drive times and the Board row's extras read as clipped. Not a layout bug."
+  },
+  {
+    "match": "^import\\|moved-on-tap\\|.*import from list",
+    "reason": "Rocks 6B (Dec 7): Import sits in the List view's bar at the foot; pressing it opens the import steps under the columns and the bar slides down out of the way, as designed."
+  },
+  {
+    "match": "^import\\|floating-overlap\\|<div .inset-x-0.mx-auto>.*owl-perch",
+    "reason": "Rocks 6B (Dec 7): the List view's bar slides up over the foot of the screen while a card is open, above the owl perched on the bottom bar (the owl is hidden behind it until the bar closes; a tap still sends it to another perch)."
   },
   {
     "match": "clipped\\|.*\\|quest editor: behind popups over it$",

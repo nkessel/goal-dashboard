@@ -6,6 +6,7 @@ import { CSS } from "@dnd-kit/utilities";
 import type { GoogleCalendarInfo } from "@/lib/google-calendar";
 import { Fold } from "@/components/ui/Fold";
 import { sensorOptions } from "@/lib/drag-sensors";
+import { EventQuestsSwitch } from "./EventQuestsSwitch";
 
 /** The calendars in the order the person keeps them: their own order first, then any new ones. */
 export function orderCalendars(calendars: GoogleCalendarInfo[], order: string[]): GoogleCalendarInfo[] {
@@ -16,7 +17,8 @@ export function orderCalendars(calendars: GoogleCalendarInfo[], order: string[])
 /**
  * Every Google calendar (subscribed ones too) as one list (owner, Nov 3): tap a row to show or hide it,
  * drag a row to reorder (no grips), the box at its right archives it. Archived calendars wait in a fold
- * at the bottom, not loaded, and come back with Restore.
+ * at the bottom, not loaded, and come back with Restore. With `quests`, a gold switch on each row turns
+ * that calendar's upcoming events into quests (EQ-1B).
  */
 export function CalendarList({
   calendars,
@@ -27,6 +29,7 @@ export function CalendarList({
   onToggle,
   onOrder,
   onArchive,
+  quests,
 }: {
   calendars: GoogleCalendarInfo[];
   hidden: string[];
@@ -36,6 +39,8 @@ export function CalendarList({
   onToggle: (id: string) => void;
   onOrder: (ids: string[]) => void;
   onArchive: (id: string, archive: boolean) => void;
+  /** Calendars whose events become quests (null while loading), and the switch's setter. */
+  quests?: { ids: string[] | null; set: (id: string, on: boolean) => void; pending: boolean };
 }) {
   const sensors = useSensors(useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })), useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 6 } })));
   const sorted = orderCalendars(calendars, order);
@@ -54,7 +59,7 @@ export function CalendarList({
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onEnd}>
         <SortableContext items={live.map((c) => c.id)} strategy={verticalListSortingStrategy}>
           {live.map((c) => (
-            <Row key={c.id} cal={c} on={!hidden.includes(c.id)} isAdventure={isAdventure} onToggle={() => onToggle(c.id)} onArchive={() => onArchive(c.id, true)} />
+            <Row key={c.id} cal={c} on={!hidden.includes(c.id)} isAdventure={isAdventure} onToggle={() => onToggle(c.id)} onArchive={() => onArchive(c.id, true)} quests={quests} />
           ))}
         </SortableContext>
       </DndContext>
@@ -88,7 +93,7 @@ function nameFromId(id: string) {
   return at > 0 ? id.slice(0, at) : id;
 }
 
-function Row({ cal, on, isAdventure, onToggle, onArchive }: { cal: GoogleCalendarInfo; on: boolean; isAdventure: boolean; onToggle: () => void; onArchive: () => void }) {
+function Row({ cal, on, isAdventure, onToggle, onArchive, quests }: { cal: GoogleCalendarInfo; on: boolean; isAdventure: boolean; onToggle: () => void; onArchive: () => void; quests?: { ids: string[] | null; set: (id: string, on: boolean) => void; pending: boolean } }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: cal.id });
   const color = cal.color;
   return (
@@ -121,6 +126,9 @@ function Row({ cal, on, isAdventure, onToggle, onArchive }: { cal: GoogleCalenda
           {cal.name}
         </span>
       </button>
+      {quests && <EventQuestsSwitch name={cal.name} on={!!quests.ids?.includes(cal.id)} disabled={quests.ids === null || quests.pending} onChange={(v) => quests.set(cal.id, v)} />}
+      {/* The main calendar can't be archived: keep the switches in one column. */}
+      {quests && cal.primary && <span aria-hidden className="mr-1 w-8 shrink-0" />}
       {!cal.primary && (
         <button
           type="button"
