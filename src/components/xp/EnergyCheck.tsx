@@ -684,8 +684,10 @@ export function EnergyCheck({
               )}
               <Fold open={!!wheel && (!sleepButton || sleepOpen)} eager>
                 <div className="flex flex-col gap-2">
-                  <NightFields value={night} onChange={setNight} effort={wheel?.effort ?? []} hindrances={wheel?.hindrances ?? []} />
-                  <SleepFeel quality={sleepQuality} onQuality={setSleepQuality} note={sleepNote} onNote={setSleepNote} />
+                  {/* The sleep faces sit inside the sleep card (owner, Nov 26). */}
+                  <NightFields value={night} onChange={setNight} effort={wheel?.effort ?? []} hindrances={wheel?.hindrances ?? []}>
+                    <SleepFeel quality={sleepQuality} onQuality={setSleepQuality} note={sleepNote} onNote={setSleepNote} />
+                  </NightFields>
                   <Fold open={sleepDirty || sleepButton}>
                     <div className="flex justify-center gap-2">
                       {sleepDirty && (
