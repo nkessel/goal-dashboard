@@ -61,6 +61,7 @@ How to use it:
 - **A few choices plus "Custom" or "Other"** that reveals the rest (snooze lengths, times, amounts).
 - **Show things visually rather than in text:** the auto-scheduler shows the calendar slots; ratings show bars; progress shows a bar.
 - **Guided steps are always skippable,** with a way to enter everything at once.
+- **One place per subject in Settings** (owner, Dec 24, 2026: "the toucan settings need to be consolidated in one place in the settings"). Everything about one thing (the toucan, a screen) sits in its own Settings row, even when another row also shows it.
 - **Fold the rarely needed.** Settings sections fold, closed by default. A collapsed section shows its current value.
 - **Free-text fields open only when the user chooses to write their own.** Quizzes and pick-lists get a write-in option.
 - **Pills shown by default are chosen behind the gear;** the rest sit behind one button.

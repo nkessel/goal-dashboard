@@ -35,6 +35,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 **All of it is on the review page https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa, each decision with its code** (rebuilt Dec 2 from the branches; his questions are TK-1..TK-7 there). Details, wording he has chosen and branches are in `docs/WAITING.md`. Read the topic's entry there before touching it. When something new waits on him (a design review, a pick), add it there with its branch, review page link and date, and add its name to this list.
 
 - Dec 24: the 21 designs he had picked went live (see `docs/SHIPPED.md`). Still waiting: Rocks mockups TP-1..3, ME-1, CO-1..3; the Insights leaf panel (`review/leaf-why`, must be rebuilt on the check-in rework before it can go live); Fanfare CS-2.
+- Dec 24: toucan settings in one place, Toucan 1–2 (`review/toucan-settings`, `#toucan-settings`), my picks built.
 - Dec 24 mockups, nothing built: an Engage Quest button in the quest editor (Engage 1–3, `#editor-engage`), − and + by the progress count and 4 other percent/count switchers (Count 1–2, `#progress-count`), a gear on inventory lists (Lists 1–4, `#list-gear`).
 - Inventory: a bag for his car (his Dec 4 "Priority 1"), IC-1..2 unanswered (mockups, `review/inventory-car`, Dec 4; the green check shipped Dec 24).
 - Calendar marks for done, failed and skipped quests, CM-1..5 (mockups, design round 1, Dec 2).
