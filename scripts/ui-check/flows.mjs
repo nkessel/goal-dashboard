@@ -42,6 +42,24 @@ export const FLOWS = [
     },
   },
   {
+    // Pick which welcome screen opens from the welcome screen's own gear (owner's picks Welcome 1A, 2A, 3A, Dec 7):
+    // the pills are the first line of the Opens fold, and a quiet line says what opens next time.
+    name: "welcomekind",
+    async run(h) {
+      await h.goto("/", { welcome: true, name: "welcome" });
+      await h.tap(/welcome screen settings/i, "arrange welcome", { expectMove: true });
+      await h.settle(500);
+      await h.tap((p) => p.getByRole("button", { name: /^opens/i }).first(), "open Opens", { optional: true, expectMove: true });
+      await h.settle(500);
+      await h.check("Opens fold with the kind pills");
+      await h.tap((p) => p.locator("[data-welcome-kind]").getByRole("button", { name: /^off$/i }).first(), "pick Off", { expectMove: true });
+      await h.settle(500);
+      await h.check("Off picked, next-visit line");
+      await h.tap((p) => p.locator("[data-welcome-kind]").getByRole("button", { name: /^full$/i }).first(), "pick Full again", { expectMove: true });
+      await h.settle(300);
+    },
+  },
+  {
     // The toucan's question (owner, Nov 19): just the toucan, over a grey mist, asking what's most important.
     name: "toucanask",
     timeoutMs: 300_000,

@@ -15,6 +15,7 @@ import { CastleArt } from "./CastleArt";
 import { CheckinIcon } from "./CheckinIcon";
 import { OwnWordsPill, PhraseList, WiseLines } from "@/components/settings/LineLists";
 import { Fold, useLinger } from "@/components/ui/Fold";
+import { KIND_LABEL, WelcomeKindPills, kindOf } from "./WelcomeKindPills";
 
 /*
  * Settings in context (the app-wide pattern; see docs/HANDOFF.md, Product
@@ -41,19 +42,25 @@ const set = (patch: Partial<FxSettings>) => patchFx(patch);
 export function ArrangeAbove({ fx, castleHidden }: { fx: FxSettings; castleHidden: boolean }) {
   const h = backHours(fx);
   const [open, setOpen] = useState(false);
+  const kind = kindOf(fx);
   return (
     <div className="flex w-full flex-col rounded-xl text-left" style={PANEL} onClick={(e) => e.stopPropagation()}>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex min-h-9 w-full items-center gap-1.5 px-2.5 text-[12.5px]" style={{ color: INK }}>
         <span className="font-bold uppercase tracking-[.1em]" style={{ color: GOLD }}>
           Opens
         </span>
-        <span className="min-w-0 flex-1 truncate">{h ? `First visit, then after ${h} ${h === 1 ? "hr" : "hrs"} away` : "First visit of the day only"}{fx.welcomeConfetti !== false ? " · 🎉" : ""}</span>
+        <span className="min-w-0 flex-1 truncate">
+          {kind !== "full" ? `${KIND_LABEL[kind]} next time` : h ? `First visit, then after ${h} ${h === 1 ? "hr" : "hrs"} away` : "First visit of the day only"}
+          {fx.welcomeConfetti !== false ? " · 🎉" : ""}
+        </span>
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0 transition-transform" style={{ transform: open ? "rotate(180deg)" : undefined }}>
           <path d="M5.5 9l6.5 6.5L18.5 9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
       <Fold open={open}>
         <div className="flex flex-col gap-2 px-2.5 pb-2.5">
+          {/* Welcome 1A (owner's pick, Dec 7): which welcome screen opens is the first choice in the Opens fold. */}
+          <WelcomeKindPills fx={fx} here="full" />
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[14px]" style={{ color: INK }}>
             <span>{h ? "First visit of the day, then again after" : "Only the day's first visit"}</span>
             <span className="inline-flex h-8 items-center rounded-full" style={CHIP}>
