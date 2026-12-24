@@ -138,5 +138,9 @@
   {
     "match": "^subdrag\\|(off-screen-edge|covered-by-bar)\\|.*(quest over Garden beds|holding a quest)",
     "reason": "Mid-drag on purpose (Dec 5): the held quest card floats over the sub-board it's being dropped on and runs past the screen's edge with the finger. Gone once it's let go (see 'quest moved into Garden beds')."
+  },
+  {
+    "match": "clipped\\|.*\\|quest editor: behind popups over it$",
+    "reason": "The Behind popups settings open over the arranging quest editor; the clip check measures the editor's parts underneath the new popup's backdrop (the same parts show no clipping one step earlier, \"quest editor: arranging\"). Nothing the user can see."
   }
 ]

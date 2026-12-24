@@ -38,7 +38,6 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 - Rocks, pebbles and sand: built on `review/rocks-pebbles-sand`, RS-8 waits on his OK to go live (larger screens reworked Dec 7); snooze built from his RS-6B pick and RS-7 note, RS-9 waits on his OK. New Dec 7 mockups: sort screen top TP-1..3, filled-bar meters ME-1, Complete by gear CO-1..3.
 - Quest editor full screen: a button left of the gear, QF-1..3, his answers built Dec 7, waiting on his OK (`review/editor-full-screen`, Dec 6).
 - Inventory: a bag for his car (his Dec 4 "Priority 1"), IC-1..2 unanswered (mockups, `review/inventory-car`, Dec 4; the green check shipped Dec 24).
-- Behind popups: where the setting lives, Backdrop 2 (Live page, Dec 23; the blur itself shipped Dec 24).
 - Call Dad floats FL-1A..4B, holds on the calendar HQ-1A..4A and the per-calendar "As quests" switch EQ-1B (`review/calendar-upgrades`, Dec 2), on the review page; FL-4B asks him to delete his 5:15 PM Google event himself.
 - Calendar marks for done, failed and skipped quests, CM-1..5 (mockups, design round 1, Dec 2).
 - Quest editor: one Prioritize pill and one Progress pill, Pills 1–9 (PR-1..5, CB-1..4; mockups, `review/editor-pill-merge`, Nov 30; redrawn Dec 6 from his notes: the matrix button stays, the Progress pill's face, three layouts instead of chips).
