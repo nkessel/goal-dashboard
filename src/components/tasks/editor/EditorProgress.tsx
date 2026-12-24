@@ -36,7 +36,9 @@ export function EditorProgress({ hasTask, isCompleted, progressTracked, progress
                           ? "closing at 100% completes it"
                           : progress !== initialProgress
                             ? `+${Math.round((xp * (progress - initialProgress)) / 100)} XP when you close this`
-                            : `${Math.round((xp * progress) / 100)} XP earned · ${xp - Math.round((xp * progress) / 100)} more on completion`}
+                            : Math.round((xp * progress) / 100) > 0
+                              ? `${Math.round((xp * progress) / 100)} XP earned · ${xp - Math.round((xp * progress) / 100)} more on completion`
+                              : `${xp} XP on completion`}
                     </span>
                   </div>
                   {/* Count it in percent, or in pages (or anything): "12 of 32 pages" (owner, Nov 2). */}
