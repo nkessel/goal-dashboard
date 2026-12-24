@@ -14,7 +14,7 @@ type View = "main" | "snooze" | "custom";
  * Snooze turns the bar into his four choices (Rocks 7), and Custom into a day and a time, each with ‹ at the
  * upper left to go back (his note, Dec 7). ✕ or tapping the card again puts it away.
  */
-export function FootBar({ card, open, onClose, onImport, onDone, onSkip, onDelete, onQuick, onBottom }: { card: ImportCard | null; open: boolean; onClose: () => void; onImport: () => void; onDone: () => void; onSkip: () => void; onDelete: () => void; onQuick: (until: Date, label: string) => void; onBottom: () => void }) {
+export function FootBar({ card, open, onClose, onImport, onDone, onSkip, onCompleted, onMissed, onDelete, onQuick, onBottom }: { card: ImportCard | null; open: boolean; onClose: () => void; onImport: () => void; onDone: () => void; onSkip: () => void; onCompleted: () => void; onMissed: () => void; onDelete: () => void; onQuick: (until: Date, label: string) => void; onBottom: () => void }) {
   // What the bar shows, per card (a new card opens on its name and buttons).
   const [at, setAt] = useState<{ id: string; view: View } | null>(null);
   const view: View = card && at?.id === card.id ? at.view : "main";
@@ -58,7 +58,7 @@ export function FootBar({ card, open, onClose, onImport, onDone, onSkip, onDelet
             <div className="pr-12 md:pr-0">
             {view === "main" ? (
               <div key="main" className="reveal">
-                <ImportFoot card={card} later={false} onLater={() => go("snooze")} onImport={onImport} onDone={onDone} onArchive={onSkip} onDelete={onDelete} />
+                <ImportFoot card={card} later={false} onLater={() => go("snooze")} onImport={onImport} onDone={onDone} onArchive={onSkip} onCompleted={onCompleted} onMissed={onMissed} onDelete={onDelete} />
               </div>
             ) : (
               <SnoozeChoices custom={view === "custom"} onCustom={(on) => go(on ? "custom" : "snooze")} onPick={(to) => ("bottom" in to ? onBottom() : onQuick(to.until, to.label))} />

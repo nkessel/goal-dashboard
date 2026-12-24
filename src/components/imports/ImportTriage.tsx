@@ -651,6 +651,8 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
           onImport={() => barCard && (barCard.kind === "done" ? logDone(barCard) : begin(false, barCard))}
           onDone={() => barCard && logDone(barCard)}
           onSkip={() => barCard && decide({ kind: "skip" }, barCard)}
+          onCompleted={() => barCard && decide({ kind: "skip", list: "completed" }, barCard)}
+          onMissed={() => barCard && decide({ kind: "skip", list: "missed" }, barCard)}
           onDelete={() => barCard && decide({ kind: "delete" }, barCard)}
           onQuick={(u, l) => barCard && decide({ kind: "snooze", until: u.toISOString(), label: l }, barCard)}
           onBottom={() => barCard && bottom(barCard)}

@@ -1823,7 +1823,7 @@ export function WeekView({
                         e.preventDefault();
                         const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
                         const right = r.left + r.width / 2 < window.innerWidth / 2;
-                        setPeek({ key: it.key, x: right ? r.right + 4 : r.left - 4, y: r.top, right, title: it.kind === "task" ? it.task.title : it.event.title, label });
+                        setPeek({ key: it.key, x: right ? r.right + 4 : r.left - 4, y: r.top, right, title: it.kind === "task" ? it.task.title : it.kind === "event" ? it.event.title : it.step.title, label });
                       }
                     }}
                     data-icon-only={iconOnly ? "" : undefined}
