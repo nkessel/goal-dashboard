@@ -340,6 +340,14 @@ html[data-transition="nav-back"]::view-transition-new(root) {
 .overlay-fade-in {
   animation: overlay-fade-in 240ms ease-out both;
 }
+/* Behind popups (owner, Dec 23: "make the background a bit darker or obscured when we have pop-ups"; his pick
+   Backdrop 1B): every popup's dim backdrop (the --t-overlay wash) also softens the screen behind it. The feedback
+   box has no backdrop, so the screen behind it stays clear (Backdrop 3A). Where the setting lives (Backdrop 2)
+   waits on his pick. */
+[style*="--t-overlay"] {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
 /* The + menu's dark backdrop: eases in and out over a quarter second (owner, Nov 9: no sudden darkening). */
 .backdrop-in { animation: overlay-fade-in 260ms ease-out both; }
 .backdrop-out { animation: overlay-fade-out 240ms ease-in both; }
@@ -3637,8 +3645,10 @@ html[data-tour-feedback] [data-feedback-root].fixed { z-index: 138; }
     radial-gradient(ellipse 40% 22% at 30% 40%, rgba(255, 255, 255, 0.5), transparent 70%),
     radial-gradient(ellipse 36% 20% at 72% 62%, rgba(255, 255, 255, 0.4), transparent 70%),
     radial-gradient(ellipse 50% 24% at 50% 88%, rgba(255, 255, 255, 0.35), transparent 70%);
-  animation: fog-breathe 6s ease-in-out infinite alternate;
+  /* Its own drift, moving only: fog-breathe animates opacity too, which overrode the slider (owner, Dec 24: "the slider doesn't work"). */
+  animation: tq-mist-drift 6s ease-in-out infinite alternate;
 }
+@keyframes tq-mist-drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
 @media (prefers-reduced-motion: reduce) { .tq-mist::after { animation: none; } }
 /* A card's own colour or picture is its background only: the portrait keeps its own colours (owner, Nov 17). */
 .quest-card-look .quest-art { mix-blend-mode: normal; }

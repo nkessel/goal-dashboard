@@ -1,6 +1,6 @@
 "use client";
 
-import { saveSchedulerSettingsAction } from "@/app/actions";
+import { saveDailyEventAction, saveDayHoldAction } from "@/app/actions";
 import { localDayKey, type DayHold, type Meal } from "@/lib/auto-schedule";
 
 // The scheduler settings as last saved from here (the page's copy is stale until it refreshes).
@@ -30,7 +30,9 @@ export async function saveDailyEvent(base: Record<string, unknown> | null, key: 
   } catch {
     /* storage unavailable */
   }
-  await saveSchedulerSettingsAction(next);
+  // Only this event goes to the server, merged there: a stale copy of the others can't overwrite them.
+  const saved = await saveDailyEventAction(key, patch as Record<string, unknown>);
+  keep({ ...(savedSettings ?? next), meals: saved });
 }
 
 /** Keep, move or leave out a non-negotiable (or a habit, "h:<id>") for one day; null lets it float again. */
@@ -52,5 +54,8 @@ export async function saveDayHold(base: Record<string, unknown> | null, dayKey: 
   } catch {
     /* storage unavailable */
   }
-  await saveSchedulerSettingsAction(next);
+  // Only this day's hold goes to the server, merged there: a stale copy of the other days can't wipe them
+  // ("I clicked keep it here on lunch, but it disappeared").
+  const saved = await saveDayHoldAction(dayKey, key, hold);
+  keep({ ...(savedSettings ?? next), essentialDays: saved });
 }

@@ -525,6 +525,44 @@ export async function saveSchedulerSettingsAction(settings: Record<string, unkno
   if ("essentialDays" in clean) await mirrorEssentialDays(ownerId, clean.essentialDays); // planner step 3: calendar_blocks follows until readers switch over
 }
 
+/**
+ * One day's hold for one daily event (or habit "h:<id>"), merged into what's saved on the server, so a stale
+ * copy of the other days (another tab, an older screen) can never wipe them ("Keep it here on lunch, but it
+ * disappeared"). Null lets it float again. Holds older than a week are dropped, as before.
+ */
+export async function saveDayHoldAction(dayKey: string, key: string, hold: { at?: number; minutes?: number; off?: boolean } | null) {
+  const ownerId = await requireProfileId();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey) || !key) throw new Error("Couldn't save that.");
+  const db = supabaseAdmin();
+  const { data: cur } = await db.from("profiles").select("scheduler").eq("id", ownerId).maybeSingle<{ scheduler: Record<string, unknown> | null }>();
+  const scheduler = { ...(cur?.scheduler ?? {}) } as Record<string, unknown> & { essentialDays?: Record<string, Record<string, unknown>> };
+  const days = { ...(scheduler.essentialDays ?? {}) };
+  const cutoff = new Date(Date.now() - 8 * 86_400_000).toISOString().slice(0, 10);
+  for (const k of Object.keys(days)) if (k < cutoff) delete days[k];
+  const day = { ...(days[dayKey] ?? {}) };
+  if (hold) day[key] = JSON.parse(JSON.stringify(hold));
+  else delete day[key];
+  days[dayKey] = day;
+  const { error } = await db.from("profiles").update({ scheduler: { ...scheduler, essentialDays: days } }).eq("id", ownerId);
+  if (error) throw new Error(`Couldn't save: ${error.message}`);
+  await mirrorEssentialDays(ownerId, days);
+  return days;
+}
+
+/** One daily event's settings (meal, wind-down, "e:<id>"), merged into what's saved: the other events stay. */
+export async function saveDailyEventAction(key: string, patch: Record<string, unknown>) {
+  const ownerId = await requireProfileId();
+  if (!key) throw new Error("Couldn't save that.");
+  const db = supabaseAdmin();
+  const { data: cur } = await db.from("profiles").select("scheduler").eq("id", ownerId).maybeSingle<{ scheduler: Record<string, unknown> | null }>();
+  const scheduler = { ...(cur?.scheduler ?? {}) } as Record<string, unknown> & { meals?: Record<string, Record<string, unknown>> };
+  const meals = { ...(scheduler.meals ?? {}) };
+  meals[key] = { ...(meals[key] ?? {}), ...JSON.parse(JSON.stringify(patch ?? {})) };
+  const { error } = await db.from("profiles").update({ scheduler: { ...scheduler, meals } }).eq("id", ownerId);
+  if (error) throw new Error(`Couldn't save: ${error.message}`);
+  return meals;
+}
+
 /** Put a whole plan on the calendar: each quest at its time (and on Google Calendar when connected). */
 export async function applyAutoScheduleAction(plan: { taskId: string; startISO: string; endISO: string }[]) {
   const { profileId, accessToken } = await requireSessionMaybeGoogle();

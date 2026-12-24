@@ -64,6 +64,7 @@ function Slot({ item, painting, failed = false, onTap, moving, at, onGrab, lifte
               ↻ Refill
             </span>
           )}
+          {item.status === "full" && <StockedCheck />}
           {item.status === "low" && <span aria-hidden className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full" style={{ background: "#e8a33c", boxShadow: "0 0 0 2px rgba(42,26,16,.8)" }} />}
         </>
       ) : (
@@ -1028,5 +1029,19 @@ function PocketWindow({ height, onHeight, label, children }: { height?: number; 
         data-dragging={live != null ? "true" : undefined}
       />
     </>
+  );
+}
+
+/**
+ * The little green check on a stocked item, bottom left (owner, Dec 4, note 716cfcd3). His pick Inventory 4A, the
+ * green dot with a white tick, with a thin white ring (Inventory 4F, OK'd Dec 7), always on (GC-2A).
+ */
+function StockedCheck() {
+  return (
+    <span data-stocked-check aria-hidden className="absolute bottom-1 left-1 flex h-4 w-4 items-center justify-center rounded-full" style={{ background: "#3f7a2e", boxShadow: "0 0 0 1px rgba(255,255,255,.95), 0 1px 2px rgba(0,0,0,.5)" }}>
+      <svg width="10" height="10" viewBox="0 0 12 12">
+        <path d="M2.5 6.4 5 8.8l4.6-5.4" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
   );
 }
