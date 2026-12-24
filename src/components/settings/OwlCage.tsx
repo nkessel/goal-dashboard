@@ -62,13 +62,13 @@ export function OwlCage({ toucan = null, compact = false }: { toucan?: unknown; 
 
   return (
     <div
-      className={compact ? "parchment flex min-w-0 flex-1 basis-0 cursor-pointer items-center gap-2 rounded-[14px] px-2.5 py-1.5" : "flex items-center gap-3 rounded-2xl px-3 py-2.5"}
-      style={compact ? undefined : { background: "rgba(20,14,30,.06)", border: "1px dashed rgba(139,112,64,.5)" }}
+      className={compact ? "parchment flex min-w-0 flex-1 basis-0 cursor-pointer items-center gap-2 rounded-[14px] px-2.5 py-1.5" : "flex items-center gap-2.5 px-1"}
+      // In his settings row, one quiet line (no tray behind it: owner, "No white sub-backgrounds or dotted trays").
       // No settings link on the tile (owner, Nov 26, 0dc0e616): with the bird free, a tap on the empty cage opens his settings.
       onClick={compact ? (empty ? () => revealSetting("toucan-spirit") : setFree) : undefined}
       data-owl-cage=""
     >
-      <button ref={cageRef} type="button" onClick={compact || empty ? undefined : setFree} aria-label={empty ? "The toucan’s cage (empty)" : "Open the cage and set the bird free"} title={empty ? (compact ? "Toucan Spirit settings" : "Drag the toucan here to let him rest") : "Open the cage"} className={`owl-cage relative shrink-0 h-20 w-16 ${freeing ? "is-opening" : ""}`} style={compact ? { zoom: 0.625 } as React.CSSProperties : undefined}>
+      <button ref={cageRef} type="button" onClick={compact || empty ? undefined : setFree} aria-label={empty ? "The toucan’s cage (empty)" : "Open the cage and set the bird free"} title={empty ? (compact ? "Toucan Spirit settings" : "Drag the toucan here to let him rest") : "Open the cage"} className={`owl-cage relative shrink-0 h-20 w-16 ${freeing ? "is-opening" : ""}`} style={{ zoom: compact ? 0.625 : 0.55 } as React.CSSProperties}>
         {!freeing && !empty && spirit && (
           // The toucan, in whatever it's wearing, sits behind the bars.
           <span aria-hidden className="pointer-events-none absolute inset-x-0 top-[36px] flex justify-center">

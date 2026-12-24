@@ -180,9 +180,16 @@ export const FLOWS = [
       await h.page.locator("[data-welcome-mode]").scrollIntoViewIfNeeded().catch(() => {});
       await h.check("Settings › Welcome Screen: the toucan's question");
       await h.goto("/settings?open=toucan-spirit", { name: "toucanask-look" });
-      if (await h.tap((p) => p.getByRole("button", { name: /^his look/i }).first(), "his look", { optional: true, expectMove: true })) {
+      if (await h.tap((p) => p.getByRole("button", { name: /^on the welcome screen/i }).first(), "his welcome", { optional: true, expectMove: true })) {
+        await h.page.locator("[data-toucan-welcome-mode]").scrollIntoViewIfNeeded().catch(() => {});
+        await h.check("Settings › Toucan Spirit › On the welcome screen");
+        await h.tap((p) => p.locator("[data-toucan-welcome-mode]").getByRole("button", { name: /^the toucan's question$/i }).first(), "his welcome: the toucan's question", { optional: true });
         await h.page.locator("[data-toucan-ask-bg]").scrollIntoViewIfNeeded().catch(() => {});
-        await h.check("Settings › His look: behind the toucan's question");
+        await h.check("Settings › On the welcome screen: the toucan's question picked");
+      }
+      if (await h.tap((p) => p.getByRole("button", { name: /^his look/i }).first(), "his look", { optional: true, expectMove: true })) {
+        await h.settle(500);
+        await h.check("Settings › His look");
       }
     },
   },
@@ -1729,16 +1736,15 @@ export const FLOWS = [
     async run(h) {
       await h.goto("/settings", { name: "settings" });
       await h.check("top");
-      // The empty cage tile opens his settings, no link on it (owner, Nov 26, 0dc0e616).
-      await h.goto("/settings", { name: "settings cage" });
-      if (await h.tap((p) => p.locator("[data-owl-cage]").first(), "cage tile: open toucan settings", { optional: true, expectMove: true })) {
-        await h.settle(900);
-        await h.check("cage: toucan settings");
-        // "How much he does" opened: its line on wisdom vs a guide and the check-in quiz (owner, Nov 26, 2220252c).
-        if (await h.tap((p) => p.getByText("How much he does").first(), "cage: how much he does", { optional: true, expectMove: true })) {
-          await h.settle(700);
-          await h.check("cage: how much he does open");
-        }
+      // All the toucan's settings in one row, his cage first (owner, Dec 24: "the toucan settings need to be consolidated in one place").
+      await h.goto("/settings?open=toucan-spirit", { name: "settings cage" });
+      await h.page.locator("[data-owl-cage]").first().scrollIntoViewIfNeeded().catch(() => {});
+      await h.settle(600);
+      await h.check("toucan spirit: his cage and settings");
+      // "How much he does" opened: its line on wisdom vs a guide and the check-in quiz (owner, Nov 26, 2220252c).
+      if (await h.tap((p) => p.getByText("How much he does").first(), "cage: how much he does", { optional: true, expectMove: true })) {
+        await h.settle(700);
+        await h.check("cage: how much he does open");
       }
       // Character portrait: tips open, the plain backdrop is the box you tick (owner, 0bd0922b).
       await h.goto("/settings/avatar", { name: "settings avatar" });

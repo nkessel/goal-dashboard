@@ -204,8 +204,6 @@ export function ToucanLookSettings() {
   const pick = (on: boolean) => (on ? { background: "radial-gradient(circle at 35% 30%, #f6dc8e, #d9b45f 55%, #a88a3f)", border: "1.5px solid #4a3913", color: "#2a1c10" } : { border: "1.5px solid var(--t-card-border, rgba(139,112,64,.35))", color: "var(--t-ink)" });
   return (
     <div className="flex flex-col gap-2.5" style={{ color: "var(--t-ink)" }}>
-      <AskBackground />
-      <ArrivalTalk />
       <BubbleStyleSettings />
       <ToucanPreview text="Rivers carve canyons not by force, but by returning." talk={talk} flourish={flourish} play={play} />
       <span className="text-sm font-semibold">“Talk with me” on his speech bubble</span>
@@ -386,6 +384,48 @@ export function AskBackground() {
         <input type="checkbox" checked={quote} onChange={(e) => set({ toucanKeptQuote: e.target.checked })} style={{ accentColor: "#a88a3f" }} />
         A wise line under what you kept
       </label>
+    </div>
+  );
+}
+
+const WELCOME_MODES = [
+  ["full", "Full"],
+  ["toucan", "The toucan's question"],
+  ["off", "Off"],
+] as const;
+const readWelcomeMode = () => {
+  const m = loadFx().welcomeMode;
+  return m === "full" || m === "toucan" ? m : "off";
+};
+
+/** What the welcome screen's toucan fold says while it's closed. */
+export function ToucanWelcomeValue() {
+  const m = useSyncExternalStore(subscribeFx, readWelcomeMode, () => "off" as const);
+  return <>{m === "toucan" ? "His question" : m === "full" ? "Full" : "Off"}</>;
+}
+
+/**
+ * Everything the toucan does on the welcome screen, in his own section (owner, Dec 24: "the toucan settings
+ * need to be consolidated in one place in the settings"): which welcome screen opens (the same setting as under
+ * Welcome Screen), what's behind his question, and whether he speaks as you arrive.
+ */
+export function ToucanWelcomeSettings() {
+  const mode = useSyncExternalStore(subscribeFx, readWelcomeMode, () => "off" as const);
+  const pick = (on: boolean) => (on ? { background: "radial-gradient(circle at 35% 30%, #f6dc8e, #d9b45f 55%, #a88a3f)", border: "1.5px solid #4a3913", color: "#2a1c10" } : { border: "1.5px solid var(--t-card-border, rgba(139,112,64,.35))", color: "var(--t-ink)" });
+  return (
+    <div className="flex flex-col gap-2.5" style={{ color: "var(--t-ink)" }}>
+      <div className="flex flex-col gap-1.5" data-toucan-welcome-mode>
+        <span className="text-sm font-semibold">Which welcome screen opens</span>
+        <div className="flex flex-wrap gap-1.5">
+          {WELCOME_MODES.map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={mode === k} onClick={() => patchFx({ welcomeMode: k })} className="hover-glow h-8 rounded-full px-3.5 text-[13px] font-bold" style={pick(mode === k)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <AskBackground />
+      <ArrivalTalk />
     </div>
   );
 }

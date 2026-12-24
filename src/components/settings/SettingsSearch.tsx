@@ -19,6 +19,8 @@ const ENTRIES: Entry[] = [
   { label: "The + button", where: "Visual settings", row: "visual", group: "fab", words: "plus fab add button" },
   { label: "Victories Today, when closed", where: "Visual settings", row: "visual", group: "victories", words: "wins completed done header" },
   { label: "His speech bubble", where: "Toucan Spirit › His look", row: "toucan-spirit", group: "his-look", words: "toucan bubble look parchment spirit glow words first everything showing buttons interaction style design" },
+  { label: "The toucan's question", where: "Toucan Spirit › On the welcome screen", row: "toucan-spirit", group: "his-welcome", words: "toucan question welcome what matters most mist fog forest background wise line speaks arrive" },
+  { label: "His cage", where: "Toucan Spirit", row: "toucan-spirit", words: "cage bird rest free" },
   { label: "Toucan Spirit", where: "Toucan", row: "toucan-spirit", words: "bird guide talk speak voice chat look add-ons hats" },
   { label: "Welcome screen", where: "Welcome screen", row: "welcome-screen", words: "check-in greeting morning castle wise line daily login mist" },
   { label: "Evening routine & planning", where: "Planning & evening", row: "planning", words: "evening start time rites planning walks tomorrow" },

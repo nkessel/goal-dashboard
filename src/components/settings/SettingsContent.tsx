@@ -21,7 +21,7 @@ import { countWaitingImportCards } from "@/lib/data/import-cards";
 import { ImportsWaiting } from "@/components/imports/ImportsWaiting";
 import { Avatar } from "@/components/settings/Avatar";
 import { ThemeToggle } from "@/components/settings/ThemeToggle";
-import { ToucanLookSettings, ToucanSettings } from "@/components/settings/ToucanSettings";
+import { ToucanLookSettings, ToucanSettings, ToucanWelcomeSettings, ToucanWelcomeValue } from "@/components/settings/ToucanSettings";
 import { ReorderableSections, ReorderableTiles, SectionItem, TileItem } from "@/components/settings/ReorderableSections";
 import { PalettePicker } from "@/components/settings/PalettePicker";
 import { isPalette, type PaletteKey } from "@/lib/palettes";
@@ -176,7 +176,7 @@ export async function SettingsContent({ userId, open }: { userId: string; open?:
           </Link>
         )}
 
-        {/* The half-wide tiles: Inventory, the bird's cage (only while the bird rests in it), Power-ups, Rewards and the rest. Drag to reorder. */}
+        {/* The half-wide tiles: Inventory, Power-ups, Rewards and the rest. Drag to reorder. */}
         <ReorderableTiles>
           <TileItem id="inventory">
         <ViewTransitionLink
@@ -199,9 +199,6 @@ export async function SettingsContent({ userId, open }: { userId: string; open?:
               <path d="M9 5l7 7-7 7" stroke="var(--t-ink-soft)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </ViewTransitionLink>
-          </TileItem>
-          <TileItem id="cage">
-            <OwlCage toucan={profile.toucan ?? null} compact />
           </TileItem>
           <TileItem id="power-ups">
           <Link
@@ -348,11 +345,19 @@ export async function SettingsContent({ userId, open }: { userId: string; open?:
             defaultOpen={open === "toucan" || opens("toucan-spirit")}
             icon={<span style={{ fontSize: 14 }}>🦜</span>}
           >
+            {/* All his settings in this one place (owner, Dec 24: "the toucan settings need to be consolidated in one
+                place in the settings"): his cage first (it was a tile of its own), then what he does, says and looks like. */}
+            <div className="mb-2.5">
+              <OwlCage toucan={profile.toucan ?? null} />
+            </div>
             <ToucanSettings
               initialMode={(((profile.life_wheel as { toucanPrefs?: { mode?: string } } | null)?.toucanPrefs?.mode as "simple" | "lite" | "full" | undefined) ?? "full")}
               initialRetired={(profile.life_wheel as { toucanPrefs?: { retired?: string[] } } | null)?.toucanPrefs?.retired ?? []}
             />
             <div className="mt-2 flex flex-col gap-2">
+              <FxGroup id="his-welcome" title="On the welcome screen" value={<ToucanWelcomeValue />} isAdventure={isAdventure}>
+                <ToucanWelcomeSettings />
+              </FxGroup>
               <FxGroup id="his-look" title="His look" hint="His speech bubble’s look and when its choices show, how “Talk with me” shows, and how he moves when he shares wisdom." isAdventure={isAdventure}>
                 <ToucanLookSettings />
               </FxGroup>

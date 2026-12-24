@@ -18,6 +18,7 @@ const PopupBackdropSettings = dynamic(() => import("@/components/settings/Visual
 const VictoriesHeaderSettings = dynamic(() => import("@/components/settings/VisualFxSettings").then((m) => m.VictoriesHeaderSettings));
 const ToucanSettings = dynamic(() => import("@/components/settings/ToucanSettings").then((m) => m.ToucanSettings));
 const ToucanLookSettings = dynamic(() => import("@/components/settings/ToucanSettings").then((m) => m.ToucanLookSettings));
+const ToucanWelcomeSettings = dynamic(() => import("@/components/settings/ToucanSettings").then((m) => m.ToucanWelcomeSettings));
 const PartyViewSettings = dynamic(() => import("@/components/social/PartyView").then((m) => m.PartyViewSettings));
 const NotificationPrefs = dynamic(() => import("@/components/settings/NotificationPrefs").then((m) => m.NotificationPrefs));
 const PlanningSettings = dynamic(() => import("@/components/settings/PlanningSettings").then((m) => m.PlanningSettings));
@@ -100,6 +101,12 @@ export function SettingsPopup({ spot: first, onClose, beforeLeave, onPopup = fal
               His look
             </h4>
             <ToucanLookSettings />
+          </div>
+          <div className="mt-2 flex flex-col gap-3 pt-3" style={{ borderTop: "1px solid var(--t-card-border)" }}>
+            <h4 className={`m-0 ${head}`} style={{ color: "var(--t-ink)" }}>
+              On the welcome screen
+            </h4>
+            <ToucanWelcomeSettings />
           </div>
         </>
       ) : (
