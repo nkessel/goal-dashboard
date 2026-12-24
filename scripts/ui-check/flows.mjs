@@ -2158,6 +2158,26 @@ export const FLOWS = [
       const subBlocks = await h.page.locator("[data-subquest-block]").count();
       if (subBlocks === 0) h.record({ kind: "missing", severity: "error", target: "calendar", detail: "the scheduled sub-quest (Highlight three ideas) has no block on the week" });
       else await h.check("week: a sub-quest block");
+      // CAL-1 (owner, Nov 22): in days too narrow for words, cards are icons; a tap shows what one is.
+      // One in view (the week keeps days on either side, out of sight), tapped where it is.
+      const spot = await h.page.evaluate(() => {
+        for (const el of document.querySelectorAll("[data-icon-only] .cal-chip")) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 8 && r.left >= 72 && r.right <= innerWidth && r.top >= 80 && r.bottom <= innerHeight - 120) {
+            const x = r.left + r.width / 2, y = r.top + Math.min(12, r.height / 2);
+            // Only one that is really under the finger (not behind the hours bar or another card).
+            if (el.closest("[data-icon-only]")?.contains(document.elementFromPoint(x, y))) return { x, y };
+          }
+        }
+        return null;
+      });
+      if (spot) {
+        await h.page.mouse.click(spot.x, spot.y);
+        await h.settle(400);
+        await h.check("week: an icon's name shown");
+        await h.page.mouse.click(5, 5).catch(() => {});
+        await h.settle(300);
+      }
       // 7 AM–10:30 PM by default, the rest behind a button each (owner, Nov 6), and the day headings pinned once scrolled (Nov 12).
       if (await h.tap((p) => p.locator("[data-hours='early']").first(), "before 7 AM", { optional: true, expectMove: true })) {
         await h.settle(500);

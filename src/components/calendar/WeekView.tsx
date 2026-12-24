@@ -1,6 +1,7 @@
 "use client";
 
 import { useHiddenEvents } from "@/lib/hidden-events";
+import { createPortal } from "react-dom";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useNowMinute } from "@/lib/use-now-minute";
 import { daySummary, useWeatherRange } from "@/lib/use-weather";
@@ -144,6 +145,21 @@ export function WeekView({
   const H0 = early ? HOUR_START : DAY_FROM;
   const [gripY, setGripY] = useState<number | null>(null);
   const [itemMenu, setItemMenu] = useState<{ x: number; y: number; target: MenuTarget } | null>(null);
+  // Days too narrow for words show each card as its icon; a tap shows what it is beside it (owner, Nov 22, CAL-1).
+  const [peek, setPeek] = useState<{ key: string; x: number; y: number; right: boolean; title: string; label: string } | null>(null);
+  useEffect(() => {
+    if (!peek) return;
+    const off = (e: PointerEvent) => {
+      if (!(e.target as Element | null)?.closest?.("[data-icon-only]")) setPeek(null);
+    };
+    const shut = () => setPeek(null);
+    window.addEventListener("pointerdown", off);
+    window.addEventListener("scroll", shut, true);
+    return () => {
+      window.removeEventListener("pointerdown", off);
+      window.removeEventListener("scroll", shut, true);
+    };
+  }, [peek]);
   const HOUR_PX = hourPx;
   useEffect(() => {
     if (ui?.zoom || picking) return;
@@ -1665,6 +1681,8 @@ export function WeekView({
           const showNow = nowTop !== null && nowTop > 0 && nowTop < gridMinutes;
           return (
             <div key={`col-${dayIndex}`} className="pointer-events-none relative" style={{ gridColumn: col(dayIndex), gridRow: `2 / ${hourCount + 2}` }}>
+              {/* A hairline between the days (owner, Nov 22, CAL-2). */}
+              {dayIndex > 0 && <span aria-hidden className="cal-day-line absolute inset-y-0 -left-[1.5px] w-px" />}
 
               {daily && hydrated && (
                 <DailyBlocks
@@ -1678,6 +1696,12 @@ export function WeekView({
                   })}
                   topOf={(d) => (offset(d, day) / 60) * HOUR_PX}
                   isAdventure={isAdventure}
+                  narrow={colWidth > 0 && colWidth < 54}
+                  onPeek={(el, key, title, label) => {
+                    const r = el.getBoundingClientRect();
+                    const right = r.left + r.width / 2 < window.innerWidth / 2;
+                    setPeek({ key, x: right ? r.right + 4 : r.left - 4, y: r.top, right, title, label });
+                  }}
                 />
               )}
               {dayItems.flatMap((it) => {
@@ -1749,6 +1773,8 @@ export function WeekView({
                 const canDrag = it.kind === "task" || it.kind === "step" || (it.event.editable !== false && !it.event.isAllDay);
                 const isMoving = moving?.key === it.key;
                 const cardW = fan ? colWidth - l.lane * step - 1 : colWidth / l.count - 2;
+                const iconOnly = colWidth > 0 && cardW < 52;
+                const peeking = iconOnly && peek?.key === it.key;
                 // Adventure: a finished quest is a victory, so it keeps its colour; past ones only soften.
                 const fade = !past || isMoving ? undefined : isAdventure && it.kind === "task" ? (it.task.status === "completed" ? undefined : "saturate(.6) brightness(1.03)") : "saturate(.2) contrast(.6) brightness(1.12)";
                 return (
@@ -1760,8 +1786,18 @@ export function WeekView({
                       if (justDragged.current) {
                         e.stopPropagation();
                         e.preventDefault();
+                        return;
+                      }
+                      // Icon only: the first tap shows what it is; the next one opens it as usual.
+                      if (iconOnly && !peeking) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                        const right = r.left + r.width / 2 < window.innerWidth / 2;
+                        setPeek({ key: it.key, x: right ? r.right + 4 : r.left - 4, y: r.top, right, title: it.kind === "task" ? it.task.title : it.event.title, label });
                       }
                     }}
+                    data-icon-only={iconOnly ? "" : undefined}
                     onContextMenu={(e) => {
                       e.preventDefault();
                       if (pickMode || it.kind === "step") return;
@@ -1793,9 +1829,9 @@ export function WeekView({
                     ) : it.kind === "event" ? (
                       <GoogleEventChip event={it.event} theme={theme} compact timeLabel={label} oneLine={oneLine} scale={colWidth > 0 && !oneLine ? roomyScale(cardW, height) : 1} boxH={height} />
                     ) : (
-                      <CalendarTaskChip task={it.task} theme={theme} compact timeLabel={label} oneLine={oneLine || (portraits && height < 64)} portrait={portraits} show={card} box={colWidth > 0 ? { w: cardW, h: height } : undefined} />
+                      <CalendarTaskChip task={it.task} theme={theme} compact timeLabel={label} oneLine={oneLine || (portraits && height < 64)} portrait={portraits} show={card} box={colWidth > 0 ? { w: cardW, h: height } : undefined} iconOnly={iconOnly} />
                     )}
-                    {canDrag && height >= 18 && (
+                    {canDrag && height >= 18 && !iconOnly && (
                       <div data-resize aria-hidden title="Drag to change how long it runs" className="cal-resize absolute inset-x-1 bottom-0 h-[7px] cursor-ns-resize" />
                     )}
                   </div>
@@ -1821,6 +1857,20 @@ export function WeekView({
       </div>
       {todayOff && !embedded && <GoToday onClick={goToday} />}
 
+      {/* CAL-1: what an icon is, beside it (fixed, so nothing on the grid draws over it). */}
+      {peek &&
+        createPortal(
+          <span
+            role="tooltip"
+            className="card-pop-in cal-peek fixed z-[200] w-max max-w-[180px] rounded-lg px-2 py-1 text-[12.5px] leading-snug"
+            // Kept clear of the bottom bar and the + button.
+            style={{ top: Math.max(8, Math.min(peek.y, window.innerHeight - 210)), ...(peek.right ? { left: peek.x } : { right: window.innerWidth - peek.x }) }}
+          >
+            <span className="font-display block font-semibold">{peek.title}</span>
+            <span className="block text-[11px] opacity-75">{peek.label}</span>
+          </span>,
+          document.body
+        )}
       {itemMenu && <CalendarItemMenu target={itemMenu.target} x={itemMenu.x} y={itemMenu.y} theme={theme} onClose={() => setItemMenu(null)} />}
       {addRange && (
         <CalendarAddPopup
