@@ -1,6 +1,6 @@
 "use client";
 
-import { LOADING_LOOKS, setVisualFx, useVisualFx, VISUAL_FX_DEFAULTS, type VisualFx } from "@/lib/visual-fx";
+import { LOADING_LOOKS, popupBackdropCss, popupBackdropWords, setVisualFx, useVisualFx, VISUAL_FX_DEFAULTS, type VisualFx } from "@/lib/visual-fx";
 import { LoadingArt, LoadingTip } from "@/components/ui/NavLoader";
 import { EveningButtonPreview } from "@/components/evening/BeginEveningButton";
 
@@ -117,6 +117,77 @@ export function LoadingSettings() {
         <input type="checkbox" className="h-5 w-5 accent-[var(--t-gold-deep)]" checked={fx.preload} onChange={() => setVisualFx({ preload: !fx.preload })} />
         Quietly load the screens I visit most while I&apos;m idle, so they open faster
       </label>
+    </div>
+  );
+}
+
+export function PopupBackdropValue() {
+  return <>{popupBackdropWords(useVisualFx())}</>;
+}
+
+const BACKDROP: { k: "popupDarken" | "popupBlur" | "popupMist"; label: string }[] = [
+  { k: "popupDarken", label: "Darken" },
+  { k: "popupBlur", label: "Blur" },
+  { k: "popupMist", label: "Mist" },
+];
+
+/**
+ * Behind popups (owner, Dec 23; picks Backdrop 1B and 2A, Dec 24): a slider for each effect, mixed as you like
+ * (all the way left is off), with a live preview. Saved on this device; popups' gears link here.
+ */
+export function PopupBackdropSettings() {
+  const fx = useVisualFx();
+  const css = popupBackdropCss(fx);
+  const changed = BACKDROP.some(({ k }) => fx[k] !== VISUAL_FX_DEFAULTS[k]);
+  return (
+    <div className="flex flex-col gap-2.5" style={{ color: "var(--t-ink)" }}>
+      {/* Live preview: a little screen with a popup over it, drawn with the same mix. */}
+      <div aria-hidden className="relative h-[112px] overflow-hidden rounded-xl" style={{ background: "linear-gradient(180deg,#2f3a26,#1f2719)", border: "1px solid rgba(139,112,64,.35)" }}>
+        <div className="flex flex-col gap-1.5 p-2.5">
+          {["72%", "88%", "60%", "80%"].map((w, i) => (
+            <span key={i} className="block h-[16px] rounded-md" style={{ width: w, background: i % 2 ? "rgba(217,180,95,.55)" : "rgba(246,236,210,.75)" }} />
+          ))}
+        </div>
+        <div
+          className="absolute inset-0 flex items-center justify-center"
+          style={{
+            backdropFilter: `blur(${css["--popup-blur"]})`,
+            WebkitBackdropFilter: `blur(${css["--popup-blur"]})`,
+            backgroundColor: `rgba(10,8,4,${css["--popup-dark"]})`,
+            backgroundImage: `radial-gradient(ellipse at 50% 55%, rgba(246,236,210,${Number(css["--popup-mist"]) * 0.75}), rgba(226,212,180,${Number(css["--popup-mist"]) * 0.55}))`,
+          }}
+        >
+          <span className="parchment block h-[58px] w-[120px] rounded-xl" style={{ boxShadow: "0 8px 20px rgba(0,0,0,.4)" }} />
+        </div>
+      </div>
+      {BACKDROP.map(({ k, label }) => (
+        <label key={k} className="flex min-h-9 items-center gap-3 text-sm">
+          <span className="w-[58px] shrink-0">{label}</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            value={fx[k]}
+            onChange={(e) => setVisualFx({ [k]: Number(e.target.value) })}
+            aria-label={`${label} behind popups`}
+            className="gilded-range h-8 min-w-0 flex-1"
+            style={{ ["--p" as string]: `${fx[k]}%` }}
+          />
+          <span className="w-[36px] shrink-0 text-right text-[12.5px] tabular-nums" style={{ color: fx[k] ? "var(--t-ink)" : "var(--t-ink-soft)" }}>
+            {fx[k] ? `${fx[k]}%` : "Off"}
+          </span>
+        </label>
+      ))}
+      <button
+        type="button"
+        disabled={!changed}
+        onClick={() => setVisualFx(Object.fromEntries(BACKDROP.map(({ k }) => [k, VISUAL_FX_DEFAULTS[k]])))}
+        className="hover-glow h-9 w-fit rounded-lg px-4 text-sm font-medium disabled:opacity-40"
+        style={{ border: "1.5px solid var(--t-card-border)", color: "var(--t-ink)" }}
+      >
+        Reset
+      </button>
     </div>
   );
 }

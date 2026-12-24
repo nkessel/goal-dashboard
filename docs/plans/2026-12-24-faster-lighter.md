@@ -9,7 +9,7 @@ Owner, Dec 24: "the app is super bloated and laggy"; "can we proceed on making t
 - **Taps** (`npm run perf`, phone, processor slowed 4×, before this work): median 104 ms to the next frame. Worst: ticking a habit redrew 560 components (every quest card on Today), opening a quest card on the calendar 588, opening the quest editor 70.
 - **Idle:** screens kept redrawing up to 50 times a second with nothing touched (calendar, boards, welcome: 100+ style passes per 2 s), from animations Chrome can't hand to the graphics card.
 - **Opening:** the first few seconds after a screen opens are very busy (up to 90% of a slowed processor for 2 s). Not yet broken down (part D).
-- **Blur behind popups (Backdrop 1B):** a single 4px `backdrop-filter` on the popup's dim layer; it costs graphics-card work, not page work, so the Chrome tools here can't size it. Anything animating behind a popup (the perched toucan) makes the blur redraw each frame. Needs a look on his iPhone; if it stutters, drop the blur while a popup's open animation runs, or to 2px.
+- **Blur behind popups (Backdrop 1B, strength set in Visual settings since Backdrop 2A):** one `backdrop-filter` on the popup's dim layer; it costs graphics-card work, not page work, so the Chrome tools here can't size it. Anything animating behind a popup (the perched toucan) makes the blur redraw each frame. Needs a look on his iPhone; if it stutters, drop the blur while a popup's open animation runs, or to 2px.
 
 ## Shipped in part A (this thread, Dec 24)
 
