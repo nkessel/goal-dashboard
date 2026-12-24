@@ -73,7 +73,7 @@ export async function deleteCalendarEvent(accessToken: string, eventId: string, 
 export async function updateCalendarEvent(
   accessToken: string,
   eventId: string,
-  input: { start?: Date; end?: Date; title?: string; description?: string | null },
+  input: { start?: Date; end?: Date; title?: string; description?: string | null; location?: string | null },
   calendarId = "primary"
 ): Promise<void> {
   const calendar = calendarClient(accessToken);
@@ -85,6 +85,7 @@ export async function updateCalendarEvent(
       ...(input.end ? { end: { dateTime: input.end.toISOString() } } : {}),
       ...(input.title !== undefined ? { summary: input.title } : {}),
       ...(input.description !== undefined ? { description: input.description ?? "" } : {}),
+      ...(input.location !== undefined ? { location: input.location ?? "" } : {}),
     },
   });
 }

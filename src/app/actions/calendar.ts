@@ -300,7 +300,7 @@ export async function rsvpGoogleEventAction(eventId: string, calendarId: string,
 export async function updateGoogleEventAction(
   eventId: string,
   calendarId: string,
-  input: { startISO?: string; endISO?: string; title?: string; description?: string | null }
+  input: { startISO?: string; endISO?: string; title?: string; description?: string | null; location?: string | null }
 ) {
   const { accessToken } = await requireSessionMaybeGoogle();
   if (!accessToken) throw new Error("Connect Google Calendar first.");
@@ -315,6 +315,7 @@ export async function updateGoogleEventAction(
         end: input.endISO ? new Date(input.endISO) : undefined,
         title: input.title?.trim() || undefined,
         description: input.description,
+        location: input.location === undefined ? undefined : input.location?.trim() || null,
       },
       calendarId || "primary"
     );

@@ -5,13 +5,17 @@ import { createPortal } from "react-dom";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { GoogleCalendarEvent } from "@/lib/google-calendar";
+import dynamic from "next/dynamic";
 import { QuestEditorDialog } from "@/components/tasks/LazyQuestEditorDialog";
 import { formatTimeRange } from "@/lib/calendar-dates";
-import { deleteGoogleEventAction, recordEventQuestAction, rsvpGoogleEventAction, updateGoogleEventAction } from "@/app/actions";
+import { deleteGoogleEventAction, recordEventQuestAction, rsvpGoogleEventAction } from "@/app/actions";
 import { cleanEventDescription } from "@/lib/event-text";
 import { useEscape } from "@/lib/use-escape";
 import { CloseIcon } from "@/components/ui/Icons";
 import { hideEventId, hiddenEventIds } from "@/lib/hidden-events";
+
+// Loaded once it's opened (it brings the small calendar, which draws these chips itself).
+const GoogleEventEditor = dynamic(() => import("./GoogleEventEditor").then((m) => m.GoogleEventEditor), { ssr: false });
 
 /**
  * A real Google Calendar appointment plotted on the Calendar view (distinct
@@ -59,11 +63,8 @@ export function GoogleEventChip({
   }, [open]);
   const [converted, setConverted] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [editTitle, setEditTitle] = useState(event.title);
-  const [editStart, setEditStart] = useState(() => toLocalInput(event.start));
-  const [editEnd, setEditEnd] = useState(() => toLocalInput(event.end));
-  const [saving, setSaving] = useState(false);
-  const [editError, setEditError] = useState<string | null>(null);
+  // His own event opens in the quest editor's frame (owner, Dec 2, TK-3 A).
+  const [editing, setEditing] = useState(false);
   const canEdit = event.editable !== false && !event.isAllDay;
   const [answer, setAnswer] = useState(event.response ?? null);
   const [answering, startAnswer] = useTransition();
@@ -81,6 +82,8 @@ export function GoogleEventChip({
       const d = (e as CustomEvent<{ id: string; action: "edit" | "quest" | "delete" }>).detail;
       if (d?.id !== event.id) return;
       if (d.action === "quest") setCreating(true);
+      // The menu's Edit opens the editor straight away when the event is his to change.
+      else if (d.action === "edit" && canEdit) setEditing(true);
       else {
         setOpen(true);
         if (d.action === "delete") setAskDelete(true);
@@ -88,7 +91,7 @@ export function GoogleEventChip({
     };
     window.addEventListener("gcal-item", on);
     return () => window.removeEventListener("gcal-item", on);
-  }, [event.id]);
+  }, [event.id, canEdit]);
 
   function rsvp(a: "accepted" | "tentative" | "declined") {
     setRsvpError(null);
@@ -104,24 +107,6 @@ export function GoogleEventChip({
         setRsvpError(e instanceof Error ? e.message : "Couldn't send that.");
       }
     });
-  }
-
-  async function saveEdits() {
-    setEditError(null);
-    setSaving(true);
-    try {
-      await updateGoogleEventAction(event.id, event.calendarId ?? "primary", {
-        title: editTitle,
-        startISO: new Date(editStart).toISOString(),
-        endISO: new Date(editEnd).toISOString(),
-      });
-      setOpen(false);
-      router.refresh();
-    } catch (e) {
-      setEditError(e instanceof Error ? e.message : "Couldn't save.");
-    } finally {
-      setSaving(false);
-    }
   }
 
   if (hidden) return null;
@@ -294,7 +279,22 @@ export function GoogleEventChip({
                 el.addEventListener("pointercancel", up);
               }}
             >
-              <h3 className={isAdventure ? "font-display text-base" : "text-base font-bold"}>{event.title}</h3>
+              <span className="flex min-w-0 items-center gap-1">
+                <h3 className={`m-0 min-w-0 ${isAdventure ? "font-display text-base" : "text-base font-bold"}`}>{event.title}</h3>
+                {/* ✎ beside the title: opens the quest editor's frame for the event (TK-3 A); his own, timed events only. */}
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => (setOpen(false), setEditing(true))}
+                    aria-label="Edit event"
+                    title="Edit event"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[15px] leading-none hover:bg-[rgba(217,180,95,.25)]"
+                    style={{ color: "#8a6116" }}
+                  >
+                    ✎
+                  </button>
+                )}
+              </span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -399,41 +399,6 @@ export function GoogleEventChip({
                 )}
               </div>
             )}
-            {canEdit && (
-              <div className="flex flex-col gap-2 rounded-xl p-2.5" style={{ background: "rgba(120,90,40,.08)" }}>
-                <input
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  aria-label="Event title"
-                  className="h-10 rounded-lg border px-2.5 text-[16px] font-semibold"
-                  style={{ borderColor: "#b39a6a", background: "rgba(255,255,255,.6)", color: "var(--t-ink)" }}
-                />
-                <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 text-[12.5px]" style={{ color: "var(--t-ink-soft)" }}>
-                  <label className="flex flex-col gap-0.5">
-                    Starts
-                    <input type="datetime-local" step={900} value={editStart} onChange={(e) => setEditStart(e.target.value)} className="h-10 rounded-lg border px-2 text-[16px]" style={{ borderColor: "#b39a6a", background: "rgba(255,255,255,.6)", color: "var(--t-ink)" }} />
-                  </label>
-                  <label className="flex flex-col gap-0.5">
-                    Ends
-                    <input type="datetime-local" step={900} value={editEnd} onChange={(e) => setEditEnd(e.target.value)} className="h-10 rounded-lg border px-2 text-[16px]" style={{ borderColor: "#b39a6a", background: "rgba(255,255,255,.6)", color: "var(--t-ink)" }} />
-                  </label>
-                </div>
-                {editError && (
-                  <p className="m-0 text-[13px] font-semibold" style={{ color: "var(--t-warn)" }}>
-                    {editError}
-                  </p>
-                )}
-                <button
-                  type="button"
-                  onClick={saveEdits}
-                  disabled={saving || !editTitle.trim()}
-                  className="h-9 self-end rounded-full px-4 text-[14px] font-semibold disabled:opacity-50"
-                  style={{ border: `1.5px solid ${isAdventure ? "#a88a3f" : "var(--t-accent)"}`, color: "var(--t-ink)" }}
-                >
-                  {saving ? "Saving…" : "Save to calendar"}
-                </button>
-              </div>
-            )}
             {description && (
               <p className="max-h-48 overflow-y-auto whitespace-pre-line break-words text-sm leading-snug" style={{ color: "var(--t-ink)" }}>
                 {description}
@@ -496,6 +461,7 @@ export function GoogleEventChip({
         </div>,
         document.body
       )}
+      {editing && <GoogleEventEditor event={event} theme={theme} onClose={() => setEditing(false)} />}
       {creating && (
         <QuestEditorDialog
           mode={{
@@ -522,11 +488,4 @@ function isToday(iso: string) {
   const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T12:00`) : new Date(iso);
   const n = new Date();
   return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
-}
-
-/** "2026-10-18T09:30" in the viewer's own time zone, for a datetime-local field. */
-function toLocalInput(iso: string) {
-  const d = new Date(iso);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }

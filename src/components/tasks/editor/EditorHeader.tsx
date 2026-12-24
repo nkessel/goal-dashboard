@@ -8,7 +8,8 @@ export function EditorHeader({ isAdventure, heading, toolbar, arranging, setArra
   heading: React.ReactNode;
   toolbar: React.ReactNode;
   arranging: boolean;
-  setArranging: (b: boolean) => void;
+  /** Left out (a Google event's editor): no gear, there is nothing to arrange. */
+  setArranging?: (b: boolean) => void;
   requestClose: () => void;
 }) {
   return (
@@ -25,6 +26,7 @@ export function EditorHeader({ isAdventure, heading, toolbar, arranging, setArra
         </h3>
         {toolbar}
         {/* The gear arranges the editor right here: which parts show, and in what order. */}
+        {setArranging && (
         <button
           type="button"
           onClick={() => setArranging(!arranging)}
@@ -36,6 +38,7 @@ export function EditorHeader({ isAdventure, heading, toolbar, arranging, setArra
         >
           <GearIcon size={18} />
         </button>
+        )}
         <button type="button" onClick={requestClose} aria-label="Close" className="-mr-1.5 flex h-8 w-8 items-center justify-center rounded-full text-[22px] leading-none hover:bg-black/5" style={{ color: "var(--t-ink-soft)" }}>
           <CloseIcon size={13} />
         </button>
