@@ -143,7 +143,7 @@ export function AutoScheduler({ tasks, theme, onClose: closeNow, day, over = fal
       tasks
         .filter((t) => !(t.is_on_calendar && t.scheduled_start && new Date(t.scheduled_start) > now))
         .filter((t) => !skipped.has(t.id))
-        .map((t) => ({ id: t.id, title: t.title, minutes: t.estimate_minutes, effort: t.effort ?? null, dueAt: t.due_at ?? null, planBy: t.plan_by ?? null, from: minutesOf(windows[t.id]?.from), to: minutesOf(windows[t.id]?.to) })),
+        .map((t) => ({ id: t.id, title: t.title, minutes: t.estimate_minutes, effort: t.effort ?? null, dueAt: t.due_at ?? null, planBy: t.plan_by ?? null, tier: t.tier ?? null, from: minutesOf(windows[t.id]?.from), to: minutesOf(windows[t.id]?.to) })),
     [tasks, skipped, now, windows]
   );
   // Calendars that only inform (subscriptions, other people's) don't block time unless you say so.

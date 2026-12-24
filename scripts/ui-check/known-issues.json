@@ -150,5 +150,13 @@
   {
     "match": "^qefull\\|clipped\\|.*cut off by <div> \"(🚗 Drive|Board Errands)",
     "reason": "Editor arrange mode (the gear): each part shows a short preview that is cut off at its foot on purpose, so the Location drive times and the Board row's extras read as clipped. Not a layout bug."
+  },
+  {
+    "match": "^import\\|moved-on-tap\\|.*import from list",
+    "reason": "Rocks 6B (Dec 7): Import sits in the List view's bar at the foot; pressing it opens the import steps under the columns and the bar slides down out of the way, as designed."
+  },
+  {
+    "match": "^import\\|floating-overlap\\|<div .inset-x-0.mx-auto>.*owl-perch",
+    "reason": "Rocks 6B (Dec 7): the List view's bar slides up over the foot of the screen while a card is open, above the owl perched on the bottom bar (the owl is hidden behind it until the bar closes; a tap still sends it to another perch)."
   }
 ]

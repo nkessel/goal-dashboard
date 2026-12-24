@@ -137,6 +137,8 @@ export type PlanItem = {
    * either end alone works ("sometime before 2 PM"). It replaces the time-of-day preference. */
   from?: number | null;
   to?: number | null;
+  /** Rock, pebble or sand (owner, Dec 6): rocks are booked first, pebbles second, sand around everything else. None = with the pebbles. */
+  tier?: "rock" | "pebble" | "sand" | null;
 };
 
 export type Busy = { start: number; end: number; cal?: string };
@@ -226,7 +228,11 @@ export function planSchedule(items: PlanItem[], busyIn: Busy[], settings: Schedu
     const d = deadline(i);
     return d ? new Date(d).getTime() <= horizonEnd : false;
   };
-  const ordered = [...items.filter(dueSoon).sort((a, b) => byDue({ due_at: deadline(a) }, { due_at: deadline(b) })), ...items.filter((i) => !dueSoon(i))];
+  // Rocks first, pebbles (and anything unsorted) second, sand last (owner, Dec 6: "big rocks (schedule first…), pebbles (… schedule second), and sand (… schedule around everything else)").
+  // Inside each, deadlines first as before.
+  const rank = (i: PlanItem) => (i.tier === "rock" ? 0 : i.tier === "sand" ? 2 : 1);
+  const inOrder = (group: PlanItem[]) => [...group.filter(dueSoon).sort((a, b) => byDue({ due_at: deadline(a) }, { due_at: deadline(b) })), ...group.filter((i) => !dueSoon(i))];
+  const ordered = [0, 1, 2].flatMap((r) => inOrder(items.filter((i) => rank(i) === r)));
   // A quest may not crowd out a meal: each meal's range keeps a free stretch.
   const mealsFine = (a: number, b: number) => {
     const day = new Date(a);

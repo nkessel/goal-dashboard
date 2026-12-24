@@ -1,6 +1,10 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { cleanFileRefs, type FileRef } from "@/lib/file-refs";
+import { BOTTOM_SORT } from "@/lib/import-order";
+
+export type Tier = "rock" | "pebble" | "sand";
+export const TIERS: Tier[] = ["rock", "pebble", "sand"];
 
 /** Something waiting to be sorted into the app: imported, snoozed or skipped, one card at a time. */
 export type ImportCard = {
@@ -22,11 +26,13 @@ export type ImportCard = {
   snoozed_until: string | null;
   sort: number;
   plan_within_days: number | null;
+  /** Rock, pebble or sand (owner, Dec 6): how important it is, so the order it's scheduled in. Null = not sorted yet. */
+  tier?: Tier | null;
   /** Private files kept with it (they go with it onto the quest). */
   attachments?: FileRef[];
 };
 
-const COLS = "id, created_at, kind, title, description, steps, repeat, repeat_text, due_on, minutes, board_hint, source_label, source_text, batch, status, snoozed_until, sort, plan_within_days, attachments";
+const COLS = "id, created_at, kind, title, description, steps, repeat, repeat_text, due_on, minutes, board_hint, source_label, source_text, batch, status, snoozed_until, sort, plan_within_days, attachments, tier";
 
 function clean(row: Record<string, unknown>): ImportCard {
   const r = row as unknown as ImportCard;
@@ -88,16 +94,35 @@ export async function setImportCardStatus(
 }
 
 /** Change a card before sorting it: its name, notes or kind. */
-export async function editImportCard(ownerId: string, id: string, patch: { title?: string; description?: string | null; kind?: ImportCard["kind"]; plan_within_days?: number | null; steps?: string[] }): Promise<void> {
+export async function editImportCard(ownerId: string, id: string, patch: { title?: string; description?: string | null; kind?: ImportCard["kind"]; plan_within_days?: number | null; steps?: string[]; tier?: Tier | null }): Promise<void> {
   const row: Record<string, unknown> = {};
   if (patch.plan_within_days !== undefined) row.plan_within_days = patch.plan_within_days;
   if (patch.title !== undefined) row.title = patch.title;
   if (patch.description !== undefined) row.description = patch.description;
   if (patch.kind !== undefined) row.kind = patch.kind;
   if (patch.steps !== undefined) row.steps = patch.steps;
+  if (patch.tier !== undefined) row.tier = patch.tier;
   if (!Object.keys(row).length) return;
   const { error } = await supabaseAdmin().from("import_cards").update(row).eq("owner_id", ownerId).eq("id", id);
   if (error) throw new Error("Couldn't save that change.");
+}
+
+/**
+ * "Put at bottom of list" (Rocks 7): after every card still waiting. Gives the old place back for Undo.
+ * A number puts it back there.
+ */
+export async function setImportCardSort(ownerId: string, id: string, to: number | "bottom"): Promise<{ prev: number; sort: number }> {
+  const db = supabaseAdmin();
+  const { data: row } = await db.from("import_cards").select("sort").eq("owner_id", ownerId).eq("id", id).maybeSingle();
+  if (!row) throw new Error("That card is gone.");
+  let sort = typeof to === "number" ? Math.round(to) : 0;
+  if (to === "bottom") {
+    const { data: last } = await db.from("import_cards").select("sort").eq("owner_id", ownerId).in("status", ["new", "snoozed"]).order("sort", { ascending: false }).limit(1).maybeSingle();
+    sort = Math.max(BOTTOM_SORT, ((last?.sort as number | undefined) ?? 0) + 1);
+  }
+  const { error } = await db.from("import_cards").update({ sort }).eq("owner_id", ownerId).eq("id", id);
+  if (error) throw new Error("Couldn't move that card.");
+  return { prev: row.sort as number, sort };
 }
 
 export async function deleteImportCard(ownerId: string, id: string): Promise<void> {
