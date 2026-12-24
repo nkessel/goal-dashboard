@@ -2,56 +2,65 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { eventQuestsSettingAction, setEventQuestsAction } from "@/app/actions";
+import { eventQuestsSettingAction, setEventQuestCalendarAction } from "@/app/actions";
 
 /**
- * Calendar gear › Display: upcoming events on the main Google calendar become quests by themselves
- * (owner, Nov 18: "make calendar events in the future (past ones are unaffected) into quests").
- * XP follows the event's length (owner, Nov 19; `lib/event-quest-xp.ts`).
+ * Calendar events as quests, per calendar (EQ-1B, owner Nov 28): each row of the calendars list has a
+ * switch that turns that calendar's upcoming events into quests (owner, Nov 18: "make calendar events in
+ * the future (past ones are unaffected) into quests"). XP follows the event's length (owner, Nov 19;
+ * `lib/event-quest-xp.ts`). Only the main calendar is on until he switches another (or it) himself; a
+ * setting saved before EQ-1B (one switch, main calendar only) carries over.
+ *
+ * Returns the calendars switched on (null while loading) and a setter.
  */
-export function EventQuestsSwitch() {
+export function useEventQuestCalendars(mainId: string | null) {
   const router = useRouter();
-  const [on, setOn] = useState<boolean | null>(null);
+  const [saved, setSaved] = useState<{ on: boolean; calendars: string[] | null } | null>(null);
   const [pending, start] = useTransition();
   useEffect(() => {
     let live = true;
     eventQuestsSettingAction()
-      .then((r) => live && setOn(r.on))
-      .catch(() => live && setOn(false));
+      .then((r) => live && setSaved(r))
+      .catch(() => live && setSaved({ on: false, calendars: [] }));
     return () => {
       live = false;
     };
   }, []);
-  const pick = (v: boolean) =>
+  const ids = saved === null ? null : (saved.calendars ?? (saved.on && mainId ? [mainId] : []));
+  const set = (calendarId: string, on: boolean) => {
+    if (!mainId || ids === null) return;
     start(async () => {
-      const before = on;
-      setOn(v);
+      const before = saved;
+      setSaved({ on: true, calendars: on ? [...ids.filter((x) => x !== calendarId), calendarId] : ids.filter((x) => x !== calendarId) });
       try {
-        await setEventQuestsAction(v);
+        const r = await setEventQuestCalendarAction(calendarId, on, mainId);
+        setSaved({ on: r.calendars.length > 0, calendars: r.calendars });
         router.refresh();
       } catch {
-        setOn(before);
+        setSaved(before);
       }
     });
-  const pill = (sel: boolean): React.CSSProperties =>
-    sel ? { background: "var(--t-gold)", color: "#2a1c10", border: "1px solid #8a6116" } : { border: "1px solid rgba(139,112,64,.45)", color: "var(--t-ink-soft)" };
+  };
+  return { ids, set, pending };
+}
+
+/** The small gold switch at the right of a calendar's row (the app's `role="switch"`, as in Today's calendar settings). */
+export function EventQuestsSwitch({ name, on, disabled, onChange }: { name: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
   return (
-    <div className="flex flex-col gap-1 px-2 py-1.5" data-event-quests>
-      <span className="text-[13.5px]" style={{ color: "var(--t-ink)" }}>
-        Calendar events as quests
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={`Turn ${name} events into quests`}
+      title={on ? "Its upcoming events become quests" : "Turn its events into quests"}
+      disabled={disabled}
+      onClick={() => onChange(!on)}
+      data-event-quests
+      className="flex h-10 w-11 shrink-0 touch-manipulation items-center justify-center disabled:opacity-50"
+    >
+      <span aria-hidden className="relative h-5 w-9 rounded-full transition-colors duration-200" style={{ background: on ? "#a88a3f" : "rgba(120,100,70,.35)" }}>
+        <span className="absolute top-0.5 h-4 w-4 rounded-full transition-[left] duration-200" style={{ left: on ? 18 : 2, background: on ? "#f6dc8e" : "#cfc6ae" }} />
       </span>
-      <span role="group" aria-label="Calendar events as quests" className="flex flex-wrap gap-1">
-        {([[false, "Off"], [true, "Upcoming ones"]] as const).map(([v, l]) => (
-          <button key={l} type="button" aria-pressed={on === v} disabled={on === null || pending} onClick={() => pick(v)} className="h-8 rounded-full px-2.5 text-[12.5px] font-semibold" style={pill(on === v)}>
-            {l}
-          </button>
-        ))}
-      </span>
-      {on && (
-        <span className="text-[11.5px] leading-snug" style={{ color: "var(--t-ink-soft)" }}>
-          Events on your main calendar from now on become quests with their time kept, 15 XP per half hour (coins follow XP). Past ones and [maybes] stay as they are.
-        </span>
-      )}
-    </div>
+    </button>
   );
 }

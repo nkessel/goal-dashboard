@@ -41,7 +41,8 @@ import { DEFAULT_HOUR_PX, savedCalHour, ADVENTURE_HOUR_PX, MIN_HOUR_PX, MAX_HOUR
 import { DaysZoom, HoursButton, GoToday, TodayCrest } from "./week/controls";
 import { useTodayCalLook } from "@/lib/today-cal-look";
 import { RainPct, RainCloud } from "./week/weather";
-import { holdMenuAt, DailyBlocks } from "./week/DailyBlocks";
+import { holdMenuAt, holdUnder, dropHold, DailyBlocks } from "./week/DailyBlocks";
+import { useDailySettings } from "./DailyEvents";
 import { laneLayout, placeOnGrid, type GridItem } from "./week/lanes";
 import { calendarItems } from "@/lib/calendar-items";
 
@@ -279,7 +280,11 @@ export function WeekView({
   // same height (it holds the earlier-hours button, and the hours don't move when the look is switched).
   const titleDate = embedded && calLook.dateInTitle;
   const hydrated = useHydrated();
-  const hiddenEvents = useHiddenEvents();
+  const hiddenByYou = useHiddenEvents();
+  // A confirmed hold's own Google event (HQ-4A) is drawn as the hold, not a second time as an event.
+  const dailyNow = useDailySettings(daily?.settings);
+  const holdGids = Object.values(dailyNow?.essentialDays ?? {}).flatMap((d) => Object.values(d ?? {}).map((h) => h?.gid).filter((g): g is string => !!g));
+  const hiddenEvents: ReadonlySet<string> = daily && holdGids.length ? new Set([...hiddenByYou, ...holdGids]) : hiddenByYou;
   // A quest on a shown day that starts before the 10:30 PM fold and ends after it would be cut at the fold: the
   // late hours open by themselves (until you fold them with the button).
   const crossesLate =
@@ -325,6 +330,14 @@ export function WeekView({
       e.preventDefault();
       void placeCarried(carried, dayIndex, m);
       return;
+    }
+    // Press and hold on a hold, then drag it (HQ-2A); a quick mouse drag still picks a time.
+    if (!pickMode && days[dayIndex]) {
+      const h = holdUnder(days[dayIndex], e.clientX, e.clientY);
+      if (h) {
+        const top = offset(new Date(h.at), days[dayIndex]);
+        startItemDrag(e, `hold:${h.key}`, { dayIndex, top, bottom: top + h.minutes }, { kind: "hold", key: h.key });
+      }
     }
     const mouse = e.pointerType === "mouse";
     pick.current = { dayIndex, startMin: m, x: e.clientX, y: e.clientY, mouse, moved: false, lo: m, hi: m + SNAP };
@@ -1037,7 +1050,8 @@ export function WeekView({
   // edge to change how long it runs — snapping to the quarter hour. A mouse
   // drags after a few pixels; a finger holds for a moment first.
   type Span = { dayIndex: number; top: number; bottom: number };
-  type DragItem = { kind: "task"; task: Task } | { kind: "event"; event: GoogleCalendarEvent } | { kind: "pick" } | { kind: "step"; step: ScheduledStep };
+  /** A hold (a daily event or timed habit, HQ-1A): moved for that day only. */
+  type DragItem = { kind: "task"; task: Task } | { kind: "event"; event: GoogleCalendarEvent } | { kind: "pick" } | { kind: "step"; step: ScheduledStep } | { kind: "hold"; key: string };
   const [moving, setMoving] = useState<(Span & { key: string }) | null>(null);
   const [pending, setPending] = useState<Record<string, Span>>({});
   const [seenData, setSeenData] = useState({ tasks, events });
@@ -1079,13 +1093,19 @@ export function WeekView({
     // pointer events still bubble here through React: dragging inside it moved the quest (owner, Nov 5).
     if (!(e.currentTarget as HTMLElement).contains(e.target as Node)) return;
     const kind = (e.target as HTMLElement).closest("[data-resize]") ? "resize" : "move";
-    const touch = e.pointerType !== "mouse";
+    // A finger, or anything on a hold (HQ-2A: press and hold, then drag), holds for a moment first.
+    const touch = e.pointerType !== "mouse" || item.kind === "hold";
     const d = { key, kind, pointerId: e.pointerId, touch, x0: e.clientX, y0: e.clientY, from: span, to: span, active: false, timer: undefined as number | undefined, item, s0: hourScroll(), x: e.clientX, y: e.clientY } as NonNullable<typeof drag.current>;
     if (touch) {
       d.timer = window.setTimeout(() => {
         if (drag.current !== d) return;
         d.active = true;
         navigator.vibrate?.(8);
+        if (item.kind === "hold") {
+          // The time pick that started under it gives way to the drag.
+          pick.current = null;
+          setSel(null);
+        }
         setMoving({ key, ...span });
       }, 320);
     }
@@ -1100,7 +1120,8 @@ export function WeekView({
     if (d.kind === "resize") {
       to = { ...d.from, bottom: Math.max(d.from.top + SNAP, Math.min(gridMinutes, d.from.bottom + dMin)) };
     } else {
-      const dDay = colWidth > 0 ? Math.round((d.x - d.x0) / (colWidth + 2)) : 0;
+      // A hold stays on its own day (HQ-1A: moved for that day only).
+      const dDay = colWidth > 0 && d.item.kind !== "hold" ? Math.round((d.x - d.x0) / (colWidth + 2)) : 0;
       const top = Math.max(0, Math.min(gridMinutes - len, Math.round((d.from.top + dMin) / SNAP) * SNAP));
       to = { dayIndex: Math.max(0, Math.min(days.length - 1, d.from.dayIndex + dDay)), top, bottom: top + len };
     }
@@ -1166,6 +1187,11 @@ export function WeekView({
     if (dayIndex === d.from.dayIndex && top === d.from.top && bottom === d.from.bottom) {
       // A finger held still and let go: that's a long press, so open the card's menu (iPhone fires no contextmenu).
       const fromDay = days[d.from.dayIndex];
+      // A hold held still: its own menu.
+      if (d.item.kind === "hold") {
+        if (fromDay) holdMenuAt(fromDay, d.x0, d.y0, "menu", e.timeStamp);
+        return;
+      }
       if (d.touch && fromDay && d.item.kind !== "pick" && d.item.kind !== "step") {
         const start = minuteDate(fromDay, d.from.top);
         const end = minuteDate(fromDay, d.from.bottom);
@@ -1183,6 +1209,8 @@ export function WeekView({
     const end = minuteDate(day, bottom).toISOString();
     // Pick mode writes nothing: the host gets the new time.
     if (d.item.kind === "pick") return pickMode?.onChange({ start, end });
+    // Dropped: kept there for that day (HQ-3A: dropping it confirms the time).
+    if (d.item.kind === "hold") return dropHold(day, d.item.key, minuteDate(day, top).getTime());
     const item = d.item;
     setPending((p) => ({ ...p, [d.key]: d.to }));
     setPlaceError(null);
@@ -1702,6 +1730,7 @@ export function WeekView({
                     const right = r.left + r.width / 2 < window.innerWidth / 2;
                     setPeek({ key, x: right ? r.right + 4 : r.left - 4, y: r.top, right, title, label });
                   }}
+                  dragging={moving && moving.key.startsWith("hold:") && moving.dayIndex === dayIndex ? { key: moving.key.slice(5), at: minuteDate(day, moving.top).getTime() } : null}
                 />
               )}
               {dayItems.flatMap((it) => {

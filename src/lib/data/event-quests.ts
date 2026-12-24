@@ -13,8 +13,8 @@ import { lookFor, type SeriesEntry } from "@/lib/series-look";
  * future (past ones are unaffected) into quests"; Nov 19: "XP in proportion to the time of the event, and
  * coins in the same ratio").
  *
- * Settings in `life_wheel.eventQuests`: `{ on, since }`. While on, each upcoming timed event on the main
- * Google calendar that isn't a quest yet becomes one, linked to its event (moving the quest moves the event,
+ * Settings in `life_wheel.eventQuests`: `{ on, since, calendars }`. Each upcoming timed event on a calendar
+ * switched on (per calendar, EQ-1B; the main one by default) that isn't a quest yet becomes one, linked to its event (moving the quest moves the event,
  * as with "Make it a quest"). Events that started before now, all-day events, maybes ([bracketed], or
  * answered Maybe) and invitations not answered yet are left alone. XP follows the event's length
  * (`eventQuestXp`) unless the series has a saved look; coins follow XP like any quest's (`coinsForXp`). Every event made into a quest (by hand or automatically) is
@@ -24,11 +24,28 @@ import { lookFor, type SeriesEntry } from "@/lib/series-look";
  * take the series' saved look (portrait, XP, coins, board, card colour) for their day.
  */
 
-export type EventQuestSettings = { on: boolean; since?: string; made?: Record<string, string> };
+/**
+ * `calendars` (EQ-1B, owner Nov 28): which calendars turn their events into quests, each with when it was
+ * switched on (events before then stay as they are). Saved before EQ-1B it's missing, and `on` stands for
+ * the main calendar alone, from `since`.
+ */
+export type EventQuestSettings = { on: boolean; since?: string; made?: Record<string, string>; calendars?: Record<string, string> };
 
 export function readEventQuestSettings(extras: Record<string, unknown>): EventQuestSettings {
   const raw = extras.eventQuests as Partial<EventQuestSettings> | undefined;
-  return { on: !!raw?.on, since: typeof raw?.since === "string" ? raw.since : undefined, made: raw?.made && typeof raw.made === "object" ? raw.made : {} };
+  const cals = raw?.calendars && typeof raw.calendars === "object" && !Array.isArray(raw.calendars) ? raw.calendars : undefined;
+  return {
+    on: !!raw?.on,
+    since: typeof raw?.since === "string" ? raw.since : undefined,
+    made: raw?.made && typeof raw.made === "object" ? raw.made : {},
+    ...(cals ? { calendars: cals } : {}),
+  };
+}
+
+/** The calendars whose upcoming events become quests, each with the time it was switched on. */
+export function eventQuestCalendars(settings: EventQuestSettings, mainId: string): Record<string, string> {
+  if (settings.calendars) return settings.calendars;
+  return settings.on ? { [mainId]: settings.since ?? new Date(0).toISOString() } : {};
 }
 
 /** Keep the record of events made into quests short: drop ones whose day is long past. */
@@ -57,16 +74,22 @@ export async function makeEventQuests(
   const { data: prof } = await db.from("profiles").select("life_wheel").eq("id", ownerId).maybeSingle<{ life_wheel: Record<string, unknown> | null }>();
   const extras = prof?.life_wheel ?? {};
   const settings = readEventQuestSettings(extras);
-  if (!settings.on) return [];
   const main = calendars.find((c) => c.primary)?.id ?? "primary";
+  const onCals = eventQuestCalendars(settings, main);
+  if (!Object.keys(onCals).length) return [];
   const now = Date.now();
-  const since = settings.since ? Date.parse(settings.since) : now;
   const made = { ...(settings.made ?? {}) };
+  // An event without a calendar id is on the main one; "primary" names it too.
+  const calOf = (e: GoogleCalendarEvent) => (!e.calendarId || e.calendarId === "primary" ? main : e.calendarId);
+  const sinceOf = (id: string) => {
+    const at = onCals[id] ?? (id === main ? onCals.primary : undefined);
+    return at === undefined ? null : Date.parse(at) || 0;
+  };
   const fresh = events.filter(
     (e) =>
       !e.isAllDay &&
-      (e.calendarId ?? "primary") === main &&
-      Date.parse(e.start) > Math.max(now, since - 60_000) &&
+      sinceOf(calOf(e)) !== null &&
+      Date.parse(e.start) > Math.max(now, (sinceOf(calOf(e)) ?? 0) - 60_000) &&
       !linked.has(e.id) &&
       !made[e.id] &&
       !isTentativeTitle(e.title) &&

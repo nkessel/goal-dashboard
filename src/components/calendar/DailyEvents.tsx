@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Fold } from "@/components/ui/Fold";
-import { dailyEvents, MEAL_NAMES, type DailyEvent, type MealKey, type SchedulerSettings } from "@/lib/auto-schedule";
+import { WindowBar, type WindowValue } from "@/components/ui/WindowBar";
+import { bestRange, dailyEvents, MEAL_NAMES, type DailyEvent, type MealKey, type SchedulerSettings } from "@/lib/auto-schedule";
 import { formatLocal } from "@/lib/calendar-dates";
 import { getSavedSettings, saveDailyEvent, subscribeSavedSettings } from "@/lib/day-holds";
 
@@ -18,6 +19,8 @@ const clock = (m: number) => {
   d.setMinutes(((m % 1440) + 1440) % 1440);
   return formatLocal(d, { hour: "numeric", minute: "2-digit" });
 };
+const hhmm = (m: number) => `${String(Math.floor(Math.min(m, 1439) / 60)).padStart(2, "0")}:${String(Math.min(m, 1439) % 60).padStart(2, "0")}`;
+const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const chip = "h-8 rounded-full px-2.5 text-[12.5px] font-semibold";
 const line = { border: "1px solid #b39a6a" } as const;
 const lit = { background: "var(--t-gold, #e2bb5c)", border: "1px solid #8a6116", color: "#2a1c10" } as const;
@@ -46,12 +49,38 @@ export function DailyEventEditor({ base, ev, onDone }: { base: Partial<Scheduler
     const builtIn = !ev.own ? MEAL_NAMES[ev.key as MealKey] : null;
     if (n !== ev.name || i !== ev.icon) save({ name: n && n !== builtIn ? n : undefined, icon: i || undefined });
   };
-  const step = (k: "from" | "to", by: number) => {
-    const from = k === "from" ? Math.max(0, Math.min(ev.from + by, ev.to - 15)) : ev.from;
-    const to = k === "to" ? Math.min(24 * 60, Math.max(ev.to + by, ev.from + 15)) : ev.to;
-    const minutes = Math.min(ev.minutes, to - from);
-    const ideal = ev.ideal != null ? Math.max(from, Math.min(ev.ideal, to - minutes)) : undefined;
-    save({ from, to, minutes, ideal });
+  // FL-2A: the one window bar (gold = can be done, green = best). It saves once the handles rest.
+  const best = bestRange(ev);
+  const shown: WindowValue = { from: hhmm(ev.from), to: hhmm(ev.to), ...(best ? { bestFrom: hhmm(best.from), bestTo: hhmm(best.to) } : {}) };
+  const [win, setWin] = useState<WindowValue | null>(null);
+  const pending = useRef<(() => void) | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Closing the editor mid-drag still saves where the handles were left.
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      pending.current?.();
+    },
+    [],
+  );
+  const moveWindow = (v: WindowValue) => {
+    setWin(v);
+    if (timer.current) clearTimeout(timer.current);
+    pending.current = () => {
+      pending.current = null;
+      timer.current = null;
+      const from = toMin(v.from);
+      const to = toMin(v.to);
+      const minutes = Math.min(ev.minutes, to - from);
+      const bestFrom = v.bestFrom ? toMin(v.bestFrom) : undefined;
+      const bestTo = v.bestTo ? toMin(v.bestTo) : undefined;
+      const ideal = bestFrom == null && ev.ideal != null ? Math.max(from, Math.min(ev.ideal, to - minutes)) : undefined;
+      save({ from, to, minutes, bestFrom, bestTo, ideal });
+    };
+    timer.current = setTimeout(() => {
+      pending.current?.();
+      setWin(null);
+    }, 450);
   };
   const keys = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") (e.currentTarget as HTMLInputElement).blur();
@@ -83,22 +112,7 @@ export function DailyEventEditor({ base, ev, onDone }: { base: Partial<Scheduler
       <span className="px-0.5 text-[12px]" style={{ color: "#6b5631" }}>
         Every day, somewhere between
       </span>
-      {(["from", "to"] as const).map((k) => (
-        <span key={k} className="flex items-center gap-1">
-          <button type="button" onClick={() => step(k, -15)} className={chip} style={line} aria-label={`${k === "from" ? "Start" : "End"} 15 minutes earlier`}>
-            −15
-          </button>
-          <span className="min-w-[64px] flex-1 text-center font-bold tabular-nums">
-            <span className="mr-1 text-[11.5px] font-normal" style={{ color: "#6b5631" }}>
-              {k === "from" ? "from" : "until"}
-            </span>
-            {clock(ev[k])}
-          </span>
-          <button type="button" onClick={() => step(k, 15)} className={chip} style={line} aria-label={`${k === "from" ? "Start" : "End"} 15 minutes later`}>
-            +15
-          </button>
-        </span>
-      ))}
+      <WindowBar value={win ?? shown} onChange={moveWindow} />
       <span className="flex flex-wrap gap-1">
         {[15, 30, 45, 60, 90].map((m) => (
           <button key={m} type="button" disabled={m > ev.to - ev.from} onClick={() => save({ minutes: m })} aria-pressed={m === ev.minutes} className={`${chip} disabled:opacity-35`} style={m === ev.minutes ? lit : line}>
