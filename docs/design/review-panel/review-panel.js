@@ -67,14 +67,165 @@
   relabelText(document.querySelector("main") || document.body);
   relabelAccepts();
 
-  // Codes that are already settled (Done, Answered, You picked) get no controls.
-  var SETTLED = /^(done|answered|on merge|you picked)/i;
+  // Owner, Dec 24: "I don't know which have been picked and which need to be picked." Every decision shows its state
+  // in words at its top (Needs your pick, You picked …, My pick built without your OK, Done), the box at the top lists
+  // what needs him, and sections that need him come first. A page can correct a state with window.REVIEW_STATUS
+  // ({ askId: [state, words] }, state need | note | picked | mine | done) and say where a section is with
+  // window.REVIEW_WHERE ({ sectionId: "live" | "branch" | "none" }); otherwise the state is read from the .st badge,
+  // and anything he has sent from the page counts as answered at once.
   var CODE = /^[A-Z][a-z]+ \d+[A-Z]?$/;
+  var OV = window.REVIEW_STATUS || {}, WHERE = window.REVIEW_WHERE || {};
   var state = { picks: {}, notes: {}, sent: {} }, ID_OF = {};
   var db = null, timer = null;
   var bar = document.querySelector(".sendbar");
   var LS = "tq-review-draft";
-  try { var s = JSON.parse(localStorage.getItem(LS) || "null"); if (s) state = Object.assign(state, s); } catch (e) {}
+  try { var s0 = JSON.parse(localStorage.getItem(LS) || "null"); if (s0) state = Object.assign(state, s0); } catch (e) {}
+
+  function where(ask) {
+    var sec = ask.closest("section"), w = sec && WHERE[sec.id];
+    if (w) return w;
+    return sec && sec.querySelector(".st-built, .st-picked") ? "branch" : "none";
+  }
+  var WHERE_WORDS = { live: "live", branch: "built, not live yet", none: "not built yet" };
+  function day(iso) { try { return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }); } catch (e) { return ""; } }
+
+  function statusOf(ask) {
+    var code = ask._code, sent = state.sent[code], ov = OV[ask.id], r;
+    if (ov) r = { s: ov[0], text: ov[1] };
+    else {
+      var st = ask.querySelector(".st"), t = st ? st.textContent.trim() : "", m;
+      if (!st || /st-q/.test(st.className) || /^not built( yet| \(question\))/i.test(t)) r = { s: "need" };
+      else if (/^(done|answered|redrawn)|see [A-Z][a-z]+ \d+/i.test(t)) r = { s: "done", text: t.replace(/^Your note · built, see/, "Redrawn as") };
+      else if (/^(built|your note · built)$/i.test(t)) r = { s: "need", ok: true, text: "Built · needs your OK" };
+      else if ((m = t.match(/^You picked\s+(?:[A-Z][a-z]+ \d+)?([A-D])\b/))) r = { s: "picked", text: "You picked " + code + m[1] };
+      else if (/^(you said ok|ok\b|decided)/i.test(t)) r = { s: "picked", text: /^decided/i.test(t) ? "Decided with you" : "You said OK" };
+      else r = { s: "picked", text: t };
+      if (r.s === "picked" && !/live|built/.test(r.text)) r.text += " · " + WHERE_WORDS[where(ask)];
+    }
+    if (r.s === "need" && sent && (sent.pick || sent.note)) {
+      r = { s: "picked", text: "You sent " + (sent.pick && sent.pick !== "OK" ? sent.pick : sent.pick ? "OK" : "a note") + (sent.pick && sent.note ? " and a note" : "") + " · " + day(sent.at) };
+    }
+    if (r.s === "need") {
+      var o = options(ask, code), real = o.opts.length > 1 && o.opts[0] !== "OK";
+      if (!r.text) r.text = real ? "Needs your pick" : "Needs your OK";
+      if (state.picks[code] || state.notes[code]) r.text = (state.picks[code] ? "Picked " + state.picks[code] : "Note written") + " · press Send all";
+    }
+    r.golive = r.s === "picked" && /not live/.test(r.text);
+    return r;
+  }
+
+  function chipFor(ask) {
+    var r = ask._st = statusOf(ask), c = ask._chip;
+    if (!c) {
+      c = ask._chip = document.createElement("p"); c.className = "rv-state";
+      var body = ask.querySelector(".ask-body"); if (!body) return r;
+      body.insertBefore(c, body.firstChild); ask.classList.add("has-rv");
+    }
+    c.setAttribute("data-s", r.s); c.textContent = r.text;
+    ask.setAttribute("data-s", r.s);
+    return r;
+  }
+
+  function sectionsOf() { return [].slice.call(document.querySelectorAll("section.review")).filter(function (s) { return s.querySelector(".ask[id]"); }); }
+  function secTitle(sec) { var h = sec.querySelector("h2"); return h ? h.textContent.trim() : sec.id; }
+  function secRank(sec) {
+    var asks = [].slice.call(sec.querySelectorAll(".ask[id]")), st = asks.map(function (a) { return a._st || {}; });
+    if (st.some(function (r) { return r.s === "need" && !r.ok; })) return 0;
+    if (st.some(function (r) { return r.s === "need" || r.s === "mine" || r.golive; })) return 1;
+    return 2;
+  }
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function chipLink(ask) { var a = el("a", "rv-chip", ask._code); a.href = "#" + ask.id; a.setAttribute("data-s", ask._st.s); return a; }
+
+  var ONLY = "tq-review-only";
+  function applyOnly(on) {
+    sectionsOf().forEach(function (sec) { sec.classList.toggle("rv-hidden", on && sec._rank === 2); });
+  }
+
+  function statusBox() {
+    var secs = sectionsOf(), box = document.querySelector(".rv-status");
+    if (!box) {
+      box = el("nav", "rv-status"); box.setAttribute("aria-label", "What needs you");
+      var old = document.querySelector("nav.index"), anchor = document.querySelector(".card.summary");
+      if (old) { old.dataset.sorted = "1"; old.parentNode.replaceChild(box, old); }
+      else if (anchor) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+      else if (secs[0]) secs[0].parentNode.insertBefore(box, secs[0]);
+    }
+    box.innerHTML = "";
+    var need = [], mine = [], golive = [], note = [], picked = [], done = [];
+    secs.forEach(function (sec) {
+      var asks = [].slice.call(sec.querySelectorAll(".ask[id]")).filter(function (a) { return a._st; });
+      var n = asks.filter(function (a) { return a._st.s === "need" && !a._st.ok; });
+      if (n.length) need.push([sec, n]);
+      if (asks.some(function (a) { return a._st.s === "need" && a._st.ok; })) { golive.push(sec); return void asks.forEach(function (a) { var g = ({ mine: mine, note: note, done: done, picked: picked })[a._st.s]; if (g) g.push(a); }); }
+      asks.forEach(function (a) { ({ mine: mine, note: note, done: done, picked: picked })[a._st.s] && ({ mine: mine, note: note, done: done, picked: picked })[a._st.s].push(a); });
+      if (!n.length && asks.some(function (a) { return a._st.golive; })) golive.push(sec);
+    });
+    var count = need.reduce(function (t, x) { return t + x[1].length; }, 0);
+    var head = el("div", "rv-head");
+    var h = el("h3", null, count ? "Needs your pick" : "Nothing needs your pick");
+    if (count) h.appendChild(el("span", "rv-count", String(count)));
+    head.appendChild(h);
+    var sw = el("button", "rv-switch"); sw.type = "button"; sw.setAttribute("role", "switch");
+    var on = false; try { on = localStorage.getItem(ONLY) === "1"; } catch (e) {}
+    sw.setAttribute("aria-checked", on ? "true" : "false");
+    sw.appendChild(el("span", "rv-knob")); sw.appendChild(el("span", "rv-sw-label", "Only what needs me"));
+    sw.addEventListener("click", function () {
+      var v = sw.getAttribute("aria-checked") !== "true"; sw.setAttribute("aria-checked", v ? "true" : "false");
+      try { localStorage.setItem(ONLY, v ? "1" : "0"); } catch (e) {}
+      applyOnly(v);
+    });
+    head.appendChild(sw);
+    box.appendChild(head);
+    var legend = el("p", "rv-legend");
+    [["need", "Needs you"], ["picked", "You picked"], ["mine", "My pick, no OK yet"], ["done", "Done"]].forEach(function (x) { var s = el("span", "rv-chip", x[1]); s.setAttribute("data-s", x[0]); legend.appendChild(s); });
+    box.appendChild(legend);
+    if (need.length) {
+      var ul = el("ul", "rv-list");
+      need.forEach(function (x) {
+        var li = el("li"), a = el("a", "rv-title", secTitle(x[0])); a.href = "#" + x[0].id; li.appendChild(a);
+        var ch = el("span", "rv-chips"); x[1].forEach(function (ask) { ch.appendChild(chipLink(ask)); }); li.appendChild(ch);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    function group(title, items, open) {
+      if (!items.length) return;
+      var d = el("details", "rv-group"); if (open) d.open = true;
+      d.appendChild(el("summary", null, title + " (" + items.length + ")"));
+      var ch = el("div", "rv-chips");
+      items.forEach(function (it) {
+        if (it.tagName === "SECTION") { var a = el("a", "rv-chip rv-chip-sec", secTitle(it)); a.href = "#" + it.id; a.setAttribute("data-s", "picked"); ch.appendChild(a); }
+        else ch.appendChild(chipLink(it));
+      });
+      d.appendChild(ch); box.appendChild(d);
+    }
+    group("My picks, built without your OK", mine, true);
+    group("Built, waiting on your OK to go live", golive, true);
+    group("Your notes I still owe an answer", note, false);
+    group("You picked", picked, false);
+    group("Done", done, false);
+    applyOnly(on);
+  }
+
+  function orderSections() {
+    var secs = sectionsOf(); if (!secs.length) return;
+    secs.forEach(function (s) { s._rank = secRank(s); var b = s.querySelector(".rv-sec"); if (!b) { b = el("p", "rv-sec"); var h2 = s.querySelector("h2"); if (h2) h2.parentNode.insertBefore(b, h2.nextSibling); } 
+      var asks = [].slice.call(s.querySelectorAll(".ask[id]")), n = asks.filter(function (a) { return a._st && a._st.s === "need" && !a._st.ok; }).length;
+      b.setAttribute("data-s", n ? "need" : s._rank === 1 ? "mine" : "done");
+      b.textContent = n ? (n === 1 ? "1 decision needs your pick" : n + " decisions need your pick") : s._rank === 1 ? "Built · waiting on your OK to go live" : "All answered";
+    });
+    if (document.body.dataset.rvOrdered) return; document.body.dataset.rvOrdered = "1";
+    var parent = secs[0].parentNode, same = secs.filter(function (s) { return s.parentNode === parent; });
+    var marker = document.createComment("sections"); parent.insertBefore(marker, same[0]);
+    [0, 1, 2].forEach(function (rank) { same.forEach(function (s) { if (s._rank === rank) parent.insertBefore(s, marker); }); });
+  }
+
+  function refreshStatus() {
+    document.querySelectorAll(".ask[id]").forEach(function (a) { if (a._code) chipFor(a); });
+    orderSections(); statusBox();
+  }
 
   function sectionTitle(el) { var sec = el.closest("section"); var h = sec && sec.querySelector("h2"); return h ? h.textContent.trim() : ""; }
 
@@ -99,13 +250,20 @@
     return { opts: opts, mine: mine };
   }
 
-  function build(ask) {
-    var code = LABEL[ask.id.toUpperCase()] || ask.id.toUpperCase();
-    ask._code = code; ID_OF[code] = ask.id;
-    var st = ask.querySelector(".st");
-    if (st && SETTLED.test(st.textContent.trim())) return;
+  function build(ask, force) {
+    var code = ask._code;
     var body = ask.querySelector(".ask-body");
     if (!body || body.querySelector(".pick")) return;
+    var r = chipFor(ask);
+    if (r.s !== "need" && !force) {
+      // Answered: the answer shows in words at the top; the pick buttons stay folded away until he wants to change it.
+      if (r.s !== "done" && !body.querySelector(".rv-change")) {
+        var cb = el("button", "rv-change", r.s === "mine" ? "Pick another" : "Change my answer"); cb.type = "button";
+        cb.addEventListener("click", function () { cb.remove(); build(ask, true); window.dispatchEvent(new Event("resize")); });
+        body.appendChild(cb);
+      }
+      return;
+    }
     var o = options(ask, code);
     var wrap = document.createElement("div"); wrap.className = "pick";
     var row = document.createElement("div"); row.className = "pick-row"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Your answer to " + code);
@@ -166,6 +324,7 @@
       var c = a._code, s = state.sent[c];
       a._sent.textContent = s && s.pick === (state.picks[c] || null) && s.note === (state.notes[c] || null) ? "Sent" : "";
     });
+    refreshStatus();
   }
 
   function flashSaved() { var s = bar.querySelector(".saved"); s.classList.add("on"); clearTimeout(s._t); s._t = setTimeout(function () { s.classList.remove("on"); }, 1400); }
@@ -197,7 +356,8 @@
   });
 
   window.__buildPicks = function () {
-    document.querySelectorAll(".ask[id]").forEach(build); render();
+    document.querySelectorAll(".ask[id]").forEach(function (a) { a._code = LABEL[a.id.toUpperCase()] || a.id.toUpperCase(); ID_OF[a._code] = a.id; });
+    document.querySelectorAll(".ask[id]").forEach(function (a) { build(a); }); render();
     window.dispatchEvent(new Event("resize")); // the questions beside each screenshot re-measure their places
   };
   window.__buildPicks();
@@ -213,7 +373,7 @@
         var v = snap && snap.exists ? snap.data() : null;
         if (v && v.at && (!state.at || v.at > state.at)) {
           state.picks = v.picks || {}; state.notes = v.notes || {}; state.sent = v.sent || {};
-          document.querySelectorAll(".pick").forEach(function (p) { p.remove(); });
+          document.querySelectorAll(".pick, .rv-change").forEach(function (p) { p.remove(); });
           document.querySelectorAll(".ask[id]").forEach(function (a) { a._sent = null; });
           window.__buildPicks();
         }
