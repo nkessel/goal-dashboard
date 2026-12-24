@@ -19,6 +19,8 @@ import { useEscape } from "@/lib/use-escape";
 import { rankOneThing, whyThisOne } from "@/lib/one-thing";
 import { adoptFocusTask, canPopOutWindow, getFocusTimer, popOutFocusTimer, resetFocusTimer, setFocusTimer, spentSeconds, toggleFocusTimer, useFocusTimer } from "@/lib/focus-timer";
 import { CloseIcon } from "@/components/ui/Icons";
+import { GetReady } from "@/components/prep/GetReady";
+import { clearPrepTicks } from "@/lib/prep-store";
 
 /** `habit` marks a daily habit shown as a quest (focus mode for a habit). */
 type TaskWithCategory = Task & { categoryLabel?: string | null; habit?: { riteId: string; day: string } };
@@ -226,6 +228,7 @@ function OneThingView({
       try {
         if (t.habit) {
           const res = await completeRiteAction(t.habit.riteId, t.habit.day);
+          void clearPrepTicks("habit", t.habit.riteId);
           if (res.xp > 0) celebrateProgress({ title: t.title, xp: res.xp, coinsEarned: res.coinsEarned, fromPct: 0, toPct: 100, heading: "Habit done!", barCaption: "Done for today" });
           if (getFocusTimer().task?.id === t.id) resetFocusTimer();
           router.refresh();
@@ -369,6 +372,8 @@ function OneThingView({
                 {whyThisOne(task, now)}
               </p>
             )}
+            {/* The prep list tied to this quest or habit (owner, Nov 28): what to get ready before you start. */}
+            <GetReady key={`ready-${task.id}`} kind={task.habit ? "habit" : "quest"} id={task.habit?.riteId ?? task.id} />
             <FocusTimer key={`timer-${task.id}`} task={task} minutes={task.estimate_minutes && task.estimate_minutes <= 240 ? task.estimate_minutes : 25} onPopOut={popOut} />
             {focus && !task.habit && (
               // Already done it? Say how long it took, then complete (owner, Nov 10).

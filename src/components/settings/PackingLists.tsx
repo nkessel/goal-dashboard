@@ -6,7 +6,9 @@ import { packingListsAction } from "@/app/actions";
 import { isNetworkError, isOffline, offlineOwner, pendingFor, saveOrQueue } from "@/lib/offline";
 import { FloatingWindow } from "@/components/ui/FloatingWindow";
 import { Fold } from "@/components/ui/Fold";
-import { CloseIcon, GearIcon } from "@/components/ui/Icons";
+import { CloseIcon, GearIcon, LinkIcon } from "@/components/ui/Icons";
+import { flushPrepSave, getPrepLists, setPrepLists, subscribePrepLists } from "@/lib/prep-store";
+import { linkedNames, separatePrepCopy } from "@/lib/prep-lists";
 import { useFitAboveKeyboard } from "@/lib/use-fit-above-keyboard";
 import { DndContext, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -70,6 +72,8 @@ export function PackingWindow() {
   const change = (next: PackingList[]) => {
     setLists(next);
     keep(next);
+    // The quest and habit cards see the same lists (prep lists), without saving twice.
+    setPrepLists(next, false);
     pending.current = next;
     clearTimeout(timer.current);
     timer.current = setTimeout(flush, 600);
@@ -84,11 +88,15 @@ export function PackingWindow() {
   const kept = () => pendingFor<PackingList[]>("packing") ?? read<PackingList[] | null>(keptKey(), null);
   const load = () => {
     if (isOffline()) return setLists(kept() ?? []);
-    packingListsAction().then(
+    // A tick made on a card is saved first, so this opens on the latest.
+    void flushPrepSave()
+      .then(() => packingListsAction())
+      .then(
       (server) => {
         const waiting = pendingFor<PackingList[]>("packing");
         setLists(waiting ?? server);
         keep(waiting ?? server);
+        setPrepLists(waiting ?? server, false);
       },
       (e) => {
         const local = kept();
@@ -113,7 +121,15 @@ export function PackingWindow() {
     const away = () => flush();
     window.addEventListener("packing-window", open);
     window.addEventListener("pagehide", away);
+    // A tick made on a quest or habit card while the window is open: take it in, so the window never saves over it.
+    const offPrep = subscribePrepLists(() => {
+      const v = getPrepLists();
+      if (!v) return;
+      setLists((cur) => (cur && cur !== v ? v : cur));
+      if (pending.current) pending.current = v;
+    });
     return () => {
+      offPrep();
       window.removeEventListener("packing-window", open);
       window.removeEventListener("pagehide", away);
     };
@@ -342,6 +358,13 @@ function Lists({ lists, onChange, onMin, onClose, error }: { lists: PackingList[
                 ⋯
               </button>
             </div>
+            {/* Prep lists: the quests and habits this list is tied to (they share its items; each ticks on its own). */}
+            {!!active.links?.length && (
+              <p className="m-0 flex items-center gap-1.5 pb-0.5 text-[12.5px] font-semibold" style={{ color: SOFT }}>
+                <LinkIcon size={13} />
+                <span className="min-w-0 truncate">Linked to {linkedNames(active).join(", ")}</span>
+              </p>
+            )}
             {all.length > 0 && (
               <div className="flex items-center gap-2 pb-1 pt-0.5">
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: "rgba(120,90,40,.15)" }}>
@@ -357,6 +380,29 @@ function Lists({ lists, onChange, onMin, onClose, error }: { lists: PackingList[
                 <button type="button" onClick={() => (copyList(), setMore(false))} className="h-8 underline underline-offset-2">
                   ⧉ Copy list
                 </button>
+                {!!active.links?.length && (
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    Make a separate copy for
+                    {active.links.map((k) => (
+                      <button
+                        key={`${k.kind}:${k.id}`}
+                        type="button"
+                        onClick={() => {
+                          const r = separatePrepCopy(lists, active.id, k.kind, k.id);
+                          if (r) {
+                            onChange(r.lists);
+                            pick(r.copyId);
+                          }
+                          setMore(false);
+                        }}
+                        className="h-7 rounded-full px-2.5 font-semibold"
+                        style={{ border: "1px solid #b39a6a", color: INK }}
+                      >
+                        {k.name || (k.kind === "habit" ? "a habit" : "a quest")}
+                      </button>
+                    ))}
+                  </span>
+                )}
                 {all.length > left && (
                   <button type="button" onClick={untickAll} className="h-8 underline underline-offset-2">
                     Unpack all (start fresh)
@@ -474,7 +520,7 @@ function TextField({ value, onSave, label, className = "", autoFocus = false, pl
  * "+ Add item": a quiet line at a section's end. Enter adds and stays for the next; commas add
  * several at once; while it has focus, pills offer what your other lists already have.
  */
-function AddField({ placeholder, onAdd, autoFocus = false, small = false, suggest = [] }: { placeholder: string; onAdd: (names: string[]) => void; autoFocus?: boolean; small?: boolean; suggest?: string[] }) {
+export function AddField({ placeholder, onAdd, autoFocus = false, small = false, suggest = [] }: { placeholder: string; onAdd: (names: string[]) => void; autoFocus?: boolean; small?: boolean; suggest?: string[] }) {
   const [v, setV] = useState("");
   const [focused, setFocused] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
@@ -535,7 +581,7 @@ function AddField({ placeholder, onAdd, autoFocus = false, small = false, sugges
   );
 }
 
-function Check({ on, small = false }: { on: boolean; small?: boolean }) {
+export function Check({ on, small = false }: { on: boolean; small?: boolean }) {
   const s = small ? 17 : 21;
   return (
     <span

@@ -66,6 +66,8 @@ import { PlacePanel, PlacePill } from "./editor/EditorPlaceLook";
 import { AutoGrowText } from "./editor/AutoGrowText";
 import { EditorTime } from "./editor/EditorTime";
 import { EditorShowsIn } from "./editor/EditorShowsIn";
+import { PrepEditorPart } from "@/components/prep/PrepEditorPart";
+import { BackpackIcon } from "@/components/settings/BackpackIcon";
 import { EditorMatrix } from "./editor/EditorMatrix";
 import { EditorSequence } from "./editor/EditorSequence";
 import { EditorHeader } from "./editor/EditorHeader";
@@ -110,6 +112,7 @@ const MORE_NAMES: Partial<Record<EditorPart, string>> = {
   place: "location",
   file: "add a file",
   color: "color",
+  prep: "prep list",
 };
 /**
  * One compact dialog for creating and editing quests, laid out like a quest
@@ -1207,6 +1210,8 @@ export function QuestEditorDialog({
               {task && !review && title.trim() && <EditorSaveTemplate build={buildTemplate} onSaved={setTemplates} />}
       </>
     ),
+    // The packing list tied to this quest (owner, Nov 28: prep lists), picked in place under More.
+    prep: <PrepEditorPart kind="quest" id={task?.id ?? null} title={title} flat />,
   };
   // The board's own settings (stands for, also on) sit in the board tray; Private is a lock in the footer.
   partNodes.board = (
@@ -1288,6 +1293,7 @@ export function QuestEditorDialog({
     place: !!task && !doingNow,
     file: !!task,
     color: !!task,
+    prep: !doingNow && !review,
   };
   // A quest with progress on it shows its progress bar in the main list, even when Progress sits under the + pills (owner, Nov 17: "progress bar should show if has value =/= 0").
   const folded = task && !isCompleted && initialProgress > 0 ? layout.folded.filter((k) => k !== "progress") : layout.folded;
@@ -1968,8 +1974,11 @@ const PILL_ICONS: Record<string, string> = {
   file: "M20 11l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7",
   // Color: the card's own colour, filled (drawn below).
   color: "",
+  // Prep list: drawn as the backpack (below).
+  prep: "",
 };
 function PillIconBase({ k, color }: { k: string; color?: string | null }) {
+  if (k === "prep") return <BackpackIcon size={14} />;
   if (k === "color")
     return <span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-full" style={{ border: "1.4px solid #8a6116", background: color ?? "linear-gradient(180deg, #fbf3dc, #e6cf98)" }} />;
   return (
