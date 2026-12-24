@@ -86,7 +86,7 @@
     if (w) return w;
     return sec && sec.querySelector(".st-built, .st-picked") ? "branch" : "none";
   }
-  var WHERE_WORDS = { live: "live", branch: "built, not live yet", none: "not built yet" };
+  var WHERE_WORDS = { live: "live", branch: "built, not live yet", none: "not built yet", owed: "being moved onto the new check-in buttons, then live" };
   function day(iso) { try { return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }); } catch (e) { return ""; } }
 
   function statusOf(ask) {
@@ -96,18 +96,19 @@
       var st = ask.querySelector(".st"), t = st ? st.textContent.trim() : "", m;
       if (!st || /st-q/.test(st.className) || /^not built( yet| \(question\))/i.test(t)) r = { s: "need" };
       else if (/^(done|answered|redrawn)|see [A-Z][a-z]+ \d+/i.test(t)) r = { s: "done", text: t.replace(/^Your note · built, see/, "Redrawn as") };
-      else if (/^(built|your note · built)$/i.test(t)) r = { s: "need", ok: true, text: "Built · needs your OK" };
+      else if (/^(built|your note · built)$/i.test(t)) r = where(ask) === "live" ? { s: "picked", text: "Built from your note · live" } : { s: "need", ok: true, text: "Built · needs your OK" };
       else if ((m = t.match(/^You picked\s+(?:[A-Z][a-z]+ \d+)?([A-D])\b/))) r = { s: "picked", text: "You picked " + code + m[1] };
       else if (/^(you said ok|ok\b|decided)/i.test(t)) r = { s: "picked", text: /^decided/i.test(t) ? "Decided with you" : "You said OK" };
       else r = { s: "picked", text: t };
       if (r.s === "picked" && !/live|built/.test(r.text)) r.text += " · " + WHERE_WORDS[where(ask)];
     }
     if (r.s === "need" && sent && (sent.pick || sent.note)) {
-      r = { s: "picked", text: "You sent " + (sent.pick && sent.pick !== "OK" ? sent.pick : sent.pick ? "OK" : "a note") + (sent.pick && sent.note ? " and a note" : "") + " · " + day(sent.at) };
+      r = { s: "picked", text: "You sent " + (sent.pick || "a note") + (sent.pick && sent.note ? " and a note" : "") + " · " + day(sent.at) };
     }
     if (r.s === "need") {
-      var o = options(ask, code), real = o.opts.length > 1 && o.opts[0] !== "OK";
-      if (!r.text) r.text = real ? "Needs your pick" : "Needs your OK";
+      var o = options(ask, code), real = o.opts.length > 1 && o.opts[0] !== "Yes";
+      if (!real) r.yn = true;
+      if (!r.text) r.text = real ? "Needs your pick" : "Yes or no?";
       if (state.picks[code] || state.notes[code]) r.text = (state.picks[code] ? "Picked " + state.picks[code] : "Note written") + " · press Send all";
     }
     r.golive = r.s === "picked" && /not live/.test(r.text);
@@ -117,12 +118,13 @@
   function chipFor(ask) {
     var r = ask._st = statusOf(ask), c = ask._chip;
     if (!c) {
-      c = ask._chip = document.createElement("p"); c.className = "rv-state";
+      c = ask._chip = document.createElement("div"); c.className = "rv-state";
       var body = ask.querySelector(".ask-body"); if (!body) return r;
       body.insertBefore(c, body.firstChild); ask.classList.add("has-rv");
     }
-    c.setAttribute("data-s", r.s); c.textContent = r.text;
-    ask.setAttribute("data-s", r.s);
+    c.setAttribute("data-s", r.yn ? "yn" : r.s); c.textContent = r.text;
+    ask.setAttribute("data-s", r.yn ? "yn" : r.s);
+    ask.classList.toggle("ask-yn", !!r.yn);
     return r;
   }
 
@@ -130,13 +132,18 @@
   function secTitle(sec) { var h = sec.querySelector("h2"); return h ? h.textContent.trim() : sec.id; }
   function secRank(sec) {
     var asks = [].slice.call(sec.querySelectorAll(".ask[id]")), st = asks.map(function (a) { return a._st || {}; });
-    if (st.some(function (r) { return r.s === "need" && !r.ok; })) return 0;
+    if (st.some(function (r) { return r.s === "need" && !r.ok && !r.yn; })) return 0;
     if (st.some(function (r) { return r.s === "need" || r.s === "mine" || r.golive; })) return 1;
     return 2;
   }
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function chipLink(ask) { var a = el("a", "rv-chip", ask._code); a.href = "#" + ask.id; a.setAttribute("data-s", ask._st.s); return a; }
+  function chipLink(ask) {
+    // A yes/no question is named by its own words, not a code (owner, Dec 24).
+    var yn = ask._st.yn, p = ask.querySelector(".ask-body > p:not(.rv-state)"), words = p ? p.textContent.trim() : ask._code;
+    if (yn && words.length > 60) words = words.slice(0, 58).replace(/\s+\S*$/, "") + "…";
+    var a = el("a", "rv-chip" + (yn ? " rv-chip-sec" : ""), yn ? words : ask._code); a.href = "#" + ask.id; a.setAttribute("data-s", yn ? "yn" : ask._st.s); return a;
+  }
 
   var ONLY = "tq-review-only";
   function applyOnly(on) {
@@ -153,10 +160,11 @@
       else if (secs[0]) secs[0].parentNode.insertBefore(box, secs[0]);
     }
     box.innerHTML = "";
-    var need = [], mine = [], golive = [], note = [], picked = [], done = [];
+    var need = [], yn = [], mine = [], golive = [], note = [], picked = [], done = [];
     secs.forEach(function (sec) {
       var asks = [].slice.call(sec.querySelectorAll(".ask[id]")).filter(function (a) { return a._st; });
-      var n = asks.filter(function (a) { return a._st.s === "need" && !a._st.ok; });
+      var n = asks.filter(function (a) { return a._st.s === "need" && !a._st.ok && !a._st.yn; });
+      asks.forEach(function (a) { if (a._st.s === "need" && a._st.yn) yn.push(a); });
       if (n.length) need.push([sec, n]);
       if (asks.some(function (a) { return a._st.s === "need" && a._st.ok; })) { golive.push(sec); return void asks.forEach(function (a) { var g = ({ mine: mine, note: note, done: done, picked: picked })[a._st.s]; if (g) g.push(a); }); }
       asks.forEach(function (a) { ({ mine: mine, note: note, done: done, picked: picked })[a._st.s] && ({ mine: mine, note: note, done: done, picked: picked })[a._st.s].push(a); });
@@ -201,6 +209,7 @@
       });
       d.appendChild(ch); box.appendChild(d);
     }
+    group("Yes or no", yn, true);
     group("My picks, built without your OK", mine, true);
     group("Built, waiting on your OK to go live", golive, true);
     group("Your notes I still owe an answer", note, false);
@@ -212,7 +221,7 @@
   function orderSections() {
     var secs = sectionsOf(); if (!secs.length) return;
     secs.forEach(function (s) { s._rank = secRank(s); var b = s.querySelector(".rv-sec"); if (!b) { b = el("p", "rv-sec"); var h2 = s.querySelector("h2"); if (h2) h2.parentNode.insertBefore(b, h2.nextSibling); } 
-      var asks = [].slice.call(s.querySelectorAll(".ask[id]")), n = asks.filter(function (a) { return a._st && a._st.s === "need" && !a._st.ok; }).length;
+      var asks = [].slice.call(s.querySelectorAll(".ask[id]")), n = asks.filter(function (a) { return a._st && a._st.s === "need" && !a._st.ok && !a._st.yn; }).length;
       b.setAttribute("data-s", n ? "need" : s._rank === 1 ? "mine" : "done");
       b.textContent = n ? (n === 1 ? "1 decision needs your pick" : n + " decisions need your pick") : s._rank === 1 ? "Built · waiting on your OK to go live" : "All answered";
     });
@@ -246,7 +255,7 @@
       var pm = txt.match(new RegExp(esc + "([A-D])[^,;]*?\\(my pick\\)"));
       if (pm) mine = code + pm[1];
     }
-    if (!opts.length) opts = ["OK", "Not this"]; // a yes/no question; anything else goes in the note
+    if (!opts.length) opts = ["Yes", "No"]; // a yes/no question (owner, Dec 24: no option codes on these); anything else goes in the note
     return { opts: opts, mine: mine };
   }
 

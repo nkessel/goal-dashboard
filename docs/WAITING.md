@@ -4,6 +4,8 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Dec 24, review pages thread:** the 21 picked designs are live (SHIPPED). Left on review branches: `review/leaf-why` (rebuild on the check-in rework's QuickLog, then live: his picks stand), `review/meditation-timer` (Timer 1–4 picks). The `review/*` branches merged Dec 24 can be deleted.
+
 - **Not built, waiting on him (Dec 24):** Fanfare: CS-1A + note (redraw with "make a new one"), CS-3 OK, CS-2 (the Sound fold) unanswered, so not built.
 
 - **Dec 24 mockups on the review page, nothing built (feedback thread):** three sections in `dec24-sections.js` on the review page (source `docs/design/review-sections/2026-12-24.html`, edit both): **Engage** https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa#editor-engage (note 4c072c81: an Engage Quest button in the quest editor; EG-1A round target button between Complete quest and Save, EG-2A save then open Engage Quest with the timer ready, EG-3 new quests too), **Count** #progress-count (note 39a53254 and the Dec 6 note 62b4653c: − and + by the progress count CT-1A, and 4 other ways to pick percent or count, CT-2B..E, pick CT-2D "of 100 %" typed in place), **Lists** #list-gear (note e6af32c5: a gear on inventory lists, LI-1A popup, LI-2A completed items at the bottom on by default, LI-3 new items at the top by default, LI-4A each list its own). Notes stay `design` until he picks. Read his sends from the page's `submissions` first.

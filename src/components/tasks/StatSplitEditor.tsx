@@ -221,7 +221,7 @@ function StatRow({ stat, pct, xp, isAdventure, onPct }: { stat: string; pct: num
       <button type="button" onClick={() => onPct(pct + 5)} disabled={pct >= 100} aria-label={`More XP to ${stat}`} className={step} style={stepStyle}>
         +
       </button>
-      <span className={`${pct ? "w-[44px]" : "w-0"} shrink-0 text-right text-[13px] tabular-nums`} style={{ color: pct ? "var(--t-ink)" : "var(--t-ink-soft)", fontWeight: pct ? 700 : 400 }}>
+      <span className="w-[44px] shrink-0 text-right text-[13px] tabular-nums" style={{ color: pct ? "var(--t-ink)" : "var(--t-ink-soft)", fontWeight: pct ? 700 : 400 }}>
         {/* Nothing at 0 (owner: "the 0% indicators are demotivating"); the share shows once it's given. */}
         {pct > 0 && (
           <>

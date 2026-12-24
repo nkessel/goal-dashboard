@@ -7,3 +7,5 @@ When the owner gives design feedback or makes a design pick, add it to `docs/UI-
 How review sheets look (the nine rules of Dec 14, 2026) is in `docs/UI-STANDARDS.md` section 15, "Decisions and process".
 
 An animation and art reference he saved for a later art pass (Dec 15, 2026) is in `docs/UI-STANDARDS.md` section 13, under "Animation and art direction (for later)".
+
+**Once he has picked, build and ship; yes/no questions look different from design options** (owner, Dec 24, 2026: "I already approved all the designs, so you shouldn't be wasting my time here with this, unless there's something I didn't already approve.  I already said we're trying to use credits, so delaying a build for a decision I already made is pretty bad.  can you update the rules so yes/no decisions don't get the same notations as different design options?"). The rule is in `docs/UI-STANDARDS.md` and CLAUDE.md "Design review before shipping".

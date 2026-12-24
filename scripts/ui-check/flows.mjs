@@ -1823,6 +1823,8 @@ export const FLOWS = [
   },
   {
     name: "insights",
+    // The check-in rework, Streaks, the chart and the wheel all walk here now: more than the usual 4 minutes.
+    timeoutMs: 420_000,
     async run(h) {
       await h.goto("/insights", { name: "insights" });
       await h.check("top");
