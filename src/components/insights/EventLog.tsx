@@ -11,7 +11,6 @@ import { saveOrQueue } from "@/lib/offline";
 import { setSplitOn, splitEvents, splitOn } from "@/lib/event-split";
 import { DateField } from "@/components/ui/DateField";
 import { CloseIcon } from "@/components/ui/Icons";
-import { TrackedEvents } from "./TrackedEvents";
 
 type Note = { id: string; body: string; created_at: string; details?: string | null; tone?: number | null };
 
@@ -194,7 +193,6 @@ export function EventLog({ notes, zone }: { notes: Note[]; zone?: string }) {
 
   return (
     <div className="relative z-[1] flex flex-col gap-2">
-      <TrackedEvents onLogged={() => router.refresh()} />
       {feltNote && <FeltInline key={feltNote} target={{ kind: "note", id: feltNote }} onClose={closeFeltNote} />}
       {!open ? (
         <button type="button" onClick={() => setOpen(true)} className="hover-glow flex h-10 items-center justify-center gap-1.5 self-start rounded-full px-4 text-[14px] font-bold" style={chip(true)}>

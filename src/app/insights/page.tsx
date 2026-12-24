@@ -24,6 +24,15 @@ import { slipMatcher } from "@/lib/streaks";
 import { listRites, listCompletionsFor, listHabitSkips } from "@/lib/data/rites";
 import { WheelOfTime } from "@/components/insights/WheelOfTime";
 import { cleanWheel } from "@/lib/wheel-of-time";
+import { QuickLog } from "@/components/insights/QuickLog";
+
+function trackedList(v: unknown): string[] {
+  return Array.isArray(v) ? v.map((x) => String(x ?? "").trim()).filter(Boolean).slice(0, 30) : [];
+}
+function iconMap(v: unknown): Record<string, string> {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+  return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, String(x ?? "")]));
+}
 
 export default async function InsightsPage() {
   const session = await requireSession();
@@ -67,6 +76,8 @@ export default async function InsightsPage() {
   const streakDefs = profile?.life_wheel?.streaks ?? [];
   const slipChecks = streakDefs.map((d) => slipMatcher(d.word));
   const isSlip = (body: string) => slipChecks.some((f) => f(body));
+  // Tracked events and their icons, for the check-in's one-tap row (owner, Dec 6 CK-1..3).
+  const lw = (profile?.life_wheel ?? null) as Record<string, unknown> | null;
   const streakNotes = yearNotes.filter((n) => isSlip(n.body)).map((n) => ({ id: n.id, body: n.body, created_at: n.created_at }));
   // Habits join the streaks (counted on the days they're due).
   const habitStreaks = habitRows.map((h) => ({
@@ -129,9 +140,11 @@ export default async function InsightsPage() {
                 <h2 className={`m-0 text-center ${isAdventure ? "font-display text-[20px]" : "text-[16px] font-bold"}`} style={{ color: "var(--t-ink)" }}>
                   Check in
                 </h2>
+                {/* One tap per tracked event, at the very top (owner, Dec 6 CK-1..3). */}
+                <QuickLog zone={appTimeZone()} tracked={trackedList(lw?.trackedEvents)} icons={iconMap(lw?.trackedEventIcons)} today={notes.filter((n) => appDayKey(new Date(n.created_at)) === appDayKey()).map((n) => ({ id: n.id, body: n.body, at: n.created_at }))} />
                 {/* A fresh check-in each visit; today's earlier ones are listed under it, with the chart. */}
-                <EnergyCheck full sleepLink={false} today={null} init={buildCheckInInit(profile?.life_wheel, appDayKey(), (await cookies()).get(DRAFT_COOKIE)?.value)} metrics={metrics} notesToday={notes.filter((n) => appDayKey(new Date(n.created_at)) === appDayKey() && !isSlip(n.body)).map((n) => ({ id: n.id, body: n.body, at: n.created_at }))} />
-                <CheckInHub zone={appTimeZone()} readings={readings} metrics={["Energy", ...metrics]} wins={chartWins} starred={marks.star ?? []} nights={cleanWheel((profile?.life_wheel as Record<string, unknown> | null | undefined)?.wheelOfTime).log} chartOpen={chartCookie?.startsWith("open") ? true : chartCookie === "shut" ? false : undefined} chartHeight={Number(chartCookie?.split(":")[1]) || undefined} />
+                <EnergyCheck sleepButton full sleepLink={false} today={null} init={buildCheckInInit(profile?.life_wheel, appDayKey(), (await cookies()).get(DRAFT_COOKIE)?.value)} metrics={metrics} notesToday={notes.filter((n) => appDayKey(new Date(n.created_at)) === appDayKey() && !isSlip(n.body)).map((n) => ({ id: n.id, body: n.body, at: n.created_at }))} />
+                <CheckInHub events={notes.filter((n) => appDayKey(new Date(n.created_at)) === appDayKey()).map((n) => ({ id: n.id, body: n.body, at: n.created_at }))} icons={iconMap(lw?.trackedEventIcons)} zone={appTimeZone()} readings={readings} metrics={["Energy", ...metrics]} wins={chartWins} starred={marks.star ?? []} nights={cleanWheel((profile?.life_wheel as Record<string, unknown> | null | undefined)?.wheelOfTime).log} chartOpen={chartCookie?.startsWith("open") ? true : chartCookie === "shut" ? false : undefined} chartHeight={Number(chartCookie?.split(":")[1]) || undefined} />
                 </div>
               </section>
               ),

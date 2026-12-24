@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { saveOrQueue } from "@/lib/offline";
 import { DateField } from "@/components/ui/DateField";
 import { useEscape } from "@/lib/use-escape";
-import { removeCheckInAction, replaceCheckInAction, starCheckInAction } from "@/app/actions";
+import { deleteCheckNoteAction, removeCheckInAction, replaceCheckInAction, starCheckInAction } from "@/app/actions";
+import { EventIcon, eventLabel, guessIcon, type EventIconKey } from "./EventIcons";
 import { TrackingChart } from "./TrackingChart";
 import { Fold } from "@/components/ui/Fold";
 import { CloseIcon } from "@/components/ui/Icons";
@@ -24,6 +25,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /** Readings saved together (within a few minutes) make one check-in. */
+/** An event note's name: without its leading emoji and its #tags. */
+function noteName(body: string) {
+  return body.replace(/#[\w-]+/g, "").replace(/^[^\p{L}\p{N}]+/u, "").trim() || body;
+}
+
 function groupCheckIns(readings: Reading[]): { at: string; items: Reading[] }[] {
   const sorted = [...readings].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
   const out: { at: string; items: Reading[] }[] = [];
@@ -45,7 +51,7 @@ function setChartCookie(v: string) {
   document.cookie = `${CHART_KEY}=${v}; path=/; max-age=31536000; samesite=lax`;
 }
 
-export function CheckInHub({ zone, readings, metrics, wins, starred = [], nights, chartOpen, chartHeight }: { zone?: string; readings: Reading[]; metrics: string[]; wins: WinLite[]; starred?: string[]; nights?: Record<string, { bed: string | null; wake: string | null }>; /** The `insights-chart` cookie, read by the server, so the first picture is the final one; browser storage is the fallback. */ chartOpen?: boolean; /** The open chart's last height on this device (same cookie): the space it takes before the browser draws it. */ chartHeight?: number }) {
+export function CheckInHub({ zone, readings, metrics, wins, starred = [], nights, chartOpen, chartHeight, events = [], icons = {} }: { /** Today's logged events and #tags, shown in the Today strip with their icons (owner, Dec 6 CK-5). */ events?: { id: string; body: string; at: string }[]; icons?: Record<string, string>; zone?: string; readings: Reading[]; metrics: string[]; wins: WinLite[]; starred?: string[]; nights?: Record<string, { bed: string | null; wake: string | null }>; /** The `insights-chart` cookie, read by the server, so the first picture is the final one; browser storage is the fallback. */ chartOpen?: boolean; /** The open chart's last height on this device (same cookie): the space it takes before the browser draws it. */ chartHeight?: number }) {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<{ at: string; items: Reading[] } | null>(null);
   const [chartPick, setChartPick] = useState<boolean | null>(null);
@@ -86,7 +92,7 @@ export function CheckInHub({ zone, readings, metrics, wins, starred = [], nights
   return (
     <div className="flex flex-col gap-3">
       {/* Drawn by the server too, so the page doesn't jump when it arrives (UI check, Nov 20). */}
-      <CheckInLog zone={zone} readings={readings} metrics={metrics} starred={starred} onEdit={setEditing} />
+      <CheckInLog zone={zone} readings={readings} metrics={metrics} starred={starred} onEdit={setEditing} events={events} icons={icons} />
       {/* The chart waits behind a plain button (owner, Nov 9): it slides open, and stays open on this device once you've chosen it. */}
       <button
         type="button"
@@ -242,7 +248,7 @@ const RANGE_KEY = "checkin-log-range";
  * The check-ins you've logged: today by default, or a longer range from the drop-down. Each one shows its time
  * and readings as small gauges, and its ⋯ has Star, Change and Remove (archive or delete) (owner, Nov 18).
  */
-function CheckInLog({ zone, readings, metrics, starred, onEdit }: { zone?: string; readings: Reading[]; metrics: string[]; starred: string[]; onEdit: (c: { at: string; items: Reading[] }) => void }) {
+function CheckInLog({ zone, readings, metrics, starred, onEdit, events, icons }: { events: { id: string; body: string; at: string }[]; icons: Record<string, string>; zone?: string; readings: Reading[]; metrics: string[]; starred: string[]; onEdit: (c: { at: string; items: Reading[] }) => void }) {
   const router = useRouter();
   // The range kept on this device; the server's picture (and the first one in the browser) is "Today".
   const savedDays = useSyncExternalStore(noop, () => {
@@ -263,6 +269,7 @@ function CheckInLog({ zone, readings, metrics, starred, onEdit }: { zone?: strin
   const [asking, setAsking] = useState<string | null>(null);
   const [stars, setStars] = useState<Set<string>>(() => new Set(starred));
   const [gone, setGone] = useState<Set<string>>(new Set());
+  const [goneEv, setGoneEv] = useState<Set<string>>(new Set());
   const [, start] = useTransition();
   const [now] = useState(() => Date.now());
   const fromKey = keyIn(new Date(now - (days - 1) * DAY));
@@ -323,6 +330,54 @@ function CheckInLog({ zone, readings, metrics, starred, onEdit }: { zone?: strin
     window.addEventListener("checkin-edit-latest", open);
     return () => window.removeEventListener("checkin-edit-latest", open);
   }, [readings, onEdit]);
+  // Star, Change or Remove a check-in: under its card, or under the Today strip.
+  const menuFor = (g: { at: string; items: Reading[] }) => {
+    const starredNow = isStar(g);
+    return (
+      <div className="mt-1.5 flex flex-wrap gap-1.5 border-t pt-1.5" style={{ borderColor: "var(--ec-line, rgba(217,180,95,.3))" }} role="menu" aria-label="Check-in options">
+                      {asking === g.at ? (
+                        <>
+                          <span className="w-full text-[13px]" style={{ color: "var(--t-cream)" }}>
+                            Archive it (kept, out of the log and chart) or delete it for good?
+                          </span>
+                          <button type="button" role="menuitem" onClick={() => remove(g, "archive")} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={{ background: "linear-gradient(180deg,#f2d58a,#d9b45f)", border: "1px solid #8a6116", color: "#2a1c10" }}>
+                            Archive
+                          </button>
+                          <button type="button" role="menuitem" onClick={() => remove(g, "delete")} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid rgba(155,44,26,.5)", color: "#9b2c1a" }}>
+                            Delete for good
+                          </button>
+                          <button type="button" onClick={() => setAsking(null)} className="h-8 px-2 text-[13px] underline" style={{ color: "var(--ec-soft, rgba(239,230,204,.7))" }}>
+                            Keep it
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button type="button" role="menuitem" onClick={() => star(g)} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid var(--ec-line, rgba(217,180,95,.4))", color: "var(--t-cream)" }}>
+                            {starredNow ? "Unstar" : "Star"}
+                          </button>
+                          <button type="button" role="menuitem" onClick={() => (setMenu(null), onEdit(g))} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid var(--ec-line, rgba(217,180,95,.4))", color: "var(--t-cream)" }}>
+                            Change
+                          </button>
+                          <button type="button" role="menuitem" onClick={() => setAsking(g.at)} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid rgba(155,44,26,.45)", color: "#9b2c1a" }}>
+                            Remove…
+                          </button>
+                        </>
+                      )}
+                    </div>);
+  };
+  // Today as one short row of chips (owner, Dec 6 CK-5): check-ins and logged events, in time order, with their icons.
+  const evToday = events.filter((e) => keyIn(new Date(e.at)) === today && !goneEv.has(e.id));
+  const strip = [...groups.map((g) => ({ kind: "ci" as const, at: g.at, g })), ...evToday.map((e) => ({ kind: "ev" as const, at: e.at, e }))].sort((a, b) => a.at.localeCompare(b.at));
+  const openGroup = groups.find((g) => g.at === menu);
+  const openEvent = evToday.find((e) => `ev:${e.id}` === menu);
+  const undoEvent = (id: string) => {
+    setGoneEv((s) => new Set(s).add(id));
+    setMenu(null);
+    start(async () => {
+      await deleteCheckNoteAction(id).catch(() => {});
+      router.refresh();
+    });
+  };
   // A day heading above the first check-in of each day (longer ranges only).
   const heads = groups.map((g, i) => (days > 1 && (i === 0 || dayWords(groups[i - 1].at) !== dayWords(g.at)) ? dayWords(g.at) : null));
   return (
@@ -351,7 +406,66 @@ function CheckInLog({ zone, readings, metrics, starred, onEdit }: { zone?: strin
           ))}
         </div>
       </Fold>
-      {groups.length === 0 ? (
+      {days === 1 ? (
+        strip.length === 0 ? (
+          <p className="m-0 text-[13px] italic" style={{ color: "var(--ec-soft, rgba(239,230,204,.7))" }}>
+            None yet today.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-1.5" data-today-strip>
+            <div className="flex flex-wrap gap-1.5">
+              {strip.map((c) => {
+                const key = c.kind === "ci" ? c.at : `ev:${c.e.id}`;
+                const time = new Date(c.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZone: zone });
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => (setMenu((m) => (m === key ? null : key)), setAsking(null))}
+                    aria-expanded={menu === key}
+                    className="due-in flex h-8 max-w-full items-center gap-1.5 rounded-full px-2.5 text-[13px]"
+                    style={{ background: menu === key ? "rgba(217,180,95,.35)" : "rgba(233,212,154,.45)", border: `1px solid ${c.kind === "ci" && isStar(c.g) ? "#c99a2e" : "#a88a3f"}`, color: "var(--t-cream)" }}
+                  >
+                    <span suppressHydrationWarning className="shrink-0 font-semibold tabular-nums" style={{ color: "var(--ec-gold, #8a6116)" }}>
+                      {time}
+                    </span>
+                    {c.kind === "ci" ? (
+                      <span className="truncate">
+                        {[...c.g.items]
+                          .sort((a, b) => order(a.metric) - order(b.metric))
+                          .map((r) => `${r.metric} ${(Math.round(r.level * 10) / 10).toString()}`)
+                          .join(" · ")}
+                      </span>
+                    ) : (
+                      <>
+                        <EventIcon icon={(icons[noteName(c.e.body).toLowerCase()] as EventIconKey | undefined) ?? guessIcon(c.e.body)} size={16} />
+                        <span className="truncate">{eventLabel(noteName(c.e.body))}</span>
+                      </>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <Fold open={!!openGroup || !!openEvent}>
+              {openGroup ? (
+                menuFor(openGroup)
+              ) : openEvent ? (
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 border-t pt-1.5" style={{ borderColor: "var(--ec-line, rgba(217,180,95,.3))" }}>
+                  <span className="text-[13px]" style={{ color: "var(--t-cream)" }}>
+                    {eventLabel(noteName(openEvent.body))}
+                  </span>
+                  <button type="button" onClick={() => undoEvent(openEvent.id)} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid rgba(155,44,26,.45)", color: "#9b2c1a" }}>
+                    Undo it
+                  </button>
+                  <button type="button" onClick={() => setMenu(null)} className="h-8 px-2 text-[13px] underline" style={{ color: "var(--ec-soft, rgba(239,230,204,.7))" }}>
+                    Keep it
+                  </button>
+                </div>
+              ) : null}
+            </Fold>
+          </div>
+        )
+      ) : groups.length === 0 ? (
         <p className="m-0 text-[13px] italic" style={{ color: "var(--ec-soft, rgba(239,230,204,.7))" }}>
           {days === 1 ? "None yet today." : "None in this time."}
         </p>
@@ -409,36 +523,7 @@ function CheckInLog({ zone, readings, metrics, starred, onEdit }: { zone?: strin
                       ))}
                   </div>
                   <Fold open={menu === g.at}>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5 border-t pt-1.5" style={{ borderColor: "var(--ec-line, rgba(217,180,95,.3))" }} role="menu" aria-label="Check-in options">
-                      {asking === g.at ? (
-                        <>
-                          <span className="w-full text-[13px]" style={{ color: "var(--t-cream)" }}>
-                            Archive it (kept, out of the log and chart) or delete it for good?
-                          </span>
-                          <button type="button" role="menuitem" onClick={() => remove(g, "archive")} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={{ background: "linear-gradient(180deg,#f2d58a,#d9b45f)", border: "1px solid #8a6116", color: "#2a1c10" }}>
-                            Archive
-                          </button>
-                          <button type="button" role="menuitem" onClick={() => remove(g, "delete")} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid rgba(155,44,26,.5)", color: "#9b2c1a" }}>
-                            Delete for good
-                          </button>
-                          <button type="button" onClick={() => setAsking(null)} className="h-8 px-2 text-[13px] underline" style={{ color: "var(--ec-soft, rgba(239,230,204,.7))" }}>
-                            Keep it
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button type="button" role="menuitem" onClick={() => star(g)} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid var(--ec-line, rgba(217,180,95,.4))", color: "var(--t-cream)" }}>
-                            {starredNow ? "Unstar" : "Star"}
-                          </button>
-                          <button type="button" role="menuitem" onClick={() => (setMenu(null), onEdit(g))} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid var(--ec-line, rgba(217,180,95,.4))", color: "var(--t-cream)" }}>
-                            Change
-                          </button>
-                          <button type="button" role="menuitem" onClick={() => setAsking(g.at)} className="h-8 rounded-full px-3 text-[13px] font-semibold" style={{ border: "1px solid rgba(155,44,26,.45)", color: "#9b2c1a" }}>
-                            Remove…
-                          </button>
-                        </>
-                      )}
-                    </div>
+                    {menuFor(g)}
                   </Fold>
                 </div>
               </li>
