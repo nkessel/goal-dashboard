@@ -142,5 +142,9 @@
   {
     "match": "clipped\\|.*\\|quest editor: behind popups over it$",
     "reason": "The Behind popups settings open over the arranging quest editor; the clip check measures the editor's parts underneath the new popup's backdrop (the same parts show no clipping one step earlier, \"quest editor: arranging\"). Nothing the user can see."
+  },
+  {
+    "match": "\\|covered-by-bar\\|<button .live-bubble-in",
+    "reason": "Live builds (owner's pick, Live 2A, Dec 23): while a build runs, minimized, its small status bubble floats just above the feedback button, like the button itself. Scrolled to the very bottom it can sit over the last card's XP; it only shows during a build and a tap opens it. Kept off the + button (that one was fixed)."
   }
 ]

@@ -59,17 +59,15 @@ export async function saveRunToken(token: string | null) {
 }
 
 /**
- * Start a build. With the token it starts now and returns the run's link;
- * without one it queues the build for the scheduled task's hourly check.
+ * Start the scheduled task with a short note. Without a token, leave a request for its hourly check
+ * (live builds wait as "queued" rows, which that check also picks up).
  */
-export async function startRun(pending: number): Promise<{ url: string | null; already?: boolean; queued?: boolean }> {
+export async function fireRun(text: string, live = false): Promise<{ url: string | null; queued?: boolean }> {
   const token = await readSecret(TOKEN_KEY);
   if (!token) {
     if (!(await readSecret(REQUEST_KEY))) await writeSecret(REQUEST_KEY, new Date().toISOString());
     return { url: null, queued: true };
   }
-  const status = await runStatus();
-  if (status.lastAt && Date.now() - Date.parse(status.lastAt) < COOLDOWN_MS) return { url: status.lastUrl, already: true };
   const res = await fetch(RUN_URL, {
     method: "POST",
     headers: {
@@ -78,13 +76,23 @@ export async function startRun(pending: number): Promise<{ url: string | null; a
       "anthropic-version": "2023-06-01",
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ text: `Started from the app by its owner. ${pending} feedback note${pending === 1 ? "" : "s"} waiting.` }),
+    body: JSON.stringify({ text }),
     cache: "no-store",
   });
   if (res.status === 401 || res.status === 403) throw new Error("The build token was turned down. Generate a new one and paste it on the App feedback page.");
   if (!res.ok) throw new Error(`Couldn't start the build (${res.status}). Try again in a bit.`);
   const body = (await res.json().catch(() => ({}))) as { claude_code_session_url?: string };
   const url = typeof body.claude_code_session_url === "string" ? body.claude_code_session_url : null;
-  await writeSecret(LAST_KEY, JSON.stringify({ at: new Date().toISOString(), url }));
+  if (!live) await writeSecret(LAST_KEY, JSON.stringify({ at: new Date().toISOString(), url }));
   return { url };
+}
+
+/**
+ * Start a build. With the token it starts now and returns the run's link;
+ * without one it queues the build for the scheduled task's hourly check.
+ */
+export async function startRun(pending: number): Promise<{ url: string | null; already?: boolean; queued?: boolean }> {
+  const status = await runStatus();
+  if (status.connected && status.lastAt && Date.now() - Date.parse(status.lastAt) < COOLDOWN_MS) return { url: status.lastUrl, already: true };
+  return fireRun(`Started from the app by its owner. ${pending} feedback note${pending === 1 ? "" : "s"} waiting.`);
 }

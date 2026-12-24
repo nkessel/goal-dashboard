@@ -98,6 +98,8 @@ How to use it:
 - **Pills show only when editing.** A list item shows its name and key facts; its pills appear after its ✎ (owner, Nov 22: "not an ever-present pill cluttering up the UI").
 - **Tapping a selected pill again clears it.**
 - **A drawer shows its parts stacked, never behind chips or tabs that switch which part shows** (owner, Dec 6, on the Steps button's chips: "this is a very different way of presenting different options than we've been using so far on the app"). A part that should fold away is a fold line that shows its value while shut (`ui/Fold.tsx`) or its own pill. A segmented control picks a value (Percent · Count), never a panel.
+- **A new choice in a pill doesn't cost a new line** (owner, Dec 23, 2026, on the live-builds mockup Live 1A: "1a is ok, but does it really need to take up an additional line under the XP selector?"). In the feedback box, the When pill stays on the same row as the XP selector, whatever it says.
+- **Live builds show plain steps and the toucan's words, not a terminal** (owner, Dec 23, 2026, on Live 3: "can we combine 3B+C?  no terminal but there's a hidable explanation from the toucan?"). Drawn as Live 3D. Its fold says "Hide the explanation" (owner, Dec 23: "should say explanation instead of toucan"). When a live build is unsure how something should look, it asks with two buttons, "Show mockups" and "Build it" (owner, Dec 23: "the options should be \"show mockups\" and \"build it\"").
 
 ## 8. Direct manipulation
 
@@ -123,6 +125,7 @@ How to use it:
 - **Exiting with unsaved edits asks Save or Discard.** Close turns into Save once something changed. Ctrl/⌘+Enter and Ctrl/⌘+S save any dialog; the quest editor autosaves.
 - **Popups and drafts never forget their content.** A half-done check-in or note is kept and comes back.
 - **No background scroll behind a popup** (the feedback box excepted).
+- **The screen behind a popup darkens or blurs, set in Visual settings** (owner, Dec 23, 2026: "Let's also make the background a bit darker or obscured when we have pop-ups. It can be in the visual settings about what exactly the effect is and how intense."). Each effect can be mixed at its own strength (owner, Dec 23: "should be able to add any of these effects at varying intensity of each"). Options drawn as Backdrop 1 to 3 on the live-builds review page; not built yet.
 
 ## 10. Menus
 
@@ -173,6 +176,8 @@ How to use it:
 - **Mockups in context, on phone and tablet,** reusing the live app's components. Check every control on a review page against the live app before it goes out; a new pattern gets its own code.
 - **Every decision has a code** (`SQ-1`, `TQ-2`) in an orange badge beside its marked spot, with an anchor, and its question written beside the spot. A box at the top lists the codes. Messages name the same codes with direct links (review page URL plus `#anchor`).
 - **He sees codes as words and answers on the page** (owner, Dec 6): one word per mockup, numbered decisions, lettered options, the full code on every option ("Fullscreen 2A"), never a nested code. Every review or mockup page carries the pick-and-send panel (`docs/design/review-panel/`), which relabels the short codes on load; name codes to him by their word.
+- **A yes/no question gets no option codes** (owner, Dec 24: "can you update the rules so yes/no decisions don't get the same notations as different design options?"): codes with lettered options ("Live 2A, 2B") are only for a choice between different designs. A plain yes/no is asked as one plain question in words, without A/B codes.
+- **Don't ask again about designs he already picked** (owner, Dec 24: "I already approved all the designs, so you shouldn't be wasting my time here with this, unless there's something I didn't already approve. I already said we're trying to use credits, so delaying a build for a decision I already made is pretty bad."): once he has picked every decision for a design, build it and ship it to `main` after the UI check, with no "can it go live?" step. Ask only about what he hasn't picked.
 - **Review sheets read at a glance, with little reading** (owner, Dec 14, 2026: "I'm wondering if we can make mockup review sheets even more clear-- I feel like I need to do a lot of reading to understand what I'm looking at and what the decision is". He picked all nine ideas below: 1 to 3 "Let's try them all, and keep ideating", 4 to 9 "All of them"). Every review sheet does all nine:
   1. **Question first:** each decision opens with one plain question, like "Which break screen do you want?", in big type.
   2. **Pictures, not paragraphs:** each option is a big screenshot with a short label like "6A: Calm" and one line under it.
