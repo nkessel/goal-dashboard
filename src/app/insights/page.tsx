@@ -9,7 +9,7 @@ import { CreateFab } from "@/components/create/CreateFab";
 import { InsightsView } from "@/components/insights/InsightsView";
 import { ScreenArrange } from "@/components/ui/ScreenArrange";
 import { layoutCookie, parseLayoutCookie } from "@/lib/screen-layout";
-import { CheckInHub } from "@/components/insights/CheckInHub";
+import { CheckInHub, InsightsChart } from "@/components/insights/CheckInHub";
 import { getProfileById } from "@/lib/data/profiles";
 import { getCheckMetrics, listCheckInsSince, listCheckNotesSince, listEnergySince } from "@/lib/data/energy";
 import { appDayKey, appTimeZone } from "@/lib/data/tomorrow";
@@ -144,10 +144,16 @@ export default async function InsightsPage() {
                 <QuickLog zone={appTimeZone()} tracked={trackedList(lw?.trackedEvents)} icons={iconMap(lw?.trackedEventIcons)} today={notes.filter((n) => appDayKey(new Date(n.created_at)) === appDayKey()).map((n) => ({ id: n.id, body: n.body, at: n.created_at }))} />
                 {/* A fresh check-in each visit; today's earlier ones are listed under it, with the chart. */}
                 <EnergyCheck sleepButton full sleepLink={false} today={null} init={buildCheckInInit(profile?.life_wheel, appDayKey(), (await cookies()).get(DRAFT_COOKIE)?.value)} metrics={metrics} notesToday={notes.filter((n) => appDayKey(new Date(n.created_at)) === appDayKey() && !isSlip(n.body)).map((n) => ({ id: n.id, body: n.body, at: n.created_at }))} />
-                <CheckInHub events={notes.filter((n) => appDayKey(new Date(n.created_at)) === appDayKey()).map((n) => ({ id: n.id, body: n.body, at: n.created_at }))} icons={iconMap(lw?.trackedEventIcons)} zone={appTimeZone()} readings={readings} metrics={["Energy", ...metrics]} wins={chartWins} starred={marks.star ?? []} nights={cleanWheel((profile?.life_wheel as Record<string, unknown> | null | undefined)?.wheelOfTime).log} chartOpen={chartCookie?.startsWith("open") ? true : chartCookie === "shut" ? false : undefined} chartHeight={Number(chartCookie?.split(":")[1]) || undefined} />
+                <CheckInHub events={notes.filter((n) => appDayKey(new Date(n.created_at)) === appDayKey()).map((n) => ({ id: n.id, body: n.body, at: n.created_at }))} icons={iconMap(lw?.trackedEventIcons)} zone={appTimeZone()} readings={readings} metrics={["Energy", ...metrics]} starred={marks.star ?? []} />
                 </div>
               </section>
               ),
+            },
+            {
+              key: "chart",
+              label: "Insights chart",
+              hint: "Your check-ins, quests and events over time",
+              node: <InsightsChart readings={readings} metrics={["Energy", ...metrics]} wins={chartWins} nights={cleanWheel((profile?.life_wheel as Record<string, unknown> | null | undefined)?.wheelOfTime).log} chartOpen={chartCookie?.startsWith("open") ? true : chartCookie === "shut" ? false : undefined} chartHeight={Number(chartCookie?.split(":")[1]) || undefined} />,
             },
             {
               key: "wheel",
