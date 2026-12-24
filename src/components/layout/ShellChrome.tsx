@@ -3,6 +3,7 @@
 import { CreateFabView } from "@/components/create/CreateFab";
 import { FocusTimerPill } from "@/components/one-thing/FocusTimerPill";
 import { FeedbackDock } from "@/components/layout/LazyShell";
+import { PopupBackdropVars } from "@/components/ui/PopupBackdropVars";
 import { useChromeHold, useShellChrome, type ShellLook } from "@/lib/shell-chrome";
 
 /**
@@ -15,6 +16,7 @@ export function ShellChromeHost() {
   const on = holds > 0 && !!look;
   return (
     <>
+      <PopupBackdropVars />
       {fab && <CreateFabView key={`fab-${gen}`} {...fab} />}
       {on && look && <FocusTimerPill theme={look.theme} />}
       {on && look && <FeedbackDock key={`fb-${gen}`} theme={look.theme} />}

@@ -397,6 +397,13 @@ export const FLOWS = [
         if (await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^arrange the editor$/i }).first(), "editor: arrange", { optional: true, expectMove: true })) {
           await h.settle(400);
           await h.check("quest editor: arranging");
+          // Behind popups (owner, Dec 24, Backdrop 2A): the editor's gear links to it, opened over the editor.
+          if (await h.tap((p) => p.locator("[data-behind-popups-link]").first(), "editor arrange: behind popups", { optional: true, expectMove: true })) {
+            await h.settle(500);
+            await h.check("quest editor: behind popups over it");
+            await h.tap((p) => p.getByRole("dialog", { name: /behind popups settings/i }).getByRole("button", { name: /^done$/i }).first(), "behind popups: done", { optional: true, expectMove: true });
+            await h.settle(300);
+          }
           // Location arranges like every part (owner, Nov 4, note 33c04dab): tuck it under More, open it there, bring it back.
           const tuckedPlace = await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^tuck location under more$/i }).first(), "editor arrange: tuck location", { optional: true, expectMove: true });
           await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^done arranging$/i }).first(), "editor: done arranging", { optional: true, expectMove: true });
@@ -1592,6 +1599,17 @@ export const FLOWS = [
       if (await h.tap((p) => p.getByRole("radio", { name: "Lines" }), "roller trim: lines", { optional: true })) await h.check("roller trim: lines");
       if (await h.tap((p) => p.getByRole("radio", { name: "Plain" }), "roller trim: plain", { optional: true })) await h.check("roller trim: plain");
       await h.tap((p) => p.getByRole("radio", { name: "Ornaments" }), "roller trim: back to ornaments", { optional: true });
+      // Behind popups (owner, Dec 24, Backdrop 2A): darken, blur and mist sliders with a live preview.
+      await h.goto("/settings?open=visual.popups", { name: "settings behind popups" });
+      await h.settle(500);
+      await h.check("behind popups open");
+      const mist = h.page.getByRole("slider", { name: /^mist behind popups$/i }).first();
+      if (await mist.count()) {
+        await mist.fill("60").catch(() => {});
+        await h.settle(300);
+        await h.check("behind popups: mist added");
+        await mist.fill("0").catch(() => {});
+      }
       // Automatic early bonus numbers (WH-4S): Planning & evening › Automatic early bonus.
       await h.goto("/settings?open=planning", { name: "settings planning" });
       await h.check("planning open");

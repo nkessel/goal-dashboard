@@ -26,6 +26,13 @@ export type VisualFx = {
   loadingTips: boolean;
   /** Quietly load the screens you visit most while nothing is happening. */
   preload: boolean;
+  /**
+   * Behind popups (owner, Dec 23; picks Backdrop 1B and 2A, Dec 24): how the screen behind a popup is darkened,
+   * blurred and misted, each 0 (off) to 100. They mix.
+   */
+  popupDarken: number;
+  popupBlur: number;
+  popupMist: number;
 };
 
 export type LoadingLook = "toucan" | "compass" | "quill" | "fireflies" | "pages" | "bar";
@@ -50,7 +57,31 @@ export const VISUAL_FX_DEFAULTS: VisualFx = {
   loadingLooks: ["toucan"],
   loadingTips: true,
   preload: true,
+  popupDarken: 60,
+  popupBlur: 40,
+  popupMist: 0,
 };
+
+/** The CSS the backdrop rule in globals.css reads (see PopupBackdropVars). */
+export function popupBackdropCss(fx: Pick<VisualFx, "popupDarken" | "popupBlur" | "popupMist">) {
+  const clamp = (n: number) => Math.min(100, Math.max(0, Number.isFinite(n) ? n : 0));
+  return {
+    "--popup-dark": String((clamp(fx.popupDarken) / 100) * 0.9),
+    "--popup-blur": `${(clamp(fx.popupBlur) / 100) * 10}px`,
+    "--popup-mist": String(clamp(fx.popupMist) / 100),
+  };
+}
+
+/** Short words for the closed "Behind popups" fold, e.g. "Darken a little · Blur". */
+export function popupBackdropWords(fx: Pick<VisualFx, "popupDarken" | "popupBlur" | "popupMist">) {
+  const amt = (n: number) => (n >= 75 ? " a lot" : n >= 40 ? "" : " a little");
+  const on = [
+    fx.popupDarken > 0 && `Darken${amt(fx.popupDarken)}`,
+    fx.popupBlur > 0 && `Blur${amt(fx.popupBlur)}`,
+    fx.popupMist > 0 && `Mist${amt(fx.popupMist)}`,
+  ].filter(Boolean);
+  return on.length ? on.join(" · ") : "Nothing: the screen stays clear";
+}
 
 const KEY = "visual-fx";
 let cache: VisualFx | null = null;
