@@ -38,7 +38,7 @@ export function AvatarBuilder({
 
   const [imageUrl, setImageUrl] = useState<string | null>(initialImageUrl);
   const [prompt, setPrompt] = useState("");
-  const [withBackground, setWithBackground] = useState(false);
+  const [withBackground, setWithBackground] = useState(true);
   const [style, setStyle] = useState<string>(DEFAULT_AVATAR_STYLE);
   const [examples, setExamples] = useState<Record<string, string> | null>(null);
   useEffect(() => {
@@ -184,7 +184,7 @@ export function AvatarBuilder({
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden className="transition-transform group-open:rotate-90">
               <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            Tips for a great portrait
+            Tips for a great character portrait
           </summary>
           <ul className="m-0 mt-1.5 flex list-disc flex-col gap-1 pl-5 text-xs leading-snug" style={{ color: inkSoft }}>
             <li>
@@ -194,7 +194,7 @@ export function AvatarBuilder({
               <b style={{ color: inkColor }}>Pick a mood.</b> Brave, calm, mischievous, weary — one word changes the whole face.
             </li>
             <li>
-              <b style={{ color: inkColor }}>Make it yours.</b> Add something from your real life: your dog, your instrument, the mountains you hike.
+              <b style={{ color: inkColor }}>Make it yours.</b> Add your power totems: this could be a staff, a shield, a bow, or even an animal companion.
             </li>
             <li>
               <b style={{ color: inkColor }}>One character, close up.</b> Portraits read best small when it&rsquo;s a single figure from the shoulders up.
@@ -211,10 +211,10 @@ export function AvatarBuilder({
         <label className="flex items-center gap-1.5 text-xs" style={{ color: inkSoft }}>
           <input
             type="checkbox"
-            checked={withBackground}
-            onChange={(e) => setWithBackground(e.target.checked)}
+            checked={!withBackground}
+            onChange={(e) => setWithBackground(!e.target.checked)}
           />
-          Illustrated scene behind them (off = a plain painted backdrop)
+          Plain painted backdrop (off = an illustrated scene behind them)
         </label>
 
         <div className="flex flex-col gap-1.5">
