@@ -3,6 +3,8 @@
 import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useState } from "react";
+import { SettingsPopup } from "@/components/ui/SettingsPopup";
 import { DEFAULT_EDITOR_LAYOUT, EDITOR_PARTS, saveEditorLayout, type EditorLayout, type EditorPart } from "@/lib/quest-editor-layout";
 
 /*
@@ -51,6 +53,8 @@ export function EditorArrange({ layout, shown, names, previews, onDone, fullAlwa
     // Tucked away: first under More. Brought back: last on the surface.
     save(layout.folded.includes(k) ? [...rest.slice(0, at), k, ...rest.slice(at)] : [...rest.slice(0, at + 1), k, ...rest.slice(at + 1)]);
   };
+  // Behind popups (owner, Dec 24, Backdrop 2A): linked from this popup's gear, opened over the editor so nothing is left.
+  const [behind, setBehind] = useState(false);
   const label = (k: EditorPart) => names[k] ?? EDITOR_PARTS.find((p) => p.key === k)?.label ?? k;
 
   return (
@@ -93,13 +97,17 @@ export function EditorArrange({ layout, shown, names, previews, onDone, fullAlwa
         </SortableContext>
       </DndContext>
       <div className="flex items-center gap-2 pt-1">
-        <span className="text-[12px]" style={{ color: SOFT }}>
-          Also in Settings › Quest editor
+        <span className="flex min-w-0 flex-col text-[12px]" style={{ color: SOFT }}>
+          <span>Also in Settings › Quest editor</span>
+          <button type="button" onClick={() => setBehind(true)} className="w-fit underline underline-offset-2" style={{ color: SOFT }} data-behind-popups-link>
+            Behind popups ›
+          </button>
         </span>
         <button type="button" onClick={onDone} className="ml-auto h-8 rounded-full px-4 text-[13.5px] font-semibold" style={{ background: "var(--t-gold)", color: "#2a1c10", border: "1px solid #8a6116" }}>
           Done
         </button>
       </div>
+      {behind && <SettingsPopup spot="visual-effects.popups" onClose={() => setBehind(false)} />}
     </div>
   );
 }

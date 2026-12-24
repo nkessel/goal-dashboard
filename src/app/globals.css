@@ -340,13 +340,21 @@ html[data-transition="nav-back"]::view-transition-new(root) {
 .overlay-fade-in {
   animation: overlay-fade-in 240ms ease-out both;
 }
-/* Behind popups (owner, Dec 23: "make the background a bit darker or obscured when we have pop-ups"; his pick
-   Backdrop 1B): every popup's dim backdrop (the --t-overlay wash) also softens the screen behind it. The feedback
-   box has no backdrop, so the screen behind it stays clear (Backdrop 3A). Where the setting lives (Backdrop 2)
-   waits on his pick. */
-[style*="--t-overlay"] {
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+/* Behind popups (owner, Dec 23: "make the background a bit darker or obscured when we have pop-ups"; his picks
+   Backdrop 1B and 2A): every popup's backdrop (the --t-overlay wash, or data-popup-backdrop) darkens, blurs and mists
+   the screen behind it by Settings › Visual settings › Behind popups (PopupBackdropVars writes the variables; these
+   are the defaults). The feedback box has no backdrop, so the screen behind it stays clear (Backdrop 3A). */
+:root {
+  --popup-dark: 0.54;
+  --popup-blur: 4px;
+  --popup-mist: 0;
+}
+[style*="--t-overlay"],
+[data-popup-backdrop] {
+  -webkit-backdrop-filter: blur(var(--popup-blur));
+  backdrop-filter: blur(var(--popup-blur));
+  background-color: rgba(10, 8, 4, var(--popup-dark)) !important;
+  background-image: radial-gradient(ellipse at 50% 55%, rgba(246, 236, 210, calc(var(--popup-mist) * 0.75)), rgba(226, 212, 180, calc(var(--popup-mist) * 0.55))) !important;
 }
 /* The + menu's dark backdrop: eases in and out over a quarter second (owner, Nov 9: no sudden darkening). */
 .backdrop-in { animation: overlay-fade-in 260ms ease-out both; }
@@ -3689,3 +3697,10 @@ html[data-tour-feedback] [data-feedback-root].fixed { z-index: 138; }
    and the hairline trim one flat line. */
 .scroll-pull-count { text-shadow: none; font-weight: 500; }
 .scroll-pull .roller-hair { border-bottom: 0; }
+
+/* Live builds (feedback box): the turning ring on the step under way, and the bubble's gentle arrival. */
+@keyframes live-spin { to { transform: rotate(360deg); } }
+.live-spin { animation: live-spin 1s linear infinite; }
+@keyframes live-bubble-in { from { opacity: 0; transform: translateX(10px) scale(.96); } to { opacity: 1; transform: none; } }
+.live-bubble-in { animation: live-bubble-in 220ms cubic-bezier(.2,.9,.3,1.1) both; }
+@media (prefers-reduced-motion: reduce) { .live-spin { animation-duration: 3s; } .live-bubble-in { animation: none; } }

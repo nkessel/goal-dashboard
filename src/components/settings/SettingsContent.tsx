@@ -38,7 +38,7 @@ import { BoltIcon, CoinIcon, DiamondIcon } from "@/components/ui/Icons";
 import { InlineNameEditor } from "@/components/settings/InlineNameEditor";
 import { CelebrationSettings, FabSettings, FabValue, WelcomeSettings } from "@/components/settings/CelebrationSettings";
 import { MenusSettings } from "@/components/settings/MenuLayoutSettings";
-import { EveningButtonFxSettings, EveningButtonValue, LoadingSettings, LoadingValue, VictoriesHeaderSettings, VictoriesValue } from "@/components/settings/VisualFxSettings";
+import { EveningButtonFxSettings, EveningButtonValue, LoadingSettings, LoadingValue, PopupBackdropSettings, PopupBackdropValue, VictoriesHeaderSettings, VictoriesValue } from "@/components/settings/VisualFxSettings";
 import { ConnectCalendar } from "@/components/calendar/ConnectCalendar";
 import { isAdmin, countUnreviewed } from "@/lib/data/feedback";
 import { ChatIcon } from "@/components/feedback/FeedbackDock";
@@ -313,6 +313,9 @@ export async function SettingsContent({ userId, open }: { userId: string; open?:
               </FxGroup>
               <FxGroup open={opens("visual") && openGroup === "celebrations"} id="celebrations" title="Celebrations" hint="The dust and sparks that fly when you complete a quest." isAdventure={isAdventure}>
                 <CelebrationSettings />
+              </FxGroup>
+              <FxGroup open={opens("visual") && openGroup === "popups"} id="popups" title="Behind popups" value={<PopupBackdropValue />} isAdventure={isAdventure}>
+                <PopupBackdropSettings />
               </FxGroup>
               <FxGroup open={opens("visual") && openGroup === "evening-button"} id="evening-button" title="Evening Routine button" value={<EveningButtonValue />} isAdventure={isAdventure}>
                 <EveningButtonFxSettings />

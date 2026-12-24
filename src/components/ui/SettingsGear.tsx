@@ -12,6 +12,7 @@ export type SettingsSpot =
   | "welcome-screen"
   | "visual-effects.celebrations"
   | "visual-effects.victories"
+  | "visual-effects.popups"
   | "toucan-spirit"
   | "party-view"
   | "today-calendar"
@@ -48,6 +49,7 @@ export function SettingsGear({
   text,
   style,
   beforeLeave,
+  onPopup = false,
 }: {
   to: SettingsSpot;
   label?: string;
@@ -57,6 +59,8 @@ export function SettingsGear({
   text?: string;
   style?: React.CSSProperties;
   beforeLeave?: () => void;
+  /** The gear sits on a popup: its settings also link to how the screen behind popups looks (owner, Dec 24, Backdrop 2A). */
+  onPopup?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -81,7 +85,7 @@ export function SettingsGear({
         <GearIcon size={text ? 14 : Math.round(size * 0.56)} />
         {text}
       </button>
-      {open && <SettingsPopup spot={to} onClose={() => setOpen(false)} beforeLeave={beforeLeave} />}
+      {open && <SettingsPopup spot={to} onClose={() => setOpen(false)} beforeLeave={beforeLeave} onPopup={onPopup} />}
     </>
   );
 }

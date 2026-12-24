@@ -9,6 +9,9 @@ import { createPortal } from "react-dom";
 import { useEscape } from "@/lib/use-escape";
 import { noteSaved, subscribeUploads, uploadFor, uploadsNow, uploadsServer } from "@/lib/feedback-uploads";
 import { CloseIcon } from "@/components/ui/Icons";
+import { Dictate } from "./Dictate";
+import { bubbleOf, fetchBuild, LIVE_KEY, LiveBuildPanel, useLiveBuild } from "./LiveBuild";
+import type { LiveBuild } from "@/lib/data/live-builds";
 
 /** Ask the dock to start (or bring back) feedback from anywhere, e.g. the + sheet. */
 export const OPEN_FEEDBACK_EVENT = "open-feedback";
@@ -31,6 +34,8 @@ export function ChatIcon({ size = 20, ink = "#3a2a10" }: { size?: number; ink?: 
 }
 
 const WHEN = [
+  // The app's owner only: the note is built while you watch (owner's pick, Live 1A).
+  ["live", "Build it now", "Watch it get built, then use it"],
   ["feedback", "Next update", "Build it in the next update"],
   ["refill", "Credits refill", "When credits refill: the next scheduled update"],
   ["future", "Future idea", "Keep it in the ideas log"],
@@ -331,6 +336,45 @@ export function FeedbackDock({ theme = "calm" }: { theme?: "calm" | "adventure" 
   const [grow, setGrow] = useState<{ id: string; px: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
+  // Live builds (owner's picks, Live 1 to 9): whether you can start one, the one to show, and whether the
+  // box shows it (otherwise it's a bubble by the button).
+  const [canBuild, setCanBuild] = useState(false);
+  const [liveInit, setLiveInit] = useState<LiveBuild | null>(null);
+  const [liveId, setLiveId] = useState<string | null>(null);
+  const [liveOpen, setLiveOpen] = useState(false);
+  const live = useLiveBuild(liveId, liveInit);
+  useEffect(() => {
+    let alive = true;
+    fetchBuild()
+      .then((j) => {
+        if (!alive) return;
+        setCanBuild(j.canBuild);
+        let gone: string | null = null;
+        try {
+          gone = window.localStorage.getItem(LIVE_KEY);
+        } catch {
+          /* storage unavailable */
+        }
+        if (j.build && j.build.id !== gone) {
+          setLiveInit(j.build);
+          setLiveId(j.build.id);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  /** Close a finished build: it doesn't come back as a bubble. */
+  function dismissLive() {
+    try {
+      if (liveId) window.localStorage.setItem(LIVE_KEY, liveId);
+    } catch {
+      /* storage unavailable */
+    }
+    setLiveOpen(false);
+    setLiveId(null);
+  }
   const justDragged = useRef(false);
 
   // Restore drafts and positions saved on this device.
@@ -436,6 +480,7 @@ export function FeedbackDock({ theme = "calm" }: { theme?: "calm" | "adventure" 
 
   /** The button (or F): with drafts waiting, ask; otherwise start one. */
   const begin = useCallback(() => {
+    setLiveOpen(false);
     if (openId) {
       document.querySelector<HTMLTextAreaElement>("[data-feedback-text]")?.focus();
       return;
@@ -474,26 +519,35 @@ export function FeedbackDock({ theme = "calm" }: { theme?: "calm" | "adventure" 
     const d = open;
     if (!d || !d.body.trim() || isSaving) return;
     setError(null);
-    // Straight into the celebration; the note is sent behind it.
+    const isLive = d.kind === "live" && canBuild;
+    // Straight into the celebration; the note is sent behind it. A live build instead turns the box into the build.
     const xp = xpOf(d);
-    setCelebrate({ key: Date.now(), kind: d.kind, xp, x: shown.x + shown.w / 2, y: shown.y + Math.min(shown.h, 260) / 2, style: loadFx().feedbackStyle ?? "seal" });
+    if (!isLive) setCelebrate({ key: Date.now(), kind: d.kind, xp, x: shown.x + shown.w / 2, y: shown.y + Math.min(shown.h, 260) / 2, style: loadFx().feedbackStyle ?? "seal" });
     setOpenId(null);
     setSendingId(d.id);
     startSaving(async () => {
       try {
         // Let the "submitted" card draw in smoothly first: packing up the note and its
         // pictures (and saving the drafts) is heavy work that made the start stutter on phones.
-        await new Promise((r) => setTimeout(r, 700));
+        if (!isLive) await new Promise((r) => setTimeout(r, 700));
         setDrafts((ds) => ds.map((x) => (x.id === d.id ? { ...x, deleted: true, updatedAt: Date.now() } : x)));
         const r = await fetch("/api/feedback", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ body: d.body, kind: d.kind, xp: xpOf(d), images: [...(d.shot ? [d.shot] : []), ...(d.images ?? [])], page: d.page, context: d.context }),
+          body: JSON.stringify({ body: d.body, kind: d.kind === "live" ? "feedback" : d.kind, live: isLive, xp: xpOf(d), images: [...(d.shot ? [d.shot] : []), ...(d.images ?? [])], page: d.page, context: d.context }),
         });
-        const res = (await r.json().catch(() => ({ ok: false, error: "Couldn't send it." }))) as { ok: boolean; id?: string; xpAwarded?: number; error?: string };
+        const res = (await r.json().catch(() => ({ ok: false, error: "Couldn't send it." }))) as { ok: boolean; id?: string; xpAwarded?: number; error?: string; build?: LiveBuild | null; buildError?: string | null };
         if (!r.ok || !res.ok) throw new Error(r.status === 401 || r.status === 403 ? "You've been signed out — sign in again to send (your note is saved)." : (res.error ?? "Couldn't send it."));
         // Pictures still on their way join the saved note when they land.
         if (res.id) noteSaved(d.id, res.id);
+        if (isLive && res.build) {
+          setLiveInit(res.build);
+          setLiveId(res.build.id);
+          setLiveOpen(true);
+        } else if (isLive) {
+          // Saved, but the build didn't start: it goes in the next update, and says so.
+          setCelebrate({ key: Date.now(), kind: "feedback", xp, x: shown.x + shown.w / 2, y: shown.y + Math.min(shown.h, 260) / 2, style: "quiet" });
+        }
         setDrafts((ds) => ds.map((x) => (x.id === d.id ? { ...x, body: "", deleted: true, updatedAt: Date.now() } : x)));
       } catch (e) {
         // It didn't go: bring the note back, just as it was.
@@ -598,6 +652,11 @@ export function FeedbackDock({ theme = "calm" }: { theme?: "calm" | "adventure" 
     y: mine ? mine.y : phone ? 56 : Math.max(60, anchor.y - 12 - defH),
   };
   const shown = placeBox(want, vp, area);
+  // A live build shows in the box's place, a little taller for its steps.
+  // It's as tall as what it shows, up to this; longer, it scrolls.
+  const liveRect = placeBox({ ...want, h: phone ? Math.min(560, Math.round(vp.h * 0.72)) : Math.min(520, vp.h - 120) }, vp, { top: 0, h: vp.h });
+  const liveBuild = live.build && liveId ? live.build : null;
+  const bubbleLeft = btnPos.x > vp.w / 2;
 
   function onPanelDown(e: React.PointerEvent<HTMLElement>, kind: "move" | "resize" | "height") {
     if (kind === "move" && (e.target as HTMLElement).closest("button")) return;
@@ -798,11 +857,13 @@ export function FeedbackDock({ theme = "calm" }: { theme?: "calm" | "adventure" 
                   key={open.id}
                   draft={open}
                   isAdventure={isAdventure}
-                  compact={phone || shown.w < 360}
+                  // With "Build it now" there are four choices: the pill on the XP row at every size, so it never takes a line of its own (owner, Live 1A).
+                  compact={phone || shown.w < 360 || canBuild}
                   saving={isSaving}
                   error={error}
                   onChange={update}
                   onSubmit={submit}
+                  canBuild={canBuild}
                   onOverflow={(px) => setGrow((g) => ({ id: open.id, px: (g?.id === open.id ? g.px : 0) + px }))}
                 />
               )}
@@ -835,6 +896,55 @@ export function FeedbackDock({ theme = "calm" }: { theme?: "calm" | "adventure" 
             </span>
           </div>
         </div>
+      )}
+      {liveBuild && liveOpen && !open && (
+        <div
+          role="dialog"
+          aria-modal={false}
+          aria-label="Building your note"
+          data-feedback-root
+          data-feedback-box
+          data-live-build
+          className="fixed z-[131]"
+          style={{ left: liveRect.x, top: liveRect.y, width: liveRect.w, maxHeight: liveRect.h, transition: "left 160ms ease-out, top 160ms ease-out, width 160ms ease-out" }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              setLiveOpen(false);
+            }
+          }}
+        >
+          <div
+            className="create-sheet-in relative flex flex-col overflow-hidden rounded-2xl parchment parchment-framed shadow-2xl"
+            style={{ maxHeight: liveRect.h, background: isAdventure ? "var(--t-panel)" : "var(--t-card)", border: `2px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}`, color: "var(--t-ink)" }}
+          >
+            <LiveBuildPanel build={liveBuild} setBuild={live.setBuild} now={live.now} isAdventure={isAdventure} onMinimize={() => setLiveOpen(false)} onClose={dismissLive} />
+          </div>
+        </div>
+      )}
+      {/* Minimized, the build is a bubble by the feedback button (Live 2A): its step, or that it has a question. */}
+      {liveBuild && !liveOpen && !open && !choosing && !dragPos && (
+        <button
+          type="button"
+          data-feedback-root
+          data-live-bubble
+          onClick={() => setLiveOpen(true)}
+          className="live-bubble-in fixed z-[130] flex h-9 max-w-[min(240px,calc(100vw-90px))] items-center gap-1.5 rounded-full px-3 text-[13.5px] font-semibold shadow-lg"
+          style={{
+            // Above the button (below it when the button is near the top), lined up with its outer edge: beside it,
+            // it sat on the + button.
+            top: btnPos.y > vp.h / 2 ? btnPos.y - 36 - 8 : btnPos.y + BTN + 8,
+            ...(bubbleLeft ? { right: Math.max(6, vp.w - btnPos.x - BTN) } : { left: Math.max(6, btnPos.x) }),
+            background: isAdventure ? "linear-gradient(#fbf1d6, #efdcae)" : "var(--t-card)",
+            border: `1.5px solid ${liveBuild.status === "asking" ? "#8a6116" : isAdventure ? "#b89a55" : "var(--t-card-border)"}`,
+            color: isAdventure ? "#2a1c10" : "var(--t-ink)",
+          }}
+          aria-label={`${bubbleOf(liveBuild)}. Open the build`}
+        >
+          {(liveBuild.status === "running" || liveBuild.status === "queued") && <span aria-hidden className="live-spin h-[13px] w-[13px] shrink-0 rounded-full border-2" style={{ borderColor: "#8a6116", borderTopColor: "transparent" }} />}
+          {liveBuild.status === "asking" && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: "#b5452c" }} />}
+          <span className="truncate">{bubbleOf(liveBuild)}</span>
+        </button>
       )}
       {celebrate && <SentBurst key={celebrate.key} kind={celebrate.kind} xp={celebrate.xp} x={celebrate.x} y={celebrate.y} isAdventure={isAdventure} style={celebrate.style} onClose={() => setCelebrate(null)} />}
     </>,
@@ -1064,7 +1174,10 @@ function Composer({
   onChange,
   onSubmit,
   onOverflow,
+  canBuild = false,
 }: {
+  /** The app's owner: "Build it now" is one of the choices. */
+  canBuild?: boolean;
   draft: Draft;
   isAdventure: boolean;
   /** Phones: the timing row folds into a small chip. */
@@ -1077,6 +1190,7 @@ function Composer({
   onOverflow?: (px: number) => void;
 }) {
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const when = WHEN.filter(([k]) => k !== "live" || canBuild);
   const xp = xpOf(draft);
   const xpBox = useRef<HTMLDivElement>(null);
   const submitBtn = useRef<HTMLButtonElement>(null);
@@ -1153,7 +1267,7 @@ function Composer({
           onChange({ kind: k });
           textRef.current?.focus();
         }}
-        options={WHEN.map(([k, label, hint]) => ({ value: k, label, hint }))}
+        options={when.map(([k, label, hint]) => ({ value: k, label, hint }))}
       />}
       <div
         ref={xpBox}
@@ -1191,10 +1305,10 @@ function Composer({
       {compact && (
         // Phones: when it gets built, as one small chip right of the XP.
         <label className="relative flex h-8 min-w-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-semibold" style={{ border: "1px solid var(--t-panel-border)", color: "var(--t-ink)" }} title="When it gets built">
-          <span className="truncate">deploys: {WHEN.find(([k]) => k === draft.kind)?.[1].toLowerCase()}</span>
+          <span className="truncate">{draft.kind === "live" ? "builds: right now" : `deploys: ${WHEN.find(([k]) => k === draft.kind)?.[1].toLowerCase()}`}</span>
           <span aria-hidden className="text-[10px] opacity-60">▾</span>
           <select aria-label="When it gets built" value={draft.kind} onChange={(e) => onChange({ kind: e.target.value as WhenKind })} className="absolute inset-0 cursor-pointer text-[16px] opacity-0">
-            {WHEN.map(([k, label]) => (
+            {when.map(([k, label]) => (
               <option key={k} value={k}>
                 {label}
               </option>
@@ -1264,6 +1378,7 @@ function Composer({
         ))}
         {attachError && <span className="text-[12.5px]" style={{ color: "var(--t-warn)" }}>{attachError}</span>}
         <span className="ml-auto flex items-center gap-1">
+        <Dictate onText={(t) => onChange({ body: draft.body.trim() ? `${draft.body.trimEnd()} ${t}` : t })} />
         {(draft.shot ? 1 : 0) + (draft.images ?? []).length < 5 && (
           <button
             type="button"

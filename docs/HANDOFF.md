@@ -38,7 +38,6 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 - Rocks, pebbles and sand: built on `review/rocks-pebbles-sand`, RS-8 waits on his OK to go live (larger screens reworked Dec 7); snooze built from his RS-6B pick and RS-7 note, RS-9 waits on his OK. New Dec 7 mockups: sort screen top TP-1..3, filled-bar meters ME-1, Complete by gear CO-1..3.
 - Quest editor full screen: a button left of the gear, QF-1..3, his answers built Dec 7, waiting on his OK (`review/editor-full-screen`, Dec 6).
 - Inventory: a bag for his car (his Dec 4 "Priority 1"), IC-1..2 unanswered (mockups, `review/inventory-car`, Dec 4; the green check shipped Dec 24).
-- Behind popups: where the setting lives, Backdrop 2 (Live page, Dec 23; the blur itself shipped Dec 24).
 - Call Dad floats FL-1A..4B, holds on the calendar HQ-1A..4A and the per-calendar "As quests" switch EQ-1B (`review/calendar-upgrades`, Dec 2), on the review page; FL-4B asks him to delete his 5:15 PM Google event himself.
 - Calendar marks for done, failed and skipped quests, CM-1..5 (mockups, design round 1, Dec 2).
 - Quest editor: one Prioritize pill and one Progress pill, Pills 1–9 (PR-1..5, CB-1..4; mockups, `review/editor-pill-merge`, Nov 30; redrawn Dec 6 from his notes: the matrix button stays, the Progress pill's face, three layouts instead of chips).
@@ -98,7 +97,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 - Pure logic: `src/lib/*.ts`.
 - UI: `src/components/<area>/`.
 - The floating +, feedback chat and focus timer pill are drawn once in the root layout (`layout/ShellChrome.tsx`), so they survive a tab's stand-in; a screen asks for the + by rendering `<CreateFab …/>` (draws nothing itself). Each bottom-bar tab's `loading.tsx` is its stand-in (`layout/TabStandIn.tsx`): change a tab's layout, reshape its stand-in.
-- Migrations: `supabase/migrations/NNNN_*.sql`. Latest on `main` is `0104_feedback_plan_status.sql` (0102, 0103 and 0105 are taken on `review/import-archive`, `review/meditation-timer` and `review/leaf-why`). All on `main` have been run on production. Number new ones after the latest on `main`, and apply them before or with the deploy.
+- Migrations: `supabase/migrations/NNNN_*.sql`. Latest on `main` is `0108_feedback_builds.sql` (0102, 0103 and 0105 are taken on `review/import-archive`, `review/meditation-timer` and `review/leaf-why`). All on `main` have been run on production. Number new ones after the latest on `main`, and apply them before or with the deploy.
 - **Anything kept per quest gets a column on `tasks`** (place, card_look, progress_unit are the first); `life_wheel` is for per-account settings only (owner decision, split plan D3).
 - `profiles.life_wheel` (jsonb) is a catch-all for per-profile extras, read through `readExtras()` in `actions.ts`. **Write it only through `writeExtra(ownerId, key, value)` (`lib/data/extras.ts`, one key per call); never write the whole object.** A trigger keeps top-level keys a write leaves out and logs them in `life_wheel_drops` (check it if settings vanish).
 - `app_defaults` table holds "default for all accounts" settings plus server-only `secret.*` keys (never shown as settings).

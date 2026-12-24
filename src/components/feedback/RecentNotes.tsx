@@ -2,7 +2,18 @@
 
 import { useEffect, useState } from "react";
 
-type Note = { id: string; body: string; at: string };
+type Group = "you" | "building" | "claude" | "later" | "live" | "closed";
+type Note = { id: string; body: string; at: string; group?: Group };
+
+/** Who's next on each note, waiting on you first (owner's pick, Live 8A). */
+const GROUPS: { key: Group; label: string; hint: string }[] = [
+  { key: "you", label: "Waiting on you", hint: "Built or mocked up, waiting on your OK or your answer" },
+  { key: "building", label: "Being built", hint: "Being built right now" },
+  { key: "claude", label: "Waiting on Claude", hint: "Not built yet" },
+  { key: "later", label: "Ideas for later", hint: "Saved in your future ideas" },
+  { key: "live", label: "Live", hint: "In the app now" },
+  { key: "closed", label: "Closed", hint: "Already covered by another note, or no longer needed" },
+];
 
 /** Strip the "— sent from /page" line the app adds, for editing; it's put back on save. */
 const split = (b: string) => {
@@ -19,6 +30,7 @@ export function RecentNotes({ isAdventure, draft, onBack, onSaved }: { isAdventu
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [shut, setShut] = useState<Record<string, boolean>>({});
   useEffect(() => {
     fetch("/api/feedback/recent")
       .then((r) => (r.ok ? r.json() : { notes: [] }))
@@ -74,8 +86,34 @@ export function RecentNotes({ isAdventure, draft, onBack, onSaved }: { isAdventu
           No notes yet.
         </p>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {notes.map((n) => {
+        GROUPS.map((g) => {
+          const list = notes.filter((n) => (n.group ?? "claude") === g.key);
+          if (!list.length) return null;
+          // Waiting on you starts open; the rest start folded, each showing how many it holds.
+          const isOpen = shut[g.key] === undefined ? g.key === "you" || g.key === "building" : !shut[g.key];
+          return (
+            <section key={g.key} className="flex flex-col">
+              <button
+                type="button"
+                onClick={() => setShut((m) => ({ ...m, [g.key]: isOpen }))}
+                aria-expanded={isOpen}
+                title={g.hint}
+                className="flex min-h-9 items-center gap-1.5 rounded-lg px-1 text-left text-[14px] font-semibold hover:bg-black/[.04]"
+                style={{ color: ink }}
+              >
+                {g.key === "you" && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: "#b5452c" }} />}
+                <span>{g.label}</span>
+                <span className="font-normal tabular-nums" style={{ color: soft }}>
+                  ({list.length})
+                </span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden className="ml-auto transition-transform duration-200" style={{ transform: isOpen ? "rotate(90deg)" : undefined, color: soft }}>
+                  <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <div className="drawer-body" data-open={isOpen ? "true" : "false"}>
+                <div className="drawer-inner">
+        <ul className="m-0 flex list-none flex-col gap-2 p-0 pb-1.5 pt-0.5">
+          {list.map((n) => {
             const { text: words } = split(n.body);
             const open = editing === n.id;
             return (
@@ -121,6 +159,11 @@ export function RecentNotes({ isAdventure, draft, onBack, onSaved }: { isAdventu
             );
           })}
         </ul>
+                </div>
+              </div>
+            </section>
+          );
+        })
       )}
     </div>
   );

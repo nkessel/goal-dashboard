@@ -178,7 +178,7 @@ export function RiteEditorDialog({
           </h3>
           <span className="flex items-center gap-1">
             {/* What this editor shows, and in what order: Settings › Layout. */}
-            <SettingsGear to="menus" label="Layout settings" tone="plain" size={32} />
+            <SettingsGear to="menus" label="Layout settings" tone="plain" size={32} onPopup />
             {rite && (
               <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="More" aria-expanded={menuOpen} className="flex h-8 w-8 items-center justify-center rounded-full text-[18px] font-bold leading-none hover:bg-black/5" style={{ color: "var(--t-ink-soft)" }}>
                 ⋯

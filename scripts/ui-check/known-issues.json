@@ -158,5 +158,13 @@
   {
     "match": "^import\\|floating-overlap\\|<div .inset-x-0.mx-auto>.*owl-perch",
     "reason": "Rocks 6B (Dec 7): the List view's bar slides up over the foot of the screen while a card is open, above the owl perched on the bottom bar (the owl is hidden behind it until the bar closes; a tap still sends it to another perch)."
+  },
+  {
+    "match": "clipped\\|.*\\|quest editor: behind popups over it$",
+    "reason": "The Behind popups settings open over the arranging quest editor; the clip check measures the editor's parts underneath the new popup's backdrop (the same parts show no clipping one step earlier, \"quest editor: arranging\"). Nothing the user can see."
+  },
+  {
+    "match": "\\|covered-by-bar\\|<button .live-bubble-in",
+    "reason": "Live builds (owner's pick, Live 2A, Dec 23): while a build runs, minimized, its small status bubble floats just above the feedback button, like the button itself. Scrolled to the very bottom it can sit over the last card's XP; it only shows during a build and a tap opens it. Kept off the + button (that one was fixed)."
   }
 ]

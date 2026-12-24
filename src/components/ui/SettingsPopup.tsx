@@ -13,6 +13,8 @@ import { CloseIcon } from "@/components/ui/Icons";
 // The same pieces Settings shows, loaded only when a gear is tapped.
 const WelcomeSettings = dynamic(() => import("@/components/settings/CelebrationSettings").then((m) => m.WelcomeSettings));
 const CelebrationSettings = dynamic(() => import("@/components/settings/CelebrationSettings").then((m) => m.CelebrationSettings));
+const PopupBackdropValue = dynamic(() => import("@/components/settings/VisualFxSettings").then((m) => m.PopupBackdropValue));
+const PopupBackdropSettings = dynamic(() => import("@/components/settings/VisualFxSettings").then((m) => m.PopupBackdropSettings));
 const VictoriesHeaderSettings = dynamic(() => import("@/components/settings/VisualFxSettings").then((m) => m.VictoriesHeaderSettings));
 const ToucanSettings = dynamic(() => import("@/components/settings/ToucanSettings").then((m) => m.ToucanSettings));
 const ToucanLookSettings = dynamic(() => import("@/components/settings/ToucanSettings").then((m) => m.ToucanLookSettings));
@@ -33,6 +35,7 @@ const TITLES: Record<SettingsSpot, string> = {
   "welcome-screen": "Welcome Screen",
   "visual-effects.celebrations": "Celebrations",
   "visual-effects.victories": "Victories Today",
+  "visual-effects.popups": "Behind popups",
   "toucan-spirit": "Toucan Spirit",
   "party-view": "Guild Hall",
   notifications: "Notifications",
@@ -49,7 +52,10 @@ type Ctx = { notifyLevel: string; notifyEmail: boolean; admin: boolean; toucan: 
  * of Settings, in a popup over the screen you're on. Changes apply as you
  * make them; "All settings" goes to the full section.
  */
-export function SettingsPopup({ spot, onClose, beforeLeave }: { spot: SettingsSpot; onClose: () => void; beforeLeave?: () => void }) {
+export function SettingsPopup({ spot: first, onClose, beforeLeave, onPopup = false }: { spot: SettingsSpot; onClose: () => void; beforeLeave?: () => void; /** Opened from a popup's gear: links to Behind popups. */ onPopup?: boolean }) {
+  // A popup's gear shows that popup's own settings first, with a link to how the screen behind popups looks
+  // (owner, Dec 24, Backdrop 2A: "linked to from the settings cog on the popup"). The link opens it right here.
+  const [spot, setSpot] = useState<SettingsSpot>(first);
   const router = useRouter();
   const [isAdventure] = useState(() => document.body.getAttribute("data-theme") !== "calm");
   const [ctx, setCtx] = useState<Ctx | null>(null);
@@ -76,6 +82,7 @@ export function SettingsPopup({ spot, onClose, beforeLeave }: { spot: SettingsSp
   const body: Record<SettingsSpot, () => React.ReactNode> = {
     "welcome-screen": () => <WelcomeSettings />,
     "visual-effects.celebrations": () => <CelebrationSettings />,
+    "visual-effects.popups": () => <PopupBackdropSettings />,
     "visual-effects.victories": () => (
       <>
         <p className="m-0 text-xs" style={{ color: "var(--t-ink-soft)" }}>
@@ -125,7 +132,8 @@ export function SettingsPopup({ spot, onClose, beforeLeave }: { spot: SettingsSp
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[90] flex items-end justify-center bg-black/40 p-2 sm:items-center sm:p-4"
+      data-popup-backdrop
+      className="fixed inset-0 z-[90] flex items-end justify-center p-2 sm:items-center sm:p-4"
       onClick={(e) => {
         e.stopPropagation();
         onClose();
@@ -152,6 +160,27 @@ export function SettingsPopup({ spot, onClose, beforeLeave }: { spot: SettingsSp
         </header>
         <div className="relative z-[1] flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-3" style={{ color: "var(--t-ink)" }}>
           {body[spot]()}
+          {onPopup && first !== "visual-effects.popups" && (
+            <button
+              type="button"
+              onClick={() => setSpot(spot === "visual-effects.popups" ? first : "visual-effects.popups")}
+              className="mt-1 flex min-h-9 w-full items-center gap-2 rounded-xl px-3 text-left text-[14px]"
+              style={{ border: "1px solid rgba(139,112,64,.3)", color: "var(--t-ink)" }}
+              data-behind-popups-link
+            >
+              {spot === "visual-effects.popups" ? (
+                <span className="flex-1">‹ {TITLES[first]}</span>
+              ) : (
+                <>
+                  <span className="flex-1">Behind popups</span>
+                  <span className="text-[12.5px]" style={{ color: "var(--t-ink-soft)" }}>
+                    <PopupBackdropValue />
+                  </span>
+                  <span aria-hidden style={{ color: "var(--t-ink-soft)" }}>›</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
         <footer className="relative z-[1] flex shrink-0 items-center justify-between gap-2 px-4 pb-3 pt-2" style={{ borderTop: `1px solid ${isAdventure ? "rgba(139,112,64,.35)" : "var(--t-card-border)"}` }}>
           <button

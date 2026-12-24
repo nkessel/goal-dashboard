@@ -397,6 +397,13 @@ export const FLOWS = [
         if (await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^arrange the editor$/i }).first(), "editor: arrange", { optional: true, expectMove: true })) {
           await h.settle(400);
           await h.check("quest editor: arranging");
+          // Behind popups (owner, Dec 24, Backdrop 2A): the editor's gear links to it, opened over the editor.
+          if (await h.tap((p) => p.locator("[data-behind-popups-link]").first(), "editor arrange: behind popups", { optional: true, expectMove: true })) {
+            await h.settle(500);
+            await h.check("quest editor: behind popups over it");
+            await h.tap((p) => p.getByRole("dialog", { name: /behind popups settings/i }).getByRole("button", { name: /^done$/i }).first(), "behind popups: done", { optional: true, expectMove: true });
+            await h.settle(300);
+          }
           // Location arranges like every part (owner, Nov 4, note 33c04dab): tuck it under More, open it there, bring it back.
           const tuckedPlace = await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^tuck location under more$/i }).first(), "editor arrange: tuck location", { optional: true, expectMove: true });
           await h.tap((p) => p.locator("[role=dialog]").getByRole("button", { name: /^done arranging$/i }).first(), "editor: done arranging", { optional: true, expectMove: true });
@@ -1750,6 +1757,17 @@ export const FLOWS = [
       if (await h.tap((p) => p.getByRole("radio", { name: "Lines" }), "roller trim: lines", { optional: true })) await h.check("roller trim: lines");
       if (await h.tap((p) => p.getByRole("radio", { name: "Plain" }), "roller trim: plain", { optional: true })) await h.check("roller trim: plain");
       await h.tap((p) => p.getByRole("radio", { name: "Ornaments" }), "roller trim: back to ornaments", { optional: true });
+      // Behind popups (owner, Dec 24, Backdrop 2A): darken, blur and mist sliders with a live preview.
+      await h.goto("/settings?open=visual.popups", { name: "settings behind popups" });
+      await h.settle(500);
+      await h.check("behind popups open");
+      const mist = h.page.getByRole("slider", { name: /^mist behind popups$/i }).first();
+      if (await mist.count()) {
+        await mist.fill("60").catch(() => {});
+        await h.settle(300);
+        await h.check("behind popups: mist added");
+        await mist.fill("0").catch(() => {});
+      }
       // Automatic early bonus numbers (WH-4S): Planning & evening › Automatic early bonus.
       await h.goto("/settings?open=planning", { name: "settings planning" });
       await h.check("planning open");
@@ -2867,6 +2885,73 @@ export const FLOWS = [
         await h.page.locator('[data-feedback-box] button[aria-label="Minimize"]').click({ timeout: 3000 }).catch(() => {});
         await h.settle(300);
       }
+    },
+  },
+  {
+    // Live builds (owner's picks, Live 1–9, Dec 23): "Build it now" on the XP row, the box turned into the build
+    // (steps, the toucan's explanation that folds away, Stop), its questions (Show mockups / Build it; already
+    // built: See it), done (Reload, Undo), the bubble when minimized, notes grouped by who's next, the mic.
+    // The build is played by answering /api/feedback/build here, one state at a time.
+    name: "livebuild",
+    timeoutMs: 300_000,
+    async run(h) {
+      const p = h.page;
+      const now = new Date().toISOString();
+      const base = { id: "11111111-2222-4333-8444-555555555555", noteId: null, steps: ["Read your note", "Found the screen", "Making the change", "Checking it on a phone", "Going live"], step: 0, explain: null, ask: null, answer: null, result: null, kind: null, undoOf: null, stopRequested: false, createdAt: now, finishedAt: null, note: "The week view lags when I swipe", ahead: 0 };
+      let build = null;
+      await p.route("**/api/feedback/build*", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(route.request().method() === "GET" ? { canBuild: true, build } : { ok: true, build }) }));
+      const show = async (b, label, { open = true } = {}) => {
+        build = b ? { ...base, ...b } : null;
+        await p.evaluate(() => localStorage.removeItem("feedback-live-build"));
+        await h.goto("/", { name: "livebuild" });
+        await h.settle(1500);
+        if (open && build) {
+          const bubble = p.locator("[data-live-bubble]").first();
+          if (!(await bubble.count())) throw new Error(`livebuild: no bubble for "${label}"`);
+          await bubble.click();
+          await h.settle(600);
+          if (!(await p.locator("[data-live-build]").count())) throw new Error(`livebuild: the build didn't open for "${label}"`);
+        }
+        await h.check(label);
+      };
+      // The When pill on the XP row, with "Build it now" for the owner.
+      await h.goto("/", { name: "livebuild" });
+      await h.settle(1200);
+      await p.locator("[data-feedback-btn]").first().click();
+      await h.settle(800);
+      await h.tap((pp) => pp.getByRole("menuitem", { name: /new feedback/i }).first(), "new feedback", { optional: true });
+      await h.settle(500);
+      const pick = p.locator("[data-feedback-box] select").first();
+      if (await pick.count()) {
+        await pick.selectOption("live").catch(() => {});
+        await h.settle(300);
+      }
+      await h.check("feedback box: Build it now chosen");
+      await esc(h);
+      await show({ status: "running", step: 2, explain: "I'm making the week view keep up with your finger: it was redrawing every day on each swipe." }, "live build: under way");
+      await show({ status: "queued", ahead: 1 }, "live build: waiting its turn");
+      await show({ status: "asking", step: 2, explain: "Found it: the week view's day headers.", ask: { kind: "look", text: "Should the day headers stay put while the days slide, or slide with them?" } }, "live build: Show mockups or Build it");
+      await show({ status: "asking", step: 1, ask: { kind: "match", text: "This looks like Holds on the calendar, built Dec 2 and waiting on your OK.", match: { title: "Holds on the calendar", state: "built", review_url: "https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa" } } }, "live build: already built");
+      if (await h.tap(/^see it$/i, "see it", { optional: true, expectMove: true })) await h.check("live build: See it");
+      await show({ status: "done", step: 5, finishedAt: now, result: "The week view now follows your finger without lag.", kind: "fix" }, "live build: live, Reload or Undo");
+      await show({ status: "running", step: 3 }, "live build: the bubble", { open: false });
+      if (!(await p.locator("[data-live-bubble]").count())) throw new Error("livebuild: no bubble while it's building");
+      // Your notes, by who's next (example notes, one per group).
+      build = null;
+      const ex = (body, group, d) => ({ id: `n${d}${group}`, body, at: new Date(Date.now() - d * 3_600_000).toISOString(), group });
+      await p.route("**/api/feedback/recent", (route) =>
+        route.request().method() === "GET"
+          ? route.fulfill({ contentType: "application/json", body: JSON.stringify({ notes: [ex("Hide an event on the calendar", "you", 2), ex("Tentative events should look dashed", "you", 5), ex("The week view lags when I swipe", "building", 1), ex("Daily Habits should show how many are left", "claude", 3), ex("Snooze a habit to tomorrow", "live", 30)] }) })
+          : route.fallback()
+      );
+      await h.goto("/", { name: "livebuild" });
+      await h.settle(1200);
+      await p.locator("[data-feedback-btn]").first().click();
+      await h.settle(800);
+      await h.tap((pp) => pp.getByRole("menuitem", { name: /new feedback/i }).first(), "new feedback", { optional: true });
+      await h.settle(500);
+      if (await h.tap((pp) => pp.locator('[data-feedback-box] button[aria-label="Your recent notes"]').first(), "your notes", { optional: true, expectMove: true })) await h.check("your notes, by who's next");
+      await esc(h);
     },
   },
   {
