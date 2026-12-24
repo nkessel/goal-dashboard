@@ -3645,8 +3645,10 @@ html[data-tour-feedback] [data-feedback-root].fixed { z-index: 138; }
     radial-gradient(ellipse 40% 22% at 30% 40%, rgba(255, 255, 255, 0.5), transparent 70%),
     radial-gradient(ellipse 36% 20% at 72% 62%, rgba(255, 255, 255, 0.4), transparent 70%),
     radial-gradient(ellipse 50% 24% at 50% 88%, rgba(255, 255, 255, 0.35), transparent 70%);
-  animation: fog-breathe 6s ease-in-out infinite alternate;
+  /* Its own drift, moving only: fog-breathe animates opacity too, which overrode the slider (owner, Dec 24: "the slider doesn't work"). */
+  animation: tq-mist-drift 6s ease-in-out infinite alternate;
 }
+@keyframes tq-mist-drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
 @media (prefers-reduced-motion: reduce) { .tq-mist::after { animation: none; } }
 /* A card's own colour or picture is its background only: the portrait keeps its own colours (owner, Nov 17). */
 .quest-card-look .quest-art { mix-blend-mode: normal; }

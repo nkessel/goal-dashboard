@@ -34,6 +34,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 
 **All of it is on the review page https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa, each decision with its code** (rebuilt Dec 2 from the branches; his questions are TK-1..TK-7 there). Details, wording he has chosen and branches are in `docs/WAITING.md`. Read the topic's entry there before touching it. When something new waits on him (a design review, a pick), add it there with its branch, review page link and date, and add its name to this list.
 
+- Dec 24 mockups, nothing built: an Engage Quest button in the quest editor (Engage 1–3, `#editor-engage`), − and + by the progress count and 4 other percent/count switchers (Count 1–2, `#progress-count`), a gear on inventory lists (Lists 1–4, `#list-gear`).
 - Rocks, pebbles and sand: built on `review/rocks-pebbles-sand`, RS-8 waits on his OK to go live (larger screens reworked Dec 7); snooze built from his RS-6B pick and RS-7 note, RS-9 waits on his OK. New Dec 7 mockups: sort screen top TP-1..3, filled-bar meters ME-1, Complete by gear CO-1..3.
 - Quest editor full screen: a button left of the gear, QF-1..3, his answers built Dec 7, waiting on his OK (`review/editor-full-screen`, Dec 6).
 - Inventory: a bag for his car (his Dec 4 "Priority 1"), IC-1..2 unanswered (mockups, `review/inventory-car`, Dec 4; the green check shipped Dec 24).

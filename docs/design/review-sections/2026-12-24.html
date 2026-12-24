@@ -1,0 +1,288 @@
+<style>
+.d24 .fit{overflow:hidden;border-radius:22px}
+.d24 .ph{position:relative;width:390px;transform-origin:0 0;margin:0 auto;padding:30px 14px 18px;background:radial-gradient(120% 80% at 50% 0%,#3d4a36,#1f281d 70%);font-family:"EB Garamond",Georgia,serif;color:#2a1c10;line-height:1.25}
+.d24 .card{position:relative;border-radius:22px;padding:14px 14px 12px;background:#ecdab4 url(img/tex-parchment.jpg) repeat;background-size:384px;box-shadow:inset 0 0 0 1.5px #c7a96f,0 10px 26px rgba(0,0,0,.4)}
+.d24 .h{display:flex;align-items:center;gap:6px}
+.d24 .h h4{margin:0;font:600 22px "EB Garamond",Georgia,serif;color:#4a3c26;flex:1;white-space:nowrap}
+.d24 .ib{flex:none;width:36px;height:36px;border:0;border-radius:999px;background:none;color:#6b5631;display:grid;place-items:center;cursor:pointer;transition:background .18s}
+.d24 .ib svg{width:19px;height:19px}
+.d24 .ib[aria-expanded=true]{background:rgba(217,180,95,.35)}
+.d24 .pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:999px;border:1.5px solid #c9b288;background:rgba(255,250,238,.55);font:600 15px "EB Garamond",Georgia,serif;color:#2a1c10;white-space:nowrap}
+.d24 .gold{border-color:#c9a04a;background:linear-gradient(180deg,#fffaf0,#f6ead0);color:#5a3f10}
+.d24 .save{height:40px;padding:0 18px;border-radius:999px;border:1.5px solid #1d3d29;background:linear-gradient(180deg,#3d6b4b,#2a5138);color:#f3ecd8;font:600 16px "EB Garamond",Georgia,serif}
+.d24 .toast{position:absolute;left:50%;bottom:10px;transform:translate(-50%,8px);opacity:0;padding:6px 14px;border-radius:999px;background:rgba(28,26,16,.95);color:#f6e7c1;border:1px solid #8d7642;font:14px "EB Garamond",Georgia,serif;transition:opacity .2s,transform .2s;white-space:nowrap;z-index:6;pointer-events:none}
+.d24 .toast.on{opacity:1;transform:translate(-50%,0)}
+.d24 .sub{margin:2px 0 0;font:700 12px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.d24 .frame{line-height:1.25;overflow:visible}
+.d24 .frame .ph{border-radius:22px}
+/* Engage */
+#editor-engage .foot{display:flex;align-items:center;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(139,112,64,.25)}
+#editor-engage .foot .dots,#editor-engage .foot .globe{width:34px;height:36px;display:grid;place-items:center;color:#6b5631;font-size:18px;letter-spacing:1px}
+#editor-engage .foot .sp{flex:1}
+#editor-engage .foot .globe svg{width:18px;height:18px}
+#editor-engage .foot{flex-wrap:nowrap}
+#editor-engage .foot .pill{height:40px;padding:0 12px}
+#editor-engage .eng{flex:none;width:40px;height:40px;border-radius:999px;border:1.5px solid #c9a04a;background:linear-gradient(180deg,#fffaf0,#f6ead0);color:#5a3f10;display:grid;place-items:center;cursor:pointer;transition:transform .15s,box-shadow .2s}
+#editor-engage .eng:hover{box-shadow:0 0 10px rgba(242,210,126,.6)}
+#editor-engage .eng:active{transform:scale(.94)}
+#editor-engage .eng svg{width:19px;height:19px}
+#editor-engage .engp{cursor:pointer}
+#editor-engage .menu{position:absolute;left:10px;bottom:62px;width:230px;padding:6px;border-radius:16px;background:linear-gradient(180deg,#fbf3df,#f1e3c0);border:1.5px solid #a88a3f;box-shadow:0 12px 28px rgba(0,0,0,.4);display:flex;flex-direction:column;z-index:4;transform-origin:20px 100%;transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .18s}
+#editor-engage .menu.shut{transform:scale(.96) translateY(6px);opacity:0;pointer-events:none}
+#editor-engage .menu b{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:10px;font:500 16px "EB Garamond",Georgia,serif;cursor:pointer}
+#editor-engage .menu b:hover{background:rgba(217,180,95,.25)}
+#editor-engage .menu b svg{width:17px;height:17px;flex:none;color:#6b5631}
+#editor-engage .menu b.new{background:rgba(217,180,95,.28)}
+#editor-engage .menu b.del{color:#9a3b26;border-top:1px solid rgba(139,112,64,.2);border-radius:0}
+#editor-engage .pillrow{display:flex;flex-wrap:wrap;gap:6px}
+#editor-engage .title{flex:1;height:40px;border-radius:12px;border:1.5px solid #c9b288;background:rgba(255,250,238,.65);display:flex;align-items:center;padding:0 12px;font:600 18px "EB Garamond",Georgia,serif}
+#editor-engage .row1{display:flex;gap:10px;align-items:center;margin:10px 0 10px}
+#editor-engage .pt{width:46px;height:46px;border-radius:999px;border:2px solid #b39a6a;background:radial-gradient(circle at 35% 30%,#fff8e6,#e9dcc0);flex:none}
+/* Count */
+#progress-count .pp{margin-top:4px;padding:12px 14px;border-radius:16px;border:1.5px solid rgba(201,178,136,.8);background:rgba(255,250,238,.35);display:flex;flex-direction:column;gap:9px}
+#progress-count .ph-h{display:flex;align-items:baseline;gap:8px}
+#progress-count .ph-h b{font:600 16px "EB Garamond",Georgia,serif}
+#progress-count .ph-h small{margin-left:auto;font-size:12.5px;color:#6b5631;white-space:nowrap}
+#progress-count [data-ct=e] .ph-h small{white-space:normal;text-align:right;max-width:150px;line-height:1.15}
+#progress-count .ln{display:flex;align-items:center;gap:8px;min-height:36px}
+#progress-count .seg{display:inline-flex;padding:2px;border-radius:999px;background:rgba(70,50,20,.09)}
+#progress-count .seg button{height:30px;padding:0 11px;border-radius:999px;border:0;background:none;font:600 14px "EB Garamond",Georgia,serif;color:#6b5631;cursor:pointer;transition:background .18s}
+#progress-count .seg button.on{background:linear-gradient(180deg,#f6e3a8,#dcb763);color:#2a1c10;box-shadow:0 1px 2px rgba(60,40,10,.3)}
+#progress-count .fld{height:34px;min-width:0;border-radius:10px;border:1.5px solid #c9b288;background:rgba(255,250,238,.6);font:600 16px "EB Garamond",Georgia,serif;color:#2a1c10;padding:0 8px}
+#progress-count .bare{height:30px;border:0;border-bottom:1.5px solid rgba(201,162,74,.8);background:none;font:700 16px "EB Garamond",Georgia,serif;color:#2a1c10;padding:0 2px;border-radius:0;outline:none}
+#progress-count .bare:focus{border-bottom-color:#8a6116}
+#progress-count input[type=range]{flex:1;min-width:0;accent-color:#2f5a3c;height:28px}
+#progress-count .num{font:700 18px "EB Garamond",Georgia,serif;color:#2f5a3c;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
+#progress-count .num i{font-style:normal;font-size:13px}
+#progress-count .st8{flex:none;width:32px;height:32px;border-radius:999px;border:1.5px solid #c9a04a;background:linear-gradient(180deg,#fffaf0,#f3e5c4);color:#5a3f10;font:600 19px/1 var(--ui);display:grid;place-items:center;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .1s}
+#progress-count .st8:active{transform:scale(.9)}
+#progress-count .unitp{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px;border-radius:999px;border:1.5px solid #c9b288;background:rgba(255,250,238,.6);font:600 14px "EB Garamond",Georgia,serif;cursor:pointer;color:#2f5a3c}
+#progress-count .unitp .car{display:inline-block;transition:transform .2s}
+#progress-count .unitp[aria-expanded=true] .car{transform:rotate(180deg)}
+#progress-count .tray{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s cubic-bezier(.2,.8,.2,1)}
+#progress-count .tray>div{overflow:hidden;min-height:0}
+#progress-count .tray.open{grid-template-rows:1fr}
+#progress-count .tray .box{margin-top:2px;padding:8px 10px;border-radius:12px;border:1.5px solid #c9b288;background:rgba(255,250,238,.55);display:flex;flex-direction:column;gap:4px}
+#progress-count .opt{display:flex;align-items:center;gap:8px;min-height:34px;cursor:pointer;font-size:15px}
+#progress-count .ck{width:20px;height:20px;border-radius:999px;border:1.5px solid #a88a3f;background:rgba(255,250,238,.8);flex:none;display:grid;place-items:center}
+#progress-count .opt.on .ck{background:radial-gradient(circle at 35% 30%,#fff0bd,#e2bb5c 70%,#c9a04a)}
+#progress-count .opt.on .ck::after{content:"";width:8px;height:4px;border:2px solid #3a2a10;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+#progress-count .sw{position:relative;flex:none;width:40px;height:24px;border-radius:999px;border:1.5px solid #a88a3f;background:rgba(139,112,64,.2);cursor:pointer;transition:background .2s}
+#progress-count .sw::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:999px;background:#fffaf0;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .2s cubic-bezier(.2,.8,.2,1)}
+#progress-count .sw[aria-checked=true]{background:linear-gradient(180deg,#f6dc8e,#d9b45f)}
+#progress-count .sw[aria-checked=true]::after{left:19px}
+#progress-count .slide{display:grid;grid-template-columns:0fr;transition:grid-template-columns .24s cubic-bezier(.2,.8,.2,1)}
+#progress-count .slide>span{overflow:hidden;min-width:0;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#progress-count .slide.open{grid-template-columns:1fr}
+#progress-count .pen{flex:none;width:24px;height:24px;border:0;background:none;color:#a88a3f;display:grid;place-items:center;cursor:pointer;border-radius:999px}
+#progress-count .pen[aria-expanded=true]{background:rgba(217,180,95,.3)}
+#progress-count .pen svg{width:14px;height:14px}
+#progress-count .lbl{font-size:13.5px;color:#6b5631;white-space:nowrap}
+/* Lists */
+#list-gear .ph{min-height:470px}
+.d24 .mark.rt .tag{left:auto;right:-3px}
+#list-gear ul{list-style:none;margin:6px 0 0;padding:0;position:relative}
+#list-gear li{display:flex;align-items:center;gap:10px;min-height:42px;border-bottom:1px solid rgba(139,112,64,.2);font-size:16px;background:transparent;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#list-gear li .ck{width:22px;height:22px;border-radius:999px;border:1.5px solid #8a6c2c;background:rgba(255,250,238,.7);flex:none;display:grid;place-items:center;cursor:pointer}
+#list-gear li.done .ck{background:radial-gradient(circle at 35% 30%,#fff0bd,#e2bb5c 70%,#c9a04a)}
+#list-gear li.done .ck::after{content:"";width:9px;height:5px;border:2px solid #3a2a10;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+#list-gear li span{flex:1;min-width:0;transition:opacity .2s}
+#list-gear li.done span{text-decoration:line-through;opacity:.55}
+#list-gear li .x{color:#9a3b26;opacity:.55;font-size:13px;width:28px;text-align:center}
+#list-gear li.in{animation:d24in .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes d24in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#list-gear .to{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:15px;color:#6b5631}
+#list-gear .to b{font-weight:600;color:#2a1c10;border-bottom:1.5px solid rgba(201,162,74,.8);flex:1;padding-bottom:2px}
+#list-gear .add{display:flex;gap:8px;margin-top:12px}
+#list-gear .add input{flex:1;min-width:0;height:40px;border-radius:10px;border:1.5px solid #b39a6a;background:rgba(255,250,238,.75);padding:0 10px;font:16px "EB Garamond",Georgia,serif;color:#2a1c10}
+#list-gear .add button{height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #8a6116;background:radial-gradient(circle at 35% 25%,#fff0bd,#e2bb5c 70%,#c9a04a);font:600 15px "EB Garamond",Georgia,serif;cursor:pointer}
+#list-gear .pop{position:absolute;right:22px;left:22px;top:86px;padding:14px 14px 12px;border-radius:20px;background:linear-gradient(180deg,#fbf3df,#f1e3c0);border:1.5px solid #a88a3f;box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:18px;z-index:5;transform-origin:92% 0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#list-gear .pop.shut,#list-gear .fold.shut{pointer-events:none}
+#list-gear .pop.shut{transform:translateY(-6px) scale(.97);opacity:0}
+#list-gear .pop h5{margin:0;font:600 15px Cinzel,Georgia,serif;letter-spacing:.03em}
+#list-gear .fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .24s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#list-gear .fold.shut{grid-template-rows:0fr;opacity:0}
+#list-gear .fold>div{overflow:hidden;min-height:0}
+#list-gear .fold .in2{margin-top:10px;padding:10px 12px;border-radius:14px;border:1.5px solid #c9b288;background:rgba(255,250,238,.5);display:flex;flex-direction:column;gap:8px}
+#list-gear .setl{display:flex;align-items:center;gap:10px;font-size:15.5px;min-height:32px}
+#list-gear .setl>span:first-child{flex:1}
+#list-gear .sw{position:relative;flex:none;width:40px;height:24px;border-radius:999px;border:1.5px solid #a88a3f;background:rgba(139,112,64,.2);cursor:pointer;transition:background .2s}
+#list-gear .sw::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:999px;background:#fffaf0;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .2s cubic-bezier(.2,.8,.2,1)}
+#list-gear .sw[aria-checked=true]{background:linear-gradient(180deg,#f6dc8e,#d9b45f)}
+#list-gear .sw[aria-checked=true]::after{left:19px}
+#list-gear .seg{display:inline-flex;padding:2px;border-radius:999px;border:1px solid #b39a6a;background:rgba(255,250,238,.6)}
+#list-gear .seg b{font:600 13.5px "EB Garamond",Georgia,serif;padding:5px 12px;border-radius:999px;cursor:pointer;color:#6b5631}
+#list-gear .seg b.on{background:radial-gradient(circle at 35% 25%,#fff0bd,#e2bb5c 70%,#c9a04a);color:#2a1c10}
+#list-gear .pfoot{display:flex;align-items:center;gap:8px;margin-top:2px}
+#list-gear .pfoot a{font-size:13.5px;color:#6b5631;text-decoration:underline;text-underline-offset:2px}
+#list-gear .done-b{margin-left:auto;height:36px;padding:0 18px;border-radius:999px;border:1px solid #8a6116;background:#d9b45f;font:600 15px "EB Garamond",Georgia,serif;color:#2a1c10;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.d24 *{transition:none!important;animation:none!important}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="d24-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></symbol>
+<symbol id="d24-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="d24-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="d24-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+<symbol id="d24-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+</defs></svg>
+
+<section class="review d24" id="editor-engage" data-word="Engage"><header><p class="eyebrow">New design · mockup, nothing built · Dec 24</p><h2>Quest editor: an Engage Quest button</h2><p class="meta">Live mockups of the editor's bottom row · phone, 390px · tap the button, or ⋯</p></header>
+<ul class=changes>
+<li>Your note (Dec 22): “we need mocks for having a focus mode / engage this quest button here in the editor (maybe between the complete and save buttons?)”.</li>
+<li>It opens the app's own Engage Quest screen (picture below), the one the quest's ⋯ menu opens today. It uses the name you gave that menu row, so it says “Engage Quest” unless you renamed it.</li>
+</ul>
+<div class="pair rs-two"><figure class="shot"><div class="frame"><img class="img-after" src="img/d24-editor-before.webp" alt="Today: the quest editor on a phone, with ⋯, the globe, Complete quest and Save along the bottom" width="714" height="910" loading="lazy"></div><figcaption><span>Today: ⋯ · globe · Complete quest · Save</span></figcaption></figure><figure class="shot"><div class="frame"><img class="img-after" src="img/d24-engage-opens.webp" alt="The Engage Quest screen: the quest's portrait, a 20-minute countdown with Start, Close and Complete" width="520" height="1125" loading="lazy"></div><figcaption><span>What it opens: Engage Quest, timer ready</span></figcaption></figure></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><p class="sub">EG-1A · my pick</p><div class="frame" data-eg="a"><div class="fit"><div class="ph"></div></div><a class="mark" href="#eg-1" style="pointer-events:none" data-at=".eng"><span class="tag" style="pointer-events:auto">EG-1A</span></a></div><figcaption><span>A round target button between Complete quest and Save</span></figcaption></figure></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><p class="sub">EG-1B</p><div class="frame" data-eg="b"><div class="fit"><div class="ph"></div></div><a class="mark" href="#eg-1" style="pointer-events:none" data-at=".engp"><span class="tag" style="pointer-events:auto">EG-1B</span></a></div><figcaption><span>A worded Engage pill between them; Complete shortens to fit</span></figcaption></figure></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><p class="sub">EG-1C</p><div class="frame" data-eg="c"><div class="fit"><div class="ph"></div></div><a class="mark" href="#eg-1" style="pointer-events:none" data-at=".menu b.new"><span class="tag" style="pointer-events:auto">EG-1C</span></a></div><figcaption><span>No new button: Engage Quest as the first row of the editor's ⋯ menu</span></figcaption></figure></div>
+<div class="loose-list">
+<div class="ask" id="eg-1"><a class="code" href="#eg-1">EG-1</a><div class="ask-body"><p>Where it sits: <b>EG-1A</b> a round button with the quest menu's target icon, between Complete quest and Save, with “Engage Quest” as its label on hover and for screen readers (first mockup). <b>EG-1B</b> a worded pill, “Engage”, in the same spot; “Complete quest” shortens to “Complete” on a phone so the row still fits (second mockup). <b>EG-1C</b> no new button: Engage Quest becomes the first row of the editor's ⋯ menu (third mockup, menu open). My pick is <b>EG-1A</b>: it is where you suggested, one tap, and the row keeps its words and fits a phone without squeezing anything.</p><span class="st st-q">Question</span></div></div>
+<div class="ask" id="eg-2"><a class="code" href="#eg-2">EG-2</a><div class="ask-body"><p>What a tap does: <b>EG-2A</b> saves your edits, closes the editor and opens Engage Quest with the timer ready, so Start is one more tap. <b>EG-2B</b> the same, and the timer starts at once. My pick is <b>EG-2A</b>: you can still change the timer's length before it runs, as you can today from the ⋯ menu.</p><span class="st st-q">Question</span></div></div>
+<div class="ask" id="eg-3"><a class="code" href="#eg-3">EG-3</a><div class="ask-body"><p>A new quest that isn't saved yet gets the button too: tapping it saves the quest first, then opens Engage Quest. A completed quest doesn't show it. OK?</p><span class="st st-q">Question</span></div></div>
+</div>
+<p class="accept">To take my picks, answer <b>Engage: OK</b> (Engage 1A, 2A and 3). Nothing is built until you say.</p>
+</section>
+
+<section class="review d24" id="progress-count" data-word="Count"><header><p class="eyebrow">New design · mockup, nothing built · Dec 24</p><h2>Progress: − and + by the count, and 4 other ways to pick percent or count</h2><p class="meta">Live mockups of the quest editor's Progress part · phone, 390px · drag the slider, tap − and +, switch between percent and count</p></header>
+<ul class=changes>
+<li>Your note (Dec 22): “I thought we had a fix to have +/- buttons to the left and right of the progress count. for the switcher between percent and count, pls mock up 4 other ways to do this UX element”.</li>
+<li>The − and + weren't built: your Dec 6 note asking for them was set aside for a mockup and never drawn. Sorry about that. Here they are (Count 1), on every mockup below.</li>
+<li>Today's switch (Count 2A) is first, then four other ways (Count 2B to 2E).</li>
+</ul>
+<div class="pair rs-two"><figure class="shot"><div class="frame"><img class="img-after" src="img/d24-count-before.webp" alt="Today: Progress with the Percent · Count switch, of 4 pills, and the slider at 1 of 4" width="714" height="390" loading="lazy"></div><figcaption><span>Today: the Percent · Count switch</span></figcaption></figure></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><p class="sub">CT-2A · today's switch, with Count 1A</p><div class="frame" data-ct="a"><div class="fit"><div class="ph"></div></div><a class="mark" href="#ct-2" style="pointer-events:none" data-at=".seg"><span class="tag" style="pointer-events:auto">CT-2A</span></a><a class="mark top" href="#ct-1" style="pointer-events:none" data-at=".stepper"><span class="tag" style="pointer-events:auto">CT-1A</span></a></div><figcaption><span>Percent · Count as it is today</span></figcaption></figure></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><p class="sub">CT-2B · tap the unit</p><div class="frame" data-ct="b"><div class="fit"><div class="ph"></div></div><a class="mark" href="#ct-2" style="pointer-events:none" data-at=".unitp"><span class="tag" style="pointer-events:auto">CT-2B</span></a></div><figcaption><span>The unit by the number is a pill; tap it for a small drawer</span></figcaption></figure></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><p class="sub">CT-2C · a switch</p><div class="frame" data-ct="c"><div class="fit"><div class="ph"></div></div><a class="mark" href="#ct-2" style="pointer-events:none" data-at=".swl"><span class="tag" style="pointer-events:auto">CT-2C</span></a></div><figcaption><span>One gold switch, “Count instead of percent”</span></figcaption></figure></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><p class="sub">CT-2D · type it in place · my pick</p><div class="frame" data-ct="d"><div class="fit"><div class="ph"></div></div><a class="mark" href="#ct-2" style="pointer-events:none" data-at=".outof"><span class="tag" style="pointer-events:auto">CT-2D</span></a></div><figcaption><span>“of 100 %” always there: type “4 pills” to count, back to 100 % for percent</span></figcaption></figure></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><p class="sub">CT-2E · the ✎ by Progress</p><div class="frame" data-ct="e"><div class="fit"><div class="ph"></div></div><a class="mark" href="#ct-2" style="pointer-events:none" data-at=".pen"><span class="tag" style="pointer-events:auto">CT-2E</span></a></div><figcaption><span>A ✎ beside the Progress title opens the counting choice</span></figcaption></figure></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><p class="sub">CT-1B · − and + at the slider's ends</p><div class="frame" data-ct="f"><div class="fit"><div class="ph"></div></div><a class="mark top" href="#ct-1" style="pointer-events:none" data-at=".bar"><span class="tag" style="pointer-events:auto">CT-1B</span></a></div><figcaption><span>− before the slider, + after it, the count at the end</span></figcaption></figure></div>
+<div class="loose-list">
+<div class="ask" id="ct-1"><a class="code" href="#ct-1">CT-1</a><div class="ask-body"><p>The − and + buttons, each a small round gold button: <b>CT-1A</b> either side of the count at the slider's end, “− 1/4 +” (first five mockups). <b>CT-1B</b> − before the slider and + after it, the count after + (last mockup). Each tap moves one when counting (one pill) and 5% in percent; holding repeats. My pick is <b>CT-1A</b>: it is what you described, and the buttons sit right by the number they change.</p><span class="st st-q">Question</span></div></div>
+<div class="ask" id="ct-2"><a class="code" href="#ct-2">CT-2</a><div class="ask-body"><p>Choosing percent or count: <b>CT-2A</b> today's Percent · Count switch, then “of 4 pills” (first mockup). <b>CT-2B</b> the unit beside the number (“%” or “/4 pills”) is a pill; tap it and a small drawer slides open under it with Percent and Count of [4] [pills] (second mockup). <b>CT-2C</b> one gold switch, “Count instead of percent”; turn it on and “of 4 pills” slides in beside it (third mockup). <b>CT-2D</b> no switch at all: the line always reads “of 100 %”, edited in place; type a number and a word (“4 pills”) and it counts, put back 100 % and it's percent again (fourth mockup). <b>CT-2E</b> a ✎ beside the Progress title opens the counting choice in place; shut, the title says how it counts (“Progress · in pills”) (fifth mockup). My pick is <b>CT-2D</b>: one integrated control instead of a switch plus fields, and what you see is what it counts in.</p><span class="st st-q">Question</span></div></div>
+</div>
+<p class="accept">To take my picks, answer <b>Count: OK</b> (Count 1A and 2D). Nothing is built until you say.</p>
+</section>
+
+<section class="review d24" id="list-gear" data-word="Lists"><header><p class="eyebrow">New design · mockup, nothing built · Dec 24</p><h2>Inventory lists: a settings gear, done items at the bottom, new items at the top</h2><p class="meta">Live mockups of the Bring from home list · phone, 390px · tick items, add one, tap the gear and try both settings</p></header>
+<ul class=changes>
+<li>Your note (Dec 20): “On lists there can be a view settings cog, one setting is to group completed items at the bottom of the list. Another setting is having new items come in at the top or bottom of the list (top by default)”.</li>
+<li>Drawn on Bring from home; packing lists get the same gear. Today ticked items stay where they are and new items go to the bottom.</li>
+</ul>
+<div class="pair rs-two"><figure class="shot"><div class="frame"><img class="img-after" src="img/d24-bring-before.webp" alt="Today: Bring from home to Natick, a ticked item in the middle of the list, new items at the bottom" width="748" height="926" loading="lazy"></div><figcaption><span>Today: ticked items stay put, new ones go last</span></figcaption></figure></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><p class="sub">LI-1A · my pick</p><div class="frame" data-li="a"><div class="fit"><div class="ph"></div></div><a class="mark" href="#li-1" style="pointer-events:none" data-at=".ib.g"><span class="tag" style="pointer-events:auto">LI-1A</span></a><a class="mark rt" href="#li-2" style="pointer-events:none" data-at=".pop .setl.s1"><span class="tag" style="pointer-events:auto">LI-2A</span></a><a class="mark rt" href="#li-3" style="pointer-events:none" data-at=".pop .setl.s2"><span class="tag" style="pointer-events:auto">LI-3</span></a></div><figcaption><span>The gear beside × opens the app's settings popup</span></figcaption></figure></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><p class="sub">LI-1B</p><div class="frame" data-li="b"><div class="fit"><div class="ph"></div></div><a class="mark" href="#li-1" style="pointer-events:none" data-at=".fold .in2"><span class="tag" style="pointer-events:auto">LI-1B</span></a></div><figcaption><span>The gear opens the two settings in place, above the list</span></figcaption></figure></div>
+<div class="loose-list">
+<div class="ask" id="li-1"><a class="code" href="#li-1">LI-1</a><div class="ask-body"><p>The gear: <b>LI-1A</b> the app's gear just left of the list's ×; it opens the settings popup every gear opens, with the two settings, All settings › and Done (first mockup). <b>LI-1B</b> the same gear opens the two settings in place, sliding down above the list (second mockup). My pick is <b>LI-1A</b>: your Nov 28 rule puts view settings behind the gear's popup, so it works like every other gear.</p><span class="st st-q">Question</span></div></div>
+<div class="ask" id="li-2"><a class="code" href="#li-2">LI-2</a><div class="ask-body"><p>“Completed items at the bottom”, a gold switch: tick an item and it slides down below the rest; untick it and it slides back up. <b>LI-2A</b> on from the start. <b>LI-2B</b> off from the start, as lists work today. My pick is <b>LI-2A</b>: while packing, what's left stays together at the top.</p><span class="st st-q">Question</span></div></div>
+<div class="ask" id="li-3"><a class="code" href="#li-3">LI-3</a><div class="ask-body"><p>“New items come in at” Top · Bottom, with Top lit to start, as you said. A new item slides in at that end. OK?</p><span class="st st-q">Question</span></div></div>
+<div class="ask" id="li-4"><a class="code" href="#li-4">LI-4</a><div class="ask-body"><p>Which lists the settings cover: <b>LI-4A</b> each list keeps its own (Bring from home and every packing list has its own gear and its own settings). <b>LI-4B</b> one setting for all of them, whichever list's gear you change it from. My pick is <b>LI-4A</b>: a gear on one list changes that list, so nothing moves somewhere you aren't looking.</p><span class="st st-q">Question</span></div></div>
+</div>
+<p class="accept">To take my picks, answer <b>Lists: OK</b> (Lists 1A, 2A, 3 and 4A). Nothing is built until you say.</p>
+</section>
+
+<script>
+(function(){
+  var SV=function(id,c){return '<svg'+(c?' class="'+c+'"':'')+'><use href="#d24-'+id+'"/></svg>';};
+  function place(f){f.querySelectorAll('.mark[data-at]').forEach(function(a){var t=f.querySelector(a.getAttribute('data-at'));var fr=f.getBoundingClientRect(),r=t?t.getBoundingClientRect():null;if(!r||!r.width){a.style.display='none';return;}a.style.display='';a.style.left=(r.left-fr.left-4)+'px';a.style.top=(r.top-fr.top-4)+'px';a.style.width=(r.width+8)+'px';a.style.height=(r.height+8)+'px';});}
+  function watch(f){fit(f);new ResizeObserver(function(){fit(f);}).observe(f.querySelector('.ph'));window.addEventListener('resize',function(){fit(f);});setTimeout(function(){place(f);},60);setTimeout(function(){place(f);},400);window.addEventListener('resize',function(){place(f);});f.addEventListener('click',function(){setTimeout(function(){place(f);},300);});f.addEventListener('input',function(){place(f);});}
+  function fit(f){var ph=f.querySelector('.ph'),w=f.querySelector('.fit');if(!ph||!w)return;var k=Math.min(1,f.clientWidth/390);ph.style.transform='scale('+k+')';w.style.height=(ph.offsetHeight*k)+'px';place(f);}
+  function toast(ph,t){var x=ph.querySelector('.toast');x.textContent=t;x.classList.add('on');clearTimeout(x._t);x._t=setTimeout(function(){x.classList.remove('on');},1900);}
+
+  /* ---------- Engage ---------- */
+  document.querySelectorAll('#editor-engage [data-eg]').forEach(function(f){
+    var o=f.getAttribute('data-eg'),ph=f.querySelector('.ph');
+    var foot='<div class="foot"><span class="dots" role="button" tabindex="0" aria-label="More">···</span><span class="globe">'+SV('globe')+'</span><span class="sp"></span>';
+    if(o==='a')foot+='<span class="pill gold">✦ Complete quest</span><button type="button" class="eng" aria-label="Engage Quest" title="Engage Quest">'+SV('target')+'</button><button type="button" class="save">Save</button>';
+    else if(o==='b')foot+='<span class="pill gold">✦ Complete</span><button type="button" class="pill gold engp">'+SV('target').replace('<svg','<svg style="width:17px;height:17px"')+'Engage</button><button type="button" class="save">Save</button>';
+    else foot+='<span class="pill gold">✦ Complete quest</span><button type="button" class="save">Save</button>';
+    foot+='</div>';
+    var menu=o==='c'?'<div class="menu"><b class="new" data-eng>'+SV('target')+'Engage Quest</b><b>Save as draft</b><b>Duplicate</b><b class="del">Delete quest</b></div>':'';
+    ph.innerHTML='<div class="card"><div class="h"><h4>Edit quest</h4><span class="ib">'+SV('gear')+'</span><span class="ib">'+SV('x').replace('<svg','<svg style="width:14px;height:14px"')+'</span></div>'+
+      '<div class="row1"><span class="pt"></span><span class="title">Pick up medication</span></div>'+
+      '<div class="pillrow"><span class="pill">Primary</span><span class="pill">20 min</span><span class="pill">✦ 20 XP</span><span class="pill" style="color:#9a3b26">Due today</span></div>'+foot+menu+'</div><div class="toast" role="status"></div>';
+    f.addEventListener('click',function(e){
+      if(e.target.closest('.eng,.engp,[data-eng]')){toast(ph,'Saved · opening Engage Quest');var m=ph.querySelector('.menu');if(m&&o==='c'){}return;}
+      if(e.target.closest('.dots')&&o==='c'){ph.querySelector('.menu').classList.toggle('shut');return;}
+      if(e.target.closest('.save')){toast(ph,'Saved');}
+    });
+    watch(f);
+  });
+
+  /* ---------- Count ---------- */
+  document.querySelectorAll('#progress-count [data-ct]').forEach(function(f){
+    var o=f.getAttribute('data-ct'),ph=f.querySelector('.ph');
+    var s={count:true,total:4,unit:'pills',done:1,pct:25};
+    function numHtml(){return s.count?s.done+'<i>/'+s.total+'</i>':s.pct+'<i>%</i>';}
+    function stepper(){return o==='f'?'<span class="num">'+numHtml()+'</span>':'<span class="stepper" style="display:flex;align-items:center;gap:6px"><button type="button" class="st8" data-d="-1" aria-label="One less">−</button><span class="num">'+numHtml()+'</span><button type="button" class="st8" data-d="1" aria-label="One more">+</button></span>';}
+    function bar(){var mx=s.count?s.total:100,v=s.count?s.done:s.pct,st=s.count?1:5;
+      var sl='<input type="range" min="0" max="'+mx+'" step="'+st+'" value="'+v+'" aria-label="Quest progress">';
+      if(o==='f')return '<div class="ln bar"><button type="button" class="st8" data-d="-1" aria-label="One less">−</button>'+sl+'<button type="button" class="st8" data-d="1" aria-label="One more">+</button>'+stepper()+'</div>';
+      if(o==='b')return '<div class="ln bar">'+sl+'<span class="stepper" style="display:flex;align-items:center;gap:6px"><button type="button" class="st8" data-d="-1" aria-label="One less">−</button><span class="num" style="min-width:0">'+(s.count?s.done:s.pct)+'</span><button type="button" class="unitp" aria-expanded="'+(f._open?'true':'false')+'">'+(s.count?'/'+s.total+' '+s.unit:'%')+' <span class="car">▾</span></button><button type="button" class="st8" data-d="1" aria-label="One more">+</button></span></div>';
+      return '<div class="ln bar">'+sl+stepper()+'</div>';}
+    function head(){var xp=Math.round(20*(s.count?s.done/s.total:s.pct/100));var t=xp>0?xp+' XP earned · '+(20-xp)+' more on completion':'20 XP on completion';
+      if(o==='e')return '<div class="ph-h"><b>Progress</b><span class="lbl">· in '+(s.count?s.unit:'percent')+'</span><button type="button" class="pen" aria-expanded="'+(f._open?'true':'false')+'" aria-label="How it counts">'+SV('pen')+'</button><small>'+t+'</small></div>';
+      return '<div class="ph-h"><b>Progress</b><small>'+t+'</small></div>';}
+    function fields(){return 'of <input class="fld tot" inputmode="numeric" value="'+s.total+'" style="width:52px;text-align:right" aria-label="Out of"><input class="fld unit" value="'+s.unit+'" style="width:84px" aria-label="What you\'re counting">';}
+    function mode(){
+      if(o==='a'||o==='f')return '<div class="ln"><span class="seg"><button type="button" data-m="p" class="'+(s.count?'':'on')+'">Percent</button><button type="button" data-m="c" class="'+(s.count?'on':'')+'">Count</button></span>'+(s.count?fields():'')+'</div>';
+      if(o==='b')return '<div class="tray'+(f._open?' open':'')+'"><div><div class="box"><span class="opt'+(s.count?'':' on')+'" data-m="p"><span class="ck"></span>Percent</span><span class="opt'+(s.count?' on':'')+'" data-m="c"><span class="ck"></span>Count '+fields()+'</span></div></div></div>';
+      if(o==='c')return '<div class="ln swl"><button type="button" class="sw" role="switch" aria-checked="'+s.count+'" aria-label="Count instead of percent"></button><span class="lbl">Count instead of percent</span><span class="slide'+(s.count?' open':'')+'"><span>'+fields()+'</span></span></div>';
+      if(o==='d')return '<div class="ln outof"><span class="lbl" style="font-size:15px;color:#2a1c10">of</span><input class="bare tot" inputmode="numeric" value="'+(s.count?s.total:100)+'" style="width:44px;text-align:right" aria-label="Out of"><input class="bare unit" value="'+(s.count?s.unit:'%')+'" style="width:96px" aria-label="Counted in (% for percent)"><span class="lbl" style="margin-left:auto;font-style:italic">type “4 pills” to count</span></div>';
+      if(o==='e')return '<div class="tray'+(f._open?' open':'')+'"><div><div class="box"><span class="opt'+(s.count?'':' on')+'" data-m="p"><span class="ck"></span>Percent</span><span class="opt'+(s.count?' on':'')+'" data-m="c"><span class="ck"></span>Count '+fields()+'</span></div></div></div>';
+    }
+    function draw(keep){
+      var foc=keep&&document.activeElement&&ph.contains(document.activeElement)?{c:document.activeElement.className,p:document.activeElement.selectionStart}:null;
+      ph.innerHTML='<div class="card"><div class="pillrow" style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill gold">↗ Progress ▴</span><span class="pill">Importance &amp; effort</span></div><div class="pp">'+head()+(o==='e'||o==='b'?'':mode())+bar()+(o==='b'||o==='e'?mode():'')+'</div></div>';
+      if(foc){var el=ph.querySelector('.'+foc.c.split(' ').join('.'));if(el){el.focus();try{el.setSelectionRange(foc.p,foc.p);}catch(e){}}}
+      place(f);
+    }
+    function clamp(){s.total=Math.max(1,Math.min(100000,s.total|0));s.done=Math.max(0,Math.min(s.total,s.done));s.pct=Math.max(0,Math.min(100,s.pct));}
+    function toCount(){if(!s.count){s.count=true;s.done=Math.round(s.pct/100*s.total);}}
+    function toPct(){if(s.count){s.pct=Math.round(s.done/s.total*20)*5;s.count=false;}}
+    f.addEventListener('input',function(e){var t=e.target;
+      if(t.type==='range'){if(s.count)s.done=+t.value;else s.pct=+t.value;ph.querySelector('.num').innerHTML=o==='b'?(s.count?s.done:s.pct):numHtml();var h=ph.querySelector('.ph-h small');var xp=Math.round(20*(s.count?s.done/s.total:s.pct/100));h.textContent=xp>0?xp+' XP earned · '+(20-xp)+' more on completion':'20 XP on completion';return;}
+      if(t.classList.contains('tot')){var n=parseInt(t.value,10);if(o==='d'){if(n>0){var u=ph.querySelector('.unit').value.trim();if(n===100&&(u==='%'||u==='')){toPct();}else{toCount();s.total=n;}}}else if(n>0)s.total=n;clamp();draw(true);return;}
+      if(t.classList.contains('unit')){var v=t.value;if(o==='d'){var tot=parseInt(ph.querySelector('.tot').value,10)||100;var m=v.match(/^\s*(\d+)\s+(.+)$/);if(m){toCount();s.total=+m[1];s.unit=m[2];}else if(v.trim()==='%'||(v.trim()===''&&tot===100)){if(tot===100)toPct();}else{toCount();s.total=tot;s.unit=v;}}else s.unit=v;clamp();draw(true);return;}
+    });
+    f.addEventListener('click',function(e){
+      var d=e.target.closest('.st8');if(d){var k=+d.dataset.d;if(s.count)s.done+=k;else s.pct+=5*k;clamp();draw();return;}
+      var m=e.target.closest('[data-m]');if(m&&!e.target.closest('input')){if(m.dataset.m==='c')toCount();else toPct();clamp();draw();return;}
+      if(e.target.closest('.unitp')||e.target.closest('.pen')){f._open=!f._open;draw();return;}
+      var sw=e.target.closest('.sw');if(sw){if(s.count)toPct();else toCount();clamp();draw();return;}
+    });
+    draw();watch(f);
+  });
+
+  /* ---------- Lists ---------- */
+  document.querySelectorAll('#list-gear [data-li]').forEach(function(f){
+    var o=f.getAttribute('data-li'),ph=f.querySelector('.ph');
+    var s={bottom:true,newTop:true,open:true,items:[['Coconut milk',0],['Energy tinctures',1],['Phone charger',0],['Reading glasses',0],['Winter coat',0]]};
+    function settings(){return '<div class="setl s1"><span>Completed items at the bottom</span><button type="button" class="sw" role="switch" aria-checked="'+s.bottom+'" data-k="bottom" aria-label="Completed items at the bottom"></button></div>'+
+      '<div class="setl s2"><span>New items come in at</span><span class="seg" role="radiogroup" aria-label="New items come in at"><b role="radio" aria-checked="'+s.newTop+'" data-top="1" class="'+(s.newTop?'on':'')+'">Top</b><b role="radio" aria-checked="'+!s.newTop+'" data-top="0" class="'+(s.newTop?'':'on')+'">Bottom</b></span></div>';}
+    function order(){var a=s.items.map(function(x,i){return [x,i];});if(s.bottom)a.sort(function(p,q){return (p[0][1]-q[0][1])||(p[1]-q[1]);});return a.map(function(p){return p[0];});}
+    function draw(fresh){
+      var before={};ph.querySelectorAll('li').forEach(function(li){before[li.dataset.n]=li.getBoundingClientRect().top;});
+      var list=order().map(function(x){return '<li data-n="'+x[0]+'" class="'+(x[1]?'done':'')+(x[0]===fresh?' in':'')+'"><span class="ck" role="checkbox" aria-checked="'+!!x[1]+'"></span><span>'+x[0]+'</span><span class="x">✕</span></li>';}).join('');
+      ph.innerHTML='<div class="card" style="padding:16px 16px 14px"><div class="h"><h4 style="font-size:23px;color:#2a1c10">Bring from home</h4><button type="button" class="ib g" aria-label="List settings" aria-expanded="'+s.open+'">'+SV('gear')+'</button><span class="ib">'+SV('x').replace('<svg','<svg style="width:14px;height:14px"')+'</span></div>'+
+        '<div class="to">to <b>Natick</b></div>'+
+        (o==='b'?'<div class="fold'+(s.open?'':' shut')+'"><div><div class="in2">'+settings()+'</div></div></div>':'')+
+        '<ul>'+list+'</ul><div class="add"><input placeholder="Add something to bring" aria-label="Add something to bring"><button type="button" class="addb">Add</button></div></div>'+
+        (o==='a'?'<div class="pop'+(s.open?'':' shut')+'" role="dialog" aria-label="List settings"><h5>Bring from home</h5>'+settings()+'<div class="pfoot"><a>All settings ›</a><button type="button" class="done-b">Done</button></div></div>':'')+'<div class="toast" role="status"></div>';
+      ph.querySelectorAll('li').forEach(function(li){var b=before[li.dataset.n];if(b==null)return;var dy=b-li.getBoundingClientRect().top;if(!dy)return;li.style.transition='none';li.style.transform='translateY('+dy+'px)';requestAnimationFrame(function(){requestAnimationFrame(function(){li.style.transition='';li.style.transform='';});});});
+      place(f);
+    }
+    function add(){var i=ph.querySelector('.add input');var v=(i.value||'').trim()||['Gift for Mom','Running shoes','Umbrella','Snacks for the drive'][s.items.length%4];if(s.newTop)s.items.unshift([v,0]);else s.items.push([v,0]);draw(v);var ni=ph.querySelector('.add input');ni&&ni.focus();}
+    f.addEventListener('click',function(e){
+      if(e.target.closest('.ib.g')){s.open=!s.open;draw();return;}
+      if(e.target.closest('.done-b')){s.open=false;draw();toast(ph,'Saved');return;}
+      var sw=e.target.closest('.sw');if(sw){s.bottom=!s.bottom;draw();return;}
+      var t=e.target.closest('[data-top]');if(t){s.newTop=t.dataset.top==='1';draw();return;}
+      var ck=e.target.closest('li .ck, li span:not(.x)');if(ck){var n=ck.closest('li').dataset.n;s.items.forEach(function(x){if(x[0]===n)x[1]=x[1]?0:1;});draw();return;}
+      var x=e.target.closest('li .x');if(x){var n2=x.closest('li').dataset.n;s.items=s.items.filter(function(y){return y[0]!==n2;});draw();return;}
+      if(e.target.closest('.addb')){add();return;}
+    });
+    f.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('.add input')){e.preventDefault();add();}});
+    draw();watch(f);
+  });
+})();
+</script>

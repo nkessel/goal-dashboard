@@ -2211,7 +2211,8 @@ export const FLOWS = [
             const x = r.left + r.width * fx, y = r.top + Math.min(r.height / 2, 20);
             const at = document.elementFromPoint(x, y);
             // On the hold itself: a quest drawn over it (the fixtures' times follow the clock) would open the quest's menu.
-            if (at && at.closest(".cal-days-scroll") && at.closest("[data-hold-key=lunch]")) return { x, y };
+            // The holds let pointers through to the grid (pointer-events: none), so elementFromPoint finds the grid there.
+            if (at && at.closest(".cal-days-scroll") && !at.closest(".cal-chip, .quest-card, button, [role=menu]")) return { x, y };
           }
           return { covered: true };
         });
@@ -2225,6 +2226,21 @@ export const FLOWS = [
           if (await h.tap((p) => p.getByRole("menuitem", { name: /rename or change every day/i }).first(), "essential: every day", { optional: true, expectMove: true })) await h.check("essential's every-day editor");
           await h.page.keyboard.press("Escape");
           await h.settle(300);
+          // "I clicked keep it here on lunch, but it disappeared" (Nov 5): keep it, then it stays, and stays after a reload.
+          await h.page.mouse.click(spot.x, spot.y, { button: "right" });
+          await h.settle(400);
+          if (await h.tap((p) => p.getByRole("menuitem", { name: /keep it here/i }).first(), "essential: keep it here", { optional: true })) {
+            await h.settle(1500);
+            const lunchShown = () => h.page.evaluate(() => [...document.querySelectorAll("[data-hold-key=lunch]")].some((el) => el.getBoundingClientRect().width > 20));
+            if (!(await lunchShown())) h.record({ kind: "vanished", severity: "error", target: "essential: keep it here", detail: "Lunch left the calendar after Keep it here" });
+            await h.check("essential kept here");
+            await h.page.reload();
+            await h.settle(1500);
+            if (!(await lunchShown())) h.record({ kind: "vanished", severity: "error", target: "essential: keep it here", detail: "Lunch was gone after a reload, once kept" });
+          } else {
+            await h.page.keyboard.press("Escape");
+            await h.settle(300);
+          }
         }
       }
       await h.page.locator("[title^='Edit \"Take out the trash']").first().evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest" })).catch(() => {});
