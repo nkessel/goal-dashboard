@@ -64,7 +64,6 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 - Insights on one graph for every metric (owner, Nov 16): not built. The toucan offering habits: on hold (both in WAITING).
 - Merging Daily Habits and Today's Quests on Today: brainstorm with him first.
 - Insights check-in rework CK-1..5 (one-tap event buttons with icons and a gold halo, Now or Earlier, Sleep check-in button, today as chips): all OK'd Dec 6, built, waiting on his OK of the built screens (`review/checkin-rework`, page https://claude.ai/artifact/2f9gmyoaNWgwQk3BeBGgFZ#built).
-- Live builds from the feedback box (Live 1–9, his picks): built, waiting on his OK of the built screens (branch `claude/project-thread-w48tst`, page https://claude.ai/artifact/4aG2BSRS8T14ztwviCGR1P#built, Dec 24). How it works: `docs/LIVE-BUILDS.md`.
 - Waiting on his iPhone: a list of things cloud sessions can't check (in `docs/WAITING.md` and `docs/PRIORITIES.md`).
 - When weekly / monthly / yearly reviews are built: remind him of the lines he saved (in `docs/WAITING.md`).
 
@@ -99,7 +98,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 - Pure logic: `src/lib/*.ts`.
 - UI: `src/components/<area>/`.
 - The floating +, feedback chat and focus timer pill are drawn once in the root layout (`layout/ShellChrome.tsx`), so they survive a tab's stand-in; a screen asks for the + by rendering `<CreateFab …/>` (draws nothing itself). Each bottom-bar tab's `loading.tsx` is its stand-in (`layout/TabStandIn.tsx`): change a tab's layout, reshape its stand-in.
-- Migrations: `supabase/migrations/NNNN_*.sql`. Latest on `main` is `0107_trigger_fn_hardening.sql`; 0108 `feedback_builds` is on production already, from the live-builds branch (0102, 0103 and 0105 are taken on `review/import-archive`, `review/meditation-timer` and `review/leaf-why`). All on `main` have been run on production. Number new ones after the latest on `main`, and apply them before or with the deploy.
+- Migrations: `supabase/migrations/NNNN_*.sql`. Latest on `main` is `0108_feedback_builds.sql` (0102, 0103 and 0105 are taken on `review/import-archive`, `review/meditation-timer` and `review/leaf-why`). All on `main` have been run on production. Number new ones after the latest on `main`, and apply them before or with the deploy.
 - **Anything kept per quest gets a column on `tasks`** (place, card_look, progress_unit are the first); `life_wheel` is for per-account settings only (owner decision, split plan D3).
 - `profiles.life_wheel` (jsonb) is a catch-all for per-profile extras, read through `readExtras()` in `actions.ts`. **Write it only through `writeExtra(ownerId, key, value)` (`lib/data/extras.ts`, one key per call); never write the whole object.** A trigger keeps top-level keys a write leaves out and logs them in `life_wheel_drops` (check it if settings vanish).
 - `app_defaults` table holds "default for all accounts" settings plus server-only `secret.*` keys (never shown as settings).

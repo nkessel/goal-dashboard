@@ -20,7 +20,7 @@ For a design change:
 1. Build it, run the UI check (below), fix its errors.
 2. Push the work to a branch `review/<short-topic>` (never `main`), so any session or account can pick it up.
 3. Show the owner the screens: publish (or update) a review page with the UI check's screenshots of every state that changed, phone first, before/after where useful, and one line per change saying what it is. For bigger changes, run the three UX teams (`.claude/agents/ux-team-*`) on the screenshots first and fix what they agree on. For a new design that isn't built yet, mockups on the review page are enough to get his pick before building.
-4. Wait for his OK or his notes. Notes: change, re-check, update the same review page. OK: merge to `main`, push, log it in `docs/SHIPPED.md`, mark the feedback notes.
+4. Wait for his OK or his notes, **unless he has already picked every decision for it: then it ships to `main` after the UI check, with no second review of the built screens** (owner, Dec 24: "I already approved all the designs, so you shouldn't be wasting my time here with this, unless there's something I didn't already approve."). A yes/no question gets no A/B option codes (see `docs/UI-STANDARDS.md`). Notes: change, re-check, update the same review page. OK: merge to `main`, push, log it in `docs/SHIPPED.md`, mark the feedback notes.
 5. List what's waiting in `docs/WAITING.md` ("Waiting on the owner's design review": branch, review page link, date) and add its name to HANDOFF section 0a.
 
 For a bug fix: UI check if it touches a screen, push to `main`, log it in `docs/SHIPPED.md`, and tell the owner in a line what was fixed.
