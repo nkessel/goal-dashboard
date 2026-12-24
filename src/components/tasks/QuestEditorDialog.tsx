@@ -212,6 +212,22 @@ export function QuestEditorDialog({
   const layout = useSyncExternalStore(subscribeEditorLayout, readEditorLayout, serverEditorLayout);
   // Arranging the editor in place (its gear).
   const [arranging, setArranging] = useState(false);
+  // Full screen (Fullscreen 1). It opens as the popup (Fullscreen 3B) unless "Always open full screen" is on in the gear.
+  const [fullAlways, setFullAlwaysState] = useState(() => {
+    try {
+      return typeof window !== "undefined" && localStorage.getItem("qe-full-always") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [full, setFull] = useState(fullAlways);
+  const setFullAlways = (b: boolean) => {
+    setFullAlwaysState(b);
+    setFull(b);
+    try {
+      localStorage.setItem("qe-full-always", b ? "1" : "0");
+    } catch {}
+  };
   const coarsePointer = useSyncExternalStore(noSubscribe, () => window.matchMedia("(pointer: coarse)").matches, () => false);
   // Which of the extra pills (what used to sit under "More") is open.
   const [morePick, setMorePick] = useState<string | null>(null);
@@ -1307,7 +1323,7 @@ export function QuestEditorDialog({
   );
   return createPortal(
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${phase === "closing" ? "overlay-fade-out" : "overlay-fade-in"}`}
+      className={`fixed inset-0 z-50 flex items-center justify-center ${full ? "p-0" : "p-4"} ${phase === "closing" ? "overlay-fade-out" : "overlay-fade-in"}`}
       style={{ background: "var(--t-overlay)" }}
       onClick={(e) => {
         e.stopPropagation();
@@ -1340,12 +1356,15 @@ export function QuestEditorDialog({
             t.blur();
           }
         }}
-        className={`relative flex max-h-[94dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl parchment parchment-framed shadow-2xl ${
+        data-qe-fullscreen={full ? "" : undefined}
+        className={`relative flex w-full flex-col overflow-hidden parchment shadow-2xl transition-[max-width,max-height,border-radius] duration-300 ease-out motion-reduce:transition-none ${
+          full ? "h-[100dvh] max-h-[100dvh] max-w-[100vw] rounded-none" : "max-h-[94dvh] max-w-md rounded-2xl parchment-framed"
+        } ${
           phase === "closing" ? exitCls : enterCls
         }`}
         style={{
           background: isAdventure ? "var(--t-panel)" : "var(--t-card)",
-          border: `2px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}`,
+          border: full ? "none" : `2px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}`,
           color: "var(--t-ink)",
         }}
       >
@@ -1373,8 +1392,12 @@ export function QuestEditorDialog({
             )}
           </div>
         )}
-        <div className="qe-body relative z-[1] flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4">
-          <EditorHeader isAdventure={isAdventure} heading={heading} toolbar={!toolbarHost && toolbarButtons} arranging={arranging} setArranging={setArranging} requestClose={requestClose} />
+        <div
+          className="qe-body relative z-[1] flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4"
+          // Full screen: the editor stays a readable column in the middle of the screen, across and up and down (Fullscreen 2A), and clears the iPhone's notch.
+          style={full ? { ["--qe-pad" as string]: "max(16px, calc((100vw - 640px) / 2))", paddingInline: "var(--qe-pad)", justifyContent: "safe center", paddingTop: "max(16px, env(safe-area-inset-top))", paddingBottom: "max(16px, env(safe-area-inset-bottom))" } : undefined}
+        >
+          <EditorHeader isAdventure={isAdventure} heading={heading} toolbar={!toolbarHost && toolbarButtons} arranging={arranging} setArranging={setArranging} full={full} setFull={setFull} requestClose={requestClose} />
 
           {altAction && (
             <button type="button" onClick={altAction.onClick} className="-mt-1.5 self-start text-[13.5px] underline underline-offset-2" style={{ color: "var(--t-ink-soft)" }}>
@@ -1567,7 +1590,7 @@ export function QuestEditorDialog({
           )}
           {toolbarHost && toolbarButtons && createPortal(toolbarButtons, toolbarHost)}
 
-          {arranging && <EditorArrange layout={layout} shown={partShown} names={MORE_NAMES} previews={partNodes} onDone={() => setArranging(false)} />}
+          {arranging && <EditorArrange layout={layout} shown={partShown} names={MORE_NAMES} previews={partNodes} onDone={() => setArranging(false)} fullAlways={fullAlways} setFullAlways={setFullAlways} />}
           {/* Shown parts first (in your order), then the Advanced settings fold with the rest. */}
           {!arranging && layout.order.filter((k) => !folded.includes(k)).map((k) => {
             // Where it shows, its time, its XP and its board: one calm row of chips, each opening its control.

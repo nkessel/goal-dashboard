@@ -146,5 +146,9 @@
   {
     "match": "^subdrag\\|(off-screen-edge|covered-by-bar)\\|.*(quest over Garden beds|holding a quest)",
     "reason": "Mid-drag on purpose (Dec 5): the held quest card floats over the sub-board it's being dropped on and runs past the screen's edge with the finger. Gone once it's let go (see 'quest moved into Garden beds')."
+  },
+  {
+    "match": "^qefull\\|clipped\\|.*cut off by <div> \"(🚗 Drive|Board Errands)",
+    "reason": "Editor arrange mode (the gear): each part shows a short preview that is cut off at its foot on purpose, so the Location drive times and the Board row's extras read as clipped. Not a layout bug."
   }
 ]
