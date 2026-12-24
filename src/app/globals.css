@@ -340,6 +340,14 @@ html[data-transition="nav-back"]::view-transition-new(root) {
 .overlay-fade-in {
   animation: overlay-fade-in 240ms ease-out both;
 }
+/* Behind popups (owner, Dec 23: "make the background a bit darker or obscured when we have pop-ups"; his pick
+   Backdrop 1B): every popup's dim backdrop (the --t-overlay wash) also softens the screen behind it. The feedback
+   box has no backdrop, so the screen behind it stays clear (Backdrop 3A). Where the setting lives (Backdrop 2)
+   waits on his pick. */
+[style*="--t-overlay"] {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
 /* The + menu's dark backdrop: eases in and out over a quarter second (owner, Nov 9: no sudden darkening). */
 .backdrop-in { animation: overlay-fade-in 260ms ease-out both; }
 .backdrop-out { animation: overlay-fade-out 240ms ease-in both; }
