@@ -138,5 +138,9 @@
   {
     "match": "^subdrag\\|(off-screen-edge|covered-by-bar)\\|.*(quest over Garden beds|holding a quest)",
     "reason": "Mid-drag on purpose (Dec 5): the held quest card floats over the sub-board it's being dropped on and runs past the screen's edge with the finger. Gone once it's let go (see 'quest moved into Garden beds')."
+  },
+  {
+    "match": "\\|covered-by-bar\\|<button .live-bubble-in",
+    "reason": "Live builds (owner's pick, Live 2A, Dec 23): while a build runs, minimized, its small status bubble floats just above the feedback button, like the button itself. Scrolled to the very bottom it can sit over the last card's XP; it only shows during a build and a tap opens it. Kept off the + button (that one was fixed)."
   }
 ]
