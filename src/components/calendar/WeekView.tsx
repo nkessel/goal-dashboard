@@ -1661,6 +1661,7 @@ export function WeekView({
                     return { start: it.start.getTime() - d, end: it.end.getTime() + d };
                   })}
                   topOf={(d) => (offset(d, day) / 60) * HOUR_PX}
+                  gridKey={`${gridStart(day)}:${gridMinutes}:${HOUR_PX}`}
                   isAdventure={isAdventure}
                 />
               )}

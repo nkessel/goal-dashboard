@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { sameData } from "@/lib/same-data";
 import { useRouter } from "next/navigation";
 import { saveDayHold } from "@/lib/day-holds";
 import { DailyEventEditor, useDailySettings } from "../DailyEvents";
@@ -68,7 +69,7 @@ type HoldTarget = { key: string; label: string; at: number; minutes: number; kep
  * it shows in a muted red (owner, Nov 4). Right-click or double-tap one for its menu: keep it where it is
  * (the red goes), move it or change its length, or leave it out today.
  */
-export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, isAdventure }: { day: Date; daily: DailyLayer; essentials: EssentialsLook; habitLook: HabitLook; busy: { start: number; end: number }[]; topOf: (d: Date) => number; isAdventure: boolean }) {
+function DailyBlocksView({ day, daily, essentials, habitLook, busy, topOf, isAdventure }: { day: Date; daily: DailyLayer; essentials: EssentialsLook; habitLook: HabitLook; busy: { start: number; end: number }[]; topOf: (d: Date) => number; /** Changes whenever `topOf` would place things differently (the grid's first hour, length and zoom). */ gridKey: string; isAdventure: boolean }) {
   const router = useRouter();
   const dayKey = localDayKey(day);
   const looks = useSyncExternalStore(subscribeLooks, readLooks, () => noLooks);
@@ -384,3 +385,14 @@ export function DailyBlocks({ day, daily, essentials, habitLook, busy, topOf, is
     </>
   );
 }
+
+/** One day's holds redraw only when that day's data changed: the calendar redraws every column (three weeks of
+ * them) on each tap, and placing the holds is the costly part. `topOf` is made fresh each time, so `gridKey`
+ * stands for it. */
+export const DailyBlocks = memo(DailyBlocksView, (a, b) => {
+  for (const k of Object.keys(a) as (keyof typeof a)[]) {
+    if (k === "topOf") continue;
+    if (!sameData(a[k], b[k])) return false;
+  }
+  return Object.keys(a).length === Object.keys(b).length;
+});

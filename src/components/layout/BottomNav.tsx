@@ -12,6 +12,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { useViewTransitionNavigate } from "@/components/ui/ViewTransitionProvider";
 import { normalizeNavOrder, type NavHref } from "@/lib/nav-order";
 import { saveNavOrderAction } from "@/app/actions";
+import { sensorOptions } from "@/lib/drag-sensors";
 
 type Theme = "calm" | "adventure";
 
@@ -172,8 +173,8 @@ export function BottomNav({ theme, name = null, toucan = null, navOrder = null }
   };
   // A hold (finger) or a small move (mouse) picks a tab up; a plain tap still opens it.
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 380, tolerance: 8 } })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 8 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 380, tolerance: 8 } }))
   );
   function onDragEnd(e: DragEndEvent) {
     dropped();

@@ -2,9 +2,10 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { BOARD_PARTS, DEFAULT_TODAY_LAYOUT, TODAY_PARTS, readTodayLayout, saveTodayLayout, serverTodayLayout, subscribeTodayLayout, type TodayPart } from "@/lib/today-layout";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 const GOLD = "#8a6116";
 
@@ -54,9 +55,9 @@ export function TodayArrange({ parts, board }: { parts: Partial<Record<TodayPart
 function Arranging({ parts, onDone }: { parts: Partial<Record<TodayPart, React.ReactNode>>; onDone: () => void }) {
   const layout = useSyncExternalStore(subscribeTodayLayout, readTodayLayout, serverTodayLayout);
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 4 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 120, tolerance: 6 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   const shown = layout.order.filter((k) => !layout.hidden.includes(k));
   const hidden = layout.order.filter((k) => layout.hidden.includes(k));

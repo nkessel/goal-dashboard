@@ -12,6 +12,7 @@ import { DateField } from "@/components/ui/DateField";
 import { MAX_WEIGHT, weightOf, clockFromNight, minutesLabel, nightMinutes, prettyTime, recentAverages, shiftDay, turnings, wheelTurns, type NightLog, type WheelState } from "@/lib/wheel-of-time";
 import { Fold } from "@/components/ui/Fold";
 import { CloseIcon, GearIcon, SpeakerIcon } from "@/components/ui/Icons";
+import { sensorOptions } from "@/lib/drag-sensors";
 
 const CREAM = "#efe6cc";
 const SOFT = "rgba(239,230,204,.7)";
@@ -440,7 +441,7 @@ export function WheelOfTime({ initial, today }: { initial: WheelState; today: st
 
 function ListEditor({ title, color, items, weights, onChange, onWeight }: { title: string; color: string; items: string[]; weights: Record<string, number>; onChange: (next: string[]) => void; onWeight: (name: string, weight: number) => void }) {
   const [text, setText] = useState("");
-  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })), useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 6 } })));
   const add = () => {
     const t = text.replace(/\s+/g, " ").trim().slice(0, 60);
     if (t && !items.some((i) => i.toLowerCase() === t.toLowerCase())) onChange([...items, t]);

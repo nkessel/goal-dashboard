@@ -17,7 +17,7 @@ import {
   type CollisionDetection,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Task } from "@/lib/data/types";
 import { useRouter } from "next/navigation";
@@ -45,6 +45,7 @@ import { carryQuest, useCarried, QUEST_DRAG_TYPE } from "@/lib/schedule-carry";
 import { fromFeedback } from "@/lib/from-feedback";
 import { FloatingWindow } from "@/components/ui/FloatingWindow";
 import { CloseIcon } from "@/components/ui/Icons";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 type Folder = { name: string; open: boolean };
 
@@ -241,9 +242,9 @@ export function SchedulingDrawer({ tasks, folders: initialFolders, theme, today 
   const listCount = listKeys.reduce((n, k) => n + boxes[k].length, 0);
 
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 8 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   const collision: CollisionDetection = (args) => {
     const isSec = String(args.active.id).startsWith(SEC_KEY);

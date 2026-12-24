@@ -11,7 +11,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Task } from "@/lib/data/types";
 import { setTomorrowQueueAction } from "@/app/actions";
@@ -20,6 +20,7 @@ import { QuestPickerSheet } from "@/components/tasks/QuestPickerSheet";
 import { EditTaskModal } from "@/components/tasks/EditTaskModal";
 import { PrioritizeTool } from "@/components/tasks/PrioritizeTool";
 import { PrioritizeIcon } from "@/components/ui/Icons";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 type TaskWithCategory = Task & { categoryLabel?: string | null };
 
@@ -78,9 +79,9 @@ export function TomorrowQuests({
   }
 
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 180, tolerance: 8 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
 
   if (queued === null) return null;

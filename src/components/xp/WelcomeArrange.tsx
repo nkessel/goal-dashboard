@@ -6,7 +6,7 @@ import { HabitOptions } from "@/components/xp/WelcomeHabits";
 import { checkinLabel } from "@/lib/welcome";
 import { useEffect, useRef, useState } from "react";
 import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { CHECKIN_ICONS, CHECKIN_STYLES, checkinIconOf, checkinStyleOf, loadFx, patchFx, type FxSettings } from "@/lib/celebration-fx";
 import { ReflectionList } from "@/components/settings/ReflectionList";
@@ -16,6 +16,7 @@ import { CheckinIcon } from "./CheckinIcon";
 import { OwnWordsPill, PhraseList, WiseLines } from "@/components/settings/LineLists";
 import { Fold, useLinger } from "@/components/ui/Fold";
 import { KIND_LABEL, WelcomeKindPills, kindOf } from "./WelcomeKindPills";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 /*
  * Settings in context (the app-wide pattern; see docs/HANDOFF.md, Product
@@ -208,10 +209,10 @@ const HAS_OPTIONS: WelcomeEl[] = ["checkin", "line", "focus", "reflect", "habits
  */
 export function ArrangeList({ fx, order, parts, empty, focusEl }: { fx: FxSettings; order: WelcomeEl[]; parts: Partial<Record<WelcomeEl, React.ReactNode>>; empty: Partial<Record<WelcomeEl, string>>; /** Opened by a long press on this part: its options start open. */ focusEl?: WelcomeEl | null }) {
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 4 } })),
     // A finger holds a moment before a part lifts, so scrolling the list never grabs one.
-    useSensor(TouchSensor, { activationConstraint: { delay: 280, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 280, tolerance: 8 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   // Hidden parts stay where they are (dimmed, eye closed); archived ones wait at the very bottom.
   const archived = order.filter((el) => (fx.welcomeArchived ?? []).includes(el));

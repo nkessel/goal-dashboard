@@ -12,7 +12,8 @@ import { FileChips } from "@/components/ui/FileChips";
 import { Linked } from "@/components/ui/Linked";
 
 import { TimeToken } from "@/components/xp/NightFields";
-import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { sameData } from "@/lib/same-data";
+import { memo, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import type { Task } from "@/lib/data/types";
@@ -105,7 +106,7 @@ function formatEstimate(minutes: number): string {
   return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
 }
 
-export function TaskRow({
+function TaskRowView({
   task: givenTask,
   theme = "calm",
   categoryLabel,
@@ -1438,3 +1439,25 @@ function calSpotWords(startISO: string, endISO: string) {
   const day = days === 1 ? "Tomorrow" : days > 1 && days < 7 ? a.toLocaleDateString(undefined, { weekday: "short" }) : a.toLocaleDateString(undefined, { month: "short", day: "numeric" });
   return `${day} ${range}`;
 }
+
+type RowProps = React.ComponentProps<typeof TaskRowView>;
+/** A card redraws only when what it shows changed. Without this, every refresh of Today (a habit ticked, a
+ * quest saved) redrew every quest card and everything inside it: about 560 components per tick. Callbacks are
+ * compared as they are, so a parent that makes new ones each time still redraws the card (never a stale one). */
+function sameRowProps(a: RowProps, b: RowProps): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)] as (keyof RowProps)[]);
+  for (const k of keys) {
+    const x = a[k], y = b[k];
+    if (Object.is(x, y)) continue;
+    if (k === "task" || k === "behind") {
+      if (!sameData(x, y)) return false;
+    } else if (k === "sortable") {
+      const p = x as RowProps["sortable"], q = y as RowProps["sortable"];
+      if (!p || !q) return false;
+      if (p.setNodeRef !== q.setNodeRef || p.isDragging !== q.isDragging || !sameData(p.attributes, q.attributes) || !sameData(p.listeners, q.listeners) || !sameData(p.style, q.style)) return false;
+    } else return false;
+  }
+  return true;
+}
+
+export const TaskRow = memo(TaskRowView, sameRowProps);

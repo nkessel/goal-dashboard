@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { SwipeReveal } from "@/components/ui/SwipeReveal";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 /**
  * A short list whose rows you drag into order: the row itself moves (a held
@@ -18,9 +19,9 @@ export type DragRowContent = {
 
 export function DragList({ id, ids, onReorder, row }: { id: string; ids: string[]; onReorder: (next: string[]) => void; row: (key: string) => DragRowContent }) {
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 250, tolerance: 6 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   const dragging = useRef(false);
   useEffect(() => {

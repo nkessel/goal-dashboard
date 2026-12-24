@@ -7,9 +7,10 @@ import { GearIcon } from "@/components/ui/Icons";
 import { FailQuest } from "@/components/tasks/FailQuest";
 import { listBoardOptionsAction } from "@/app/actions";
 import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { arrangeMenu, readMenuLayout, saveMenuLayout, serverMenuLayout, subscribeMenuLayout, type MenuLayout } from "@/lib/quest-menu-layout";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 export type QuestAction = "edit" | "complete" | "focus" | "battle" | "snooze" | "offtoday" | "calendar" | "board" | "earlier" | "nextstep" | "sequence" | "delete" | "archive" | "outdue";
 
@@ -326,9 +327,9 @@ function MoveRows({ step, isAdventure, fromAdditional = false, onOff, onBack, on
 /** The menu arranged in place: every item drags; the eye on its right hides it (or brings it back). */
 function ArrangeItems({ items, layout, isAdventure }: { items: { key: QuestAction; icon: React.ReactNode; label: string }[]; layout: MenuLayout; isAdventure: boolean }) {
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 4 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 120, tolerance: 6 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   const at = (k: QuestAction) => {
     const i = layout.order.indexOf(k);

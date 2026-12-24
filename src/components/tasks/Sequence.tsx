@@ -13,6 +13,7 @@ import type { SequenceItem } from "@/lib/data/sequences";
 import { useClosing } from "@/components/ui/Fold";
 import type { Task } from "@/lib/data/types";
 import { CloseIcon } from "@/components/ui/Icons";
+import { sensorOptions } from "@/lib/drag-sensors";
 
 // Loaded on demand (the editor imports this file too).
 const EditTaskModal = lazy(() => import("./EditTaskModal").then((m) => ({ default: m.EditTaskModal })));
@@ -302,7 +303,7 @@ export function SequenceDialog({ taskId, title, isAdventure, onClose: closeNow, 
     });
   const open = (chain ?? []).filter((c) => c.status === "open");
   const movable = open.filter((c) => !c.reward);
-  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })), useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 6 } })));
   const ink = "var(--t-ink-soft)";
   const [minimized, setMinimized] = useState(false);
   // A quest in the sequence opened in its own editor (owner: "make quests in a sequence easy to edit").

@@ -6,6 +6,7 @@ import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } 
 import { CSS } from "@dnd-kit/utilities";
 import { CoinIcon } from "@/components/ui/Icons";
 import { InlineNumber } from "@/components/ui/InlineNumber";
+import { sensorOptions } from "@/lib/drag-sensors";
 
 export type SubHabit = { id: string; title: string; xp?: number; coins?: number; /** Not needed to finish the habit (owner, Nov 14). */ optional?: boolean };
 
@@ -41,7 +42,7 @@ export function SubHabitList({
 }) {
   const [draft, setDraft] = useState("");
   const [menu, setMenu] = useState<string | null>(null);
-  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })), useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 6 } })));
   const onEnd = (e: DragEndEvent) => {
     const from = list.findIndex((s) => s.id === e.active.id);
     const to = e.over ? list.findIndex((s) => s.id === e.over!.id) : -1;

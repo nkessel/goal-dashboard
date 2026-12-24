@@ -1,9 +1,10 @@
 "use client";
 
 import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { DEFAULT_EDITOR_LAYOUT, EDITOR_PARTS, saveEditorLayout, type EditorLayout, type EditorPart } from "@/lib/quest-editor-layout";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 /*
  * The quest editor's gear arranges the editor right where it is: each part
@@ -25,9 +26,9 @@ export function EditorArrange({ layout, shown, names, previews, onDone }: {
   onDone: () => void;
 }) {
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 4 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 120, tolerance: 6 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   const surface = layout.order.filter((k) => !layout.folded.includes(k));
   const folded = layout.order.filter((k) => layout.folded.includes(k));

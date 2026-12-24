@@ -333,9 +333,20 @@ function doneSet(ops: OfflineOp[]) {
 
 /** A quest's details as last edited offline, laid over what the (possibly kept) screen shows. */
 export function useOfflineQuest<T extends { id: string }>(task: T): T {
-  const s = useOfflineState();
-  if (!s.ops.length) return task;
-  const op = [...s.ops].reverse().find((o) => o.kind === "updateQuest" && (o.args as { id: string }).id === task.id);
+  // Only this quest's own waiting edit: a card that listened to the whole queue redrew (every card on Today)
+  // each time anything was queued or sent, such as a habit tick.
+  const op = useSyncExternalStore(
+    subscribe,
+    () => {
+      load();
+      for (let n = state.ops.length - 1; n >= 0; n--) {
+        const o = state.ops[n];
+        if (o.kind === "updateQuest" && (o.args as { id: string }).id === task.id) return o;
+      }
+      return null;
+    },
+    () => null
+  );
   if (!op) return task;
   const i = (op.args as { input: UpdateQuestInput }).input;
   return {

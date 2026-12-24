@@ -2,8 +2,9 @@
 
 import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { DndContext, KeyboardSensor, MouseSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, rectSortingStrategy, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 const KEY = "settings-order";
 
@@ -88,10 +89,10 @@ export function ReorderableSections({ children, storageKey = KEY }: { children: 
   const byId = new Map(items.map((c) => [c.props.id, c]));
   const sensors = useSensors(
     // Mouse and touch apart: on a phone only a held finger picks a section up, so scrolling never does.
-    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 6 } }),
-    useSensor(GripSensor, { activationConstraint: { distance: 3 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 8 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 300, tolerance: 6 } })),
+    useSensor(GripSensor, sensorOptions({ activationConstraint: { distance: 3 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   function onDragEnd(e: DragEndEvent) {
     if (!e.over || e.active.id === e.over.id) return;
@@ -176,9 +177,9 @@ export function ReorderableTiles({ children }: { children: React.ReactNode }) {
     : ids;
   const byId = new Map(items.map((c) => [c.props.id, c]));
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 8 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 300, tolerance: 6 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   const dragging = useRef(false);
   // A drag that ends over a link isn't a tap on it.

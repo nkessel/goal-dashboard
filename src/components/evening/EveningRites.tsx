@@ -22,7 +22,7 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { setTomorrowQueueAction, removeRiteAction, reorderRitesAction, restoreRiteAction, updateRiteAction } from "@/app/actions";
 import { saveOrQueue } from "@/lib/offline";
@@ -41,6 +41,7 @@ import { RiteGlyph, RiteMedallion, TrophyAvatar, glyphFor } from "./RiteGlyph";
 import { SwipeActions } from "@/components/ui/SwipeActions";
 import type { Task } from "@/lib/data/types";
 import { fromFeedback } from "@/lib/from-feedback";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 /** Client-side copy of a rite (the data module is server-only). */
 export type RiteView = {
@@ -396,9 +397,9 @@ export function EveningRites({
 
   // ---- Drag and drop -------------------------------------------------------
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 8 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   const listOf = (id: string | null | undefined): ListName | null => {
     if (!id) return null;

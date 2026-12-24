@@ -5,7 +5,7 @@ import { celebrateProgress } from "@/components/celebration/QuestCelebrationHost
 import { GearIcon, SnoozeIcon } from "@/components/ui/Icons";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { reorderRitesAction, setCoreHabitAction, setRiteDoneTimeAction, skipHabitAction, unskipHabitAction } from "@/app/actions";
 import { TimeWheels } from "@/components/ui/TimeWheels";
@@ -28,6 +28,7 @@ import { setHabitManyAction, setHabitXpNowAction, tickHabitAgainAction, undoHabi
 import { SwipeReveal } from "@/components/ui/SwipeReveal";
 import { xpGained } from "@/lib/xp-live";
 import { Fold } from "@/components/ui/Fold";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 /**
  * Daily habits: small repeating quests on the day side (stored like evening
@@ -332,9 +333,9 @@ export function DailyHabits({
   }
 
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 8 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   function onDragEnd(e: DragEndEvent) {
     const { active, over } = e;

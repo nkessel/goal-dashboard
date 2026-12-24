@@ -3,7 +3,7 @@
 import { MagicCalendarIcon, PrioritizeIcon } from "@/components/ui/Icons";
 import { PrioritizeTool } from "@/components/tasks/PrioritizeTool";
 import { openPlanMyDay } from "@/components/calendar/PlanMyDay";
-import { useCallback, useEffect, useState, useSyncExternalStore, useTransition } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
@@ -23,7 +23,7 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Task } from "@/lib/data/types";
 import { reorderTasksAction, toggleManualPriorityAction } from "@/app/actions";
@@ -41,6 +41,7 @@ import { CloseIcon } from "@/components/ui/Icons";
 import { FocusQuestions, FocusQuestionsButton } from "@/components/tasks/FocusQuestions";
 import { dropOnCalendarAt, hoverCalendarAt, leaveCalendars, type Carried } from "@/lib/schedule-carry";
 import { peekTodayCalendar } from "@/components/today/TodayWithCalendar";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 /** Where the finger or mouse is during a dnd-kit drag: where it started plus how far it has moved. */
 function pointOf(e: { activatorEvent: Event | null; delta: { x: number; y: number } }): { x: number; y: number } | null {
@@ -474,10 +475,20 @@ export function TodayTaskBoard({
     }
   }
 
-  /** Move a card between the lists (or off them) at once, ahead of the save. */
+  /** Move a card between the lists (or off them) at once, ahead of the save. One object per card that
+   * lasts across redraws (it reads the lists as they are when called), so a card whose quest didn't change
+   * skips redrawing when Today refreshes (`TaskRow` is memoized). */
+  const latestLists = useRef({ priority, other });
+  useLayoutEffect(() => {
+    latestLists.current = { priority, other };
+  });
+  const [movesById] = useState(() => new Map<string, NonNullable<React.ComponentProps<typeof TaskRow>["listMoves"]>>());
   function listMovesFor(id: string) {
-    return {
+    const kept = movesById.get(id);
+    if (kept) return kept;
+    const made = {
       move: (to: ListName | null) => {
+        const { priority, other } = latestLists.current;
         const task = [...priority, ...other].find((t) => t.id === id);
         if (!task) return;
         const nextPriority = priority.filter((t) => t.id !== id);
@@ -497,12 +508,14 @@ export function TodayTaskBoard({
       },
       notify: (n: { text: string; undo?: () => Promise<void> }) => setNotice({ id: Date.now(), ...n }),
     };
+    movesById.set(id, made);
+    return made;
   }
 
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 8 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
 
   // The pointer over a section header (e.g. the closed Additional Quests bar)
@@ -726,6 +739,7 @@ export function TodayTaskBoard({
                     <Zone id={PRIORITY_ZONE} className="rounded-2xl">
                       <SortableContext id="priority" items={priority.map((t) => t.id)} strategy={verticalListSortingStrategy}>
                         <ul className="flex min-h-[40px] flex-col gap-3 pb-0.5 pt-0.5">
+                          {/* eslint-disable-next-line react-hooks/refs -- listMovesFor's callbacks read the ref only when called, never while drawing */}
                           {priority.map((task) => (
                             <SortableQuest key={task.id} task={task} theme={theme} behind={lockedBehind.get(task.id)} disabled={!todayOpen} listMoves={listMovesFor(task.id)} />
                           ))}
@@ -825,6 +839,7 @@ export function TodayTaskBoard({
                       ) : (
                         <SortableContext id="other" items={other.map((t) => t.id)} strategy={verticalListSortingStrategy}>
                           <ul className="flex flex-col gap-3">
+                            {/* eslint-disable-next-line react-hooks/refs -- listMovesFor's callbacks read the ref only when called, never while drawing */}
                             {other.map((task) => (
                               <SortableQuest key={task.id} task={task} theme={theme} behind={lockedBehind.get(task.id)} disabled={!otherOpen} listMoves={listMovesFor(task.id)} />
                             ))}

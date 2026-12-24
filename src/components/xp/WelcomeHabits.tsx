@@ -12,6 +12,7 @@ import { Fold } from "@/components/ui/Fold";
 import { Confirm } from "@/components/toucan/SayingFeedback";
 import { patchFx, type FxSettings } from "@/lib/celebration-fx";
 import { CloseIcon } from "@/components/ui/Icons";
+import { sensorOptions } from "@/lib/drag-sensors";
 
 export type WelcomeHabit = { id: string; title: string; xp: number; today: boolean; done: boolean };
 
@@ -88,7 +89,7 @@ export function WelcomeHabits({ fx, label, icon }: { fx: FxSettings; label?: str
   const picked = fx.welcomeHabitIds;
   const shown = (list ?? []).filter((h) => h.today && (!picked || picked.includes(h.id)));
   const tools = HABIT_PILLS.filter((p) => (fx.welcomeHabitPills ?? HABIT_PILLS.map((x) => x.key)).includes(p.key));
-  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })), useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 6 } })));
   // Drag a habit to reorder (owner, Nov 4: "the habits aren't reorderable"); the same order as Today's Daily Habits.
   function onDragEnd(e: DragEndEvent) {
     if (!list || !e.over || e.active.id === e.over.id) return;

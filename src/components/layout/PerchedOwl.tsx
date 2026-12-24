@@ -962,24 +962,28 @@ function Eyes({ y = 19 }: { y?: number }) {
 }
 
 function SittingOwl() {
+  // The breathing runs on this span, not the <svg>: Chrome won't hand an animation on an <svg> to the graphics
+  // card while it also carries `scale` (owl-settle), so it redrew the page every frame on every screen.
   return (
-    <svg viewBox="0 0 52 56" width="52" height="56" aria-hidden className="owl-idle">
-      <Defs />
-      {/* tail and wings folded behind */}
-      <path d="M17 46l9 8 9-8z" fill="#c9ccd6" />
-      <path d="M9 24c-4 9-2 19 7 25 3-7 3-15 0-24z" fill="url(#owl-wing)" stroke="#9fa3b2" strokeWidth=".6" />
-      <path d="M43 24c4 9 2 19-7 25-3-7-3-15 0-24z" fill="url(#owl-wing)" stroke="#9fa3b2" strokeWidth=".6" />
-      {/* round body and head */}
-      <path d="M26 5c11 0 18 8 18 19 0 13-8 24-18 24S8 37 8 24C8 13 15 5 26 5z" fill="url(#owl-snow)" stroke="#a5a9b8" strokeWidth=".7" />
-      {/* soft facial disc */}
-      <ellipse cx="26" cy="20" rx="14" ry="10.5" fill="#fbfaf6" opacity=".9" />
-      <Flecks d="M13 31q2 1 4 0M19 35q2 1 4 0M29 35q2 1 4 0M35 31q2 1 4 0M24 40q2 1 4 0M15 38q1.6.8 3 0M34 38q1.6.8 3 0M11 26q1.5.6 2.6 0M38.4 26q1.5.6 2.6 0" />
-      <Eyes />
-      {/* beak tucked in feathers */}
-      <path d="M26 22.5l-2 3.4q2 1.4 4 0z" fill="#3b3226" />
-      {/* talons on the perch */}
-      <path d="M19 47.5v4M21.5 47.5v4.4M30.5 47.5v4.4M33 47.5v4" stroke="#2c2416" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
+    <span className="owl-idle block" style={{ width: 52, height: 56 }}>
+      <svg viewBox="0 0 52 56" width="52" height="56" aria-hidden className="block">
+        <Defs />
+        {/* tail and wings folded behind */}
+        <path d="M17 46l9 8 9-8z" fill="#c9ccd6" />
+        <path d="M9 24c-4 9-2 19 7 25 3-7 3-15 0-24z" fill="url(#owl-wing)" stroke="#9fa3b2" strokeWidth=".6" />
+        <path d="M43 24c4 9 2 19-7 25-3-7-3-15 0-24z" fill="url(#owl-wing)" stroke="#9fa3b2" strokeWidth=".6" />
+        {/* round body and head */}
+        <path d="M26 5c11 0 18 8 18 19 0 13-8 24-18 24S8 37 8 24C8 13 15 5 26 5z" fill="url(#owl-snow)" stroke="#a5a9b8" strokeWidth=".7" />
+        {/* soft facial disc */}
+        <ellipse cx="26" cy="20" rx="14" ry="10.5" fill="#fbfaf6" opacity=".9" />
+        <Flecks d="M13 31q2 1 4 0M19 35q2 1 4 0M29 35q2 1 4 0M35 31q2 1 4 0M24 40q2 1 4 0M15 38q1.6.8 3 0M34 38q1.6.8 3 0M11 26q1.5.6 2.6 0M38.4 26q1.5.6 2.6 0" />
+        <Eyes />
+        {/* beak tucked in feathers */}
+        <path d="M26 22.5l-2 3.4q2 1.4 4 0z" fill="#3b3226" />
+        {/* talons on the perch */}
+        <path d="M19 47.5v4M21.5 47.5v4.4M30.5 47.5v4.4M33 47.5v4" stroke="#2c2416" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    </span>
   );
 }
 

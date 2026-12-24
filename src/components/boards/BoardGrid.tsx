@@ -20,7 +20,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { BoardWithStats } from "@/lib/data/boards";
 import { UNCATEGORIZED_ID } from "@/lib/board-ids";
@@ -35,6 +35,7 @@ import { BoardSeal } from "./BoardSeal";
 import { nextActionOf } from "@/lib/next-action";
 import { fromFeedback } from "@/lib/from-feedback";
 import { Fold, useClosing } from "@/components/ui/Fold";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 /** Where the Uncategorized card sits among the boards (it has no saved order of its own). */
 const LOOSE_KEY = "boards-loose-index";
@@ -185,9 +186,9 @@ export function BoardGrid({
   const soft = dream ? "#5c6f8c" : isAdventure ? "#5a4a30" : "var(--t-ink-soft)";
 
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 260, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 8 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 260, tolerance: 8 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
 
   // Quests land on whichever board the finger is over; boards sort by nearest centre.

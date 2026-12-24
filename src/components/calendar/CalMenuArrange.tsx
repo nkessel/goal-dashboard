@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { arrangeCalMenu, calMenuCanHide, saveCalMenuLayout, type CalMenuKind, type CalMenuLayout } from "@/lib/cal-menu-layout";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 /**
  * The calendar menu arranged in place, like the quest card's ⋯ menu (owner, Nov 16 f562c138):
@@ -12,9 +13,9 @@ import { arrangeCalMenu, calMenuCanHide, saveCalMenuLayout, type CalMenuKind, ty
  */
 export function CalMenuArrange({ kind, rows, layout }: { kind: CalMenuKind; rows: { key: string; label: string }[]; layout: CalMenuLayout }) {
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 4 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 120, tolerance: 6 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   const list = arrangeCalMenu(rows, layout, true);
   const keys = list.map((r) => r.key);

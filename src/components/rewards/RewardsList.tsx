@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Reward } from "@/lib/data/types";
 import { claimRewardAction, completeRewardAction, reorderRewardsAction, unclaimRewardAction, uncompleteRewardAction } from "@/app/actions";
 import { celebrateReward } from "@/components/celebration/RewardCelebration";
 import { RewardEditorDialog } from "./RewardEditorDialog";
 import { CoinIcon, DiamondIcon } from "@/components/ui/Icons";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 /** The Treasure Chest: rewards to buy with coins, plus what you've claimed. */
 export function RewardsList({ rewards, coins, theme }: { rewards: Reward[]; coins: number; theme: "calm" | "adventure" }) {
@@ -38,9 +39,9 @@ export function RewardsList({ rewards, coins, theme }: { rewards: Reward[]; coin
     known.current = new Set(ids);
   }, [fromServer]);
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 5 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 200, tolerance: 6 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   function onDragEnd(e: DragEndEvent) {
     const { active, over } = e;

@@ -9,6 +9,7 @@ import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } 
 import { CSS } from "@dnd-kit/utilities";
 import { CoinIcon } from "@/components/ui/Icons";
 import { Attrs, BoardsCtx, XP_DEFAULT, withAttrs } from "./types";
+import { sensorOptions } from "@/lib/drag-sensors";
 
 /** Whether sub-quests show on import cards, one choice for every card (owner, Nov 12: "a hide button if the user wants to hide those steps"). */
 export function useStepsShown(): [boolean, (v: boolean) => void] {
@@ -49,7 +50,7 @@ export function SubQuests({ card, small = false, attrs, onAttrs }: { card: Impor
   const [draft, setDraft] = useState("");
   const [menu, setMenu] = useState<number | null>(null);
   const newRef = useRef<HTMLInputElement>(null);
-  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })), useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 6 } })));
   useEffect(() => {
     if (menu === null) return;
     const off = (e: PointerEvent) => {

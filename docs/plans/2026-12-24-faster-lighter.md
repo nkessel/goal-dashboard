@@ -1,0 +1,41 @@
+# Faster and lighter (Dec 24)
+
+Owner, Dec 24: "the app is super bloated and laggy"; "can we proceed on making the app less bloated and more responsive right now using this account's credits? And figure out how to use the other accounts' credits too". Nothing here changes how a screen looks: every part ships straight to `main` after the build and UI check (bug-fix/speed rule in `CLAUDE.md`).
+
+## What was measured (Dec 24, `main` at 4b1ba72)
+
+- **Database: not the cause.** `pg_stat_statements`: every app query runs in 1 to 7 ms on average. Each call from Vercel to Supabase takes about 60 to 130 ms end to end (edge logs, median; p90 300 to 800 ms), so what costs is how many calls a screen waits for *one after another*, not the queries. Busiest calls: feedback drafts saved 12,000 times, the profile read 13,000 times, a `ui_clicks` insert per tap.
+- **Download:** Today's first JavaScript is 556 kB compressed (1.8 MB raw), calendar 430, settings 504 (`node scripts/perf/first-load.mjs`, Turbopack build as on Vercel). 38 kB of that is the old-browser polyfill, which phones skip. The stylesheet is 230 kB (47 kB compressed) on every screen.
+- **Taps** (`npm run perf`, phone, processor slowed 4×, before this work): median 104 ms to the next frame. Worst: ticking a habit redrew 560 components (every quest card on Today), opening a quest card on the calendar 588, opening the quest editor 70.
+- **Idle:** screens kept redrawing up to 50 times a second with nothing touched (calendar, boards, welcome: 100+ style passes per 2 s), from animations Chrome can't hand to the graphics card.
+- **Opening:** the first few seconds after a screen opens are very busy (up to 90% of a slowed processor for 2 s). Not yet broken down (part D).
+- **Blur behind popups (Backdrop 1B):** a single 4px `backdrop-filter` on the popup's dim layer; it costs graphics-card work, not page work, so the Chrome tools here can't size it. Anything animating behind a popup (the perched toucan) makes the blur redraw each frame. Needs a look on his iPhone; if it stutters, drop the blur while a popup's open animation runs, or to 2px.
+
+## Shipped in part A (this thread, Dec 24)
+
+- Ticking a habit: Today redraws 56 components instead of 560. `TaskRow` is memoized (`sameRowProps`, quest data compared by value with `lib/same-data.ts`); each card's `listMoves` is one object per card (`TodayTaskBoard.listMovesFor`); `useOfflineQuest` listens only to its own quest's waiting edit, not the whole offline queue.
+- Every drag-and-drop list in the app (27 files): `useSensor` options come from `lib/drag-sensors.ts` (`sensorOptions`, `SORTABLE_KEYS`), so dnd-kit no longer rebuilds every draggable's listeners on each redraw.
+- The loading flourish (flying toucan, compass, quill…) sits on every screen, unseen; its animations now rest until a wait shows it (`globals.css`, after `nav-loader-in`). Calendar idle work at 4×: 679 ms → about 150 ms per 2 s.
+- The perched owl's breathing runs on a `<span>` around its `<svg>` (`PerchedOwl.tsx` `SittingOwl`): Chrome kept it off the graphics card on the `<svg>` itself.
+- Calendar: `DailyBlocks` (each day's meals and timed habits) is memoized (`gridKey` stands for `topOf`); it helps taps that don't move the three-week window (display settings 97 → 76 redraws). See part B for the rest.
+
+## Parts still open (each its own branch, so two accounts never touch the same files)
+
+Claim a part in `docs/WAITING.md` "In progress right now" before starting, work on branch `perf/<letter>-<topic>`, measure before and after with the commands above, ship to `main` after the UI check, log in `docs/SHIPPED.md`.
+
+| Part | What | Files (only these) | Model |
+|---|---|---|---|
+| **B. Calendar taps** | Opening a quest card shifts the three-week window, and the day columns are keyed by index (`col-${dayIndex}` in `WeekView.tsx`), so all 21 redraw and place their holds again. Key columns by date so unchanged days are reused; memo `CalendarTaskChip`/`QuestCard`; find why opening a card commits 2 to 4 times. Target: under 150 redraws. | `calendar/WeekView.tsx`, `calendar/CalendarTaskChip.tsx`, `calendar/week/*` | Opus, high effort (big file, drag code) |
+| **C. Smaller download** (suggested for the other account) | Load on first use what only a tap opens, and warm it when the browser is idle: `CreateSheet` (+ its `RiteEditorDialog`, `RewardEditorDialog`, `QuickCheckIn`), `QuestComplete` and the other celebrations, `PrioritizeTool`, `LearnLanguage` inside habits, `IconPicker`. Same pattern as `layout/LazyShell.tsx`. Target: Today under 480 kB. Check no first tap waits (preload with `import()` in `requestIdleCallback`). | `create/*`, `celebration/QuestCelebrationHost.tsx`, `tasks/TodayTaskBoard.tsx` imports only, `habits/DailyHabits.tsx` imports only, `layout/LazyShell.tsx` | Sonnet |
+| **D. Opening a screen** | Trace the first 8 s after opening Today and the welcome screen (CDP trace, see `scripts/perf/taps.mjs --trace`) and move what isn't needed for the first look behind idle time: the toucan's arrival, the welcome landing, startup actions, the evening sky. | `xp/DailyLogin.tsx`, `xp/WelcomeCard.tsx`, `toucan/*`, `layout/AppShell.tsx` | Opus |
+| **E. Fewer waits on the server** | Re-run `scripts/perf/tab-waits.mjs` with 90 ms latency (real Vercel → Supabase) and cut sequential waits per tab; save feedback drafts only after typing pauses (12,000 saves so far); send `ui_clicks` in batches. | `lib/data/*`, `app/api/feedback/drafts`, `app/api/clicks`, `components/feedback/FeedbackDock.tsx` save timing only | Sonnet |
+| **F. Lighter styles** | Every tap spends 30 to 130 ms (4×) recalculating styles. Find the costly selectors (`body:has(...)`, `html…:has(...)`, `[style*=…]` attribute matches) with a style-invalidation trace and replace them; move styles used by one rare screen out of `globals.css`. | `app/globals.css` (+ the components whose classes move) | Opus (visual risk: UI check before and after with `--snapshot`/`--compare`) |
+| **G. Idle animations left** | The toucan spirit's motes, aura and halo, the owl's blink (an animated shape inside an `<svg>`), the boards dream cloud, the fold that animates `overflow`. Move each onto its own HTML layer or whole `<svg>` (HANDOFF "Light in use"). Check with Chrome's compositor failure reasons in a trace (`Animation` events, `compositeFailed`). | `toucan/ToucanArt.tsx`, `layout/PerchedOwl.tsx`, `boards/*` cloud, `globals.css` keyframes for these | Sonnet |
+
+## Using the other account's credits
+
+The other Claude account had the repo connected in December (its Run B and Dev loop 2 ran on it; if it can't open the repo now, `docs/TRANSFER.md` section 3 says what it needs). To give it a part, open a new Claude Code session there on `nkessel/goal-dashboard` and paste:
+
+> Read `CLAUDE.md` and `docs/plans/2026-12-24-faster-lighter.md`. Take part C (or the part named here). Claim it in `docs/WAITING.md` first, work on branch `perf/c-download`, keep every screen looking the same, measure before and after, run the UI check, ship to `main`, log it in `docs/SHIPPED.md`, and mark the part done in the plan's table.
+
+Parts B to G touch different files, so two accounts can run two parts at once. Don't run the same part on both.

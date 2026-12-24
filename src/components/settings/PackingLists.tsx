@@ -11,6 +11,7 @@ import { useFitAboveKeyboard } from "@/lib/use-fit-above-keyboard";
 import { DndContext, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { sensorOptions } from "@/lib/drag-sensors";
 
 export type PillMode = "scroll" | "wrap";
 const PILL_MODE_KEY = "inv-pack-pills";
@@ -592,7 +593,7 @@ function Section({
   const [menu, setMenu] = useState(false);
   const [renaming, setRenaming] = useState(focusName);
   const [showPacked, setShowPacked] = useState(false);
-  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })), useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 6 } })));
   const setItems = (items: PackItem[]) => onChange({ ...section, items });
   const setItem = (it: PackItem) => setItems(section.items.map((i) => (i.id === it.id ? it : i)));
   // Just packed: it stays where it is a moment (so you see the tick), then glides down.

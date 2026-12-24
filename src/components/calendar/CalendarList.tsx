@@ -5,6 +5,7 @@ import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } 
 import { CSS } from "@dnd-kit/utilities";
 import type { GoogleCalendarInfo } from "@/lib/google-calendar";
 import { Fold } from "@/components/ui/Fold";
+import { sensorOptions } from "@/lib/drag-sensors";
 
 /** The calendars in the order the person keeps them: their own order first, then any new ones. */
 export function orderCalendars(calendars: GoogleCalendarInfo[], order: string[]): GoogleCalendarInfo[] {
@@ -36,7 +37,7 @@ export function CalendarList({
   onOrder: (ids: string[]) => void;
   onArchive: (id: string, archive: boolean) => void;
 }) {
-  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })), useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 6 } })));
   const sorted = orderCalendars(calendars, order);
   const live = sorted.filter((c) => !archived.includes(c.id));
   // Archived ones the server skipped aren't in the list any more: keep their names from the order.

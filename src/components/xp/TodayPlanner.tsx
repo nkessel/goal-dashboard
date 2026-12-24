@@ -9,6 +9,7 @@ import { dueSoonList } from "@/lib/toucan-guide";
 import { dueWindowLabel, readDueHours, saveDueHours } from "@/lib/due-soon";
 import { DueWindowPicker } from "@/components/tasks/DueWindowPicker";
 import { CloseIcon } from "@/components/ui/Icons";
+import { sensorOptions } from "@/lib/drag-sensors";
 
 type Lite = { id: string; title: string; due_at: string | null; icon?: string | null; xp?: number; board?: string | null };
 
@@ -47,7 +48,7 @@ export function TodayPlanner({ today: initialToday, due, label, icon }: { today:
   const [, start] = useTransition();
   const onToday = new Set(today.map((t) => t.id));
   const soon = dueSoonList(due, undefined, hours).filter((t) => !onToday.has(t.id));
-  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 5 } }), useSensor(TouchSensor, { activationConstraint: { delay: 140, tolerance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 5 } })), useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 140, tolerance: 6 } })));
 
   const save = (fn: () => Promise<unknown>, undo: Lite[]) =>
     start(async () => {

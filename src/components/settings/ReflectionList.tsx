@@ -5,6 +5,7 @@ import { DndContext, MouseSensor, TouchSensor, closestCenter, useSensor, useSens
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { CloseIcon } from "@/components/ui/Icons";
+import { sensorOptions } from "@/lib/drag-sensors";
 
 /**
  * Your reflection questions: edit one in place, × removes it, drag a row to
@@ -12,7 +13,7 @@ import { CloseIcon } from "@/components/ui/Icons";
  */
 export function ReflectionList({ list, onChange }: { list: string[]; onChange: (next: string[]) => void }) {
   const [draft, setDraft] = useState("");
-  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })), useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 6 } })));
   const ids = list.map((q, i) => `${i}:${q}`);
   const onEnd = (e: DragEndEvent) => {
     const from = ids.indexOf(String(e.active.id));

@@ -3,11 +3,12 @@
 import { progressWords } from "@/lib/progress-words";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { listQuestStepsAction, saveQuestStepsAction, setTaskProgressAction } from "@/app/actions";
 import { stepsShare } from "@/lib/quest-steps";
 import { getFocusTimer, spentSeconds, useFocusTimer } from "@/lib/focus-timer";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 type Step = { id: string; title: string; done: boolean; xp: number; progress: number; seconds: number; state?: "skipped" | "failed" | null; group?: string | null };
 type Holder = { id: string; title: string; done: boolean };
@@ -83,7 +84,7 @@ export function FocusSteps({ taskId, progress = 0 }: { taskId: string; /** The q
     return () => clearInterval(id);
   }, [running]);
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
+  const sensors = useSensors(useSensor(PointerSensor, sensorOptions({ activationConstraint: { distance: 6 } })), useSensor(KeyboardSensor, SORTABLE_KEYS));
 
   if (!steps || steps.length === 0) return null;
   const open = steps.filter((s) => !s.done && !s.state);

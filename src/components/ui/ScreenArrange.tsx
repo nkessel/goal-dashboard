@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GearIcon } from "@/components/ui/Icons";
 import { cleanLayout, readLayout, saveLayout, subscribeLayout, writeLayoutCookie, type ScreenLayout } from "@/lib/screen-layout";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 const GOLD = "#8a6116";
 
@@ -89,9 +90,9 @@ export function ScreenArrange({
 
 function Arranging({ screen, name, layout, defaults, byKey, onDone }: { screen: string; name: string; layout: ScreenLayout; defaults: string[]; byKey: Map<string, ScreenPart>; onDone: () => void }) {
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 4 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 120, tolerance: 6 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   const isHidden = (k: string) => layout.hidden.includes(k) && !byKey.get(k)?.keep;
   const shown = layout.order.filter((k) => !isHidden(k));

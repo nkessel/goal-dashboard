@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { DndContext, DragOverlay, MouseSensor, TouchSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type DropAnimation, type DropAnimationSideEffects } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { moveTaskToBoardAction, saveBoardOrderAction, setBoardMistAction } from "@/app/actions";
 import { BOARD_ORDERS, normalizeBoardOrder, orderQuests, type BoardOrder } from "@/lib/board-order";
@@ -15,6 +15,7 @@ import type { Task } from "@/lib/data/types";
 import { TaskRow } from "@/components/tasks/TaskRow";
 import { CompletedTaskRow } from "@/components/tasks/CompletedTaskRow";
 import { AddTaskForm } from "@/components/tasks/AddTaskForm";
+import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
 /** A quest board's quests: open ones as quest cards, finished ones below. */
 
@@ -93,9 +94,9 @@ export function BoardQuestList({
   const rest = foggy ? open.filter((t) => t.id !== next!.id) : open;
   // My order: hold a card (or drag it with the mouse) to move it; the order is kept for this board.
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, sensorOptions({ activationConstraint: { distance: 6 } })),
+    useSensor(TouchSensor, sensorOptions({ activationConstraint: { delay: 220, tolerance: 8 } })),
+    useSensor(KeyboardSensor, SORTABLE_KEYS)
   );
   const reorderOn = order.by === "mine" && rest.length > 1;
   const dragOn = !!boardId && (reorderOn || (subBoards && rest.length > 0));
