@@ -3680,3 +3680,12 @@ html[data-tour-feedback] [data-feedback-root].fixed { z-index: 138; }
 [data-icon-only] .cal-chip > :not(:first-child) { display: none !important; }
 [data-icon-only] .cal-chip > :first-child { display: flex !important; width: min(24px, calc(100% - 4px)) !important; height: min(24px, calc(100% - 4px)) !important; max-width: 24px; }
 .cal-peek { background: linear-gradient(180deg, #fbf3dc, #eedcb3); border: 1px solid #b39a6a; color: #2a1c10; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3); }
+/* "N more" quieter (owner, Nov 30 [1e961275]: "the indent is too extreme and draws too much attention"): plain case,
+   tight letters, a smaller trim close to the words, and softer ink. */
+.scroll-pull-count { gap: 3px; letter-spacing: .02em; text-transform: none; font-weight: 600; font-size: 11px; opacity: .72; }
+.scroll-pull .roller-swoosh { width: 16px; height: 6px; }
+.scroll-pull .roller-hair { width: 10px; }
+/* Still too embossed (owner, Dec 2, review page BG-1): flat ink, no pressed-in highlight under the letters,
+   and the hairline trim one flat line. */
+.scroll-pull-count { text-shadow: none; font-weight: 500; }
+.scroll-pull .roller-hair { border-bottom: 0; }
