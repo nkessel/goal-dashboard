@@ -208,9 +208,16 @@ export function BottomNav({ theme, name = null, toucan = null, navOrder = null }
     const el = navRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const root = document.documentElement;
-    const set = () => root.style.setProperty("--app-nav-h", `${Math.round(el.getBoundingClientRect().height)}px`);
-    set();
-    const ro = new ResizeObserver(set);
+    // Set from the observer's own first report (it always gives one), not by measuring here: measuring while the
+    // screen is still being put together made the browser lay it out early (part D, about 70 ms on a slowed phone).
+    let last = "";
+    const ro = new ResizeObserver((entries) => {
+      const box = entries[entries.length - 1]?.borderBoxSize?.[0];
+      const v = `${Math.round(box ? box.blockSize : el.getBoundingClientRect().height)}px`;
+      if (v === last) return;
+      last = v;
+      root.style.setProperty("--app-nav-h", v);
+    });
     ro.observe(el);
     return () => {
       ro.disconnect();
