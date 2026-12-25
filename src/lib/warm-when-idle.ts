@@ -19,9 +19,11 @@ export function warmWhenIdle(load: () => Promise<unknown>) {
   if (warmed) return void setTimeout(warmAll, 0);
   if (scheduled) return;
   scheduled = true;
-  // After the load event and a beat more, so the first look and its startup work go first.
+  // A beat after the load event, so the screen's own startup work goes first, or at the first touch if that
+  // comes sooner (the part is then on its way before the tap that opens it lands).
   const idle = () => ("requestIdleCallback" in window ? window.requestIdleCallback(warmAll, { timeout: 2000 }) : setTimeout(warmAll, 200));
   const go = () => setTimeout(idle, 1200);
+  window.addEventListener("pointerdown", () => !warmed && warmAll(), { once: true, capture: true, passive: true });
   if (document.readyState === "complete") go();
   else window.addEventListener("load", go, { once: true });
 }
