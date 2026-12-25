@@ -70,14 +70,15 @@ const browser = await chromium.launch();
 
 const STEPS = [
   { name: "open Today (fresh load)", load: "/" },
+  // Before the habit ticks: their celebration card covers the quest cards for a while.
+  { name: "quest ⋯ menu, for a snooze", tap: (p) => p.locator("button[aria-label='Quest actions']:not(section[aria-label='Due soon'] *)").first(), optional: true },
+  { name: "Snooze… in the menu", tap: (p) => p.getByRole("menuitem", { name: /Snooze/ }).first(), optional: true },
+  { name: "snooze until tomorrow", tap: (p) => p.locator("button.snooze-choice", { hasText: /^Tomorrow/ }).first(), optional: true },
   { name: "Daily Habits open", tap: (p) => p.locator("button", { hasText: /^Daily Habits/ }).first(), optional: true },
   { name: "tick a habit", tap: (p) => p.locator("[aria-label^='Done: ']").first() },
   { name: "untick it", tap: (p) => p.locator("[aria-label^='Undo ']").first() },
   { name: "quest ⋯ menu open", tap: (p) => p.locator("button[aria-label='Quest actions']").first() },
   { name: "quest ⋯ menu close", key: "Escape" },
-  { name: "quest ⋯ menu, for a snooze", tap: (p) => p.locator("button[aria-label='Quest actions']").first(), optional: true },
-  { name: "Snooze… in the menu", tap: (p) => p.getByRole("menuitem", { name: /Snooze/ }).first(), optional: true },
-  { name: "snooze until tomorrow", tap: (p) => p.locator("button.snooze-choice", { hasText: /^Tomorrow/ }).first(), optional: true },
   { name: "Due soon open", tap: (p) => p.locator("button[aria-label='Open Due soon']").first(), optional: true },
   { name: "Due soon close", tap: (p) => p.locator("button[aria-label='Close Due soon']").first(), optional: true },
   { name: "complete a quest", tap: (p) => p.locator("[aria-label^='Complete ']").first(), optional: true, after: async (p) => { await p.keyboard.press("Escape"); } },
