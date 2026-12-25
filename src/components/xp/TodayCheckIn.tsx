@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { EnergyCheck } from "./EnergyCheck";
+import { EnergyCheck } from "@/components/layout/LazyParts";
 import { Fold } from "@/components/ui/Fold";
 import { CheckinIcon } from "./CheckinIcon";
 import { FX_DEFAULTS, checkinIconOf, checkinStyleOf, loadFx, type FxSettings } from "@/lib/celebration-fx";

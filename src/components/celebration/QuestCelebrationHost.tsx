@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { QuestComplete } from "./QuestComplete";
-import { ProgressCelebration, type ProgressCelebrationDetail } from "./ProgressCelebration";
+import { QuestComplete, ProgressCelebration, RewardCelebration } from "@/components/layout/LazyParts";
+import type { ProgressCelebrationDetail } from "./ProgressCelebration";
 import { xpToNextLevel } from "@/lib/levels";
 import { clearPrepTicks } from "@/lib/prep-store";
-import { RewardCelebration, type RewardCelebrationDetail } from "./RewardCelebration";
+import type { RewardCelebrationDetail } from "./RewardCelebration";
 
 export type QuestCelebration = {
   taskId: string;

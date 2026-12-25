@@ -3,7 +3,8 @@
 import { startTransition, useEffect, useState } from "react";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { useFabTarget } from "@/lib/fab-target";
-import { CreateSheet, JOURNAL_DRAFT_KEY, type CreateKind } from "./CreateSheet";
+import { JOURNAL_DRAFT_KEY, type CreateKind } from "./create-kinds";
+import { CreateSheet } from "@/components/layout/LazyParts";
 import { useRegisterFab, type FabProps } from "@/lib/shell-chrome";
 
 /**

@@ -1,5 +1,7 @@
 "use client";
 
+import { JOURNAL_DRAFT_KEY, type CreateKind } from "./create-kinds";
+export { JOURNAL_DRAFT_KEY, type CreateKind } from "./create-kinds";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { loadEditorLookups } from "@/lib/editor-lookups";
 import { createPortal } from "react-dom";
@@ -17,7 +19,6 @@ import { useEscape } from "@/lib/use-escape";
 import { QuickCheckIn } from "./QuickCheckIn";
 import { EVERYDAY_JOURNAL_KINDS, JOURNAL_KINDS, type JournalKind } from "@/lib/journal-kinds";
 
-export type CreateKind = "tiny" | "quest" | "now" | "habit" | "reward" | "rite" | "journal" | "board" | "subboard";
 
 const KIND_META: Record<CreateKind, { label: string; icon: React.ReactNode }> = {
   tiny: { label: "Tiny task", icon: <TinyGlyph /> },
@@ -305,8 +306,6 @@ export function CreateSheet({
   );
 }
 
-/** An unfinished journal entry handed from the + sheet to the journal screen. */
-export const JOURNAL_DRAFT_KEY = "journal-draft";
 
 const MOODS = [
   { v: 1, face: "😞", label: "Rough" },

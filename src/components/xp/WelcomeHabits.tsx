@@ -7,7 +7,7 @@ import { DndContext, MouseSensor, TouchSensor, closestCenter, useSensor, useSens
 import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useLocalDay } from "@/components/evening/evening-clock";
-import { HABIT_PILLS, openLanguageWindow } from "@/components/xp/LearnLanguage";
+import { HABIT_PILLS, openLanguageWindow } from "@/components/xp/language-pills";
 import { Fold } from "@/components/ui/Fold";
 import { Confirm } from "@/components/toucan/SayingFeedback";
 import { patchFx, type FxSettings } from "@/lib/celebration-fx";

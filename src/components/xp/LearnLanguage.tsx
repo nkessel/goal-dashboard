@@ -1,5 +1,6 @@
 "use client";
 
+import { HABIT_PILLS, openLanguageWindow } from "./language-pills";
 import { FloatingWindow } from "@/components/ui/FloatingWindow";
 import { stopKeysButSave } from "@/lib/stop-keys";
 import { useEffect, useRef, useState } from "react";
@@ -530,11 +531,9 @@ function IdeaEditor({ text, onText, onSave, onNew, onRemove, onCancel }: { text:
 }
 
 /** The welcome screen's habit pills: each opens its own window (Learn a language stays over every screen). */
-export const HABIT_PILLS = [{ key: "language", label: "Learn a language", icon: "🗣" }] as const;
-export type HabitPillKey = (typeof HABIT_PILLS)[number]["key"];
+export { HABIT_PILLS, openLanguageWindow, type HabitPillKey } from "./language-pills";
 
 const GILT = { background: "radial-gradient(circle at 35% 30%, #f6dc8e, #d9b45f 55%, #a88a3f)", border: "1.5px solid #4a3913", color: "#2a1c10" } as const;
-export const openLanguageWindow = () => window.dispatchEvent(new Event("language-window"));
 
 export function HabitPills({ pills }: { pills: string[] }) {
   const shown = HABIT_PILLS.filter((p) => pills.includes(p.key));

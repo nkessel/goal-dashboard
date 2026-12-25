@@ -29,7 +29,7 @@ import { boardFolderAction, listBoardOptionsAction, moveTaskToBoardAction, nestB
 import { QuestCardPopup } from "@/components/tasks/QuestCardPopup";
 import { QuestMonogram } from "@/components/tasks/QuestMonogram";
 import { RollerTrimMark, useRollerTrim } from "./RollerTrim";
-import { CreateSheet } from "@/components/create/CreateSheet";
+import { CreateSheet } from "@/components/layout/LazyParts";
 import { EditBoardModal } from "./EditBoardModal";
 import { BoardSeal } from "./BoardSeal";
 import { nextActionOf } from "@/lib/next-action";

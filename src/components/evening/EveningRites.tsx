@@ -32,7 +32,7 @@ import { RecentWins } from "./RecentWins";
 import { DayPlanner } from "./DayPlanner";
 import { GoldRule, Leaf } from "@/components/ui/Ornaments";
 import { AddTaskForm } from "@/components/tasks/AddTaskForm";
-import { RiteEditorDialog } from "./RiteEditorDialog";
+import { RiteEditorDialog } from "@/components/layout/LazyParts";
 import { Moon } from "./BeginEveningButton";
 import { useFlipToEvening } from "./DayNightFlip";
 import { useLocalDay } from "./evening-clock";

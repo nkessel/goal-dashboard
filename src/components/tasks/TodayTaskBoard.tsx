@@ -1,7 +1,7 @@
 "use client";
 
 import { MagicCalendarIcon, PrioritizeIcon } from "@/components/ui/Icons";
-import { PrioritizeTool } from "@/components/tasks/PrioritizeTool";
+import { PrioritizeTool, CreateSheet } from "@/components/layout/LazyParts";
 import { openPlanMyDay } from "@/components/calendar/PlanMyDay";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useAppRouter as useRouter } from "@/lib/use-app-router";
@@ -29,7 +29,6 @@ import type { Task } from "@/lib/data/types";
 import { reorderTasksAction, toggleManualPriorityAction } from "@/app/actions";
 import { TaskRow } from "./TaskRow";
 import { GoldRule, Leaf, QuestShield } from "@/components/ui/Ornaments";
-import { CreateSheet } from "@/components/create/CreateSheet";
 import { SectionStack } from "./SectionStack";
 import { readTodayLayout, saveTodayLayout, serverTodayLayout, subscribeTodayLayout, type TodayPart } from "@/lib/today-layout";
 import { DEFAULT_DUE_HOURS, dueWindowLabel, saveDueHours } from "@/lib/due-soon";
