@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" class="__variable_1f9804 __variable_a06275 __variable_02d6e3 __variable_b193ed __variable_1c0f4d __variable_92f8b4 h-full antialiased">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar marks</title>
+<!-- The live app's own compiled stylesheets (main, Dec 25), so cards, parchment, fonts and colours are the real ones. -->
+<link rel="stylesheet" href="app/ea18a6bd015aae8d.css">
+<link rel="stylesheet" href="app/3622c6a7c089ca95.css">
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { padding: 8px; }
+  .wrap { padding: 10px 8px 8px; }
+  .grid { display: grid; grid-template-columns: 34px repeat(3, minmax(0, 1fr)); column-gap: 2px; position: relative; }
+  .head { text-align: center; padding: 4px 0 6px; border-bottom: 2px solid var(--t-panel-border); }
+  .hour { font-size: 11.5px; line-height: 1.1; white-space: pre-line; color: var(--t-ink-soft); padding-top: 2px; border-top: 1px solid rgba(122,82,51,.25); }
+  .col { position: relative; }
+  .line { position: absolute; left: 0; right: 0; border-top: 1px solid rgba(122,82,51,.25); }
+  .slot { position: absolute; left: 1px; right: 1px; }
+  .slot > .quest-card { position: relative; width: 100%; height: 100%; }
+  /* The spot: the part this decision changes, outlined in orange like every review page (owner, Nov 20). */
+  .spot .slot.fin { outline: 2.5px solid #e8792b; outline-offset: 2px; border-radius: 18px; }
+  .skipped { opacity: .72; filter: saturate(.55); }
+  /* Mark looks. A: today's seal (replaces the portrait). B: the mark drawn on the portrait. C: a small corner badge. */
+  .artbox { position: relative; flex: none; }
+  .mk-b-art img, .mk-c-art img { width: 100%; height: 100%; object-fit: cover; }
+  .mk-b-art { opacity: .62; filter: saturate(.7); }
+  .mk-b-art.fail { filter: saturate(.35) sepia(.25); }
+  .mk-b-art.skip { opacity: .4; filter: grayscale(.9); }
+  .mk-b-mark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .mk-b-mark svg { width: 78%; height: 78%; overflow: visible; }
+  .mk-c-badge { position: absolute; right: -3px; bottom: -3px; width: 15px; height: 15px; border-radius: 999px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(40,30,10,.45); }
+</style>
+</head>
+<body>
+<div class="parchment wrap rounded-2xl" id="cal"></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), look = (q.get("look") || "A").toUpperCase(), spot = q.get("spot") === "1";
+  if (spot) document.getElementById("cal").classList.add("spot");
+  var HOUR = 56, START = 7, END = 12;
+  var days = [["Fri", 25], ["Sat", 26], ["Sun", 27]];
+  // state: open / done / failed / skipped
+  var cards = [
+    { d: 0, from: 7, to: 8, t: "Morning workout", art: "goblin", s: "done", at: "7:52am", xp: 20, c: 1 },
+    { d: 0, from: 9, to: 10, t: "Clear the inbox", art: "boar", s: "failed", at: "9:40am", why: "Too tired" },
+    { d: 0, from: 10.5, to: 11.5, t: "Call Dad", art: "golem", s: "open", time: "10:30 – 11:30", xp: 10, c: 1 },
+    { d: 1, from: 8, to: 9.5, t: "[Library run]", art: "dragon", s: "skipped" },
+    { d: 1, from: 10, to: 11, t: "Water the plants", art: "golem", s: "done", at: "10:48am", xp: 15, c: 1 },
+    { d: 2, from: 7.5, to: 9.5, t: "Write the workshop invite", art: "sorcerer", s: "done", at: "9:20am", xp: 40, c: 2, tall: true },
+    { d: 2, from: 10, to: 11, t: "Stretch", art: "boar", s: "open", time: "10 – 11am", xp: 5 },
+  ];
+  var COIN = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><radialGradient id="coin-face" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#f2c94c"/><stop offset="1" stop-color="#a87a1c"/></radialGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#coin-face)" stroke="#5a3f0c" stroke-width="1.2"/><circle cx="12" cy="12" r="7.6" stroke="#8a6116" stroke-width="1" opacity=".75"/><path d="M12 7.2l1.3 3.4 3.5.3-2.7 2.3.9 3.5L12 14.8l-3 1.9.9-3.5-2.7-2.3 3.5-.3z" fill="#b8861f" stroke="#7a5512" stroke-width=".5"/></svg>';
+  var CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
+  var X = '<path d="M7 7l10 10M17 7L7 17" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>';
+  var DASH = '<path d="M6.5 12h11" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>';
+  function sealBg(s) { return s === "failed" ? "radial-gradient(circle at 40% 35%,#d4543f,#8e2414)" : s === "skipped" ? "radial-gradient(circle at 40% 35%,#a39a86,#6d6553)" : ""; }
+  function art(c, px) {
+    var img = '<img src="design/icon-' + c.art + '.jpg" alt="" class="h-full w-full object-cover">';
+    if (c.s === "open") return '<span class="quest-art flex shrink-0 items-center justify-center overflow-hidden" style="width:' + px + "px;height:" + px + 'px;border-radius:' + (px > 30 ? 8 : 5) + 'px">' + img + "</span>";
+    var path = c.s === "failed" ? X : c.s === "skipped" ? DASH : CHECK;
+    if (look === "A") {
+      var sp = Math.min(px, 26);
+      return '<span class="quest-seal flex shrink-0 items-center justify-center rounded-full" style="width:' + sp + "px;height:" + sp + "px;" + (sealBg(c.s) ? "background:" + sealBg(c.s) + ";box-shadow:0 0 0 1.5px " + (c.s === "failed" ? "#6e1a0e" : "#4c4637") : "") + '"><svg width="62%" height="62%" viewBox="0 0 24 24" fill="none">' + path + "</svg></span>";
+    }
+    if (look === "B") {
+      // The portrait stays, softened; the mark is drawn on it with a dark halo, no ring and no second border.
+      var stroke = c.s === "failed" ? "#c8442c" : c.s === "skipped" ? "#6d6553" : "#3f6a2a";
+      var halo = path.replace(/stroke="#fff"/, 'stroke="' + stroke + '"').replace(/stroke-width="3.2"/, 'stroke-width="6.4" opacity=".9"');
+      return '<span class="artbox" style="width:' + px + "px;height:" + px + 'px"><span class="quest-art mk-b-art ' + (c.s === "failed" ? "fail" : c.s === "skipped" ? "skip" : "") + ' flex items-center justify-center overflow-hidden" style="width:100%;height:100%;border-radius:' + (px > 30 ? 8 : 5) + 'px">' + img + '</span><span class="mk-b-mark"><svg viewBox="0 0 24 24" fill="none">' + halo + path + "</svg></span></span>";
+    }
+    // C: the portrait whole, a small badge on its corner.
+    var bg = sealBg(c.s) || "radial-gradient(circle at 35% 30%, #6f8c4f, #3f5a2a 70%)";
+    return '<span class="artbox" style="width:' + px + "px;height:" + px + 'px"><span class="quest-art flex items-center justify-center overflow-hidden" style="width:100%;height:100%;border-radius:' + (px > 30 ? 8 : 5) + 'px">' + img + '</span><span class="mk-c-badge" style="background:' + bg + '"><svg width="70%" height="70%" viewBox="0 0 24 24" fill="none">' + path + "</svg></span></span>";
+  }
+  function pays(c) {
+    if (!c.xp || c.s === "failed" || c.s === "skipped") return "";
+    var done = c.s === "done";
+    return '<span class="flex shrink-0 items-center gap-1 whitespace-nowrap tabular-nums' + (c.tall ? " justify-center" : "") + '" style="font-size:10px;line-height:13px;font-weight:700;color:' + (done ? "#4e6a35" : "#7a5a1c") + '"><span>+' + c.xp + " XP</span>" + (c.c ? '<span style="opacity:.5">·</span><span>' + c.c + '</span>' + COIN : "") + "</span>";
+  }
+  function top(c) {
+    if (c.s === "open") return '<span class="block truncate" style="color:var(--t-ink-soft);font-size:10px;line-height:13px">' + c.time + "</span>";
+    if (c.s === "skipped") return '<span class="block truncate" style="color:#6d6553;font-size:10px;font-style:italic;line-height:13px">Skipped</span>';
+    var f = c.s === "failed";
+    return '<span class="block truncate" style="color:' + (f ? "#8a2a1c" : "#4e6a35") + ';font-size:10px;font-style:italic;line-height:13px">' + (f ? "Failed " : "Completed ") + c.at + "</span>" + (f && c.why ? '<span class="block truncate" style="color:#8a2a1c;font-size:10px;line-height:13px">“' + c.why + "”</span>" : "");
+  }
+  var html = '<div class="grid">';
+  html += "<div></div>" + days.map(function (d) { return '<div class="head"><span class="font-display uppercase" style="font-size:13.5px;letter-spacing:.06em;font-weight:500;color:#4a3a22">' + d[0] + '</span> <span class="text-[13px] tabular-nums" style="color:var(--t-ink)">' + d[1] + "</span></div>"; }).join("");
+  var h = (END - START) * HOUR;
+  html += '<div style="position:relative;height:' + h + 'px">';
+  for (var i = START; i < END; i++) html += '<div class="hour" style="position:absolute;top:' + (i - START) * HOUR + 'px;left:0;right:0;height:' + HOUR + 'px">' + (i > 12 ? i - 12 : i) + "\n" + (i < 12 ? "AM" : "PM") + "</div>";
+  html += "</div>";
+  days.forEach(function (d, di) {
+    html += '<div class="col" style="height:' + h + 'px">';
+    for (var i = START; i < END; i++) html += '<div class="line" style="top:' + (i - START) * HOUR + 'px"></div>';
+    cards.filter(function (c) { return c.d === di; }).forEach(function (c) {
+      var y = (c.from - START) * HOUR + 1, ht = (c.to - c.from) * HOUR - 2;
+      var cls = c.s === "done" ? "quest-card-done" : c.s === "failed" ? "quest-card-failed" : c.s === "skipped" ? "skipped" : "";
+      var stack = !!c.tall;
+      var px = stack ? 44 : 30;
+      html += '<div class="slot' + (c.s !== "open" ? " fin" : "") + '" style="top:' + y + "px;height:" + ht + 'px">';
+      html += '<div class="cal-chip quest-card ' + cls + ' flex h-full w-full min-w-0 overflow-hidden ' + (stack ? "flex-col items-center justify-start text-center" : "items-center text-left") + '" style="gap:' + (stack ? 3 : 5) + "px;padding:" + (stack ? "5px 3px 4px" : "4px 5px 4px 4px") + '">';
+      html += art(c, px);
+      html += '<span class="' + (stack ? "w-full min-w-0" : "min-w-0 flex-1") + '">' + top(c);
+      html += '<span lang="en" class="font-display" style="color:#3a2a14;font-size:12.5px;font-weight:500;line-height:1.12;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:' + (stack ? 3 : 2) + ';hyphens:auto">' + c.t + "</span>";
+      html += pays(c) + "</span></div></div>";
+    });
+    html += "</div>";
+  });
+  html += "</div>";
+  document.getElementById("cal").innerHTML = html;
+})();
+</script>
+</body>
+</html>
