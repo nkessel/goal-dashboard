@@ -11,6 +11,7 @@ import { ExitGhosts } from "@/components/ui/ExitGhosts";
 import { LanguageWindow, PackingWindow } from "@/components/layout/LazyShell";
 import { ClickTrail } from "@/components/ui/ClickTrail";
 import { SpeedTrail } from "@/components/ui/SpeedTrail";
+import { SettleLater } from "@/components/ui/SettleLater";
 import { NoBrowserMenu } from "@/components/ui/NoBrowserMenu";
 import { LastScreen } from "@/components/ui/LastScreen";
 import { ShellChromeHost } from "@/components/layout/ShellChrome";
@@ -99,6 +100,7 @@ export default function RootLayout({ children, drawer }: LayoutProps<"/">) {
         <SaveKeys />
         <ClickTrail />
         <SpeedTrail />
+        <SettleLater />
         <NoBrowserMenu />
         <ExitGhosts />
         <LastScreen />

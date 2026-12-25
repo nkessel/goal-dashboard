@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { completeRiteForOwner, uncompleteRiteForOwner, createRiteForOwner, updateRiteForOwner, setTaskPlacementForOwner, finishTaskForOwner as finishTask } from "@/lib/data/quest-ops";
 import * as ritesData from "@/lib/data/rites";
 import { revalidatePath } from "next/cache";
+import { quietly } from "@/lib/data/revalidate";
 import * as winsData from "@/lib/data/wins";
 import { listEvents } from "@/lib/google-calendar";
 import * as tasksData from "@/lib/data/tasks";
@@ -39,15 +40,18 @@ export async function setRiteDoneTimeAction(riteId: string, day: string, at: str
   if (!data?.length) throw new Error("That habit isn't marked done that day.");
 }
 
-export async function completeRiteAction(riteId: string, day: string, pct = 100) {
+/** `quiet`: the screen already shows it; save without redrawing the screen (see `lib/data/revalidate.ts`). */
+export async function completeRiteAction(riteId: string, day: string, pct = 100, quiet = false) {
   const ownerId = await requireProfileId();
-  return completeRiteForOwner(ownerId, riteId, day, pct);
+  const run = () => completeRiteForOwner(ownerId, riteId, day, pct);
+  return quiet ? quietly(run) : run();
 }
 
 /** Undo a rite completion for `day` and take back its XP. */
-export async function uncompleteRiteAction(riteId: string, day: string) {
+export async function uncompleteRiteAction(riteId: string, day: string, quiet = false) {
   const ownerId = await requireProfileId();
-  await uncompleteRiteForOwner(ownerId, riteId, day);
+  const run = () => uncompleteRiteForOwner(ownerId, riteId, day);
+  await (quiet ? quietly(run) : run());
 }
 
 export async function createRiteAction(input: { title: string; description?: string; isCore: boolean; xpValue?: number; slot?: "evening" | "day"; days?: number[] | null; dueTime?: string | null } & ritesData.HabitExtras) {

@@ -1,5 +1,6 @@
 "use server";
 
+import { quietly } from "@/lib/data/revalidate";
 import * as boardsData from "@/lib/data/boards";
 import { revalidatePath } from "next/cache";
 import { writeExtra } from "@/lib/data/extras";
@@ -328,6 +329,8 @@ export async function completeTaskAction(formData: FormData) {
   // Engage Quest: how long it took (the timer, or minutes typed in).
   const spent = Math.round(Number(formData.get("minutesSpent") || 0));
   if (spent > 0 && spent <= 1440) await supabaseAdmin().from("tasks").update({ minutes_spent: spent }).eq("id", taskId).eq("owner_id", ownerId);
+  // "quiet": the screen already shows it done; save without redrawing the screen (see `lib/data/revalidate.ts`).
+  if (formData.get("quiet") === "1") return quietly(() => finishTask(ownerId, taskId, completedAt));
   return finishTask(ownerId, taskId, completedAt);
 }
 
