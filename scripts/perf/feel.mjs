@@ -78,9 +78,9 @@ const STEPS = [
   { name: "Due soon open", tap: (p) => p.locator("button[aria-label='Open Due soon']").first(), optional: true },
   { name: "Due soon close", tap: (p) => p.locator("button[aria-label='Close Due soon']").first(), optional: true },
   { name: "complete a quest", tap: (p) => p.locator("[aria-label^='Complete ']").first(), optional: true, after: async (p) => { await p.keyboard.press("Escape"); } },
-  { name: "Calendar tab", tap: (p) => p.locator("nav a[href='/calendar']").first() },
-  { name: "All Quests tab", tap: (p) => p.locator("nav a[href='/boards']").first() },
-  { name: "Today tab", tap: (p) => p.locator("nav a[href='/']").first() },
+  { name: "Calendar tab", screen: true, tap: (p) => p.locator("nav a[href='/calendar']").first() },
+  { name: "All Quests tab", screen: true, tap: (p) => p.locator("nav a[href='/boards']").first() },
+  { name: "Today tab", screen: true, tap: (p) => p.locator("nav a[href='/']").first() },
 ];
 
 const results = new Map();
@@ -137,9 +137,9 @@ for (let run = 0; run < RUNS; run++) {
       continue;
     }
     // Long enough for the slowest answer to land and the screen to go still.
-    await page.waitForTimeout(st.load ? 9000 : 5000);
+    await page.waitForTimeout(st.load || st.screen ? 11000 : 5000);
     await flush();
-    if (args.includes("--debug")) console.log(st.name, JSON.stringify(marks));
+    if (args.includes("--debug")) console.log(st.name, await page.evaluate(() => `${location.pathname} standins=${document.querySelectorAll("[data-standin]").length}`).catch(() => "?"), JSON.stringify(marks));
     const r = results.get(st.name) ?? { name: st.name, first: [], done: [], server: [], fcp: [], ready: [] };
     if (st.load) {
       const pick = (n) => marks.find((m) => m.kind === "load" && m.name === n)?.ms;

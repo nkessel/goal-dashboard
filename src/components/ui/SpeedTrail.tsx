@@ -63,7 +63,7 @@ export function SpeedTrail() {
   });
 
   useEffect(() => {
-    type Pending = { kind: "load" | "screen" | "tap"; start: number; at: string; path: string; fromPath: string; first: number | null; last: number | null; server: number | null };
+    type Pending = { kind: "load" | "screen" | "tap"; start: number; at: string; path: string; fromPath: string; first: number | null; last: number | null; server: number | null; from?: Element | null };
     let pending: Pending | null = null;
     // Saves (server actions) in flight: a tap isn't settled until its save has answered.
     let saving = 0;
@@ -113,10 +113,10 @@ export function SpeedTrail() {
 
     const obs = new MutationObserver((records) => {
       if (!pending) return;
-      if (records.every(ignored)) return;
+      const from = pending.from;
+      // A new screen counts from when it starts to show, not from the tapped link's own press look (or the bar it's in).
+      if (records.every((m) => ignored(m) || (!!from && m.target instanceof Node && from.contains(m.target)))) return;
       const t = performance.now();
-      // A new screen counts from when its path changed, not from the tapped link's own press look.
-      if (pending.kind === "screen" && location.pathname === pending.fromPath) return;
       pending.first ??= t;
       pending.last = t;
       armQuiet();
@@ -176,7 +176,7 @@ export function SpeedTrail() {
         }
       }
       // A load still settling is cut short by the first tap: from here the tap is what's waited on.
-      begin({ kind, start: e.timeStamp, at: iso(e.timeStamp), path: location.pathname, fromPath: location.pathname, first: null, last: null, server: null });
+      begin({ kind, start: e.timeStamp, at: iso(e.timeStamp), path: location.pathname, fromPath: location.pathname, first: null, last: null, server: null, from: kind === "screen" ? (t.closest("nav") ?? t) : null });
     };
     // Back and forward count as opening a screen too.
     const onPop = () => begin({ kind: "screen", start: performance.now(), at: new Date().toISOString(), path: location.pathname, fromPath: "", first: null, last: null, server: null });
