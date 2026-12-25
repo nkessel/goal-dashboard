@@ -99,7 +99,7 @@ Letters continue the faster-lighter plan (B to G are there). Claim a step in `do
 
 | Step | What | Files | Waits for | Model, effort |
 |---|---|---|---|---|
-| **H. Real-phone numbers** | 3.7: web-vitals per screen and tap, batched, one table (migration), a query in `docs/ui-check.md`. Ships first, so every later step is measured on his iPhone. | `app/api/vitals`, `layout/ShellChrome.tsx` (one line), new migration | nothing (Arch 3A picked) | Sonnet, medium |
+| **H. Real-phone numbers** (shipped Dec 25, see SHIPPED) | 3.7: web-vitals per screen and tap, batched, one table (migration), a query in `docs/ui-check.md`. Ships first, so every later step is measured on his iPhone. | `app/api/vitals`, `layout/ShellChrome.tsx` (one line), new migration | nothing (Arch 3A picked) | Sonnet, medium |
 | **I. Load once** | 3.3: `getViewer()` with `cache()`; `cache()` on shared loaders; card columns for lists. | `lib/data/viewer.ts` (new), `lib/data/profiles.ts`, `layout/AppShell.tsx`, pages' imports | Part E (same files): do it as part of E, or right after | Sonnet, high |
 | **J. One refresh, not two** | Audit every action: drop the self-redraw where the client already updates, drop `router.refresh()` where the action revalidates, replace `"/", "layout"` with named tabs. A table of every action and what it marks stale goes in the PR. | `app/actions/*`, the 125 `router.refresh()` callers | I | Opus, high (stale-screen risk) |
 | **K. Today taps at once** | 3.1 for Today's Quests, Due soon and Daily Habits: client store, actions return rows, quiet undo on failure, XP bar from the store. | `tasks/TodayTaskBoard.tsx`, `tasks/TaskRow.tsx`, `habits/DailyHabits.tsx`, `lib/offline.ts`, quest/habit actions | Part C (touches the same imports), J | Opus, high |

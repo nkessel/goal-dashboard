@@ -10,6 +10,7 @@ import { FOG_HEAD_SCRIPT } from "@/lib/welcome-fog";
 import { ExitGhosts } from "@/components/ui/ExitGhosts";
 import { LanguageWindow, PackingWindow } from "@/components/layout/LazyShell";
 import { ClickTrail } from "@/components/ui/ClickTrail";
+import { SpeedTrail } from "@/components/ui/SpeedTrail";
 import { NoBrowserMenu } from "@/components/ui/NoBrowserMenu";
 import { LastScreen } from "@/components/ui/LastScreen";
 import { ShellChromeHost } from "@/components/layout/ShellChrome";
@@ -97,6 +98,7 @@ export default function RootLayout({ children, drawer }: LayoutProps<"/">) {
         <MenuLayoutStyles />
         <SaveKeys />
         <ClickTrail />
+        <SpeedTrail />
         <NoBrowserMenu />
         <ExitGhosts />
         <LastScreen />
