@@ -3,7 +3,8 @@
 import { completeQuestNow } from "@/lib/complete-quest-now";
 import { useFailedNow, useQuestNow, useReopenedNow } from "@/lib/failed-now";
 import { isTentativeTitle } from "@/lib/tentative";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, memo, useContext, useEffect, useState } from "react";
+import { sameData } from "@/lib/same-data";
 
 /** The quests waiting behind each quest on the calendar, by quest id: its agenda. */
 /** Completed (or failed) in the last 20 seconds: its mark arrives with the slam; older ones just sit there. */
@@ -33,7 +34,13 @@ export function roomyScale(w: number, h: number): number {
   return Math.max(1, Math.min(1.3, Math.min(w / 190, h / 54)));
 }
 
-export function CalendarTaskChip({
+/**
+ * A quest on the calendar. Memoized with its props compared by value (faster and lighter part B): a refresh or a shift of the
+ * three-week window brings the same quests as new objects, and every chip used to draw again.
+ */
+export const CalendarTaskChip = memo(CalendarTaskChipView, (a, b) => sameData(a, b));
+
+function CalendarTaskChipView({
   task: taskData,
   theme = "calm",
   showTime = false,

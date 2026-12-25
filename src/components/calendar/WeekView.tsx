@@ -2,7 +2,7 @@
 
 import { useHiddenEvents } from "@/lib/hidden-events";
 import { createPortal } from "react-dom";
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useNowMinute } from "@/lib/use-now-minute";
 import { daySummary, useWeatherRange } from "@/lib/use-weather";
 import { useAppRouter as useRouter } from "@/lib/use-app-router";
@@ -148,6 +148,12 @@ export function WeekView({
   const [itemMenu, setItemMenu] = useState<{ x: number; y: number; target: MenuTarget } | null>(null);
   // Days too narrow for words show each card as its icon; a tap shows what it is beside it (owner, Nov 22, CAL-1).
   const [peek, setPeek] = useState<{ key: string; x: number; y: number; right: boolean; title: string; label: string } | null>(null);
+  // One callback for every day's essentials, so a redraw of the grid leaves `DailyBlocks` alone (faster and lighter part B).
+  const peekHold = useCallback((el: HTMLElement, key: string, title: string, label: string) => {
+    const r = el.getBoundingClientRect();
+    const right = r.left + r.width / 2 < window.innerWidth / 2;
+    setPeek({ key, x: right ? r.right + 4 : r.left - 4, y: r.top, right, title, label });
+  }, []);
   useEffect(() => {
     if (!peek) return;
     const off = (e: PointerEvent) => {
@@ -1557,7 +1563,7 @@ export function WeekView({
         {mapDrawn((day, i) =>
           now && isSameDay(day, now) ? (
             isAdventure ? (
-              single ? null : <div key={`hl-${i}`} aria-hidden className="quest-today pointer-events-none" style={{ gridColumn: col(i), gridRow: `1 / ${hourCount + 2}`, margin: "0 -1px" }} />
+              single ? null : <div key={`hl-${day.toISOString()}`} aria-hidden className="quest-today pointer-events-none" style={{ gridColumn: col(i), gridRow: `1 / ${hourCount + 2}`, margin: "0 -1px" }} />
             ) : (
             <div
               key={`hl-${i}`}
@@ -1708,7 +1714,7 @@ export function WeekView({
           const nowTop = now && isSameDay(day, now) ? offset(now, day) : null;
           const showNow = nowTop !== null && nowTop > 0 && nowTop < gridMinutes;
           return (
-            <div key={`col-${dayIndex}`} className="pointer-events-none relative" style={{ gridColumn: col(dayIndex), gridRow: `2 / ${hourCount + 2}` }}>
+            <div key={`col-${day.toISOString()}`} className="pointer-events-none relative" style={{ gridColumn: col(dayIndex), gridRow: `2 / ${hourCount + 2}` }}>
               {/* A hairline between the days (owner, Nov 22, CAL-2). */}
               {dayIndex > 0 && <span aria-hidden className="cal-day-line absolute inset-y-0 -left-[1.5px] w-px" />}
 
@@ -1726,11 +1732,7 @@ export function WeekView({
                   gridKey={`${gridStart(day)}:${gridMinutes}:${HOUR_PX}`}
                   isAdventure={isAdventure}
                   narrow={colWidth > 0 && colWidth < 54}
-                  onPeek={(el, key, title, label) => {
-                    const r = el.getBoundingClientRect();
-                    const right = r.left + r.width / 2 < window.innerWidth / 2;
-                    setPeek({ key, x: right ? r.right + 4 : r.left - 4, y: r.top, right, title, label });
-                  }}
+                  onPeek={peekHold}
                   dragging={moving && moving.key.startsWith("hold:") && moving.dayIndex === dayIndex ? { key: moving.key.slice(5), at: minuteDate(day, moving.top).getTime() } : null}
                 />
               )}
