@@ -12,7 +12,7 @@ Related: `docs/BUILD-PLAN.md` (tasks for lighter models), `docs/REPEAT-ASKS.md`,
 
 **Inventory for his car (owner, Dec 4, note b1d84cdc: "Priority 1. Give some design ideas"):** a new inventory section with spoon, napkins, night pill backups (3 nights), day pill backups (3 days). Design ideas first, on the review page, with the green check for stocked items (716cfcd3). **Drawn Dec 4 as IC-1..3 and GC-1..2** (https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa#inventory-car, `review/inventory-car`): build on his answer. **The green check shipped Dec 24 (Inventory 4F); the car bag waits on IC-1/IC-2.** See `docs/WAITING.md`.
 
-**Faster and lighter (owner, Dec 24: "the app is super bloated and laggy"; "proceed on making the app less bloated and more responsive"):** parts A and C shipped Dec 24 and 25; parts B and D to G (calendar taps, smaller download, opening a screen, fewer server waits, lighter styles, idle animations) are in `docs/plans/2026-12-24-faster-lighter.md`, each with its own files so two accounts can work at once.
+**Faster and lighter (owner, Dec 24: "the app is super bloated and laggy"; "proceed on making the app less bloated and more responsive"):** parts A, C and D shipped Dec 24 and 25, F and G measured with nothing worth shipping; parts B (calendar taps) and E (fewer server waits) are account 1's, in `docs/plans/2026-12-24-faster-lighter.md`, each with its own files so two accounts can work at once.
 
 **Lighter-model sessions: work from `docs/BUILD-PLAN.md` (Nov 14), top to bottom.**
 

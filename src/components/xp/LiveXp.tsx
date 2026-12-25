@@ -21,5 +21,6 @@ export function LiveXp({ base, kind, format = false }: { base: number; kind: key
     return () => window.removeEventListener(XP_GAINED, on);
   }, [kind]);
   const n = Math.max(0, base + delta);
-  return <>{format ? numberFmt("en-US").format(n) : n}</>;
+  // Whole numbers get their commas directly: the first Intl formatter costs about 70 ms on a slowed phone (part D).
+  return <>{format ? (Number.isInteger(n) ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",") : numberFmt("en-US").format(n)) : n}</>;
 }
