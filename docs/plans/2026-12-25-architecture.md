@@ -2,7 +2,7 @@
 
 Owner, Dec 25: "Do as much high level architecture planning as you can to solve the issues and make it great." This plan sits beside `docs/plans/2026-12-24-faster-lighter.md` (parts B to G, two of them in progress now) and does not touch its files until its parts land. It is planning only: nothing here is built yet.
 
-**Decisions for the owner are in section 5** (Arch 1 to Arch 5, my pick on each). Everything else is work that ships straight to `main` under the speed and bug-fix rule, unless it says "design review".
+**Decided (owner, Dec 25, "Both"): Arch 1A, 2A, 3A, 4B and 5A, and yes to closing the "probably built" notes after a code check** (section 5; the closed list is section 7). Steps H to R can be built now; the Arch picks themselves are built by the speed thread. Everything ships straight to `main` under the speed and bug-fix rule, unless it says "design review".
 
 ---
 
@@ -99,17 +99,17 @@ Letters continue the faster-lighter plan (B to G are there). Claim a step in `do
 
 | Step | What | Files | Waits for | Model, effort |
 |---|---|---|---|---|
-| **H. Real-phone numbers** | 3.7: web-vitals per screen and tap, batched, one table (migration), a query in `docs/ui-check.md`. Ships first, so every later step is measured on his iPhone. | `app/api/vitals`, `layout/ShellChrome.tsx` (one line), new migration | Arch 3 | Sonnet, medium |
+| **H. Real-phone numbers** | 3.7: web-vitals per screen and tap, batched, one table (migration), a query in `docs/ui-check.md`. Ships first, so every later step is measured on his iPhone. | `app/api/vitals`, `layout/ShellChrome.tsx` (one line), new migration | nothing (Arch 3A picked) | Sonnet, medium |
 | **I. Load once** | 3.3: `getViewer()` with `cache()`; `cache()` on shared loaders; card columns for lists. | `lib/data/viewer.ts` (new), `lib/data/profiles.ts`, `layout/AppShell.tsx`, pages' imports | Part E (same files): do it as part of E, or right after | Sonnet, high |
 | **J. One refresh, not two** | Audit every action: drop the self-redraw where the client already updates, drop `router.refresh()` where the action revalidates, replace `"/", "layout"` with named tabs. A table of every action and what it marks stale goes in the PR. | `app/actions/*`, the 125 `router.refresh()` callers | I | Opus, high (stale-screen risk) |
 | **K. Today taps at once** | 3.1 for Today's Quests, Due soon and Daily Habits: client store, actions return rows, quiet undo on failure, XP bar from the store. | `tasks/TodayTaskBoard.tsx`, `tasks/TaskRow.tsx`, `habits/DailyHabits.tsx`, `lib/offline.ts`, quest/habit actions | Part C (touches the same imports), J | Opus, high |
-| **L. Today by section** | 3.2 for Today: page splits into section components in Suspense, exact-height stand-ins. | `app/(today)/page.tsx`, `components/today/*` | K, Arch 2 | Opus, high |
+| **L. Today by section** | 3.2 for Today: page splits into section components in Suspense, exact-height stand-ins. | `app/(today)/page.tsx`, `components/today/*` | K | Opus, high |
 | **M. Same for the other tabs** | K and L for boards, calendar (after part B), Insights, matrix. One tab per run. | per tab | L | Opus for calendar, Sonnet for the rest |
 | **N. One settings home** | 3.4: `useSetting`, server-read first-look settings, move areas over one at a time, then the sync helpers go. | `lib/settings/*` (new), `settings/*Sync.tsx`, callers per area | I | Opus for the hook and first area, Sonnet for the rest |
 | **O. Fast tests** | 3.6: Vitest, tests for `lib` logic, the UI check smoke mode, HANDOFF line. | `vitest.config.ts`, `src/lib/**/*.test.ts`, `scripts/ui-check/run.mjs` | nothing (can start now, touches no app code) | Sonnet, medium; Haiku for adding tests to a pattern |
 | **P. Split big files** | 3.5, one file per run, snapshot/compare each. | the five files above, `globals.css` after part F | B (for `WeekView`), F (for CSS), K (for `TaskRow`) | Sonnet, high |
-| **Q. Close checked notes** | 3.8 first half: the 43 `check` notes. | database only | nothing (can start now) | Sonnet, medium |
-| **R. Design rounds** | 3.8 second half: one screen per round, mockups on the review page, coded. Design review. | review page, `review/*` branches | Arch 4, Arch 5 | Opus, high |
+| **Q. Close checked notes** (first pass done Dec 25, section 7) | 3.8 first half: the 43 `check` notes; 32 left that need his phone or a screenshot. | database only | nothing (can start now) | Sonnet, medium |
+| **R. Design rounds** | 3.8 second half: one screen per round, mockups on the review page, coded. Design review. | review page, `review/*` branches | nothing (Arch 4B, 5A picked) | Opus, high |
 
 **Can start today without touching the files in flight (parts B and C):** H, O, Q, and R's first round.
 
@@ -117,7 +117,7 @@ Letters continue the faster-lighter plan (B to G are there). Claim a step in `do
 
 ## 5. Decisions for the owner
 
-Pick on each, or reply "Arch: OK" to take all my picks.
+**Answered Dec 25:** he replied "Both" to "Arch: OK, closing the 43, or both?", so every pick below stands (1A, 2A, 3A, 4B, 5A) and the note check was done (section 7).
 
 **Arch 1. How a tap changes the screen**
 - **Arch 1A:** the screen changes the moment you tap, and saves behind it; if a save fails, it goes back with a quiet "Couldn't save · Try again". **My pick:** this is what makes the app feel instant everywhere, offline included.
@@ -140,7 +140,7 @@ Pick on each, or reply "Arch: OK" to take all my picks.
 - **Arch 5A:** one round per screen, biggest first (calendar, quest editor, Insights, Today, settings), your repeat asks first inside each. **My pick:** you review one screen at a time, and each screen gets designed as a whole instead of note by note.
 - **Arch 5B:** repeat asks first across all screens, then oldest notes first.
 
-A yes/no question, separate from the codes: should the 43 notes marked "probably built" be closed by a session checking the code, with a list for you of what was closed (you can reopen any)?
+A yes/no question, separate from the codes: should the 43 notes marked "probably built" be closed by a session checking the code, with a list for you of what was closed (you can reopen any)? **Yes (Dec 25).**
 
 ---
 
@@ -149,3 +149,26 @@ A yes/no question, separate from the codes: should the 43 notes marked "probably
 - Real iPhone behaviour (keyboard panning, the blur behind popups, Safari memory) still needs his phone; step H gives numbers, not looks.
 - Whether `cacheComponents` is worth the switch: decided after M with real numbers.
 - Splitting `life_wheel` into a table: after N, if writes still collide.
+
+---
+
+## 7. The "probably built" notes, checked Dec 25
+
+He said yes to closing the notes marked `check` that the code shows are built. Each one below was checked in the code on `main` (ed23ac2). Closed notes have `plan_status = 'done'` and `auto_shipped_at` set; duplicates have `plan_status = 'duplicate'`. All 11 were `check` with `auto_shipped_at` empty before. **To reopen one:** `update journal_entries set plan_status = 'check', auto_shipped_at = null where id::text like '<id>%';`
+
+**Closed as built (8):**
+- 74e013dd, "The steps here are shown out of order": steps load by their own order and stay in it, done or not (`lib/data/steps.ts`, `tasks/StepsTray.tsx`).
+- 3b78e06b, "the context menu button should open the menu, not the subtask drawer": the ⋯ opens the quest menu, stops the tap reaching the card, and has a finger-sized target (`tasks/TaskRow.tsx`).
+- 36e5dd19, "I shouldn't be able to scroll through the today page while in the inventory": the inventory opens as a popup that locks the page under it (`layout/RouteModal.tsx`).
+- 54b68f9e, "If I leave the site before answering the first check in popup of the day, it should come back until I close it manually": it comes back on each visit until you check in or close it (`xp/DailyLogin.tsx`).
+- c115c133, "When I click on the boards, it should automatically jump to the board that it's on": the import's board list puts the quest's board first, and the board picker scrolls to it (`imports/triage/Boards.tsx`, `tasks/BoardPicker.tsx`).
+- cded1cb6, "The visual settings of the toucan should be under its own subheading here": Settings › Toucan Spirit › "His look" (`settings/SettingsContent.tsx`).
+- 66ed9816, the React #441 error logging "Adderall 11am": fixed Nov 5 (`docs/HIGH-EFFORT.md`). Its "screenshot's not working" part stays open in 6134c212 and 9d5333d8.
+- a038910b, "the wrong calendars are showing here": the same ask as 59474700 (choose which calendars show), which is done.
+
+**Marked duplicate, the open twin carries it (3):**
+- 0e26f780 (backpack icon smaller and nicer) → 7f3455e0, `design`.
+- 0196c4eb (make the portrait screen clearer) → a6a71354, `design`.
+- 4bbe505a (one welcome screen a day) → 37acc106, `review`.
+
+**Left as `check` (32):** the code can't settle them without his phone, a screenshot, or a steps-to-repeat: 2ef845da, a5f1b32d, bc235e32, 88fc3e28, 8faa9968, 30383e7d, e1cf91d0, 493faba7, 59bb6fb2, 9627d7e5, eb0f2695, f7f8033e, 0348cf01, 9d5333d8, cbbe1368, d7f16914, 984ceb3e, 4c53ac63, ef27a8c4, 73b6bcdf, ddab7c91, d65d2563, b5a50abf, 07d0466e, 6134c212, 9151d379, d9865e08, e31e1daa, 18a22b59. The three lag notes (c9e9d651, a6e1eb12, e902173f) are covered by the faster-lighter plan and this one; close them once step H shows his phone's numbers are good.
