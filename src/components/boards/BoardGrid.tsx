@@ -5,6 +5,7 @@ import { useLongPress } from "@/lib/use-long-press";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useAppRouter as useRouter } from "@/lib/use-app-router";
+import { quietSave } from "@/lib/settle-later";
 import {
   DndContext,
   DragOverlay,
@@ -247,7 +248,8 @@ export function BoardGrid({
       if (real(next) === real(ids)) return;
       startTransition(async () => {
         try {
-          await reorderBoardsAction(next.filter((id) => id !== UNCATEGORIZED_ID), parentBoardId);
+          // The boards already sit in their new order: save quietly, the screen settles once you pause (`lib/settle-later.ts`).
+          await quietSave(() => reorderBoardsAction(next.filter((id) => id !== UNCATEGORIZED_ID), parentBoardId, true));
         } catch {
           setOrder(null);
         }
@@ -263,8 +265,8 @@ export function BoardGrid({
     setError(null);
     startTransition(async () => {
       try {
-        await moveTaskToBoardAction(questId, dest);
-        router.refresh();
+        // The quest already shows on its new board: save quietly, one refresh once you pause brings the counts.
+        await quietSave(() => moveTaskToBoardAction(questId, dest, true));
       } catch (err) {
         setMoved((m) => {
           const n = { ...m };

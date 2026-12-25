@@ -3,7 +3,7 @@
 import { writeExtra } from "@/lib/data/extras";
 import { listQuestExtras, setQuestPlace, setQuestCardLook, setQuestProgressUnit } from "@/lib/data/tasks";
 import { mirrorQuestDrive } from "@/lib/data/calendar-planner";
-import { revalidatePath } from "next/cache";
+import { quietly, revalidatePath } from "@/lib/data/revalidate";
 import { readEventQuestSettings as readEventQuestSettingsOf } from "@/lib/data/event-quests";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { requireProfileId, readExtras, QUEST_ID, type LookTask, lookOf } from "./_shared";
@@ -304,9 +304,14 @@ export async function setRewardGemAction(rewardId: string, kind: string) {
 }
 
 /** A board shown whole (no mist over all but its next step), or misty again. Kept on the account. */
-export async function setBoardMistAction(boardId: string, mist: boolean) {
+export async function setBoardMistAction(boardId: string, mist: boolean, quiet = false) {
   const ownerId = await requireProfileId();
   if (!/^[0-9a-f-]{36}$/i.test(boardId)) throw new Error("Unknown board.");
+  if (quiet) return quietly(() => saveBoardMist(ownerId, boardId, mist));
+  return saveBoardMist(ownerId, boardId, mist);
+}
+
+async function saveBoardMist(ownerId: string, boardId: string, mist: boolean) {
   const extras = await readExtras(ownerId);
   const list = (Array.isArray(extras.clearBoards) ? (extras.clearBoards as unknown[]) : []).filter((x): x is string => typeof x === "string" && x !== boardId);
   const next = mist ? list : [...list, boardId].slice(-200);

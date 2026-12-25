@@ -402,34 +402,42 @@ export async function wheelOfTimeAction() {
 }
 
 /** Log a night (by default last night, for this morning). Logging again replaces it, unless `keep` (then only the times given change). */
-export async function saveNightAction(input: { bed: string | null; wake: string | null; effort: string[]; hindrances: { name: string; at?: string | null }[]; day?: string | null; keep?: boolean }) {
+export async function saveNightAction(input: { bed: string | null; wake: string | null; effort: string[]; hindrances: { name: string; at?: string | null }[]; day?: string | null; keep?: boolean }, quiet = false) {
   const ownerId = await requireProfileId();
-  const { cleanWheel, cleanNight } = await import("@/lib/wheel-of-time");
-  const extras = await readExtras(ownerId);
-  const wheel = cleanWheel(extras.wheelOfTime);
-  const day = input.day && /^\d{4}-\d{2}-\d{2}$/.test(input.day) ? input.day : tomorrowData.appDayKey();
-  const was = input.keep ? wheel.log[day] : undefined;
-  const night = cleanNight(was ? { ...was, bed: input.bed ?? was.bed, wake: input.wake ?? was.wake, at: new Date().toISOString() } : { ...input, at: new Date().toISOString() });
-  const log = { ...wheel.log };
-  if (night) log[day] = night;
-  else delete log[day];
-  const { error } = await writeExtra(ownerId, "wheelOfTime", { ...wheel, log });
-  if (error) throw new Error(`Couldn't save last night: ${error.message}`);
-  revalidatePath("/insights");
-  return { day, night };
+  // "quiet": the screen already shows it; save without redrawing it (see `lib/data/revalidate.ts`).
+  const run = async () => {
+    const { cleanWheel, cleanNight } = await import("@/lib/wheel-of-time");
+    const extras = await readExtras(ownerId);
+    const wheel = cleanWheel(extras.wheelOfTime);
+    const day = input.day && /^\d{4}-\d{2}-\d{2}$/.test(input.day) ? input.day : tomorrowData.appDayKey();
+    const was = input.keep ? wheel.log[day] : undefined;
+    const night = cleanNight(was ? { ...was, bed: input.bed ?? was.bed, wake: input.wake ?? was.wake, at: new Date().toISOString() } : { ...input, at: new Date().toISOString() });
+    const log = { ...wheel.log };
+    if (night) log[day] = night;
+    else delete log[day];
+    const { error } = await writeExtra(ownerId, "wheelOfTime", { ...wheel, log });
+    if (error) throw new Error(`Couldn't save last night: ${error.message}`);
+    revalidatePath("/insights");
+    return { day, night };
+  };
+  return quiet ? quietly(run) : run();
 }
 
 /** Change the Right Effort / Hindrance lists or the target bedtime. */
-export async function setWheelOfTimeAction(input: { effort?: string[]; hindrances?: string[]; target?: string | null; weights?: Record<string, number> }) {
+export async function setWheelOfTimeAction(input: { effort?: string[]; hindrances?: string[]; target?: string | null; weights?: Record<string, number> }, quiet = false) {
   const ownerId = await requireProfileId();
-  const { cleanWheel } = await import("@/lib/wheel-of-time");
-  const extras = await readExtras(ownerId);
-  const wheel = cleanWheel(extras.wheelOfTime);
-  const next = cleanWheel({ ...wheel, ...(input.effort ? { effort: input.effort } : {}), ...(input.hindrances ? { hindrances: input.hindrances } : {}), ...("target" in input ? { target: input.target } : {}), ...(input.weights ? { weights: input.weights } : {}) });
-  const { error } = await writeExtra(ownerId, "wheelOfTime", next);
-  if (error) throw new Error(`Couldn't save that: ${error.message}`);
-  revalidatePath("/insights");
-  return { effort: next.effort, hindrances: next.hindrances, target: next.target, weights: next.weights };
+  // "quiet": the screen already shows it; save without redrawing it (see `lib/data/revalidate.ts`).
+  const run = async () => {
+    const { cleanWheel } = await import("@/lib/wheel-of-time");
+    const extras = await readExtras(ownerId);
+    const wheel = cleanWheel(extras.wheelOfTime);
+    const next = cleanWheel({ ...wheel, ...(input.effort ? { effort: input.effort } : {}), ...(input.hindrances ? { hindrances: input.hindrances } : {}), ...("target" in input ? { target: input.target } : {}), ...(input.weights ? { weights: input.weights } : {}) });
+    const { error } = await writeExtra(ownerId, "wheelOfTime", next);
+    if (error) throw new Error(`Couldn't save that: ${error.message}`);
+    revalidatePath("/insights");
+    return { effort: next.effort, hindrances: next.hindrances, target: next.target, weights: next.weights };
+  };
+  return quiet ? quietly(run) : run();
 }
 
 /** The check-in metrics being tracked (beyond Energy), in order. */

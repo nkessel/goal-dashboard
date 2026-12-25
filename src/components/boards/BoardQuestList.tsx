@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useAppRouter as useRouter } from "@/lib/use-app-router";
+import { quietSave } from "@/lib/settle-later";
 import { DndContext, DragOverlay, MouseSensor, TouchSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type DropAnimation, type DropAnimationSideEffects } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -88,7 +88,7 @@ export function BoardQuestList({
   const setMist = (on: boolean) => {
     if (!boardId) return;
     setMistOn(on);
-    startMist(() => void setBoardMistAction(boardId, on).catch(() => setMistOn(!on)));
+    startMist(() => void quietSave(() => setBoardMistAction(boardId, on, true)).catch(() => setMistOn(!on)));
   };
   const foggy = mistOn && open.length > 2 && !!next;
   const rest = foggy ? open.filter((t) => t.id !== next!.id) : open;
@@ -102,7 +102,6 @@ export function BoardQuestList({
   const dragOn = !!boardId && (reorderOn || (subBoards && rest.length > 0));
   // Into a sub-board (owner, Dec 5: "Should be able to drag a quest in this board into a sub-board"):
   // the sub-board cards sit in their own grid, so the finger's spot finds the card under it.
-  const router = useRouter();
   const point = useRef<{ x: number; y: number } | null>(null);
   const overBoard = useRef<HTMLElement | null>(null);
   // The board a quest was let go on: the drop animation shrinks the card into it (owner, Dec 6:
@@ -158,8 +157,8 @@ export function BoardQuestList({
       setMoveError(null);
       startMove(async () => {
         try {
-          await moveTaskToBoardAction(questId, into);
-          router.refresh();
+          // The card has already flown into the board: save quietly, one refresh once you pause brings the rest.
+          await quietSave(() => moveTaskToBoardAction(questId, into, true));
         } catch (err) {
           setGone((g) => g.filter((x) => x !== questId));
           setMoveError(err instanceof Error ? err.message : "Couldn't move that quest.");

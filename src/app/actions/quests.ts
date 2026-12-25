@@ -104,14 +104,17 @@ export async function createDreamBoardAction(title: string) {
   return board.id;
 }
 
-export async function reorderBoardsAction(orderedIds: string[], parentBoardId?: string | null) {
+export async function reorderBoardsAction(orderedIds: string[], parentBoardId?: string | null, quiet = false) {
   const ownerId = await requireProfileId();
-  await boardsData.updateBoardOrder(ownerId, orderedIds);
-  revalidatePath("/boards");
-  // Reordering a board's sub-boards grid only touches that board's own
-  // page, not the top-level /boards list — revalidate it explicitly too,
-  // or the drag would look like it silently didn't stick on next load.
-  if (parentBoardId) revalidatePath(`/boards/${parentBoardId}`);
+  const run = async () => {
+    await boardsData.updateBoardOrder(ownerId, orderedIds);
+    revalidatePath("/boards");
+    // Reordering a board's sub-boards grid only touches that board's own
+    // page, not the top-level /boards list — revalidate it explicitly too,
+    // or the drag would look like it silently didn't stick on next load.
+    if (parentBoardId) revalidatePath(`/boards/${parentBoardId}`);
+  };
+  await (quiet ? quietly(run) : run());
 }
 
 // Goals
@@ -235,30 +238,38 @@ export async function updateTaskPriorityAction(
 export async function setMatrixStateAction(
   kind: "task" | "board",
   id: string,
-  state: "unplotted" | "later" | "hidden" | "plot" | null
+  state: "unplotted" | "later" | "hidden" | "plot" | null,
+  quiet = false
 ) {
   const ownerId = await requireProfileId();
-  if (kind === "task") {
-    if (state === "plot") state = null;
-    await tasksData.setTaskMatrixState([id], ownerId, state as tasksData.MatrixState);
-  } else {
-    // A board "removed" from the matrix simply isn't on it any more.
-    await boardsData.updateBoardMatrix(id, ownerId, { matrix_state: state === "hidden" ? null : (state as "plot" | "unplotted" | "later" | null) ?? "plot" });
-  }
-  revalidatePath("/matrix");
+  // "quiet": the matrix already shows the move; save without redrawing it (see `lib/data/revalidate.ts`).
+  const run = async () => {
+    if (kind === "task") {
+      await tasksData.setTaskMatrixState([id], ownerId, (state === "plot" ? null : state) as tasksData.MatrixState);
+    } else {
+      // A board "removed" from the matrix simply isn't on it any more.
+      await boardsData.updateBoardMatrix(id, ownerId, { matrix_state: state === "hidden" ? null : (state as "plot" | "unplotted" | "later" | null) ?? "plot" });
+    }
+    revalidatePath("/matrix");
+  };
+  await (quiet ? quietly(run) : run());
 }
 
 /** Drop a quest or board onto the map at these values. */
 export async function placeOnMatrixAction(
   kind: "task" | "board",
   id: string,
-  values: { importance: number; urgency?: number; effort?: number }
+  values: { importance: number; urgency?: number; effort?: number },
+  quiet = false
 ) {
   const ownerId = await requireProfileId();
-  if (kind === "task") await tasksData.placeTaskOnMatrix(id, ownerId, values);
-  else await boardsData.updateBoardMatrix(id, ownerId, { ...values, matrix_state: "plot" });
-  revalidatePath("/matrix");
-  if (kind === "task") revalidatePath("/");
+  const run = async () => {
+    if (kind === "task") await tasksData.placeTaskOnMatrix(id, ownerId, values);
+    else await boardsData.updateBoardMatrix(id, ownerId, { ...values, matrix_state: "plot" });
+    revalidatePath("/matrix");
+    if (kind === "task") revalidatePath("/");
+  };
+  await (quiet ? quietly(run) : run());
 }
 
 /** Bring quests and boards (back) onto the matrix, optionally taking a board's own quests off it. */

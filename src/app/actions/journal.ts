@@ -330,35 +330,43 @@ export async function deleteCheckNoteAction(id: string) {
 }
 
 /** Star a check-in (owner, Nov 9: "I want to thumbs up the check in"; Nov 18: "star an entry"), by its readings' keys. */
-export async function starCheckInAction(keys: string[], on: boolean) {
+export async function starCheckInAction(keys: string[], on: boolean, quiet = false) {
   const ownerId = await requireProfileId();
-  const extras = await readExtras(ownerId);
-  const marks = { ...((extras.checkInMarks as { star?: string[]; archived?: string[] } | undefined) ?? {}) };
-  const clean = keys.filter((k) => /^[ec]:[0-9a-f-]{36}$/i.test(k)).slice(0, 12);
-  const star = new Set(marks.star ?? []);
-  for (const k of clean) {
-    if (on) star.add(k);
-    else star.delete(k);
-  }
-  marks.star = [...star].slice(-500);
-  await writeExtra(ownerId, "checkInMarks", marks);
-  revalidatePath("/insights");
+  // "quiet": the screen already shows it; save without redrawing it (see `lib/data/revalidate.ts`).
+  const run = async () => {
+    const extras = await readExtras(ownerId);
+    const marks = { ...((extras.checkInMarks as { star?: string[]; archived?: string[] } | undefined) ?? {}) };
+    const clean = keys.filter((k) => /^[ec]:[0-9a-f-]{36}$/i.test(k)).slice(0, 12);
+    const star = new Set(marks.star ?? []);
+    for (const k of clean) {
+      if (on) star.add(k);
+      else star.delete(k);
+    }
+    marks.star = [...star].slice(-500);
+    await writeExtra(ownerId, "checkInMarks", marks);
+    revalidatePath("/insights");
+  };
+  return quiet ? quietly(run) : run();
 }
 
 /** Take a check-in out of the log and the chart: archived (kept, can come back) or deleted for good. */
-export async function removeCheckInAction(keys: string[], how: "archive" | "delete") {
+export async function removeCheckInAction(keys: string[], how: "archive" | "delete", quiet = false) {
   const ownerId = await requireProfileId();
-  const clean = keys.filter((k) => /^[ec]:[0-9a-f-]{36}$/i.test(k)).slice(0, 12);
-  if (how === "delete") {
-    await energyData.deleteReadings(ownerId, clean.filter((k) => k.startsWith("e:")).map((k) => k.slice(2)), clean.filter((k) => k.startsWith("c:")).map((k) => k.slice(2)));
-  } else {
-    const extras = await readExtras(ownerId);
-    const marks = { ...((extras.checkInMarks as { star?: string[]; archived?: string[] } | undefined) ?? {}) };
-    marks.archived = [...new Set([...(marks.archived ?? []), ...clean])].slice(-2000);
-    await writeExtra(ownerId, "checkInMarks", marks);
-  }
-  revalidatePath("/insights");
-  revalidatePath("/");
+  // "quiet": the screen already shows it; save without redrawing it (see `lib/data/revalidate.ts`).
+  const run = async () => {
+    const clean = keys.filter((k) => /^[ec]:[0-9a-f-]{36}$/i.test(k)).slice(0, 12);
+    if (how === "delete") {
+      await energyData.deleteReadings(ownerId, clean.filter((k) => k.startsWith("e:")).map((k) => k.slice(2)), clean.filter((k) => k.startsWith("c:")).map((k) => k.slice(2)));
+    } else {
+      const extras = await readExtras(ownerId);
+      const marks = { ...((extras.checkInMarks as { star?: string[]; archived?: string[] } | undefined) ?? {}) };
+      marks.archived = [...new Set([...(marks.archived ?? []), ...clean])].slice(-2000);
+      await writeExtra(ownerId, "checkInMarks", marks);
+    }
+    revalidatePath("/insights");
+    revalidatePath("/");
+  };
+  return quiet ? quietly(run) : run();
 }
 
 /** Change a check-in: its readings are replaced by the new ones, at the time given. */

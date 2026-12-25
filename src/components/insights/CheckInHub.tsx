@@ -4,6 +4,7 @@ import { TimeToken } from "@/components/xp/NightFields";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useAppRouter as useRouter } from "@/lib/use-app-router";
+import { quietSave } from "@/lib/settle-later";
 import { saveOrQueue } from "@/lib/offline";
 import { DateField } from "@/components/ui/DateField";
 import { useEscape } from "@/lib/use-escape";
@@ -316,7 +317,8 @@ function CheckInLog({ zone, readings, metrics, starred, onEdit, events, icons }:
       return n;
     });
     start(async () => {
-      await starCheckInAction(keysOf(g), on).catch(() => {});
+      // The star already shows: save quietly, the screen settles once you pause (`lib/settle-later.ts`).
+      await quietSave(() => starCheckInAction(keysOf(g), on, true)).catch(() => {});
     });
   };
   const remove = (g: { at: string; items: Reading[] }, how: "archive" | "delete") => {
@@ -324,8 +326,8 @@ function CheckInLog({ zone, readings, metrics, starred, onEdit, events, icons }:
     setAsking(null);
     setMenu(null);
     start(async () => {
-      await removeCheckInAction(keysOf(g), how).catch(() => {});
-      router.refresh();
+      // Already gone from the list: save quietly; one refresh once you pause brings the rest.
+      await quietSave(() => removeCheckInAction(keysOf(g), how, true)).catch(() => {});
     });
   };
   // "Edit check-in" (under the check-in, or from Today as /insights#edit-checkin) opens the latest one to change.

@@ -13,6 +13,7 @@ import { MAX_WEIGHT, weightOf, clockFromNight, minutesLabel, nightMinutes, prett
 import { Fold } from "@/components/ui/Fold";
 import { CloseIcon, GearIcon, SpeakerIcon } from "@/components/ui/Icons";
 import { sensorOptions } from "@/lib/drag-sensors";
+import { quietSave } from "@/lib/settle-later";
 
 const CREAM = "#efe6cc";
 const SOFT = "rgba(239,230,204,.7)";
@@ -90,7 +91,8 @@ export function WheelOfTime({ initial, today }: { initial: WheelState; today: st
     setError(null);
     start(async () => {
       try {
-        const next = await setWheelOfTimeAction(patch);
+        // The wheel already shows it: save quietly, the screen settles once you pause (`lib/settle-later.ts`).
+        const next = await quietSave(() => setWheelOfTimeAction(patch, true));
         setState((s) => ({ ...s, ...next }));
       } catch (e) {
         setState(prev);
@@ -109,7 +111,7 @@ export function WheelOfTime({ initial, today }: { initial: WheelState; today: st
     setError(null);
     start(async () => {
       try {
-        const res = await saveNightAction({ day, bed: draft.bed || null, wake: draft.wake || null, effort: draft.effort, hindrances: draft.hindrances });
+        const res = await quietSave(() => saveNightAction({ day, bed: draft.bed || null, wake: draft.wake || null, effort: draft.effort, hindrances: draft.hindrances }, true));
         setState((s) => {
           const log = { ...s.log };
           if (res.night) log[res.day] = res.night;
@@ -156,7 +158,7 @@ export function WheelOfTime({ initial, today }: { initial: WheelState; today: st
       saveChain.current = saveChain.current.then(async () => {
         const n = latest.current.log[day];
         try {
-          await saveNightAction({ day, bed: n?.bed ?? null, wake: n?.wake ?? null, effort: n?.effort ?? [], hindrances: n?.hindrances ?? [] });
+          await quietSave(() => saveNightAction({ day, bed: n?.bed ?? null, wake: n?.wake ?? null, effort: n?.effort ?? [], hindrances: n?.hindrances ?? [] }, true));
         } catch (e) {
           setError(e instanceof Error ? e.message : "Couldn't save that press.");
         }

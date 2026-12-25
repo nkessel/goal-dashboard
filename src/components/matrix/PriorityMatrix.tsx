@@ -19,6 +19,7 @@ import { BoardMatrixDialog } from "./BoardMatrixDialog";
 import { AddToMatrixSheet } from "./AddToMatrixSheet";
 import { CloseIcon } from "@/components/ui/Icons";
 import { useDrawZone } from "@/lib/use-draw-zone";
+import { quietSave } from "@/lib/settle-later";
 
 type Mode = "priority" | "impact";
 type Lot = "map" | "unplotted" | "later";
@@ -339,7 +340,8 @@ export function PriorityMatrix({
       setOverrides((o) => ({ ...o, [item.key]: { ...o[item.key], ...values, state: item.kind === "task" ? null : "plot" } }));
       startTransition(async () => {
         try {
-          await placeOnMatrixAction(item.kind, item.id, values);
+          // The pin already sits where it was dropped: save quietly, the matrix settles once you pause (`lib/settle-later.ts`).
+          await quietSave(() => placeOnMatrixAction(item.kind, item.id, values, true));
           if (confirmImports && item.kind === "task" && item.task?.needs_review) await confirmImportAction("quest", item.id);
         } catch (e) {
           setOverrides((o) => ({ ...o, [item.key]: {} }));
@@ -353,7 +355,7 @@ export function PriorityMatrix({
     setOverrides((o) => ({ ...o, [item.key]: { ...o[item.key], state } }));
     startTransition(async () => {
       try {
-        await setMatrixStateAction(item.kind, item.id, target === "trash" ? "hidden" : target);
+        await quietSave(() => setMatrixStateAction(item.kind, item.id, target === "trash" ? "hidden" : target, true));
       } catch (e) {
         setOverrides((o) => ({ ...o, [item.key]: {} }));
         setError(e instanceof Error ? e.message : "Couldn't move that.");
