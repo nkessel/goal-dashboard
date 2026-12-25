@@ -34,7 +34,13 @@ export const IconPicker = dynamic(() => import("@/components/tasks/IconPicker").
 export const EnergyCheck = dynamic(() => import("@/components/xp/EnergyCheck").then((m) => m.EnergyCheck), { ssr: false });
 warmWhenIdle(() => import("@/components/xp/EnergyCheck"));
 
+export const FocusMode = dynamic(() => import("@/components/one-thing/OneThing").then((m) => m.FocusMode), { ssr: false });
+export const SequenceDialog = dynamic(() => import("@/components/tasks/Sequence").then((m) => m.SequenceDialog), { ssr: false });
+export const TaskScheduleControl = dynamic(() => import("@/components/tasks/TaskScheduleControl").then((m) => m.TaskScheduleControl), { ssr: false });
+
 // Rarer taps warm last.
+warmWhenIdle(() => import("@/components/one-thing/OneThing"));
+warmWhenIdle(() => import("@/components/tasks/TaskScheduleControl"));
 warmWhenIdle(() => import("@/components/tasks/SnoozePicker"));
 warmWhenIdle(() => import("@/components/tasks/EarlyBonusFields"));
 warmWhenIdle(() => import("@/components/celebration/ProgressCelebration"));

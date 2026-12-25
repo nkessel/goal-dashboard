@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FOCUS_POP_OUT, closeFocusMode, focusPipApi, openFocusMode, resetFocusTimer, spentSeconds, toggleFocusTimer, useFocusTimer } from "@/lib/focus-timer";
-import { FocusMode } from "./OneThing";
+import { FocusMode } from "@/components/layout/LazyParts";
 import { CloseIcon } from "@/components/ui/Icons";
 
 const POS_KEY = "focus-pill-pos";

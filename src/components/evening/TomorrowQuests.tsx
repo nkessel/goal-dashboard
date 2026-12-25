@@ -18,7 +18,7 @@ import { setTomorrowQueueAction } from "@/app/actions";
 import { QuestMonogram } from "@/components/tasks/QuestMonogram";
 import { QuestPickerSheet } from "@/components/tasks/QuestPickerSheet";
 import { EditTaskModal } from "@/components/tasks/EditTaskModal";
-import { PrioritizeTool } from "@/components/tasks/PrioritizeTool";
+import { PrioritizeTool } from "@/components/layout/LazyParts";
 import { PrioritizeIcon } from "@/components/ui/Icons";
 import { sensorOptions, SORTABLE_KEYS } from "@/lib/drag-sensors";
 
