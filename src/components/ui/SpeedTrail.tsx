@@ -12,9 +12,15 @@ const QUIET_MS = 450;
 const CAP_MS = 10_000;
 
 let buf: Mark[] = [];
+// Worked out once and again only on resize: reading innerWidth while the page is changing makes the browser lay
+// it out there and then (it showed as 176 ms of a slowed phone's first seconds on Today).
+let deviceCache: string | null = null;
 const device = () => {
+  if (deviceCache) return deviceCache;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  return `${ios ? "ios " : ""}${window.matchMedia("(pointer: coarse)").matches ? "phone" : "computer"} ${window.innerWidth}×${window.innerHeight}`;
+  deviceCache = `${ios ? "ios " : ""}${window.matchMedia("(pointer: coarse)").matches ? "phone" : "computer"} ${window.innerWidth}×${window.innerHeight}`;
+  window.addEventListener("resize", () => void (deviceCache = null), { once: true });
+  return deviceCache;
 };
 const push = (m: Omit<Mark, "device" | "path"> & { path?: string }) => {
   buf.push({ path: location.pathname, device: device(), ...m });

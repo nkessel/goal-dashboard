@@ -22,4 +22,12 @@ export function subscribeAutoEarly(cb: () => void) {
   window.addEventListener("early-auto-change", cb);
   return () => window.removeEventListener("early-auto-change", cb);
 }
-export const autoEarlyRaw = () => document.cookie.split("; ").find((c) => c.startsWith("early-auto=")) ?? "";
+// Read once and kept until it changes here (every quest card asks on every draw, and reading
+// `document.cookie` each time cost about 70 ms of a slowed phone's first seconds on Today).
+let rawCache: string | null = null;
+if (typeof window !== "undefined") {
+  const drop = () => void (rawCache = null);
+  window.addEventListener("early-auto-change", drop);
+  document.addEventListener("visibilitychange", drop);
+}
+export const autoEarlyRaw = () => (rawCache ??= document.cookie.split("; ").find((c) => c.startsWith("early-auto=")) ?? "");

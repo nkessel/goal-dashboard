@@ -214,10 +214,32 @@ export const FX_DEFAULTS: FxSettings = {
 
 export const FX_STORAGE_KEY = "goalFxSaved";
 
+// Many parts read these on every draw: the parse is kept for the same saved text, and the phone test uses a
+// media query that updates itself instead of `innerWidth`, which made the browser lay the page out again on
+// each call (faster-and-lighter part D: about 230 ms of a slowed phone's first seconds on Today).
+let parsed: { raw: string | null; fx: FxSettings } | null = null;
+let narrowQuery: MediaQueryList | null = null;
+const isNarrow = () => (narrowQuery ??= window.matchMedia("(max-width: 599.98px)")).matches;
+
 export function loadFx(): FxSettings {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(FX_STORAGE_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+  if (parsed?.raw !== raw || !parsed) parsed = { raw, fx: parseFx(raw) };
+  let fx: FxSettings = { ...parsed.fx };
+  // Phones: fewer, glowier specks so the animation stays smooth.
+  if (typeof window !== "undefined" && isNarrow()) {
+    fx = { ...fx, dens: fx.dens * 0.6, embers: Math.round(fx.embers * 0.5) };
+  }
+  return fx;
+}
+
+function parseFx(raw: string | null): FxSettings {
   let fx: FxSettings = { ...FX_DEFAULTS };
   try {
-    const raw = localStorage.getItem(FX_STORAGE_KEY);
     if (raw) {
       const saved = JSON.parse(raw);
       fx = { ...FX_DEFAULTS, ...saved };
@@ -225,11 +247,7 @@ export function loadFx(): FxSettings {
       if (saved.fbv !== 2 || !FEEDBACK_STYLES.some((f) => f.key === fx.feedbackStyle)) fx.feedbackStyle = "quiet";
     }
   } catch {
-    /* storage unavailable */
-  }
-  // Phones: fewer, glowier specks so the animation stays smooth.
-  if (typeof window !== "undefined" && window.innerWidth < 600) {
-    fx = { ...fx, dens: fx.dens * 0.6, embers: Math.round(fx.embers * 0.5) };
+    /* unreadable: the defaults */
   }
   return fx;
 }

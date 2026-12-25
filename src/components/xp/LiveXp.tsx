@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { XP_GAINED, type XpGained } from "@/lib/xp-live";
+import { numberFmt } from "@/lib/intl-cache";
 
 /**
  * An XP figure drawn by the server that moves at once when XP is awarded on this screen (see `xpGained`).
@@ -20,5 +21,5 @@ export function LiveXp({ base, kind, format = false }: { base: number; kind: key
     return () => window.removeEventListener(XP_GAINED, on);
   }, [kind]);
   const n = Math.max(0, base + delta);
-  return <>{format ? n.toLocaleString("en-US") : n}</>;
+  return <>{format ? numberFmt("en-US").format(n) : n}</>;
 }

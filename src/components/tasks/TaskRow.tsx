@@ -1,5 +1,6 @@
 "use client";
 
+import { dateFmt } from "@/lib/intl-cache";
 import { useLongPress } from "@/lib/use-long-press";
 import { QUEST_LEAVE_EVENT, QUEST_STAY_EVENT } from "@/lib/quest-leave";
 
@@ -65,7 +66,7 @@ const FIRST_ZONE = "America/New_York";
 /** Days from today to `d`, in `zone` (or the device's own). */
 function daysAhead(d: Date, zone?: string): number {
   const key = (x: Date) => {
-    const [y, m, dd] = x.toLocaleDateString("en-CA", { timeZone: zone }).split("-").map(Number);
+    const [y, m, dd] = dateFmt("en-CA", { timeZone: zone }).format(x).split("-").map(Number);
     return Date.UTC(y, m - 1, dd);
   };
   return Math.round((key(d) - key(new Date())) / 86_400_000);
@@ -75,11 +76,11 @@ function daysAhead(d: Date, zone?: string): number {
 function dueLabel(iso: string, zone?: string): string {
   const d = new Date(iso);
   const diff = daysAhead(d, zone);
-  const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZone: zone });
+  const time = dateFmt(undefined, { hour: "numeric", minute: "2-digit", timeZone: zone }).format(d);
   if (diff === 0) return `Due today, ${time}`;
   if (diff === 1) return `Due tomorrow, ${time}`;
-  if (diff > 1 && diff < 7) return `Due ${d.toLocaleDateString(undefined, { weekday: "long", timeZone: zone })}`;
-  return `Due ${d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: zone })}`;
+  if (diff > 1 && diff < 7) return `Due ${dateFmt(undefined, { weekday: "long", timeZone: zone }).format(d)}`;
+  return `Due ${dateFmt(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: zone }).format(d)}`;
 }
 
 /** The due day in a word, for the card's right column: "Today" / "Tomorrow" / "Thu" / "Nov 10" (no clock time: owner, Nov 2). */
@@ -88,8 +89,8 @@ function dueShort(iso: string, zone?: string): string {
   const diff = daysAhead(d, zone);
   if (diff === 0) return "Today";
   if (diff === 1) return "Tomorrow";
-  if (diff > 1 && diff < 7) return d.toLocaleDateString(undefined, { weekday: "short", timeZone: zone });
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: zone });
+  if (diff > 1 && diff < 7) return dateFmt(undefined, { weekday: "short", timeZone: zone }).format(d);
+  return dateFmt(undefined, { month: "short", day: "numeric", timeZone: zone }).format(d);
 }
 
 /** An overdue quest still shows its due day (owner note b2c68c45): "Overdue · Nov 18";
@@ -919,7 +920,7 @@ function TaskRowView({
             <span
               className="flex flex-wrap items-center gap-x-1 gap-y-0.5 whitespace-nowrap text-[12px] font-semibold leading-none"
               style={{ color: isOverdue ? "var(--t-warn)" : isAdventure ? "#5a4a30" : metaColor }}
-              title={isOverdue ? `Overdue · ${new Date((task.due_at ?? task.scheduled_start)!).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: onDevice ? undefined : FIRST_ZONE })}` : dueLabel((task.due_at ?? task.scheduled_start)!, onDevice ? undefined : FIRST_ZONE)}
+              title={isOverdue ? `Overdue · ${dateFmt(undefined, { month: "short", day: "numeric", timeZone: onDevice ? undefined : FIRST_ZONE }).format(new Date((task.due_at ?? task.scheduled_start)!))}` : dueLabel((task.due_at ?? task.scheduled_start)!, onDevice ? undefined : FIRST_ZONE)}
             >
               {isAdventure ? (
                 // eslint-disable-next-line @next/next/no-img-element -- decorative glyph from /public
