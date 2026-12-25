@@ -2,7 +2,7 @@
 
 import * as tasksData from "@/lib/data/tasks";
 import { finishTaskForOwner as finishTask, cleanHabitPlan, saveHabitPlan, setCoreHabitForOwner } from "@/lib/data/quest-ops";
-import { revalidatePath } from "next/cache";
+import { quietly, revalidatePath } from "@/lib/data/revalidate";
 import * as journalData from "@/lib/data/journal";
 import * as feedbackData from "@/lib/data/feedback";
 import * as xp from "@/lib/data/xp";
@@ -258,16 +258,23 @@ export async function setCoreHabitAction(riteId: string, core: boolean) {
 }
 
 /** Snooze a quest until tomorrow (end of tomorrow's plan; counts as a reschedule). Returns what Undo needs. */
-export async function snoozeQuestAction(taskId: string) {
+export async function snoozeQuestAction(taskId: string, quiet = false) {
   const ownerId = await requireProfileId();
-  const prev = await tomorrowData.snoozeToTomorrow(ownerId, taskId);
-  revalidatePath("/");
-  return prev;
+  const run = async () => {
+    const prev = await tomorrowData.snoozeToTomorrow(ownerId, taskId);
+    revalidatePath("/");
+    return prev;
+  };
+  return quiet ? quietly(run) : run();
 }
 
 /** Snooze a quest for a while (off Today until then). Returns what Undo needs. */
-export async function snoozeQuestUntilAction(taskId: string, untilISO: string) {
+export async function snoozeQuestUntilAction(taskId: string, untilISO: string, quiet = false) {
   const ownerId = await requireProfileId();
+  return quiet ? quietly(() => snoozeUntil(ownerId, taskId, untilISO)) : snoozeUntil(ownerId, taskId, untilISO);
+}
+
+async function snoozeUntil(ownerId: string, taskId: string, untilISO: string) {
   const until = new Date(untilISO);
   if (!Number.isFinite(until.getTime()) || until.getTime() < Date.now()) throw new Error("Pick a time that's still ahead.");
   const db = supabaseAdmin();

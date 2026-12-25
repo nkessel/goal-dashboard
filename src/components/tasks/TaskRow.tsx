@@ -20,6 +20,7 @@ import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import type { Task } from "@/lib/data/types";
 import { rescheduleRedness } from "@/lib/reschedule-redness";
 import { useOfflineQuest, saveOrQueue } from "@/lib/offline";
+import { quietSave } from "@/lib/settle-later";
 import { Gem } from "@/components/ui/Gem";
 import { useRewardGem } from "@/lib/use-reward-gems";
 import { completeTaskAction, deleteTaskAction, archiveTaskAction, toggleManualPriorityAction, setTaskPlacementAction, snoozeQuestAction, undoSnoozeAction, snoozeQuestUntilAction, undoSnoozeUntilAction, setNextStepAction, moveTaskToBoardAction } from "@/app/actions";
@@ -318,7 +319,9 @@ function TaskRowView({
           listMoves.move(null);
         }
         try {
-          const prev = await snoozeQuestUntilAction(task.id, choice.until.toISOString());
+          const until = choice.until.toISOString();
+          // On Today the card has already left: save quietly, the screen settles once you pause (`lib/settle-later.ts`).
+          const prev = listMoves ? await quietSave(() => snoozeQuestUntilAction(task.id, until, true)) : await snoozeQuestUntilAction(task.id, until);
           listMoves?.notify?.({ text: `Snoozed ${choice.label}: ${task.title}`, undo: () => undoSnoozeUntilAction(task.id, prev) });
         } catch (e) {
           resetSlide(liRef.current);
@@ -334,7 +337,7 @@ function TaskRowView({
         listMoves.move(null);
       }
       try {
-        const prev = await snoozeQuestAction(task.id);
+        const prev = listMoves ? await quietSave(() => snoozeQuestAction(task.id, true)) : await snoozeQuestAction(task.id);
         listMoves?.notify?.({ text: `Snoozed until tomorrow: ${task.title}`, undo: () => undoSnoozeAction(task.id, prev) });
       } catch (e) {
         resetSlide(liRef.current);
@@ -354,8 +357,12 @@ function TaskRowView({
         listMoves.move(null);
       }
       try {
-        await moveTaskToBoardAction(task.id, boardId);
-        await setTaskPlacementAction(task.id, "none");
+        const save = async (quiet: boolean) => {
+          await moveTaskToBoardAction(task.id, boardId, quiet);
+          await setTaskPlacementAction(task.id, "none", quiet);
+        };
+        // On Today the card has already left: save quietly (`lib/settle-later.ts`).
+        await (listMoves ? quietSave(() => save(true)) : save(false));
         const prev = task.board_id ?? null;
         const back = task.is_manual_priority ? "today" : "additional";
         listMoves?.notify?.({ text: `Moved to ${label}: ${task.title}`, undo: async () => (await moveTaskToBoardAction(task.id, prev), await setTaskPlacementAction(task.id, back)) });
@@ -382,7 +389,8 @@ function TaskRowView({
     if (action === "nextstep") {
       startTransition(async () => {
         try {
-          await setNextStepAction(task.id);
+          if (listMoves) await quietSave(() => setNextStepAction(task.id, true));
+          else await setNextStepAction(task.id);
           listMoves?.notify?.({ text: `Next step: ${task.title}` });
         } catch (e) {
           setError(e instanceof Error ? e.message : "Couldn't set that.");
@@ -406,10 +414,13 @@ function TaskRowView({
         await slideOut(liRef.current);
         listMoves.move(to);
         try {
-          if (action === "battle") await toggleManualPriorityAction(task.id, !task.is_manual_priority);
-          else if (action === "offtoday") await setTaskPlacementAction(task.id, "none");
-          else if (action === "archive") await archiveTaskAction(task.id);
-          else await deleteTaskAction(task.id);
+          // The card has already moved: save quietly, the screen settles once you pause (`lib/settle-later.ts`).
+          await quietSave(() => {
+            if (action === "battle") return toggleManualPriorityAction(task.id, !task.is_manual_priority, true);
+            if (action === "offtoday") return setTaskPlacementAction(task.id, "none", true);
+            if (action === "archive") return archiveTaskAction(task.id, true);
+            return deleteTaskAction(task.id, true);
+          });
         } catch (e) {
           resetSlide(liRef.current);
           listMoves.revert(e instanceof Error ? e.message : "Couldn't move that quest — try again.");

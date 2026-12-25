@@ -3,8 +3,7 @@
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { completeRiteForOwner, uncompleteRiteForOwner, createRiteForOwner, updateRiteForOwner, setTaskPlacementForOwner, finishTaskForOwner as finishTask } from "@/lib/data/quest-ops";
 import * as ritesData from "@/lib/data/rites";
-import { revalidatePath } from "next/cache";
-import { quietly } from "@/lib/data/revalidate";
+import { quietly, revalidatePath } from "@/lib/data/revalidate";
 import * as winsData from "@/lib/data/wins";
 import { listEvents } from "@/lib/google-calendar";
 import * as tasksData from "@/lib/data/tasks";
@@ -236,21 +235,24 @@ export async function saveQuickEventsAction(list: QuickEvent[]) {
 }
 
 /** Drag a quest onto another board. */
-export async function moveTaskToBoardAction(taskId: string, boardId: string | null) {
+export async function moveTaskToBoardAction(taskId: string, boardId: string | null, quiet = false) {
   const ownerId = await requireProfileId();
   if (boardId) {
     const board = await boardsData.getBoard(boardId, ownerId);
     if (!board) throw new Error("That board isn't here anymore.");
   }
-  await tasksData.setTaskBoard(taskId, ownerId, boardId);
-  revalidatePath("/boards", "layout");
-  revalidatePath("/");
+  const run = async () => {
+    await tasksData.setTaskBoard(taskId, ownerId, boardId);
+    revalidatePath("/boards", "layout");
+    revalidatePath("/");
+  };
+  await (quiet ? quietly(run) : run());
 }
 
 /** Where a quest shows on the Today screen: Today's Quests, Additional Quests, or neither. */
-export async function setTaskPlacementAction(taskId: string, placement: "today" | "additional" | "none") {
+export async function setTaskPlacementAction(taskId: string, placement: "today" | "additional" | "none", quiet = false) {
   const ownerId = await requireProfileId();
-  await setTaskPlacementForOwner(ownerId, taskId, placement);
+  await (quiet ? quietly(() => setTaskPlacementForOwner(ownerId, taskId, placement)) : setTaskPlacementForOwner(ownerId, taskId, placement));
 }
 
 /** Chip away at the current level's boss (+1 / −1). Beating it lets you level up. */

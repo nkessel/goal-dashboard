@@ -1,8 +1,7 @@
 "use server";
 
-import { quietly } from "@/lib/data/revalidate";
+import { quietly, revalidatePath } from "@/lib/data/revalidate";
 import * as boardsData from "@/lib/data/boards";
-import { revalidatePath } from "next/cache";
 import { writeExtra } from "@/lib/data/extras";
 import * as goalsData from "@/lib/data/goals";
 import * as tasksData from "@/lib/data/tasks";
@@ -191,11 +190,16 @@ export async function createPriorityTaskAction(formData: FormData) {
 
 export async function toggleManualPriorityAction(
   taskId: string,
-  nextValue: boolean
+  nextValue: boolean,
+  quiet = false
 ) {
   const ownerId = await requireProfileId();
-  await tasksData.setManualPriority(taskId, ownerId, nextValue);
-  revalidatePath("/");
+  // "quiet": the screen already shows the move; save without redrawing it (see `lib/data/revalidate.ts`).
+  const run = async () => {
+    await tasksData.setManualPriority(taskId, ownerId, nextValue);
+    revalidatePath("/");
+  };
+  await (quiet ? quietly(run) : run());
 }
 
 /** Power-ups and low-energy picks: straight to the top of Today's Quests. */
@@ -206,10 +210,13 @@ export async function addToTopOfTodayAction(taskId: string) {
   revalidatePath("/power-ups");
 }
 
-export async function reorderTasksAction(orderedIds: string[]) {
+export async function reorderTasksAction(orderedIds: string[], quiet = false) {
   const ownerId = await requireProfileId();
-  await tasksData.updateTaskOrder(ownerId, orderedIds);
-  revalidatePath("/");
+  const run = async () => {
+    await tasksData.updateTaskOrder(ownerId, orderedIds);
+    revalidatePath("/");
+  };
+  await (quiet ? quietly(run) : run());
 }
 
 /** Drag-to-set on the Priority Matrix: moves a task's dot to a new quadrant position. */
@@ -487,18 +494,18 @@ export async function saveQuestStepsAction(taskId: string, steps: stepsData.Step
 }
 
 /** Deletion lives inside the edit dialog, not a separate control. */
-export async function deleteTaskAction(taskId: string) {
+export async function deleteTaskAction(taskId: string, quiet = false) {
   const ownerId = await requireProfileId();
-  await deleteTaskForOwner(ownerId, taskId);
+  await (quiet ? quietly(() => deleteTaskForOwner(ownerId, taskId)) : deleteTaskForOwner(ownerId, taskId));
 }
 
 /**
  * Archive instead of delete (owner, Nov 3: "a record of deleted quests that can be recovered"): the quest and its
  * steps are kept whole in the account's extras (last 60), then the quest is removed. Restoring puts both back.
  */
-export async function archiveTaskAction(taskId: string) {
+export async function archiveTaskAction(taskId: string, quiet = false) {
   const ownerId = await requireProfileId();
-  await archiveTaskForOwner(ownerId, taskId);
+  await (quiet ? quietly(() => archiveTaskForOwner(ownerId, taskId)) : archiveTaskForOwner(ownerId, taskId));
 }
 
 /** Archived quests, newest first (title, when, board). */
@@ -614,8 +621,13 @@ export async function freshStartAction(taskId: string) {
 
 // Project next actions
 /** Make a quest its board's next action (the one step priority views show). */
-export async function setNextStepAction(taskId: string) {
+export async function setNextStepAction(taskId: string, quiet = false) {
   const ownerId = await requireProfileId();
+  if (quiet) return quietly(() => setNextStep(ownerId, taskId));
+  return setNextStep(ownerId, taskId);
+}
+
+async function setNextStep(ownerId: string, taskId: string) {
   const { data } = await supabaseAdmin().from("tasks").select("board_id").eq("id", taskId).eq("owner_id", ownerId).maybeSingle<{ board_id: string | null }>();
   if (!data?.board_id) throw new Error("This quest isn't on a board yet.");
   const { error } = await supabaseAdmin().from("boards").update({ next_task_id: taskId }).eq("id", data.board_id).eq("owner_id", ownerId);

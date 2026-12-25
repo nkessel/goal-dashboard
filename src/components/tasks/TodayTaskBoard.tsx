@@ -34,6 +34,7 @@ import { readTodayLayout, saveTodayLayout, serverTodayLayout, subscribeTodayLayo
 import { DEFAULT_DUE_HOURS, dueWindowLabel, saveDueHours } from "@/lib/due-soon";
 import { DueWindowPicker } from "./DueWindowPicker";
 import { useOfflineDone } from "@/lib/offline";
+import { quietSave } from "@/lib/settle-later";
 import { settleOptimisticQuests, takeOptimisticFailure, useOptimisticQuests, type OptimisticQuest } from "@/lib/optimistic-quests";
 import { Fold } from "@/components/ui/Fold";
 import { CloseIcon } from "@/components/ui/Icons";
@@ -223,7 +224,8 @@ function DueSoonBand({ tasks, hours: shownHours, theme, lockedBehind, onHide }: 
     if (!ids.length) return;
     startAdding(async () => {
       setMoved((m) => [...m, ...ids]);
-      for (const id of ids) await toggleManualPriorityAction(id, true);
+      // One redraw for the lot, not one per quest.
+      for (const id of ids) await toggleManualPriorityAction(id, true, true);
       setTicked([]);
       setEditing(false);
       router.refresh();
@@ -623,8 +625,11 @@ export function TodayTaskBoard({
 
     startTransition(async () => {
       try {
-        if (crossed) await toggleManualPriorityAction(id, list === "priority");
-        await Promise.all([reorderTasksAction(nextPriority.map((t) => t.id)), reorderTasksAction(nextOther.map((t) => t.id))]);
+        // The cards already sit where they were dropped: save quietly, the screen settles once you pause (`lib/settle-later.ts`).
+        await quietSave(async () => {
+          if (crossed) await toggleManualPriorityAction(id, list === "priority", true);
+          await Promise.all([reorderTasksAction(nextPriority.map((t) => t.id), true), reorderTasksAction(nextOther.map((t) => t.id), true)]);
+        });
       } catch (err) {
         setDragError(err instanceof Error ? err.message : "Couldn't move that quest — try again.");
         setLocalPriority(null);
