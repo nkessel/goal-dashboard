@@ -3,7 +3,7 @@ import "server-only";
 // `src/app/actions.ts` ("use server") calls these after `requireProfileId()`; the Duet route
 // (`src/lib/duet/`) calls them for the owner it was set up for. Never re-export anything from here
 // out of a "use server" file: every function here takes an owner id, so none may be callable from a client.
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/data/revalidate";
 import { writeExtra } from "@/lib/data/extras";
 import * as tasksData from "@/lib/data/tasks";
 import * as profilesData from "@/lib/data/profiles";

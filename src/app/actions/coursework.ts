@@ -1,5 +1,6 @@
 "use server";
 
+import { quietly } from "@/lib/data/revalidate";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import * as schedulingData from "@/lib/data/scheduling";
 import { writeExtra } from "@/lib/data/extras";
@@ -262,9 +263,10 @@ export async function setRiteStepsAction(riteId: string, steps: { id: string; ti
  * Tick (or untick) one sub-habit for `day`. Ticking the last required one completes the
  * habit (XP and all); unticking a required one of a completed habit undoes that.
  */
-export async function tickRiteStepAction(riteId: string, stepId: string, day: string, on: boolean) {
+export async function tickRiteStepAction(riteId: string, stepId: string, day: string, on: boolean, quiet = false) {
   const ownerId = await requireProfileId();
-  const r = await tickRiteStepForOwner(ownerId, riteId, stepId, day, on);
+  const run = () => tickRiteStepForOwner(ownerId, riteId, stepId, day, on);
+  const r = await (quiet ? quietly(run) : run());
   return { done: r.done, xp: r.xp };
 }
 
