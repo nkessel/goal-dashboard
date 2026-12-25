@@ -11,7 +11,7 @@ import { PartyWeekBoard } from "@/components/social/PartyView";
 import { partyWeek } from "@/lib/data/activity";
 import { currentWeekStart } from "@/lib/data/xp";
 import { ActivityFeedItem } from "@/components/social/ActivityFeedItem";
-import { listDirectory, getProfilesByIds, getProfileById, getChampion } from "@/lib/data/profiles";
+import { listDirectory, getProfilesByIds, getProfileForRender, getChampion } from "@/lib/data/profiles";
 import { LevelPill } from "@/components/social/LevelPill";
 import { shownLevel } from "@/lib/shown-level";
 import { Avatar } from "@/components/settings/Avatar";
@@ -50,7 +50,7 @@ export default async function FeedPage() {
     incomingP,
     friendIdsP,
     getOrCreateInviteLink(profileId),
-    getProfileById(profileId),
+    getProfileForRender(profileId),
     getChampion(),
     sharedP,
     friendIdsP.then((ids) => partyWeek([profileId, ...ids], currentWeekStart())).catch(() => []),

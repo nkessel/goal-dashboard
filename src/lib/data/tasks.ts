@@ -733,6 +733,8 @@ export async function listCalendarTasksForOwner(
   const startIso = rangeStart.toISOString();
   const endIso = rangeEnd.toISOString();
 
+  // A quest's further sessions load beside the quests, not after them (faster and lighter part E: one wait less).
+  const sessionsP = listTaskSessionsAsTasks(ownerId, rangeStart, rangeEnd).catch(() => [] as Task[]);
   const [scheduledRes, completedRes, miniRes] = await Promise.all([
     db
       .from("tasks")
@@ -768,7 +770,7 @@ export async function listCalendarTasksForOwner(
   for (const t of completedRes.data ?? []) byId.set(t.id, t);
   for (const t of miniRes.data ?? []) if (!byId.has(t.id) && !t.locked_by_task_id) byId.set(t.id, t);
   // A quest's further sessions (it ran long; more of it tomorrow morning): a copy of the quest per session.
-  const sessions = await listTaskSessionsAsTasks(ownerId, rangeStart, rangeEnd).catch(() => []);
+  const sessions = await sessionsP;
   return [...byId.values(), ...sessions];
 }
 
@@ -777,19 +779,19 @@ export type TaskSession = { id: string; task_id: string; starts_at: string; ends
 /** Each further session in the range as a copy of its quest, at the session's time. */
 export async function listTaskSessionsAsTasks(ownerId: string, rangeStart: Date, rangeEnd: Date): Promise<Task[]> {
   const db = supabaseAdmin();
+  // The quest comes along in the same request (embedded through task_id), not in a second one after it.
   const { data, error } = await db
     .from("task_sessions")
-    .select("id, task_id, starts_at, ends_at, google_calendar_event_id")
+    .select("id, task_id, starts_at, ends_at, google_calendar_event_id, task:tasks(*)")
     .eq("owner_id", ownerId)
+    .eq("task.owner_id", ownerId)
     .lt("starts_at", rangeEnd.toISOString())
     .gt("ends_at", rangeStart.toISOString());
   if (error || !data?.length) return [];
-  const rows = data as TaskSession[];
-  const { data: tasks } = await db.from("tasks").select("*").eq("owner_id", ownerId).in("id", [...new Set(rows.map((r) => r.task_id))]);
-  const byId = new Map(((tasks ?? []) as Task[]).map((t) => [t.id, t]));
+  const rows = data as unknown as (TaskSession & { task: Task | null })[];
   const out: Task[] = [];
   for (const r of rows) {
-    const t = byId.get(r.task_id);
+    const t = r.task;
     if (!t) continue;
     out.push({ ...t, session_id: r.id, is_on_calendar: true, scheduled_start: r.starts_at, scheduled_end: r.ends_at, google_calendar_event_id: r.google_calendar_event_id });
   }
@@ -918,6 +920,33 @@ export async function setTaskInAdditional(taskId: string, ownerId: string, value
  * The open quests waiting behind each of these quests (its sequence), by quest id: on the calendar they
  * read as the visit's agenda (owner, Nov 3: once time with Dad is on the calendar, the quests behind it are agenda options).
  */
+/**
+ * Every open quest that waits behind another, by the quest it waits behind. Needs no ids, so a page can ask for it
+ * beside its other loaders instead of after them (faster and lighter part E); `pickWaitingBehind` keeps the ones it shows.
+ */
+export async function listAllWaitingBehind(ownerId: string): Promise<Record<string, { id: string; title: string }[]>> {
+  const { data, error } = await supabaseAdmin()
+    .from("tasks")
+    .select("id, title, locked_by_task_id, sort_order")
+    .eq("owner_id", ownerId)
+    .neq("status", "completed")
+    .not("locked_by_task_id", "is", null)
+    .limit(1000);
+  if (error || !data) return {};
+  const out: Record<string, { id: string; title: string }[]> = {};
+  for (const t of (data as { id: string; title: string; locked_by_task_id: string; sort_order: number | null }[]).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))) {
+    (out[t.locked_by_task_id] ??= []).push({ id: t.id, title: t.title });
+  }
+  return out;
+}
+
+/** The part of `listAllWaitingBehind` for these quests (open ones only, as `listWaitingBehind` gives). */
+export function pickWaitingBehind(all: Record<string, { id: string; title: string }[]>, list: Task[]): Record<string, { id: string; title: string }[]> {
+  const out: Record<string, { id: string; title: string }[]> = {};
+  for (const t of list) if (t.status !== "completed" && all[t.id]) out[t.id] = all[t.id];
+  return out;
+}
+
 export async function listWaitingBehind(ownerId: string, ids: string[]): Promise<Record<string, { id: string; title: string }[]>> {
   if (!ids.length) return {};
   const { data, error } = await supabaseAdmin()

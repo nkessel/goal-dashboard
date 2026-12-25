@@ -9,7 +9,7 @@ import { DreamCloud } from "@/components/boards/DreamCloud";
 import { ArchivedQuests, QuestFinder } from "@/components/boards/QuestFinder";
 import { dreamBoardIds } from "@/lib/dream-boards";
 import { listBoardsWithStatsForOwner } from "@/lib/data/boards";
-import { getProfileById } from "@/lib/data/profiles";
+import { getProfileForRender } from "@/lib/data/profiles";
 import { xpToNextLevel } from "@/lib/data/xp";
 import { levelCap } from "@/lib/data/bosses";
 
@@ -18,7 +18,7 @@ export default async function BoardsPage() {
   preloadShell(session.user.id);
   const [boards, profile] = await Promise.all([
     listBoardsWithStatsForOwner(session.user.id),
-    getProfileById(session.user.id),
+    getProfileForRender(session.user.id),
   ]);
   const theme = profile?.theme ?? "adventure";
   const isAdventure = theme === "adventure";

@@ -2,14 +2,14 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/session";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { getProfileById } from "@/lib/data/profiles";
+import { getProfileForRender } from "@/lib/data/profiles";
 import { listJournalEntries } from "@/lib/data/journal";
 import { JournalList } from "@/components/journal/JournalList";
 import { CreateFab } from "@/components/create/CreateFab";
 
 export default async function JournalPage() {
   const session = await requireSession();
-  const [profile, entries] = await Promise.all([getProfileById(session.user.id), listJournalEntries(session.user.id).catch(() => null)]);
+  const [profile, entries] = await Promise.all([getProfileForRender(session.user.id), listJournalEntries(session.user.id).catch(() => null)]);
   if (!profile) notFound();
   const isAdventure = profile.theme === "adventure";
 

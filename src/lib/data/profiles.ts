@@ -1,6 +1,14 @@
 import "server-only";
+import { cache } from "react";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import type { Profile } from "./types";
+
+/**
+ * The profile, read once per server render (React `cache`; Arch step I, "load once"): the shell and the page both ask
+ * for it, and every screen used to read it twice. For pages and the shell only: an action that writes the profile and
+ * reads it again uses `getProfileById`, which always reads.
+ */
+export const getProfileForRender = cache((id: string) => getProfileById(id));
 
 export async function getProfileById(id: string): Promise<Profile | null> {
   const db = supabaseAdmin();

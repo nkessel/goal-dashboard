@@ -1,7 +1,7 @@
 import { OfflineSync } from "@/components/ui/OfflineSync";
 import { after } from "next/server";
 import { countUnread, syncImportsNotification } from "@/lib/data/notifications";
-import { getProfileById } from "@/lib/data/profiles";
+import { getProfileForRender } from "@/lib/data/profiles";
 import { levelCap } from "@/lib/data/bosses";
 import { WeatherSync } from "@/components/ui/WeatherSync";
 import { TopRightAvatar } from "@/components/layout/TopRightAvatar";
@@ -59,7 +59,7 @@ export async function AppShell({
   // Only what the shell needs to draw waits (the profile for the theme, the level cap);
   // the rest streams in behind it or runs after the response, so screens open sooner.
   const [profile, cap] = await Promise.all([
-    profileId ? getProfileById(profileId) : Promise.resolve(null),
+    profileId ? getProfileForRender(profileId) : Promise.resolve(null),
     // An undefeated boss holds the level shown in celebrations, however much XP there is.
     profileId ? levelCap(profileId).catch(() => 10) : Promise.resolve(10),
   ]);
@@ -154,7 +154,7 @@ export async function AppShell({
  * requests within one render are shared, so the shell's later calls get these (tabs faster loads, Nov 23).
  */
 export function preloadShell(profileId: string) {
-  void getProfileById(profileId).catch(() => null);
+  void getProfileForRender(profileId).catch(() => null);
   void levelCap(profileId).catch(() => 10);
 }
 

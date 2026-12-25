@@ -24,7 +24,7 @@ import {
   countCompletedTasksForOwner,
 } from "@/lib/data/tasks";
 import { buildCheckInInit, DRAFT_COOKIE } from "@/lib/checkin-init";
-import { getProfileById } from "@/lib/data/profiles";
+import { getProfileForRender } from "@/lib/data/profiles";
 import { getWeeklyXpEarned, currentWeekStart } from "@/lib/data/xp";
 import { listFriendIds } from "@/lib/data/friendships";
 import { listClaimedSince } from "@/lib/data/rewards";
@@ -121,7 +121,17 @@ export default async function Home() {
   const gToken = session.googleAccessToken;
   if (gToken) after(() => import("@/lib/data/calendar-sync").then(({ pushMissingGoogleEvents }) => pushMissingGoogleEvents(gToken, uid, new Date(Date.now() + 3 * 86_400_000))).catch(() => {}));
   const promoted = promoteQueuedQuests(uid).catch(() => false);
-  const profileP = getProfileById(uid);
+  const questLists = () =>
+    Promise.all([
+      listOpenTasksForOwnerWithCategory(uid),
+      listCompletedTasksForOwner(uid, 40),
+      countCompletedTasksForOwner(uid),
+      listTomorrowQueue(uid).catch(() => null),
+    ]);
+  const questListsNow = questLists();
+  // When the lists are read again, this first read's result is dropped; keep its failure from going unhandled.
+  questListsNow.catch(() => {});
+  const profileP = getProfileForRender(uid);
   const ritesP = listRites(uid).catch(() => null);
   // Sunday/Monday: nudge toward the weekly ritual; the first days of a month, the monthly one.
   const dayKey = appDayKey();
@@ -143,14 +153,9 @@ export default async function Home() {
     lastPair,
     [habitHistory, habitSkips, journal, projectBoards, stepChecks],
   ] = await Promise.all([
-    promoted.then(() =>
-      Promise.all([
-        listOpenTasksForOwnerWithCategory(uid),
-        listCompletedTasksForOwner(uid, 40),
-        countCompletedTasksForOwner(uid),
-        listTomorrowQueue(uid).catch(() => null),
-      ])
-    ),
+    // The quest lists start at once; only on a morning when last evening's plan moved quests in are they read again
+    // after the move (faster and lighter part E: one wait less on most opens). Same result as waiting every time.
+    promoted.then((moved) => (moved ? questLists() : questListsNow)),
     profileP,
     getWeeklyXpEarned(uid, currentWeekStart()),
     listFriendIds(uid),

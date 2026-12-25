@@ -1,6 +1,6 @@
 import { requireSession } from "@/lib/session";
 import { AppShell } from "@/components/layout/AppShell";
-import { getProfileById } from "@/lib/data/profiles";
+import { getProfileForRender } from "@/lib/data/profiles";
 import { BoardFabMenu } from "@/components/boards/BoardFabMenu";
 import { BoardBody, loadBoard } from "@/components/boards/BoardBody";
 import { BoardTrail } from "@/components/boards/BoardTrail";
@@ -11,7 +11,7 @@ import { QuestSpotlight } from "@/components/boards/QuestSpotlight";
 export default async function BoardDetailPage({ params }: { params: Promise<{ boardId: string }> }) {
   const { boardId } = await params;
   const session = await requireSession();
-  const [data, profile] = await Promise.all([loadBoard(boardId, session.user.id), getProfileById(session.user.id)]);
+  const [data, profile] = await Promise.all([loadBoard(boardId, session.user.id), getProfileForRender(session.user.id)]);
   const theme = profile?.theme ?? "adventure";
 
   return (

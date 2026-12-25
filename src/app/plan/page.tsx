@@ -5,7 +5,7 @@ import { wheelAreasFrom } from "@/lib/wheel-areas";
 import { AppShell } from "@/components/layout/AppShell";
 import { PlanRitual } from "@/components/plan/PlanRitual";
 import { PairRitual } from "@/components/plan/PairRitual";
-import { getProfileById } from "@/lib/data/profiles";
+import { getProfileForRender } from "@/lib/data/profiles";
 import { listCalendarTasksForOwner, listOpenTasksForOwnerWithCategory } from "@/lib/data/tasks";
 import { focusFollowUp, getPlanSession, lastPairSession, lookBack, PLAN_XP, questsToReview, type PlanKind } from "@/lib/data/planning";
 import { getSchedulingFolders, listSchedulingList } from "@/lib/data/scheduling";
@@ -34,7 +34,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
   const areaBoardsP = listBoardsForOwner(ownerId).catch(() => []);
   const lastP = kind === "pair" ? lastPairSession(ownerId).catch(() => null) : Promise.resolve(null);
   const [[profile, draft, back, open, toSchedule, folders, calTasks, boards, checks, followUp], owner, allEvents, areaBoards, last] = await Promise.all([Promise.all([
-    getProfileById(ownerId),
+    getProfileForRender(ownerId),
     getPlanSession(ownerId, kind).catch(() => null),
     lookBack(ownerId, kind),
     listOpenTasksForOwnerWithCategory(ownerId),

@@ -6,7 +6,7 @@ import { QuestsTabs } from "@/components/layout/QuestsTabs";
 import { PriorityViews } from "@/components/matrix/PriorityViews";
 import { CompletedTaskRow } from "@/components/tasks/CompletedTaskRow";
 import { listBoardsForOwner } from "@/lib/data/boards";
-import { getProfileById } from "@/lib/data/profiles";
+import { getProfileForRender } from "@/lib/data/profiles";
 import { attachNextSteps } from "@/lib/data/steps";
 import { listEnergySince } from "@/lib/data/energy";
 import { xpToNextLevel } from "@/lib/data/xp";
@@ -32,7 +32,7 @@ export default async function MatrixPage({
     // Steps (counts and the next one to do) feed the Finish line and Start-friction views.
     listOpenTasksWithBoardForOwner(session.user.id).then((raw) => attachNextSteps(raw, session.user.id).catch(() => raw)),
     listCompletedTasksForOwner(session.user.id, 10),
-    getProfileById(session.user.id),
+    getProfileForRender(session.user.id),
     listEnergySince(session.user.id, new Date(Date.now() - 30 * 86_400_000).toISOString()),
     levelCap(session.user.id).catch(() => 10),
   ]);

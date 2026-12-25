@@ -10,7 +10,7 @@ import { InsightsView } from "@/components/insights/InsightsView";
 import { ScreenArrange } from "@/components/ui/ScreenArrange";
 import { layoutCookie, parseLayoutCookie } from "@/lib/screen-layout";
 import { CheckInHub, InsightsChart } from "@/components/insights/CheckInHub";
-import { getProfileById } from "@/lib/data/profiles";
+import { getProfileForRender } from "@/lib/data/profiles";
 import { getCheckMetrics, listCheckInsSince, listCheckNotesSince, listEnergySince } from "@/lib/data/energy";
 import { appDayKey, appTimeZone } from "@/lib/data/tomorrow";
 import { EnergyCheck } from "@/components/xp/EnergyCheck";
@@ -42,7 +42,7 @@ export default async function InsightsPage() {
   // Everything at once (these used to wait one after another).
   const uid = session.user.id;
   const chartCookie = (await cookies()).get("insights-chart")?.value;
-  const profileP = getProfileById(uid);
+  const profileP = getProfileForRender(uid);
   const habitRowsP = listRites(uid).catch(() => null).then((rs) => (rs ?? []).filter((r) => r.slot === "day"));
   const since120 = new Date(Date.now() - 120 * 86_400_000).toISOString().slice(0, 10);
   const yearAgo = new Date(Date.now() - 365 * 86_400_000).toISOString();

@@ -417,14 +417,22 @@ export function FeedbackDock({ theme = "calm" }: { theme?: "calm" | "adventure" 
   // your account shortly after — so nothing is lost on a reload, in another
   // tab, or on another device.
   const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // What the account last got, so an unchanged list isn't sent again (faster and lighter part E: 12,000 saves by Dec 24).
+  const lastSynced = useRef<string | null>(JSON.stringify({ drafts: [] }));
   useEffect(() => {
     if (!loaded) return;
     const merged = keepable(mergeDrafts(readJson<Draft[]>(DRAFTS_KEY) ?? [], drafts));
     writeJson(DRAFTS_KEY, merged);
     if (syncTimer.current) clearTimeout(syncTimer.current);
+    const body = JSON.stringify({ drafts: merged });
+    if (body === lastSynced.current) return;
+    // Sent once typing pauses for 2.5 s; this device keeps every keystroke at once above.
     syncTimer.current = setTimeout(() => {
-      void fetch("/api/feedback/drafts", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ drafts: merged }), keepalive: true }).catch(() => {});
-    }, 1200);
+      lastSynced.current = body;
+      void fetch("/api/feedback/drafts", { method: "PUT", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {
+        lastSynced.current = null; // not saved: try again on the next change
+      });
+    }, 2500);
   }, [drafts, loaded]);
   // Another tab changed the drafts: take its changes in.
   useEffect(() => {

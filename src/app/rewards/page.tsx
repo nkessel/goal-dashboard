@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/session";
 import { AppShell } from "@/components/layout/AppShell";
 import { CreateFab } from "@/components/create/CreateFab";
-import { getProfileById } from "@/lib/data/profiles";
+import { getProfileForRender } from "@/lib/data/profiles";
 import { listRewards } from "@/lib/data/rewards";
 import { RewardsList } from "@/components/rewards/RewardsList";
 import { SectionTitle } from "@/components/ui/Ornaments";
@@ -10,7 +10,7 @@ import { CoinIcon } from "@/components/ui/Icons";
 
 export default async function RewardsPage() {
   const session = await requireSession();
-  const [profile, rewards] = await Promise.all([getProfileById(session.user.id), listRewards(session.user.id).catch(() => [])]);
+  const [profile, rewards] = await Promise.all([getProfileForRender(session.user.id), listRewards(session.user.id).catch(() => [])]);
   if (!profile) notFound();
   const isAdventure = profile.theme === "adventure";
   const coins = profile.coins ?? 0;

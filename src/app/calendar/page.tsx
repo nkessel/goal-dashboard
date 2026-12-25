@@ -12,8 +12,8 @@ import { CreateFab } from "@/components/create/CreateFab";
 import { ScreenArrange } from "@/components/ui/ScreenArrange";
 import { layoutCookie, parseLayoutCookie } from "@/lib/screen-layout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { getProfileById } from "@/lib/data/profiles";
-import { listCalendarTasksForOwner, listWaitingBehind } from "@/lib/data/tasks";
+import { getProfileForRender } from "@/lib/data/profiles";
+import { listAllWaitingBehind, listCalendarTasksForOwner, pickWaitingBehind } from "@/lib/data/tasks";
 import { listEventsAllCalendars, type GoogleCalendarEvent, type GoogleCalendarInfo } from "@/lib/google-calendar";
 import { CalendarLayers } from "@/components/calendar/CalendarLayers";
 import { listRites } from "@/lib/data/rites";
@@ -78,7 +78,7 @@ export default async function CalendarPage({
   const today = parseDateParam(todayKey());
 
   // "With Mom" planning is only on the owner's profile. Loaded with everything else below (tabs faster loads, Nov 23).
-  const firstP = Promise.all([getProfileById(session.user.id), listRites(session.user.id).catch(() => null), isAdmin(session.user.id).catch(() => false)]);
+  const firstP = Promise.all([getProfileForRender(session.user.id), listRites(session.user.id).catch(() => null), isAdmin(session.user.id).catch(() => false)]);
 
   let rangeStart: Date;
   let rangeEnd: Date;
@@ -168,7 +168,9 @@ export default async function CalendarPage({
   const tasksP = listCalendarTasksForOwner(session.user.id, rangeStart, rangeEnd);
   // The quests waiting behind each quest on the calendar: its agenda (a visit's to-talk-about list). Asked as soon as
   // the calendar's quests are in, beside the other loaders (tabs faster loads, Nov 23).
-  const agendaFor = (list: Task[]) => listWaitingBehind(session.user.id, list.filter((t) => t.status !== "completed").map((t) => t.id)).catch(() => ({}));
+  // Every quest that waits behind another loads beside the calendar's quests (not after them), then the ones shown are kept.
+  const waitingP = listAllWaitingBehind(session.user.id).catch(() => ({}) as Record<string, { id: string; title: string }[]>);
+  const agendaFor = (list: Task[]) => waitingP.then((all) => pickWaitingBehind(all, list));
   const agendaP = tasksP.then(agendaFor, () => ({}));
   const [[profile, rites, withMom], tasksLoaded, toSchedule, scheduleFolders, googleAll, planToday, interest, interestEvents, schedSections, scheduledSteps] = await Promise.all([
     firstP,

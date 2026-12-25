@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { QuestsTabs } from "@/components/layout/QuestsTabs";
 import { QuestList } from "@/components/boards/QuestList";
 import { listBoardsForOwner } from "@/lib/data/boards";
-import { getProfileById } from "@/lib/data/profiles";
+import { getProfileForRender } from "@/lib/data/profiles";
 import { listOpenTasksWithBoardForOwner } from "@/lib/data/tasks";
 
 export default async function QuestListPage() {
@@ -12,7 +12,7 @@ export default async function QuestListPage() {
   const [tasks, boards, profile] = await Promise.all([
     listOpenTasksWithBoardForOwner(session.user.id),
     listBoardsForOwner(session.user.id),
-    getProfileById(session.user.id),
+    getProfileForRender(session.user.id),
   ]);
   const isAdventure = (profile?.theme ?? "adventure") === "adventure";
   const names = Object.fromEntries(boards.map((b) => [b.id, b.title]));

@@ -84,13 +84,18 @@ export async function snooze(id: string, profileId: string, untilISO: string): P
 }
 
 export async function countUnread(profileId: string): Promise<number> {
-  await wakeSnoozed(profileId).catch(() => {});
+  // Waking the snoozed ones and counting run side by side (faster and lighter part E): the count takes the ones
+  // whose snooze has ended as unread already, which is what the wake makes them.
+  const now = new Date().toISOString();
   const db = supabaseAdmin();
-  const { count, error } = await db
-    .from("notifications")
-    .select("id", { count: "exact", head: true })
-    .eq("profile_id", profileId)
-    .eq("is_read", false);
+  const [, { count, error }] = await Promise.all([
+    wakeSnoozed(profileId).catch(() => {}),
+    db
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("profile_id", profileId)
+      .or(`is_read.eq.false,snoozed_until.lte.${now}`),
+  ]);
 
   if (error) throw new Error(`Failed to count unread notifications: ${error.message}`);
   return count ?? 0;
