@@ -84,6 +84,13 @@ export function SpeedTrail() {
       // A tap that changed nothing on screen and saved nothing isn't a wait anyone felt.
       if (p.first == null && p.server == null) return;
       p.first ??= p.server!;
+      // The save's whole answer (a redrawn screen streams in after the first bytes): when its last byte arrived.
+      if (p.server != null) {
+        for (const e of performance.getEntriesByType("resource") as PerformanceResourceTiming[]) {
+          if (e.initiatorType !== "fetch" || e.startTime < p.start || e.name.includes("_rsc=") || e.name.includes("/api/")) continue;
+          if (e.responseEnd > p.server) p.server = e.responseEnd;
+        }
+      }
       const end = Math.max(p.last ?? p.first, p.server ?? 0);
       push({ at: p.at, kind: p.kind, name: null, path: p.kind === "screen" ? location.pathname : p.path, ms: round(p.first - p.start), done: round(end - p.start), server: p.server == null ? null : round(p.server - p.start) });
       if (buf.length >= 40) send(false);
