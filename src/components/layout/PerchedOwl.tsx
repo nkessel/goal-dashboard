@@ -946,8 +946,32 @@ function Flecks({ d }: { d: string }) {
 }
 
 function Eyes({ y = 19 }: { y?: number }) {
+  // A blink every 6.5 s, played only while it happens: an endless CSS animation on a shape inside an <svg> kept
+  // the page redrawing every frame on every screen (faster-and-lighter part G).
+  const ref = useRef<SVGGElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const blink = () => {
+      el.classList.remove("owl-blinking");
+      void el.getBoundingClientRect();
+      el.classList.add("owl-blinking");
+    };
+    let iv: ReturnType<typeof setInterval> | undefined;
+    const first = setTimeout(() => {
+      blink();
+      iv = setInterval(blink, 6500);
+    }, 6110);
+    const done = () => el.classList.remove("owl-blinking");
+    el.addEventListener("animationend", done);
+    return () => {
+      clearTimeout(first);
+      if (iv) clearInterval(iv);
+      el.removeEventListener("animationend", done);
+    };
+  }, []);
   return (
-    <g className="owl-eyes">
+    <g ref={ref} className="owl-eyes">
       {[19.5, 32.5].map((cx) => (
         <g key={cx}>
           <circle cx={cx} cy={y} r="4.3" fill="url(#owl-iris)" stroke="#2c2416" strokeWidth=".7" />

@@ -1946,14 +1946,15 @@ html[data-evening] nav[data-app-nav] [data-nav-highlight] {
 
 /* The perched owl: an occasional blink, a hop when tapped. */
 @keyframes owl-blink {
-  0%, 94%, 100% { transform: scaleY(1); }
-  96% { transform: scaleY(0.1); }
+  0%, 100% { transform: scaleY(1); }
+  33.3% { transform: scaleY(0.1); }
 }
 .owl-eyes {
   transform-box: fill-box;
   transform-origin: center;
-  animation: owl-blink 6.5s infinite;
 }
+/* Played once every 6.5 s by `Eyes` (PerchedOwl.tsx), not as an endless animation. */
+.owl-eyes.owl-blinking { animation: owl-blink 0.39s; }
 @keyframes owl-hop {
   0% { transform: translateY(0); }
   40% { transform: translateY(-6px) rotate(-4deg); }
@@ -2095,7 +2096,7 @@ html[data-evening] nav[data-app-nav] [data-nav-highlight] {
   50% { transform: translateY(-4px); }
 }
 /* His moving parts are whole sheets (see Sheet in ToucanArt.tsx), so they run on the graphics card and the page rests. */
-svg.toucan-aura { animation: toucan-aura 2.6s ease-in-out infinite; }
+span.toucan-aura { animation: toucan-aura 2.6s ease-in-out infinite; }
 @keyframes toucan-aura {
   0%, 100% { opacity: 0.7; }
   50% { opacity: 0.95; }
@@ -2158,7 +2159,7 @@ svg.toucan-aura { animation: toucan-aura 2.6s ease-in-out infinite; }
 .owl-body .toucan-spirit { display: block; }
 /* The perched toucan's resting shadow, worn by each sheet (he is drawn 1.3× there, so 3px/4px/10px ÷ 1.3).
    Hover, dragging and hiding still put their own filter on the whole button, as before. */
-.owl-perch.owl-sheets:not(:hover):not(.owl-dragging):not(.owl-hidden-here) .toucan-spirit > svg { filter: drop-shadow(0 2.308px 3.077px rgba(0,0,0,.45)) drop-shadow(0 0 7.692px rgba(255,236,170,.25)); }
+.owl-perch.owl-sheets:not(:hover):not(.owl-dragging):not(.owl-hidden-here) .toucan-spirit > .tk-sheet > svg { filter: drop-shadow(0 2.308px 3.077px rgba(0,0,0,.45)) drop-shadow(0 0 7.692px rgba(255,236,170,.25)); }
 .owl-perch.owl-sheets:not(:hover):not(.owl-dragging):not(.owl-hidden-here) .toucan-waiting-dot { filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(255,236,170,.25)); }
 @keyframes owl-breathe-glance {
   0%, 100% { transform: scale(1, 1) rotate(0deg); }
@@ -3022,7 +3023,7 @@ button.night-time:focus-visible { outline: none; border-color: #a88a3f; box-shad
 /* A toucan note: he flies in from the side, lands, and then speaks. */
 .nudge-bird { animation: nudge-fly 1100ms linear both; }
 /* His shadow sits on each of his sheets, not around him, so his moving parts stay on the graphics card. */
-.nudge-shadow .toucan-spirit > svg { filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
+.nudge-shadow .toucan-spirit > .tk-sheet > svg { filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
 @keyframes nudge-fly { 0% { opacity: 0; transform: translate(150px, -100px) rotate(12deg) scale(-.75, .75); animation-timing-function: ease-in-out; } 35% { opacity: 1; transform: translate(80px, -48px) rotate(3deg) scale(-.86, .86); animation-timing-function: ease-in-out; } 65% { transform: translate(26px, -22px) rotate(8deg) scale(-.95, .95); animation-timing-function: ease-out; } 85% { transform: translate(2px, -3px) rotate(-15deg); animation-timing-function: ease-in; } 93% { transform: translateY(2px) scale(1.04, .95) rotate(-3deg); } 100% { transform: none; } }
 .nudge-bubble { animation: nudge-bubble 300ms 980ms cubic-bezier(.2,.9,.3,1.2) both; transform-origin: 0% 100%; }
 @keyframes nudge-bubble { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }

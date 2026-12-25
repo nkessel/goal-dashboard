@@ -23,10 +23,14 @@ const BILLS: Record<string, string[]> = {
  * *inside* one SVG are redrawn by the page itself on every frame, which kept every screen busy while idle.
  */
 function Sheet({ size, className, style, children }: { size: number; className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  // The sheet's own motion runs on this span, not the <svg>: Chrome won't hand an animation on an <svg> to the
+  // graphics card (the perched owl's breathing, Dec 24), so each frame was drawn by the page.
   return (
-    <svg viewBox="0 0 52 56" width={size} height={(size * 56) / 52} aria-hidden className={className} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", ...style }}>
-      {children}
-    </svg>
+    <span aria-hidden className={`tk-sheet ${className ?? ""}`} style={{ position: "absolute", left: 0, top: 0, width: size, height: (size * 56) / 52, ...style }}>
+      <svg viewBox="0 0 52 56" width={size} height={(size * 56) / 52} style={{ display: "block", overflow: "visible" }}>
+        {children}
+      </svg>
+    </span>
   );
 }
 
