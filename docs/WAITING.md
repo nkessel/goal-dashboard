@@ -4,6 +4,7 @@ Moved here from `docs/HANDOFF.md` (section 0a and the notes under section 1) on 
 
 ## In progress right now (claim before you start; remove your line when you ship)
 
+- **Faster and lighter part C (smaller download), claimed Dec 25 ~05:15 UTC** by the thread "Make the app faster and lighter, part C onward" (this account), branch `perf/c-download`. Account 1 has part B. After C this thread takes the next unclaimed part and claims it here first.
 - **Faster and lighter, parts B to G open (Dec 24):** part A shipped (see SHIPPED). Each part in `docs/plans/2026-12-24-faster-lighter.md` has its own files; claim one here before starting (branch `perf/<letter>-<topic>`). Part C is the one suggested for his other account. Found on the way, on `main` before part A: UI check `todaycal` on tablet, evening, fails "A sideways swipe didn't move a day with Date in the title on" (CH-1S shipped Dec 24); not fixed yet.
 - **Dec 24, review pages thread:** the 21 picked designs are live (SHIPPED). Left on review branches: `review/leaf-why` (rebuild on the check-in rework's QuickLog, then live: his picks stand), `review/meditation-timer` (Timer 1–4 picks). The `review/*` branches merged Dec 24 can be deleted.
 
