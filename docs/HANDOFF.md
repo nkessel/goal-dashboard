@@ -153,6 +153,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 - **The Great Toucan Spirit** (`components/toucan/`): a wise, compassionate guide. Never call it a "coach" or use clinical terms. Modes: simple, lite, full.
 - **Phones matter:** the owner uses an iPhone a lot. The page must not resize when the keyboard opens.
 - **Light in use (owner, Nov 16):** a `<Link>` to the current route with other search params gets `prefetch={false}` (it re-fetches in a loop otherwise); always-running animations go on an HTML element or a whole `<svg>`, never a shape inside one, with no `filter` on an ancestor. Measure with `npm run perf` (see `docs/SHIPPED.md`, Nov 16).
+- **Saves the screen already shows are quiet (Arch 1A, Dec 25):** a tap that updates the screen itself saves with `quiet` (`lib/data/revalidate.ts` `quietly()`) through `quietSave()` (`lib/settle-later.ts`), which refreshes once the person pauses; any `revalidatePath` in an action otherwise redraws the whole current screen on the server.
 - **React compiler lint:** no `Date.now()`/`Math.random()` in render (use `freshKey()` in `lib/quest-drafts.ts` or handlers); no components defined inside components; `setState` in an effect needs an eslint-disable with a reason; no Tailwind `translate-*` on elements whose keyframes animate `transform`.
 
 ---
