@@ -40,6 +40,23 @@ For a review page: `npm run ui-check -- --only <flows> --devices phone --times m
 
 If the build fails in `next/font` ("Cannot read properties of null (reading '1')": Google answered with font links next/font can't read), the check builds once more with Node's env proxy (`NODE_USE_ENV_PROXY`) switched the other way.
 
+## Speed on the owner's phone (`speed_marks`, Arch 3A)
+
+The app records its own load and tap times wherever it's used (`ui/SpeedTrail.tsx` → `/api/speed` → table `speed_marks`, migration 0109): `load` (ttfb, fcp, `ready` = taps work, `done` = every section in and still), `screen` (a tap on a link to another screen: `ms` until it first shows, `done_ms` until whole and still), `tap` (`ms` until the screen first changes, `server_ms` until the save answered, `done_ms` until both), `vital` (LCP, INP, CLS ×1000 where the browser gives them; iPhone Safari gives fewer). Paths and milliseconds only; the tap's name is the `ui_clicks` row within a second of `at`. `build` is the deployed commit, to compare before and after a change. Slowest taps and screens this week:
+
+```sql
+select m.kind, m.path, coalesce(c.label, m.name) what, count(*) n,
+  percentile_cont(.5) within group (order by m.ms)::int first_ms,
+  percentile_cont(.5) within group (order by m.done_ms)::int done_ms,
+  percentile_cont(.9) within group (order by m.done_ms)::int done_p90
+from speed_marks m
+left join lateral (select label from ui_clicks c where c.owner_id = m.owner_id and c.at between m.at - interval '1 second' and m.at + interval '1 second' order by abs(extract(epoch from c.at - m.at)) limit 1) c on m.kind = 'tap'
+where m.at > now() - interval '7 days' and m.device like 'ios%'
+group by 1, 2, 3 having count(*) >= 3 order by done_ms desc nulls last limit 30;
+```
+
+The same numbers on the fake database, phone-sized, 4× slower processor, 90 ms per database call and 60 ms phone network: `node scripts/perf/feel.mjs --out before.json` (after a fake-database build), then `--diff before.json after.json`.
+
 ## Server time zone
 
 `--server-tz <zone>` runs `next start` in that zone (default: UTC, as on Vercel, while the browser is in the morning or evening zone). It catches server/browser mismatches: the calendar flow's `first-picture` check fetches the server's HTML for day and week view and flags more day columns than show, or cards drawn before the browser takes over.

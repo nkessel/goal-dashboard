@@ -2,7 +2,7 @@
 
 **Any Claude Code session, on any account, starts here.** This file is the map: the standing rules, how to ship, and where everything else lives. It is loaded into every session, so **keep it short** (see "Keeping this file current"). If it disagrees with `git log`, the log wins, and you fix this file.
 
-- **Last updated:** 2026-12-24. What shipped is in `docs/SHIPPED.md`; run notes are in `docs/WAITING.md`. Date only here, no run log. `main` @ see `git log`.
+- **Last updated:** 2026-12-25. What shipped is in `docs/SHIPPED.md`; run notes are in `docs/WAITING.md`. Date only here, no run log. `main` @ see `git log`.
 - **Account move done (Dec 2):** development runs on the new account. Its scheduled tasks: Run B (hourly at :25), Dev loop 2 (hourly at :55) and Build app feedback (toucan, :37 and Build now); the old account's loops were switched off Dec 2, but its Run B and Dev loop 2 are on again (edited Dec 7, found Dec 9) and can't open the review page: see the top of `docs/WAITING.md`. **Everything waiting on the owner, reviews and questions with their codes, is on one page:** https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa (the old account's review pages can't be opened: never link them). Full dev plan (Dec 7), with every open decision by code: https://claude.ai/artifact/3iAaH6EEUodDQswdBBJNPv (the older plan by wave and model: https://claude.ai/artifact/F1VzNarhCQrdcp5UMjtHQX). Details of the move: `docs/TRANSFER.md`.
 - **Live app:** https://goal-dashboard-kappa.vercel.app (the owner does NOT have tinyquest.win; never send links on it)
 - **Pending in-app feedback:** the database is the full list (query in section 3; by screen in `docs/FEEDBACK-BY-SCREEN.md`). 316 open on Nov 12; many are already built but were never marked: check the code and `docs/SHIPPED.md` before building one again, and mark it. If the Supabase connector is missing, ask the owner to connect it (claude.ai Settings › Connectors).
@@ -34,6 +34,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 
 **All of it is on the review page https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa, each decision with its code** (rebuilt Dec 2 from the branches; his questions are TK-1..TK-7 there). Details, wording he has chosen and branches are in `docs/WAITING.md`. Read the topic's entry there before touching it. When something new waits on him (a design review, a pick), add it there with its branch, review page link and date, and add its name to this list.
 
+- Dec 25: calendar design round, one decision at a time (Calendar 1 asked): https://claude.ai/artifact/KmtQPu1SVcGtmwxHuXWWaG, `docs/design/calendar-round/README.md`.
 - Dec 24: the 21 designs he had picked went live (see `docs/SHIPPED.md`). Still waiting: Rocks mockups TP-1..3, ME-1, CO-1..3; the Insights leaf panel (`review/leaf-why`, must be rebuilt on the check-in rework before it can go live); Fanfare CS-2.
 - Dec 24: toucan settings in one place, Toucan 1–2 (`review/toucan-settings`, `#toucan-settings`), my picks built.
 - Dec 24 mockups, nothing built: an Engage Quest button in the quest editor (Engage 1–3, `#editor-engage`), − and + by the progress count and 4 other percent/count switchers (Count 1–2, `#progress-count`), a gear on inventory lists (Lists 1–4, `#list-gear`).
@@ -79,7 +80,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 - Pure logic: `src/lib/*.ts`.
 - UI: `src/components/<area>/`.
 - The floating +, feedback chat and focus timer pill are drawn once in the root layout (`layout/ShellChrome.tsx`), so they survive a tab's stand-in; a screen asks for the + by rendering `<CreateFab …/>` (draws nothing itself). Each bottom-bar tab's `loading.tsx` is its stand-in (`layout/TabStandIn.tsx`): change a tab's layout, reshape its stand-in.
-- Migrations: `supabase/migrations/NNNN_*.sql`. Latest on `main` is `0108_feedback_builds.sql` (0102, 0103 and 0105 are taken on `review/import-archive`, `review/meditation-timer` and `review/leaf-why`). All on `main` have been run on production. Number new ones after the latest on `main`, and apply them before or with the deploy.
+- Migrations: `supabase/migrations/NNNN_*.sql`. Latest on `main` is `0109_speed_marks.sql` (0102, 0103 and 0105 are taken on `review/import-archive`, `review/meditation-timer` and `review/leaf-why`). All on `main` have been run on production. Number new ones after the latest on `main`, and apply them before or with the deploy.
 - **Anything kept per quest gets a column on `tasks`** (place, card_look, progress_unit are the first); `life_wheel` is for per-account settings only (owner decision, split plan D3).
 - `profiles.life_wheel` (jsonb) is a catch-all for per-profile extras, read through `readExtras()` in `actions.ts`. **Write it only through `writeExtra(ownerId, key, value)` (`lib/data/extras.ts`, one key per call); never write the whole object.** A trigger keeps top-level keys a write leaves out and logs them in `life_wheel_drops` (check it if settings vanish).
 - `app_defaults` table holds "default for all accounts" settings plus server-only `secret.*` keys (never shown as settings).
@@ -152,6 +153,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 - **The Great Toucan Spirit** (`components/toucan/`): a wise, compassionate guide. Never call it a "coach" or use clinical terms. Modes: simple, lite, full.
 - **Phones matter:** the owner uses an iPhone a lot. The page must not resize when the keyboard opens.
 - **Light in use (owner, Nov 16):** a `<Link>` to the current route with other search params gets `prefetch={false}` (it re-fetches in a loop otherwise); always-running animations go on an HTML element or a whole `<svg>`, never a shape inside one, with no `filter` on an ancestor. Measure with `npm run perf` (see `docs/SHIPPED.md`, Nov 16).
+- **Saves the screen already shows are quiet (Arch 1A, Dec 25):** a tap that updates the screen itself saves with `quiet` (`lib/data/revalidate.ts` `quietly()`) through `quietSave()` (`lib/settle-later.ts`), which refreshes once the person pauses; any `revalidatePath` in an action otherwise redraws the whole current screen on the server.
 - **React compiler lint:** no `Date.now()`/`Math.random()` in render (use `freshKey()` in `lib/quest-drafts.ts` or handlers); no components defined inside components; `setState` in an effect needs an eslint-disable with a reason; no Tailwind `translate-*` on elements whose keyframes animate `transform`.
 
 ---

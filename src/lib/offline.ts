@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { quietSave } from "@/lib/settle-later";
 import {
   addJournalEntryAction,
   completeRiteAction,
@@ -53,17 +54,20 @@ const RUNNERS = {
   questSteps: (a: { id: string; steps: StepInput }) => saveQuestStepsAction(a.id, a.steps),
   // "Undo quest completion" while offline, for a completion the server already has.
   reopenQuest: (a: { id: string }) => reopenTaskAction(a.id),
+  // The four taps that already show on screen at once save quietly: no redraw of the whole screen behind them,
+  // one refresh when the person pauses (lib/settle-later.ts, Arch 1A).
   completeQuest: (a: { id: string; at: string }) => {
     const fd = new FormData();
     fd.set("taskId", a.id);
+    fd.set("quiet", "1");
     // Done on an earlier day: it shows in that day's victories, marked with its day.
     if (new Date(a.at).toDateString() !== new Date().toDateString()) fd.set("completedAt", a.at);
-    return completeTaskAction(fd);
+    return quietSave(() => completeTaskAction(fd));
   },
   // Habits, check-ins, events and journal notes (owner, Nov 9: "increase what the user can do while offline").
-  completeRite: (a: { id: string; day: string; pct?: number }) => completeRiteAction(a.id, a.day, a.pct ?? 100),
-  uncompleteRite: (a: { id: string; day: string }) => uncompleteRiteAction(a.id, a.day),
-  tickStep: (a: { id: string; stepId: string; day: string; on: boolean }) => tickRiteStepAction(a.id, a.stepId, a.day, a.on),
+  completeRite: (a: { id: string; day: string; pct?: number }) => quietSave(() => completeRiteAction(a.id, a.day, a.pct ?? 100, true)),
+  uncompleteRite: (a: { id: string; day: string }) => quietSave(() => uncompleteRiteAction(a.id, a.day, true)),
+  tickStep: (a: { id: string; stepId: string; day: string; on: boolean }) => quietSave(() => tickRiteStepAction(a.id, a.stepId, a.day, a.on, true)),
   saveCheckIn: (a: { energy: number | null; metrics: { metric: string; level: number }[]; at: string }) => saveCheckInAction(a.energy, a.metrics, a.at),
   logEvent: async (a: Parameters<typeof logEventAction>[0]) => {
     const r = await logEventAction(a);

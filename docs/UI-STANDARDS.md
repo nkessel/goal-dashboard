@@ -151,6 +151,7 @@ How to use it:
 - **Remember the user's place per device:** the calendar view, list view, last open screen and scroll stay where they were, including after an action.
 - **Things stay open until the user closes them**, unless they are passing notes (below).
 - **Light in use:** lightweight animations that run well on weak devices; always-running animations on an HTML element or a whole `<svg>`, never a shape inside one (HANDOFF section 5).
+- **Taps change the screen at once; screens fill in by section** (owner, Dec 25, 2026, "Both", taking every pick on the architecture plan, `docs/plans/2026-12-25-architecture.md`): Arch 1A, a tap changes the screen the moment you tap and saves behind it; if a save fails, it goes back with a quiet "Couldn't save · Try again". Arch 2A, a screen's frame and section headers show at once, and each section shows a quiet stand-in of its exact final size, then fills in place with no jump.
 
 ## 13. Motion and feedback
 
