@@ -37,7 +37,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 - Dec 28: quest editor round 1 from the backlog, Made 1, Links 1, Tentative 1, Colour 1 (`review/backlog-editor`): https://claude.ai/artifact/XK3kbjxyQvxbn85ZKvPTPa. Plan: `docs/plans/2026-12-28-backlog.md`.
 - Dec 25: calendar design round, one decision at a time (Calendar 1 asked): https://claude.ai/artifact/KmtQPu1SVcGtmwxHuXWWaG, `docs/design/calendar-round/README.md`.
 - Dec 24: the 21 designs he had picked went live (see `docs/SHIPPED.md`). Still waiting: Rocks mockups TP-1..3, ME-1, CO-1..3; the Insights leaf panel (`review/leaf-why`, must be rebuilt on the check-in rework before it can go live); Fanfare CS-2.
-- Dec 24: toucan settings in one place, Toucan 1–2 (`review/toucan-settings`, `#toucan-settings`), my picks built.
+- Dec 24: toucan settings in one place (`review/toucan-settings`, `#toucan-settings`). Dec 28: he picked Toucan 1B (cage stays a tile, now "Toucan settings", live); Toucan 2 still open; the branch was built on 1A, so drop its cage move before merging.
 - Dec 24 mockups, nothing built: an Engage Quest button in the quest editor (Engage 1–3, `#editor-engage`), − and + by the progress count and 4 other percent/count switchers (Count 1–2, `#progress-count`), a gear on inventory lists (Lists 1–4, `#list-gear`).
 - Inventory: a bag for his car (his Dec 4 "Priority 1"), IC-1..2 unanswered (mockups, `review/inventory-car`, Dec 4; the green check shipped Dec 24).
 - Calendar marks for done, failed and skipped quests, CM-1..5 (mockups, design round 1, Dec 2).
