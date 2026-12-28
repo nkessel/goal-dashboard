@@ -1,0 +1,11 @@
+{
+ "MD-1A": "[data-mark='MD-1A']",
+ "MD-1B": "[data-mark='MD-1B']",
+ "MD-1C": "[data-mark='MD-1C']",
+ "LK-1A": "[data-mark='LK-1A']",
+ "LK-1B": "[data-mark='LK-1B']",
+ "TN-1A": "[data-mark='TN-1A']",
+ "TN-1B": "[data-mark='TN-1B']",
+ "CL-1A": "[data-mark='CL-1A']",
+ "CL-1B": "[data-mark='CL-1B']"
+}

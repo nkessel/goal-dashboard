@@ -1,3 +1,4 @@
+import { qemock } from "../../docs/design/backlog-editor/qemock-flow.mjs";
 // The walk the UI check takes. Each flow visits a screen and opens/closes its
 // parts; `h.check(label)` audits and screenshots. When you add a screen or a
 // section, add it here (that's how the next thread's check covers it).
@@ -3450,4 +3451,5 @@ export const FLOWS = [
       }
     },
   },
+  qemock,
 ];
