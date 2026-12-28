@@ -328,12 +328,11 @@ export function EditorSteps({ subPillRef, steps, stepXpPop, stepsTotal, isAdvent
                         });
                       })()}
                       {!isCompleted && addingStep && (
-                        <li className="reveal quest-step flex flex-col rounded-[10px] py-0.5 pl-2 pr-0.5" style={{ border: "1.3px dashed rgba(169,132,58,.75)" }}>
+                        <li className="reveal quest-step flex flex-col rounded-[10px] py-0.5 pl-2 pr-0.5" style={{ background: "rgba(255,250,236,.85)", border: "1px solid rgba(139,112,64,.32)" }}>
                           <div className="flex items-start gap-2">
-                          {/* Same box and type as a saved step, so a step looks the same before and after Enter. */}
-                          <span aria-hidden className="mt-[5px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed text-[13px] leading-none" style={{ borderColor: isAdventure ? "#8a6c2c" : "var(--t-card-border)", color: "var(--t-ink-soft)" }}>
-                            <svg width="9" height="9" viewBox="0 0 10 10"><path d="M1.5 5h7M5 1.5v7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-                          </span>
+                          {/* The real round check a saved step has, so a step looks the same before and after Enter
+                              (owner, Nov 16: "it should show the real checkbox (which should always be a circle in this app)"; no dashed draft look). */}
+                          <span aria-hidden className="mt-[5px] flex h-[18px] w-[18px] shrink-0 rounded-full" style={{ border: "1.5px solid #a4884f" }} />
                           <input
                             ref={newStepRef}
                             value={newStep}

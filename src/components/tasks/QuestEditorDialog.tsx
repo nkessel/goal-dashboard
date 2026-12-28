@@ -1244,7 +1244,7 @@ export function QuestEditorDialog({
   const FACT_KEYS: EditorPart[] = ["showsIn", "time", "xp", "sequence", "due", "place"];
   const factLabel = (f: EditorPart) =>
     f === "showsIn"
-      ? `${placement === "today" ? "Primary" : placement === "additional" ? "Secondary" : "Backlog"}`
+      ? `${placement === "today" ? "Today" : placement === "additional" ? "Side-quest" : "Backlog"}`
       : f === "time"
         ? // Only how long it takes: scheduling has its own calendar pill (owner, Nov 5).
           estimate.trim()
@@ -1355,6 +1355,7 @@ export function QuestEditorDialog({
         ref={panelRef}
         role="dialog"
         data-save-keys
+        data-menu-root
         aria-modal="true"
         aria-label={heading}
         onClick={(e) => {
@@ -1739,6 +1740,7 @@ export function QuestEditorDialog({
                     type="button"
                     onClick={() => setMoreMenu((v) => !v)}
                     onContextMenu={(e) => (e.preventDefault(), setMoreMenu(true))}
+                    data-no-bridge
                     aria-expanded={moreMenu}
                     aria-label="More actions"
                     title="More actions"

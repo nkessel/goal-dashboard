@@ -22,6 +22,11 @@ export function EditorProgress({ hasTask, isCompleted, progressTracked, progress
   fieldStyle: React.CSSProperties;
   isAdventure: boolean;
 }) {
+  // One tap moves one when counting and 5% in percent, kept inside the bar's ends.
+  const nudge = (dir: 1 | -1) => {
+    if (unit) setCount({ ...unit, done: Math.min(unit.total, Math.max(0, unit.done + dir)) });
+    else setProgress(Math.min(100, Math.max(0, progress + dir * 5)));
+  };
   return (
     <>
               {/* Quest progress: partial progress earns its share of the XP (same look as the XP row). */}
@@ -72,7 +77,11 @@ export function EditorProgress({ hasTask, isCompleted, progressTracked, progress
                       </span>
                     )}
                   </div>
+                  {/* − and + either side of the bar, like the XP row's −5 / +5 (owner, Nov 17: "a +/- 5 button on each side of the progress bar"; Dec 6: "+/- 1 buttons on the left and right side of the progress count slider"). */}
                   <div className="flex items-center gap-2">
+                    <button type="button" disabled={!progressTracked} onClick={() => nudge(-1)} aria-label={unit ? `One ${unit.unit} less` : "5% less"} title={unit ? "−1" : "−5%"} className="xp-nudge flex h-9 shrink-0 items-center justify-center rounded-full px-2 text-[13px] font-bold tabular-nums">
+                      {unit ? "−1" : "−5"}
+                    </button>
                     <input
                       type="range"
                       min={0}
@@ -85,6 +94,9 @@ export function EditorProgress({ hasTask, isCompleted, progressTracked, progress
                       className="h-8 min-w-0 flex-1"
                       style={{ accentColor: isAdventure ? "var(--t-xp)" : "var(--t-accent)" }}
                     />
+                    <button type="button" disabled={!progressTracked} onClick={() => nudge(1)} aria-label={unit ? `One more ${unit.unit}` : "5% more"} title={unit ? "+1" : "+5%"} className="xp-nudge flex h-9 shrink-0 items-center justify-center rounded-full px-2 text-[13px] font-bold tabular-nums">
+                      {unit ? "+1" : "+5"}
+                    </button>
                     {/* No box around the number (owner, Nov 17: "the boxes around the progress bar and percent meter need to go"). */}
                     <span className="flex h-9 shrink-0 items-center pr-1.5">
                       <NumberInput

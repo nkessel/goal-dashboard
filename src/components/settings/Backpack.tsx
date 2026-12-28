@@ -25,18 +25,39 @@ const REFILL_ALPHA = 0.6;
 const ALPHA_KEY = "inv-refill-alpha";
 
 /** One slot: an item's portrait, or an empty leather square to fill. */
-function Slot({ item, painting, failed = false, onTap, moving, at, onGrab, lifted = false, refillAlpha = REFILL_ALPHA }: { item: InventoryItem | null; painting: boolean; failed?: boolean; onTap: (rect: DOMRect) => void; moving: boolean; at: string; onGrab?: (e: React.PointerEvent) => void; lifted?: boolean; refillAlpha?: number }) {
+function Slot({ item, painting, failed = false, onTap, moving, at, onGrab, onRemove, lifted = false, refillAlpha = REFILL_ALPHA }: { item: InventoryItem | null; painting: boolean; failed?: boolean; onTap: (rect: DOMRect) => void; moving: boolean; at: string; onGrab?: (e: React.PointerEvent) => void; onRemove?: () => void; lifted?: boolean; refillAlpha?: number }) {
   const empty = item?.status === "empty";
+  // An empty slot: long-press or right-click takes the slot away (owner, Dec 6, note ed846739).
+  const hold = useRef<{ t: ReturnType<typeof setTimeout>; fired: boolean } | null>(null);
+  const cancelHold = () => hold.current && clearTimeout(hold.current.t);
   return (
     <button
       type="button"
       data-inv-slot={at}
-      onPointerDown={onGrab}
-      onContextMenu={(e) => item && e.preventDefault()}
-      onClick={(e) => onTap(e.currentTarget.getBoundingClientRect())}
+      onPointerDown={(e) => {
+        onGrab?.(e);
+        if (item || !onRemove || moving || e.button !== 0) return;
+        const h = { fired: false, t: setTimeout(() => ((h.fired = true), onRemove()), 550) };
+        hold.current = h;
+      }}
+      onPointerUp={cancelHold}
+      onPointerLeave={cancelHold}
+      onPointerCancel={cancelHold}
+      onContextMenu={(e) => {
+        if (item) return e.preventDefault();
+        if (!onRemove || moving) return;
+        e.preventDefault();
+        if (hold.current?.fired) return;
+        cancelHold();
+        onRemove();
+      }}
+      onClick={(e) => {
+        if (hold.current?.fired) return void (hold.current = null);
+        onTap(e.currentTarget.getBoundingClientRect());
+      }}
       style={{ WebkitTouchCallout: "none", opacity: lifted ? 0.35 : undefined }}
       aria-haspopup={item ? "menu" : undefined}
-      aria-label={item ? `${item.name}${empty ? " — needs refilling" : item.status === "low" ? " — running low" : ""}` : moving ? "Move it here" : "Empty slot: add an item"}
+      aria-label={item ? `${item.name}${empty ? " — needs refilling" : item.status === "low" ? " — running low" : ""}` : moving ? "Move it here" : "Empty slot: add an item (hold or right-click to take the slot away)"}
       className={`inv-slot group relative flex aspect-square w-full select-none items-center justify-center overflow-hidden rounded-lg transition-opacity ${moving ? "inv-slot-target" : ""}`}
     >
       {item ? (
@@ -188,6 +209,13 @@ export function Backpack({ initial }: { initial: Inventory }) {
     const free = Array.from({ length: n }, (_, k) => k).filter((k) => !mine.some((i) => i.slot === k));
     const moved = new Map(mine.filter((i) => i.slot >= n).map((i, k) => [i.id, free[k]]));
     persist({ ...inv, slots: { ...inv.slots, [p]: n }, items: inv.items.map((i) => (moved.has(i.id) ? { ...i, slot: moved.get(i.id)! } : i)) });
+  }
+  // Takes one empty slot away; the slots after it move up one (owner, Dec 6: "long-press or right click a slot box to delete that slot").
+  function removeSlot(p: PocketKey, slot: number) {
+    if (inv.slots[p] <= 1 || at(p, slot)) return;
+    const before = inv;
+    persist({ ...inv, slots: { ...inv.slots, [p]: inv.slots[p] - 1 }, items: inv.items.map((i) => (i.pocket === p && i.slot > slot ? { ...i, slot: i.slot - 1 } : i)) });
+    flash("Slot taken away", () => persist(before));
   }
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
@@ -450,13 +478,9 @@ export function Backpack({ initial }: { initial: Inventory }) {
                   <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
-              <span className="flex shrink-0 items-center gap-1">
-                <SlotButton label="− slot" aria={`Remove a slot from the ${p.label.toLowerCase()}`} disabled={!canShrink(p.key)} onClick={() => changeSlots(p.key, -1)} />
-                <SlotButton label="+ slot" aria={`Add a slot to the ${p.label.toLowerCase()}`} disabled={inv.slots[p.key] >= maxSlots(p.key)} onClick={() => changeSlots(p.key, 1)} />
-              </span>
             </div>
             <Fold open={!folded[p.key]}>
-            <PocketWindow height={heights[p.key]} onHeight={(h) => setHeight(p.key, h)} label={p.label}>
+            <PocketWindow height={heights[p.key]} onHeight={(h) => setHeight(p.key, h)} label={p.label} onAdd={inv.slots[p.key] < maxSlots(p.key) ? () => changeSlots(p.key, 1) : undefined}>
               {Array.from({ length: inv.slots[p.key] }, (_, slot) => {
                 const item = at(p.key, slot);
                 return (
@@ -470,6 +494,7 @@ export function Backpack({ initial }: { initial: Inventory }) {
                       lifted={!!drag && drag.item.id === item?.id}
                       onGrab={(e) => grab(e, item)}
                       onTap={(r) => tapSlot(p.key, slot, r)}
+                      onRemove={inv.slots[p.key] > 1 ? () => removeSlot(p.key, slot) : undefined}
                       refillAlpha={refillAlpha}
                     />
                     {/* The whole name, on up to three short lines (tap for the full menu). */}
@@ -592,10 +617,17 @@ function BringDrawer({ list, onChange, onClose }: { list: BringList; onChange: (
   const [place, setPlace] = useState(list.place);
   const addRef = useRef<HTMLInputElement>(null);
   const ticked = list.items.filter((i) => i.done).length;
+  // The list's own settings behind its gear, like the packing lists' (owner, Dec 20, note e6af32c5): packed things
+  // go to the bottom (on to start) and new items come in at the top (to start).
+  const [settings, setSettings] = useState(false);
+  const [sink, setSink] = useState(() => readLocal(BRING_SINK_KEY, "sink") !== "stay");
+  const [newTop, setNewTop] = useState(() => readLocal(BRING_NEW_AT_KEY, "top") !== "bottom");
+  const shown = sink ? [...list.items.filter((i) => !i.done), ...list.items.filter((i) => i.done)] : list.items;
   const add = () => {
     const name = draft.replace(/\s+/g, " ").trim();
     if (!name) return;
-    onChange({ ...list, items: [...list.items, { id: `b${crypto.randomUUID().slice(0, 8)}`, name, done: false }] });
+    const fresh = { id: `b${crypto.randomUUID().slice(0, 8)}`, name, done: false };
+    onChange({ ...list, items: newTop ? [fresh, ...list.items] : [...list.items, fresh] });
     setDraft("");
     addRef.current?.focus();
   };
@@ -615,13 +647,22 @@ function BringDrawer({ list, onChange, onClose }: { list: BringList; onChange: (
               <input value={place} onChange={(e) => setPlace(e.target.value)} onBlur={savePlace} onKeyDown={(e) => e.key === "Enter" && (e.currentTarget.blur())} placeholder="where? (e.g. Natick)" maxLength={40} aria-label="Where you're bringing it" autoComplete="off" className="bare-input place-input h-8 min-w-0 flex-1 px-1 text-[16px] font-semibold" style={{ color: "var(--t-ink)" }} />
             </label>
           </div>
+          <button type="button" onClick={() => setSettings((v) => !v)} aria-pressed={settings} aria-label="Bring from home settings" title="Settings" className="-mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-black/[.06]" style={{ color: "var(--t-ink-soft)", background: settings ? "rgba(217,180,95,.35)" : undefined }}>
+            <GearIcon size={15} />
+          </button>
           <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[24px] leading-none hover:bg-black/[.06]" style={{ color: "var(--t-ink-soft)" }}>
             <CloseIcon size={14} />
           </button>
         </div>
+        <Fold open={settings}>
+          <div className="relative z-[1] flex flex-col gap-1.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold" style={{ background: "rgba(120,90,40,.08)", color: "var(--t-ink)" }}>
+            <BringSeg label="Packed things" options={[["sink", "Go to the bottom"], ["stay", "Stay put"]]} value={sink ? "sink" : "stay"} onPick={(v) => (setSink(v === "sink"), writeLocal(BRING_SINK_KEY, v))} />
+            <BringSeg label="New items come in at" options={[["top", "Top"], ["bottom", "Bottom"]]} value={newTop ? "top" : "bottom"} onPick={(v) => (setNewTop(v === "top"), writeLocal(BRING_NEW_AT_KEY, v))} />
+          </div>
+        </Fold>
 
         <ul className="relative z-[1] m-0 flex list-none flex-col p-0">
-          {list.items.map((it) => (
+          {shown.map((it) => (
             <li key={it.id} className="group flex min-h-11 items-center gap-2.5" style={{ borderBottom: "1px solid rgba(139,112,64,.2)" }}>
               <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 py-1.5">
                 <input type="checkbox" checked={it.done} onChange={() => onChange({ ...list, items: list.items.map((i) => (i.id === it.id ? { ...i, done: !i.done } : i)) })} className="h-5 w-5 shrink-0 cursor-pointer" style={{ accentColor: "#b8913f" }} />
@@ -655,6 +696,39 @@ function BringDrawer({ list, onChange, onClose }: { list: BringList; onChange: (
         )}
       </div>
     </FloatingWindow>
+  );
+}
+
+const BRING_SINK_KEY = "inv-bring-packed";
+const BRING_NEW_AT_KEY = "inv-bring-new-at";
+function readLocal(key: string, fallback: string): string {
+  try {
+    return window.localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function writeLocal(key: string, v: string) {
+  try {
+    window.localStorage.setItem(key, v);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** One setting in a list's gear: a label and a gold segmented choice (the packing lists' look). */
+function BringSeg({ label, options, value, onPick }: { label: string; options: [string, string][]; value: string; onPick: (v: string) => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {label}
+      <span role="radiogroup" aria-label={label} className="ml-auto flex rounded-full p-0.5" style={{ background: "rgba(120,90,40,.12)" }}>
+        {options.map(([v, text]) => (
+          <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onPick(v)} className="h-7 rounded-full px-3 text-[12.5px] font-semibold" style={value === v ? { background: "var(--t-gold)", color: "#2a1c10" } : { color: "#6b5631" }}>
+            {text}
+          </button>
+        ))}
+      </span>
+    </div>
   );
 }
 
@@ -931,14 +1005,6 @@ function ItemSheet({
 }
 
 /** A small labelled pill by a pocket's title: take away or sew on 4 slots. */
-function SlotButton({ label, aria, disabled, onClick }: { label: string; aria: string; disabled: boolean; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} disabled={disabled} aria-label={aria} title={disabled ? (label.startsWith("+") ? "As many as fit" : "No empty slots to take away") : aria} className="flex h-7 items-center whitespace-nowrap rounded-full px-2 text-[11.5px] font-semibold disabled:opacity-35" style={{ border: "1px solid rgba(242,210,126,.45)", color: "#f2d27e", background: "rgba(20,12,4,.25)" }}>
-      {label}
-    </button>
-  );
-}
-
 /** The ☰ menu from the pack's top right corner. */
 function PackMenu({ x, y, onClose, onPacking, onBring }: { x: number; y: number; onClose: () => void; onPacking: () => void; onBring: () => void }) {
   useEscape(onClose);
@@ -967,7 +1033,7 @@ function PackMenu({ x, y, onClose, onPacking, onBring }: { x: number; y: number;
  * slots don't change; the rest scrolls). Dragging past the last row shows it
  * all again; double-click the seam to reset.
  */
-function PocketWindow({ height, onHeight, label, children }: { height?: number; onHeight: (h: number | null) => void; label: string; children: React.ReactNode }) {
+function PocketWindow({ height, onHeight, label, onAdd, children }: { height?: number; onHeight: (h: number | null) => void; label: string; onAdd?: () => void; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState<number | null>(null);
   const h = live ?? height ?? null;
@@ -983,13 +1049,15 @@ function PocketWindow({ height, onHeight, label, children }: { height?: number; 
     const id = e.pointerId;
     bar.setPointerCapture(id);
     const y0 = e.clientY;
+    let travel = 0;
     const start = ref.current.getBoundingClientRect().height;
     const { min, full } = bounds();
     let last = start;
     const move = (ev: PointerEvent) => {
       if (ev.pointerId !== id) return;
+      travel = Math.max(travel, Math.abs(ev.clientY - y0));
       last = Math.max(min, Math.min(full, start + ev.clientY - y0));
-      setLive(last);
+      if (travel > 4) setLive(last);
     };
     const end = (ev: PointerEvent) => {
       if (ev.pointerId !== id) return;
@@ -997,7 +1065,8 @@ function PocketWindow({ height, onHeight, label, children }: { height?: number; 
       bar.removeEventListener("pointerup", end);
       bar.removeEventListener("pointercancel", end);
       setLive(null);
-      if (Math.abs(last - start) > 2) onHeight(last >= full - 4 ? null : Math.round(last));
+      if (travel <= 4) onAdd?.();
+      else if (Math.abs(last - start) > 2) onHeight(last >= full - 4 ? null : Math.round(last));
     };
     bar.addEventListener("pointermove", move);
     bar.addEventListener("pointerup", end);
@@ -1019,12 +1088,11 @@ function PocketWindow({ height, onHeight, label, children }: { height?: number; 
       <div
         role="separator"
         aria-orientation="horizontal"
-        aria-label={`Drag to show more or less of the ${label.toLowerCase()}`}
-        title="Drag to show more or less · double-click to show all"
+        aria-label={`Tap to add a slot to the ${label.toLowerCase()}; drag to show more or less of it`}
+        title={onAdd ? "Tap to add a slot · drag to show more or less" : "Drag to show more or less"}
         tabIndex={0}
         onPointerDown={grab}
-        onDoubleClick={() => onHeight(null)}
-        onKeyDown={key}
+        onKeyDown={(e) => (e.key === "Enter" || e.key === " " ? (e.preventDefault(), onAdd?.()) : key(e))}
         className="inv-seam"
         data-dragging={live != null ? "true" : undefined}
       />

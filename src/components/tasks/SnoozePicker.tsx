@@ -54,7 +54,7 @@ export function SnoozePicker({ title, onPick, onClose: closeNow, tomorrowHint = 
   const pickedOk = !!picked && Number.isFinite(picked.getTime()) && picked.getTime() > clock();
 
   return createPortal(
-    <div className={`${closing ? "overlay-fade-out pointer-events-none" : "overlay-fade-in"} fixed inset-0 z-[80] ${small ? "" : "flex items-center justify-center p-4"}`} style={{ background: small ? "transparent" : "var(--t-overlay, rgba(10,8,4,.55))" }} onClick={(e) => (e.stopPropagation(), onClose())} onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.key !== "Escape" && e.stopPropagation()}>
+    <div className={`${closing ? "overlay-fade-out pointer-events-none" : "overlay-fade-in"} fixed inset-0 ${small ? "z-[132]" : "z-[80] flex items-center justify-center p-4"}`} style={{ background: small ? "transparent" : "var(--t-overlay, rgba(10,8,4,.55))" }} onClick={(e) => (e.stopPropagation(), onClose())} onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.key !== "Escape" && e.stopPropagation()}>
       <div
         role="dialog"
         aria-modal="true"
