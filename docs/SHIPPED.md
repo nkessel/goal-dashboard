@@ -468,6 +468,10 @@ Newest first. Keep about 10 lines; `git log origin/main` is the full record.
 
 ---
 
+## 2026-12-28: Review page shows one decision at a time, options side by side
+
+His picks Review 1A, 2B, 3 yes (mockup https://claude.ai/artifact/6khW1XyRUPrL52vh43Rjwy). The main review page https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa now opens with a deck of the 61 decisions that need him, one at a time, each option a column with a short label, one line and its whole screen (Toucan in real UI), section notes behind "More about this". Files: `docs/design/review-panel/review-deck.*`, `review-ui.*`. Checked at 390px and 1280px across all 61 decisions: no script errors, nothing wider than the screen, every borrowed mockup returned to its section. App code unchanged.
+
 ## Nov 21: Dev loop 2 run 6, UI check on tablet
 
 Docs only, no code change. `npm run ui-check` on tablet, morning and evening, for welcome, toucanask, insights, faces, sequence, habiteditor, evening and create: 0 errors. Warnings left: an insights layout shift after the check-in step and the time-wheel input sitting on its wheels (both already known behaviour).

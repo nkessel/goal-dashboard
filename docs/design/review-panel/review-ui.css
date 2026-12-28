@@ -1,0 +1,44 @@
+/* Real UI rebuilds of app screens for review decisions (owner, Dec 28: "Can you do with actual ui instead?"). */
+.dk-ui { --mark: #e2701a; }
+.dk-ui .app { background: radial-gradient(500px 300px at 50% 0, #2d3a2a, #1e271c); border-radius: 18px; padding: 14px 10px 16px; display: flex; flex-direction: column; gap: 10px; color: var(--ink); font-family: var(--body); }
+.dk-ui .app-h { display: flex; align-items: center; justify-content: center; gap: 10px; font: 700 26px/1 var(--body); color: #efe3c0; padding: 4px 0 2px; }
+.dk-ui .app-h::before, .dk-ui .app-h::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, #a88a3f); }
+.dk-ui .app-h::after { background: linear-gradient(270deg, transparent, #a88a3f); }
+.dk-ui .app-search { border-radius: 999px; background: #ece3cc; border: 1.5px solid #c8ae74; padding: 9px 14px; font-size: 16px; color: #8d8370; }
+.dk-ui .pc { background: linear-gradient(180deg, #f5e9cc, #ecdcb6); border: 2px solid #dcc58f; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 2px 6px rgba(0,0,0,.3); }
+.dk-ui .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dk-ui .tile { padding: 10px; display: flex; align-items: center; gap: 8px; min-height: 64px; }
+.dk-ui .tile b { font: 600 16px/1.15 var(--body); display: block; }
+.dk-ui .tile small { font-size: 14px; color: var(--ink-soft); display: block; line-height: 1.2; }
+.dk-ui .ico { flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(168,138,63,.14); display: grid; place-items: center; color: #8a6c2c; }
+.dk-ui .ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dk-ui .ico.big { width: 34px; height: 38px; border-radius: 0; background: none; }
+.dk-ui .ico.big svg { width: 30px; height: 34px; }
+.dk-ui .sp { padding: 4px 0 10px; }
+.dk-ui .sp-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px 10px; border-bottom: 1px solid rgba(168,138,63,.45); }
+.dk-ui .sp-head b { font: 500 18px/1.1 var(--body); flex: 1; }
+.dk-ui .sp-head small, .dk-ui .fold small { font-size: 14px; color: var(--ink-soft); }
+.dk-ui .chev { width: 14px; height: 14px; flex: none; fill: none; stroke: #7a6a4a; stroke-width: 2; }
+.dk-ui .cage { display: flex; gap: 10px; align-items: center; margin: 8px 10px 2px; padding: 4px 4px; border-radius: 10px; }
+.dk-ui .cage b { font: 600 16px/1.2 var(--body); display: block; }
+.dk-ui .cage small { font-size: 14.5px; line-height: 1.25; display: block; }
+.dk-ui .fold { margin: 7px 10px 0; border: 1.5px solid rgba(168,138,63,.4); border-radius: 14px; padding: 9px 12px; display: flex; align-items: center; gap: 8px; }
+.dk-ui .fold > b { font: 600 16px/1.2 var(--body); }
+.dk-ui .fold > small { flex: 1; }
+.dk-ui .fold.open { flex-direction: column; align-items: stretch; gap: 8px; }
+.dk-ui .fold.open .fh { display: flex; align-items: center; gap: 8px; }
+.dk-ui .fold.open .fh b { flex: 1; font: 600 16px/1.2 var(--body); }
+.dk-ui .fold p { font: 600 15px/1.2 var(--body); }
+.dk-ui .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.dk-ui .pill { min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1.5px solid #cdb886; background: rgba(255,250,238,.5); font: 600 15px/1 var(--body); color: var(--ink); cursor: pointer; }
+.dk-ui .pill[aria-pressed="true"] { background: linear-gradient(180deg, #eed58f, #cfa956); border-color: #8a6c2c; }
+.dk-ui .wel { padding: 0 0 10px; }
+.dk-ui .wel .sp-head b { flex: none; }
+.dk-ui .wel .sp-head small { flex: 1; text-align: right; }
+.dk-ui .wel-body { padding: 8px 12px 0; display: flex; flex-direction: column; gap: 6px; }
+.dk-ui .wel-body p { font: 600 15px/1.2 var(--body); }
+.dk-ui .mk { outline: 2.5px solid var(--mark); outline-offset: 2px; border-radius: 12px; position: relative; }
+.dk-ui .mk-tag { position: absolute; top: -11px; right: 8px; font: 700 10.5px/1 var(--ui); color: #fff; background: var(--mark); border-radius: 999px; padding: 4px 7px; z-index: 1; white-space: nowrap; }
+.dk-ui .fold > b { flex: none; }
+.dk-ui .fold > small, .dk-ui .sp-head small { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dk-ui .wel .sp-head small { text-align: right; }

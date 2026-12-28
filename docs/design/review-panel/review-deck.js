@@ -1,0 +1,222 @@
+// Owner, Dec 28: the decisions were "really confusing the way they are laid out" and "forces me to scroll a ton".
+// His picks on the Review mockup: Review 1A (each option as a whole screen, next to each other; on a phone the next one
+// peeks in and you swipe), Review 2B (one decision at a time, Back / Next, "1 of N"), Review 3 yes (each section's notes
+// fold behind "More about this"). And: "more clear info about the options using concise text by the option with the most
+// relevant info for me". This script reads the decisions review-panel.js has marked and draws them that way at the top.
+// Picks and notes made here press the same buttons in the sections below, so drafts and Send all work as before.
+(function () {
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function clean(s) { return s.replace(/\s+/g, " ").replace(/^[\s:·,;.—-]+|[\s,;·—-]+$/g, "").trim(); }
+  // "The first line inside Toucan Spirit, one quiet line, no tray (here; ...)" -> label + one short line.
+  var PIC = /\s*\((?:here|drawn here|as drawn|as now|this mockup|(?:the )?(?:first|second|third|fourth|fifth|last|next)(?: two| five)? (?:picture|pictures|mockup|mockups)|last mockup|first five mockups)[^)]*\)/gi;
+  function split(s) {
+    s = clean(s.replace(PIC, "").replace(/\s+([,.;])/g, "$1").replace(/,?\s*or\s*$/i, "").replace(/\s*\(my pick\)/i, ""));
+    var cut = s.search(/[:;.]\s|,\s|\s\(|\s—\s/), label, rest;
+    if (cut >= 6 && cut <= 72) { label = s.slice(0, cut); rest = s.slice(cut + 1); }
+    else if (s.length <= 72) { label = s; rest = ""; }
+    else { var sp = s.lastIndexOf(" ", 64); label = s.slice(0, sp); rest = s.slice(sp); }
+    rest = clean(rest).replace(/^\(|\)$/g, "");
+    var first = rest.match(/^(.{0,160}?[.!?])(\s|$)/), line = first ? first[1] : rest.length > 160 ? rest.slice(0, rest.lastIndexOf(" ", 158)) + "…" : rest;
+    label = clean(label); label = label.charAt(0).toUpperCase() + label.slice(1);
+    return { label: label, line: clean(line).replace(/^[a-z]/, function (c) { return c.toUpperCase(); }) };
+  }
+  function figureFor(sec, short, word) {
+    var f = null, figs = [].slice.call(sec.querySelectorAll("figure"));
+    figs.forEach(function (fig) { if (!f && fig.querySelector('.mark[data-code="' + short + '"]')) f = fig; });
+    if (!f && word) figs.forEach(function (fig) {
+      if (f) return;
+      var tags = [].slice.call(fig.querySelectorAll(".mark .tag")).map(function (t) { return t.textContent.trim(); });
+      if (tags.indexOf(word) >= 0) f = fig;
+    });
+    if (!f && word) figs.forEach(function (fig) {
+      var h = fig.querySelector(".sub, .ty-h, figcaption > span");
+      if (!f && h && h.textContent.trim().indexOf(word) === 0) f = fig;
+    });
+    return f;
+  }
+  // Mockups drawn in HTML carry CSS scoped to their section's id: copy those rules for the deck's copy.
+  var scoped = {};
+  function scope(id) {
+    if (scoped[id]) return; scoped[id] = 1;
+    var out = [], re = new RegExp("(?:section|\\.review)?#" + id + "(?![\\w-])", "g");
+    [].forEach.call(document.styleSheets, function (sh) {
+      var rules; try { rules = sh.cssRules; } catch (e) { return; }
+      [].forEach.call(rules || [], function walk(r) {
+        if (r.selectorText && re.test(r.selectorText)) { re.lastIndex = 0; out.push(r.cssText.replace(re, '[data-dk-sec="' + id + '"]')); }
+        else if (r.cssRules && r.media) { var inner = []; [].forEach.call(r.cssRules, function (x) { if (x.selectorText && re.test(x.selectorText)) { re.lastIndex = 0; inner.push(x.cssText.replace(re, '[data-dk-sec="' + id + '"]')); } }); if (inner.length) out.push("@media " + r.media.mediaText + "{" + inner.join("") + "}"); }
+        re.lastIndex = 0;
+      });
+    });
+    if (out.length) { var st = document.createElement("style"); st.textContent = out.join("\n"); document.head.appendChild(st); }
+  }
+  function shot(fig, code, word) {
+    if (!fig) return null;
+    var sec = fig.closest("section"), w = el("div", "dk-shot");
+    var frame = fig.querySelector(".frame") || fig;
+    var img = frame.querySelector(":scope > img.img-after, :scope > img");
+    if (img && !frame.querySelector(":scope > div:not(.fit)")) {
+      var i = img.cloneNode(true); i.removeAttribute("hidden"); i.loading = "lazy"; w.appendChild(i);
+      fig.querySelectorAll(".mark").forEach(function (m) {
+        var c = m.getAttribute("data-code") || "", t = (m.querySelector(".tag") || {}).textContent || "";
+        if (code && c.indexOf(code) !== 0 && t.trim() !== word) return;
+        var o = el("span", "dk-mark"); o.setAttribute("style", m.getAttribute("style") || ""); w.appendChild(o);
+      });
+    } else {
+      // A mockup drawn in HTML: borrow the real one while its decision is on screen (its own script keeps working),
+      // and put it back in its section afterwards. Its section's CSS is copied for the deck (scope()).
+      scope(sec.id);
+      var holder = el("div", "dk-live shot " + sec.className); holder.setAttribute("data-dk-sec", sec.id);
+      w.appendChild(holder); w.classList.add("is-live"); w._frame = frame; w._holder = holder; w._word = word;
+    }
+    var cap = fig.querySelector("figcaption > span"); if (cap) w.title = cap.textContent;
+    return w;
+  }
+  var borrowed = [];
+  function giveBack() { borrowed.forEach(function (b) { if (b.ph.parentNode) b.ph.parentNode.replaceChild(b.frame, b.ph); b.frame.style.zoom = ""; b.frame.querySelectorAll(".dk-hide").forEach(function (m) { m.classList.remove("dk-hide"); }); }); borrowed = []; }
+  function borrow(root) {
+    giveBack();
+    root.querySelectorAll(".dk-shot.is-live").forEach(function (w) {
+      var f = w._frame; if (!f || !f.parentNode || borrowed.some(function (b) { return b.frame === f; })) return;
+      var ph = document.createComment("in the decision deck"); f.parentNode.replaceChild(ph, f);
+      w._holder.appendChild(f); borrowed.push({ frame: f, ph: ph });
+      f.querySelectorAll(".mark").forEach(function (m) { var t = ((m.querySelector(".tag") || {}).textContent || "").trim(); if (t !== w._word) m.classList.add("dk-hide"); });
+    });
+  }
+  var refitting = false;
+  function fit(root) {
+    borrow(root);
+    // The mockups size themselves to their frame on resize: tell them the frame moved.
+    if (!refitting) { refitting = true; requestAnimationFrame(function () { dispatchEvent(new Event("resize")); refitting = false; }); }
+  }
+  function build() {
+    var main = document.querySelector("main"); if (!main) return;
+    var asks = [].slice.call(document.querySelectorAll(".ask[id]")).filter(function (a) { return a._st && a._st.s === "need"; });
+    var order = [].slice.call(document.querySelectorAll("section.review")); // the panel has already put needs-you sections first
+    asks.sort(function (a, b) { return order.indexOf(a.closest("section")) - order.indexOf(b.closest("section")) || 0; });
+    var done = document.querySelectorAll(".ask[id]").length - asks.length;
+
+    var box = el("section", "dk"); box.id = "decide"; box.setAttribute("aria-label", "Decisions that need you, one at a time");
+    var bar = el("div", "dk-bar"), prev = el("button", "dk-prev", "Back"), count = el("span", "dk-count"), next = el("button", "dk-next", "Next");
+    prev.type = next.type = "button"; bar.append(prev, count, next);
+    var stage = el("div", "dk-stage"); box.append(bar, stage);
+    var foot = el("p", "dk-foot", done + " already decided: they're in the sections below.");
+    box.append(foot);
+    var anchor = document.querySelector("nav.rv-status");
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor); else main.insertBefore(box, main.firstChild);
+
+    var slides = asks.map(function (ask, idx) {
+      var sec = ask.closest("section"), code = ask._code || ask.id, short = ask.id.toUpperCase();
+      var p = ask.querySelector(".ask-body p"), txt = p ? p.textContent : "";
+      var btns = [].slice.call(ask.querySelectorAll(".pick-opt"));
+      var opts = btns.map(function (b) { return { name: b.firstChild.nodeValue, btn: b, mine: !!b.querySelector(".mine") }; });
+      var yn = opts.length === 2 && opts[0].name === "Yes";
+      var why = (txt.match(/My pick is\s+[A-Z][a-z]+ \d+[A-Z]?\s*[:,.]\s*(.+)$/) || [])[1] || "";
+      var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+      var body = txt.replace(/My pick is[\s\S]*$/, "");
+      var q = yn ? clean(body) : clean(body.split(new RegExp(esc(code) + "[A-D]\\b"))[0]);
+      if (!yn && q.length < 8) q = clean((sec.querySelector("h2") || {}).textContent || "") + ": which one?";
+
+      var s = el("article", "dk-slide"); s.hidden = idx !== 0;
+      var head = el("div", "dk-head");
+      var where = el("a", "dk-where", (sec.querySelector("h2") || {}).textContent || ""); where.href = "#" + ask.id;
+      head.append(el("span", "dk-code", code), where);
+      s.append(head, el("p", "dk-q", q));
+
+      if (yn) {
+        var fig = figureFor(sec, short, code), sh = shot(fig, short, code);
+        if (sh) { var one = el("div", "dk-one"); one.append(sh); s.append(one); }
+        var row = el("div", "dk-yn");
+        opts.forEach(function (o) {
+          var b = el("button", "dk-pick", o.name + (o.mine ? " · my pick" : "")); b.type = "button";
+          b.addEventListener("click", function () { o.btn.click(); sync(); advance(); });
+          o.mirror = b; row.append(b);
+        });
+        s.append(row);
+      } else {
+        var side = el("div", "dk-side");
+        opts.forEach(function (o) {
+          var letter = o.name.slice(-1), seg = "";
+          var m = body.match(new RegExp(esc(o.name) + "\\b\\s*([\\s\\S]*?)(?=" + esc(code) + "[A-D]\\b|$)"));
+          if (m) seg = m[1];
+          var info = split(seg || "");
+          var col = el("div", "dk-opt");
+          var top = el("div", "dk-otop");
+          var c = el("span", "dk-ocode", o.name); if (o.mine) c.append(el("span", "dk-mine", "my pick"));
+          top.append(c);
+          if (info.label) top.append(el("b", "dk-olabel", info.label));
+          if (info.line && info.line !== "undefined") top.append(el("span", "dk-oline", info.line));
+          col.append(top);
+          var ui = window.REVIEW_UI && window.REVIEW_UI[short + letter];
+          var sh2 = ui ? (function () { var u = el("div", "dk-ui"); u.innerHTML = ui(); return u; })() : shot(figureFor(sec, short + letter, o.name), short + letter, o.name);
+          if (sh2) col.append(sh2);
+          var b = el("button", "dk-pick", "Pick " + o.name); b.type = "button";
+          b.addEventListener("click", function () { o.btn.click(); sync(); advance(); });
+          o.mirror = b; col.append(b); side.append(col);
+        });
+        if (!side.querySelector(".dk-shot, .dk-ui")) {
+          // No picture per option: show the decision's own picture once, above the options.
+          var shared = shot(figureFor(sec, short, code), short, code);
+          if (shared) { var one2 = el("div", "dk-one"); one2.append(shared); s.append(one2); }
+        }
+        s.append(side);
+        if (opts.length > 1) { var pk = el("p", "dk-peek", "Swipe for the next option ›"); s.append(pk);
+          side.addEventListener("scroll", function () { pk.style.opacity = side.scrollLeft > 20 ? "0" : "1"; }, { passive: true }); }
+      }
+      // Why my pick, and a note, under the options
+      var fb = el("div", "dk-fb");
+      if (why) {
+        var wb = el("button", "dk-link", "Why my pick?"); wb.type = "button";
+        var wf = el("div", "dk-fold"), wi = el("div", null, why); wf.append(wi);
+        wb.addEventListener("click", function () { wf.classList.toggle("open"); });
+        fb.append(wb);
+      }
+      var nb = el("button", "dk-link", "Add a note"); nb.type = "button";
+      var nf = el("div", "dk-fold"), ni = el("div"), ta = el("textarea"); ta.placeholder = "Your note on " + code; ni.append(ta); nf.append(ni);
+      var orig = ask.querySelector("textarea"); if (orig) ta.value = orig.value;
+      ta.addEventListener("input", function () { var o2 = ask.querySelector("textarea"); if (o2) { o2.value = ta.value; o2.dispatchEvent(new Event("input", { bubbles: true })); } });
+      nb.addEventListener("click", function () { nf.classList.toggle("open"); if (nf.classList.contains("open")) setTimeout(function () { ta.focus(); }, 200); });
+      fb.append(nb); s.append(fb); if (why) s.append(wf); s.append(nf);
+      s._opts = opts;
+      stage.append(s);
+      return s;
+    });
+
+    var i = 0, n = slides.length;
+    function sync() {
+      slides.forEach(function (s) { s._opts.forEach(function (o) { o.mirror.setAttribute("aria-pressed", o.btn.getAttribute("aria-pressed") === "true" ? "true" : "false"); }); });
+    }
+    function show(k) {
+      if (!n) { count.textContent = "Nothing needs you"; prev.disabled = next.disabled = true; return; }
+      slides[i].hidden = true; i = Math.max(0, Math.min(n - 1, k)); slides[i].hidden = false;
+      slides[i].classList.remove("in"); void slides[i].offsetWidth; slides[i].classList.add("in");
+      prev.disabled = i === 0; next.disabled = i === n - 1; fit(slides[i]);
+      var sd = slides[i].querySelector(".dk-side"), pk = slides[i].querySelector(".dk-peek");
+      if (sd && pk) pk.hidden = sd.scrollWidth <= sd.clientWidth + 4;
+      count.textContent = (i + 1) + " of " + n + " need you";
+    }
+    var t = null;
+    function advance() { clearTimeout(t); t = setTimeout(function () { if (i < n - 1) { show(i + 1); box.scrollIntoView({ block: "start", behavior: "smooth" }); } }, 450); }
+    prev.addEventListener("click", function () { show(i - 1); });
+    next.addEventListener("click", function () { show(i + 1); });
+    box.addEventListener("keydown", function (e) { if (e.target.tagName === "TEXTAREA") return; if (e.key === "ArrowRight") show(i + 1); if (e.key === "ArrowLeft") show(i - 1); });
+    sync(); show(0);
+    document.addEventListener("click", function (e) { if (e.target.closest(".pick-opt")) setTimeout(sync, 0); });
+  }
+
+  // Review 3: each section's notes (what changed, where it's built, the tablet picture) fold behind "More about this".
+  function foldNotes() {
+    document.querySelectorAll("section.review").forEach(function (sec) {
+      var parts = [].slice.call(sec.querySelectorAll(":scope > header .meta, :scope > ul.changes, :scope > .pair.wide"))
+        .filter(function (x) { return !x.querySelector(".ask"); });
+      if (!parts.length) return;
+      var d = el("details", "more-about"), sm = el("summary", null, "More about this"); d.append(sm);
+      var head = sec.querySelector(":scope > header"); (head || sec.firstChild).after(d);
+      parts.forEach(function (x) { d.append(x); });
+    });
+  }
+
+  // HTML mockups are drawn by their own scripts: wait a moment so the copies show them drawn.
+  function go() { foldNotes(); setTimeout(build, 400); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(go, 0); });
+  else setTimeout(go, 0);
+})();
