@@ -77,7 +77,7 @@ export function useCalCardLook(taskId: string | undefined): CalCardLook | null {
 
 export function saveCalCardLook(taskId: string, look: CalCardLook | null) {
   const next = { ...looks };
-  if (look && (look.color || look.image)) next[taskId] = look;
+  if (look && (look.color || look.image || look.tentative)) next[taskId] = look;
   else delete next[taskId];
   looks = next;
   emit();

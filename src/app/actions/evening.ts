@@ -630,4 +630,4 @@ export async function completePlanAction(kind: "week" | "month" | "pair", data: 
 }
 
 /** A quest card's look on the calendar: a colour, its own portrait, or a photo (owner, Nov 12). */
-export type CalCardLook = { color?: string; image?: string };
+export type CalCardLook = { color?: string; image?: string; /** Tentative 1B: shows dashed, no fill, until confirmed. */ tentative?: boolean } & Omit<import("@/lib/card-look").ColourLook, "color">;

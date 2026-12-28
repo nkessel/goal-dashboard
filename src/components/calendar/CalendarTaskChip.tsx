@@ -22,6 +22,7 @@ import { coinsForXp } from "@/lib/coins";
 import { CoinIcon } from "@/components/ui/Icons";
 import type { CardShow } from "./CalendarLayers";
 import { useCalCardLook } from "@/lib/use-quest-cal";
+import { colourLayer } from "@/lib/card-look";
 import { useQuestPlace } from "@/lib/use-quest-places";
 
 import { getTaskDisplayWindow } from "@/lib/calendar-task-window";
@@ -66,6 +67,7 @@ export function CalendarTaskChip({
   const task = useQuestNow(taskData);
   const isAdventure = theme === "adventure";
   const [editing, setEditing] = useState(false);
+  const chipLook = useCalCardLook(task.id);
   const router = useRouter();
   const isCompleted = task.status === "completed";
   // Tapping a quest's portrait completes it, with the celebration (owner, Nov 5). The check lands on the card
@@ -159,7 +161,7 @@ export function CalendarTaskChip({
         e.stopPropagation();
         setEditing(true);
       }}
-      className={`cal-chip ${isTentativeTitle(task.title) && !isCompleted ? "cal-tentative" : ""} flex h-full w-full min-w-0 overflow-hidden rounded-md ${tall ? "items-center justify-center text-center" : `text-left ${compact ? "items-start" : "items-center"}`}`}
+      className={`cal-chip ${(isTentativeTitle(task.title) || chipLook?.tentative) && !isCompleted ? "cal-tentative" : ""} flex h-full w-full min-w-0 overflow-hidden rounded-md ${tall ? "items-center justify-center text-center" : `text-left ${compact ? "items-start" : "items-center"}`}`}
       style={{
         ...cardStyle,
         ...(isAdventure ? { borderLeft: `3px solid ${isCompleted && task.failed_at ? "#b5321f" : isCompleted ? "var(--t-good)" : isWarned ? "var(--t-warn)" : "#a88a3f"}` } : {}),
@@ -317,12 +319,14 @@ function QuestCard({
   const agenda = useContext(AgendaContext)[task.id] ?? [];
   // Its own look, chosen from the card's menu (owner, Nov 12): a colour, its portrait, or a photo; and where it happens.
   const look = useCalCardLook(task.id);
+  // A maybe: a title in [brackets], or switched Tentative in the quest's Due drawer (Tentative 1B, Dec 28).
+  const tentative = !done && (isTentativeTitle(task.title) || !!look?.tentative);
   const place = useQuestPlace(task.id);
   const lookImg = look?.image === "portrait" ? art : (look?.image ?? null);
   const lookBg: React.CSSProperties | null = lookImg
     ? { backgroundImage: `linear-gradient(rgba(251,243,220,.7), rgba(238,220,179,.62)), url("${lookImg}")`, backgroundSize: "cover", backgroundPosition: "center" }
     : look?.color
-      ? { backgroundImage: `linear-gradient(${look.color}cc, ${look.color}e6), linear-gradient(180deg, #fbf3dc, #eedcb3)` }
+      ? { backgroundImage: `${colourLayer(look, [0.8, 0.9])}, linear-gradient(180deg, #fbf3dc, #eedcb3)` }
       : null;
   const line = h < 30;
   // What it pays: XP and coins (done: what it paid). Shown on a line of its own when there's room, else at the end of a one-line card.
@@ -356,7 +360,7 @@ function QuestCard({
     const need = whole ? Math.min(stack ? 3 : 2, Math.max(1, Math.ceil((task.title.length * tp * 0.5) / Math.max(1, (stack ? w : w * 0.62) - 8)))) : 1;
     return chrome + artNeed + Math.ceil(tp * 1.12 * need) + extras <= h ? f : null;
   };
-  const roomy = line || (isTentativeTitle(task.title) && !done) ? 1 : roomyScale(w, h);
+  const roomy = line || tentative ? 1 : roomyScale(w, h);
   let fit: Fit = { big: 0.8, time: false, place: false, doneNote: false, payLine: false };
   if (line) fit = { big: 1, time: false, place: false, doneNote: false, payLine: false };
   else
@@ -417,7 +421,7 @@ function QuestCard({
         e.stopPropagation();
         onOpen();
       }}
-      className={`cal-chip quest-card ${done ? (failed ? "quest-card-failed" : "quest-card-done") : isTentativeTitle(task.title) ? "cal-tentative" : ""}${lookBg && !done ? " quest-card-look" : ""} flex h-full w-full min-w-0 overflow-hidden ${stack ? "flex-col items-center justify-start text-center" : "items-center text-left"}`}
+      className={`cal-chip quest-card ${done ? (failed ? "quest-card-failed" : "quest-card-done") : tentative ? "cal-tentative" : ""}${lookBg && !done ? " quest-card-look" : ""} flex h-full w-full min-w-0 overflow-hidden ${stack ? "flex-col items-center justify-start text-center" : "items-center text-left"}`}
       style={{
         gap: stack ? 3 : line ? 4 : 6,
         padding: line ? "1px 4px" : stack ? "5px 3px 4px" : "4px 6px 4px 4px",

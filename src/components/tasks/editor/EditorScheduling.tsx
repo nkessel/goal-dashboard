@@ -9,7 +9,7 @@ import { TimeToken } from "@/components/xp/NightFields";
 import { MiniCalendar } from "@/components/calendar/MiniCalendar";
 import { minutesOf, rangeWords } from "@/lib/auto-schedule";
 import { WindowBar } from "@/components/ui/WindowBar";
-import { saveQuestWindow, useQuestWindow } from "@/lib/use-quest-cal";
+import { saveCalCardLook, saveQuestWindow, useCalCardLook, useQuestWindow } from "@/lib/use-quest-cal";
 import { addDaysYmd, ymd } from "@/lib/when";
 import type { Task } from "@/lib/data/types";
 import { EarlyBonusFields } from "../EarlyBonusFields";
@@ -314,7 +314,49 @@ export function EditorScheduling({ task, doingNow, isAdventure, labelCls, fieldS
             {note}
           </span>
         )}
+        {/* Only once it has a time on the calendar: a maybe needs a slot to be a maybe in (owner, Dec 28 call). */}
+        {task?.id && (shownSlot || slot) && <TentativeSwitch taskId={task.id} isAdventure={isAdventure} />}
       </div>
     </>
+  );
+}
+
+/**
+ * Tentative 1B (owner, Dec 28, picked on a call): a gold switch in the Due drawer, with the dates. A tentative
+ * quest shows on the calendar as a dashed outline with no fill, like an event in [brackets], until it's switched
+ * off (confirmed). Kept in the quest's calendar card look (`tasks.card_look`), so repeating copies carry it too.
+ */
+function TentativeSwitch({ taskId, isAdventure }: { taskId: string; isAdventure: boolean }) {
+  const look = useCalCardLook(taskId);
+  const on = !!look?.tentative;
+  const [err, setErr] = useState<string | null>(null);
+  const flip = () => {
+    setErr(null);
+    const next = { ...(look ?? {}), tentative: !on || undefined };
+    if (!next.tentative) delete next.tentative;
+    void saveCalCardLook(taskId, next).catch((e) => setErr(e instanceof Error ? e.message : "Couldn't save that."));
+  };
+  return (
+    <div className="flex items-center gap-3 border-t pt-2" style={rule} data-tentative>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13.5px] font-semibold" style={{ color: "var(--t-ink)" }}>
+          Tentative
+        </span>
+        <span className="block text-[12px] leading-snug" style={{ color: err ? "#a33" : SOFT }} role={err ? "alert" : undefined}>
+          {err ?? "Shows dashed until you confirm it"}
+        </span>
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label="Tentative"
+        onClick={flip}
+        className="relative block h-7 w-12 shrink-0 rounded-full p-0 transition-colors duration-200"
+        style={{ background: on ? (isAdventure ? "var(--t-gold)" : "var(--t-accent)") : "rgba(0,0,0,.18)", border: `1px solid ${isAdventure ? "var(--t-panel-border)" : "var(--t-card-border)"}` }}
+      >
+        <span className="absolute left-[2px] top-1/2 h-[22px] w-[22px] rounded-full bg-white shadow transition-transform duration-200" style={{ transform: `translate(${on ? 20 : 0}px, -50%)` }} />
+      </button>
+    </div>
   );
 }

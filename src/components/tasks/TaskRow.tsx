@@ -6,6 +6,7 @@ import { QUEST_LEAVE_EVENT, QUEST_STAY_EVENT } from "@/lib/quest-leave";
 
 import { useQuestPlace } from "@/lib/use-quest-places";
 import { driveWords, useCalCardLook, useQuestDrive } from "@/lib/use-quest-cal";
+import { colourLayer } from "@/lib/card-look";
 import { formatShortTimeRange } from "@/lib/calendar-dates";
 import { progressWords } from "@/lib/progress-words";
 import { stopKeysButSave } from "@/lib/stop-keys";
@@ -239,14 +240,16 @@ function TaskRowView({
 
   const cardBase = isAdventure ? "var(--t-panel)" : "var(--t-card)";
   // The quest's own background (owner, Nov 12: "have background color changable for quests"), the same on its calendar card.
-  const look = useCalCardLook(task.id);
+  const calLook = useCalCardLook(task.id);
+  // "Calendar only" (Colour 1B): the Today card stays plain.
+  const look = calLook?.calOnly ? null : calLook;
   const lookImg = look?.image === "portrait" ? ((task.icon_source === "ai" || task.icon_source === "library") && task.icon_key ? task.icon_key : null) : (look?.image ?? null);
   const tex = isAdventure && !isOverdue ? "url(/design/tex-parchment-2.jpg)" : null;
   const bg: React.CSSProperties =
     lookImg && !isOverdue
       ? { backgroundImage: `linear-gradient(rgba(251,243,220,.78), rgba(238,220,179,.7)), url("${lookImg}")`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" }
       : {
-          backgroundImage: [look?.color && !isOverdue ? `linear-gradient(${look.color}b8, ${look.color}d0)` : tint ? `linear-gradient(${tint}, ${tint})` : null, tex].filter(Boolean).join(", ") || undefined,
+          backgroundImage: [look?.color && !isOverdue ? colourLayer(look, [0.72, 0.82]) : tint ? `linear-gradient(${tint}, ${tint})` : null, tex].filter(Boolean).join(", ") || undefined,
           backgroundSize: "384px 384px",
           backgroundRepeat: "repeat",
         };

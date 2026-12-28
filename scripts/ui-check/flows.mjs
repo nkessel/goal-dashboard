@@ -2219,6 +2219,38 @@ export const FLOWS = [
     },
   },
   {
+    // Tentative 1B (owner, Dec 28): a quest with a time on the calendar gets a Tentative switch in its When
+    // drawer; switched on, its calendar card turns into a dashed outline with no fill.
+    name: "tentative",
+    async run(h) {
+      await h.goto("/calendar?view=day", { name: "calendar" });
+      await h.settle(1500);
+      const sel = "[data-cal-days] [title^='Edit \"Draft the facilitation']";
+      const chip = h.page.locator(sel).first();
+      if (!(await chip.count())) return h.record({ kind: "step-skipped", severity: "info", target: "tentative", detail: "no workshop card on the day view" });
+      await chip.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await h.settle(300);
+      await chip.click();
+      await h.settle(1200);
+      if (!(await h.tap((p) => p.locator("[data-tour='fact-due']").first(), "when pill", { expectMove: true }))) return;
+      await h.settle(500);
+      const sw = h.page.getByRole("switch", { name: "Tentative" }).first();
+      if (!(await sw.count())) return h.record({ kind: "missing", severity: "error", target: "tentative", detail: "no Tentative switch in the When drawer of a quest on the calendar" });
+      await sw.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await h.settle(300);
+      await h.check("tentative: switch off");
+      await sw.click();
+      await h.settle(800);
+      if ((await sw.getAttribute("aria-checked")) !== "true") h.record({ kind: "not-saved", severity: "error", target: "tentative", detail: "the switch didn't turn on" });
+      await h.check("tentative: switch on");
+      await h.tap((p) => p.getByRole("button", { name: /^close$/i }).first(), "close editor", { optional: true });
+      await h.settle(1500);
+      await chip.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      if (!(await h.page.locator(`${sel}.cal-tentative`).count())) h.record({ kind: "not-tentative", severity: "error", target: "tentative", detail: "the card isn't drawn dashed after switching Tentative on" });
+      await h.check("tentative: dashed on the calendar");
+    },
+  },
+  {
     // Failing a quest from its calendar menu (owner, Nov 20: "it took away a different item from the calendar
     // completely", until a reload): every other card must still be there after the fail, and the failed one shows ✕.
     name: "calfail",
@@ -3335,6 +3367,15 @@ export const FLOWS = [
         if (await h.tap((p) => p.getByRole("button", { name: /^color$/i }).first(), "color pill", { optional: true, expectMove: true })) {
           await h.settle(500);
           await h.check("quest editor: card colour");
+          // Colour 1B (Dec 28): the wheel opens in place with Shows on, Transparency, Add to palette and Gradient.
+          await h.tap((p) => p.locator("[data-card-look]").getByRole("button", { name: /#dcefe0/i }).first(), "pick a swatch", { optional: true });
+          if (await h.tap((p) => p.locator("[data-card-look]").getByRole("button", { name: /^colour wheel$/i }).first(), "colour wheel", { optional: true, expectMove: true })) {
+            await h.settle(500);
+            await h.tap((p) => p.getByRole("radio", { name: /^corner to corner$/i }).first(), "gradient corner", { optional: true });
+            await h.settle(400);
+            await h.page.getByRole("slider", { name: "Colour wheel" }).first().evaluate((el) => el.scrollIntoView({ block: "center" })).catch(() => {});
+            await h.check("quest editor: colour wheel open");
+          }
         }
       }
       await h.goto("/calendar?view=day", { name: "questextras-calendar" });

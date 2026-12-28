@@ -61,7 +61,21 @@ function cleanLook(v: unknown): CalCardLook | null {
   const r = v as Record<string, unknown>;
   const color = typeof r.color === "string" && /^#[0-9a-f]{6}$/i.test(r.color) ? r.color : undefined;
   const image = typeof r.image === "string" && (r.image === "portrait" || /^https:\/\/[^\s"']{8,600}$/.test(r.image)) ? r.image : undefined;
-  return color || image ? { ...(color ? { color } : {}), ...(image ? { image } : {}) } : null;
+  const tentative = r.tentative === true;
+  // Colour 1B (Dec 28): a second colour and its direction, a transparency, and "Calendar only".
+  const color2 = color && typeof r.color2 === "string" && /^#[0-9a-f]{6}$/i.test(r.color2) ? r.color2 : undefined;
+  const dir = color2 && (r.dir === "r" || r.dir === "b" || r.dir === "br") ? r.dir : undefined;
+  const alpha = color && typeof r.alpha === "number" && r.alpha > 0 ? Math.min(90, Math.round(r.alpha)) : undefined;
+  const calOnly = (color || image) && r.calOnly === true ? true : undefined;
+  if (!color && !image && !tentative) return null;
+  return {
+    ...(color ? { color } : {}),
+    ...(color2 && dir ? { color2, dir } : {}),
+    ...(alpha ? { alpha } : {}),
+    ...(image ? { image } : {}),
+    ...(calOnly ? { calOnly } : {}),
+    ...(tentative ? { tentative: true } : {}),
+  };
 }
 
 /** Driving time to each quest's place (minutes each way) and each quest's calendar card look, by quest id. */
@@ -362,4 +376,19 @@ export async function deleteQuestTemplateAction(id: string) {
   const next = normalizeTemplates(extras.templates).filter((t) => t.id !== id);
   await writeExtra(ownerId, "templates", next);
   return next;
+}
+
+/** Colours he added to the card palette (Colour 1B, Dec 28), newest last. Per account. */
+export async function cardPaletteAction(): Promise<string[]> {
+  const ownerId = await requireProfileId();
+  const v = (await readExtras(ownerId)).cardPalette;
+  return Array.isArray(v) ? v.filter((c): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).slice(-12) : [];
+}
+
+export async function setCardPaletteAction(colors: string[]): Promise<string[]> {
+  const ownerId = await requireProfileId();
+  const clean = [...new Set(colors.filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).map((c) => c.toLowerCase()))].slice(-12);
+  const { error } = await writeExtra(ownerId, "cardPalette", clean);
+  if (error) throw new Error(`Couldn't save: ${error.message}`);
+  return clean;
 }
