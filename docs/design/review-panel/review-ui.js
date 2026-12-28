@@ -17,7 +17,7 @@
   const P = {
     cageIn: (m) => mk(m, m, `<div class="cage"><span class="ico big">${I.cage}</span><span><b>His cage</b><small>Drag the toucan here to let him rest</small></span></div>`),
     tiles: (cageTile, m) => `<div class="tiles"><div class="pc tile"><span class="ico">${I.bag}</span><span><b>Inventory</b><small>0 items</small></span></div>${cageTile
-      ? mk(m, m, `<div class="pc tile"><span class="ico big">${I.cage}</span><span><b>Full guide</b><small>Check-in not set up</small></span></div>`)
+      ? mk(m, m, `<div class="pc tile"><span class="ico big">${I.cage}</span><span><b>Toucan settings</b><small>Full guide · check-in not set up</small></span></div>`)
       : `<div class="pc tile"><span class="ico">${I.gem}</span><span><b>Rewards</b><small>12 coins</small></span></div>`}</div>`,
     welFold: (m) => mk(m, m, `<div class="fold open"><div class="fh"><b>On the welcome screen</b>${chev(1)}</div><p>Which welcome screen opens</p>${choose("The toucan's question")}</div>`),
     welCard: (m, note) => mk(m, m, `<div class="pc wel"><div class="sp-head"><span class="ico">${I.sun}</span><b>Welcome Screen</b><small>Check-in · greetings</small>${chev(1)}</div><div class="wel-body"><p>Which welcome screen opens${note ? ` <small style="font-weight:400;color:var(--ink-soft)">${note}</small>` : ''}</p>${choose("The toucan's question")}</div></div>`)

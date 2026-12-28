@@ -120,7 +120,7 @@
       var head = el("div", "dk-head");
       var where = el("a", "dk-where", (sec.querySelector("h2") || {}).textContent || ""); where.href = "#" + ask.id;
       head.append(el("span", "dk-code", code), where);
-      s.append(head, el("p", "dk-q", q));
+      var qrow = el("div", "dk-qrow"); qrow.append(el("p", "dk-q", q)); s.append(head, qrow);
 
       if (yn) {
         var fig = figureFor(sec, short, code), sh = shot(fig, short, code);
@@ -128,7 +128,7 @@
         var row = el("div", "dk-yn");
         opts.forEach(function (o) {
           var b = el("button", "dk-pick", o.name + (o.mine ? " · my pick" : "")); b.type = "button";
-          b.addEventListener("click", function () { o.btn.click(); sync(); advance(); });
+          b.addEventListener("click", function () { o.btn.click(); sync(); });
           o.mirror = b; row.append(b);
         });
         s.append(row);
@@ -149,12 +149,11 @@
           // Owner, Dec 28: "allow me to choose by pressing the card at the top (do not force me to scroll all the way to the bottom)".
           // The option's top card picks it, and the Pick button sits right under it, above the picture.
           top.setAttribute("role", "button"); top.tabIndex = 0; top.title = "Pick " + o.name;
-          var pickIt = function () { o.btn.click(); sync(); advance(); };
+          var pickIt = function () { o.btn.click(); sync(); };
           top.addEventListener("click", pickIt);
           top.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickIt(); } });
-          var b = el("button", "dk-pick", "Pick " + o.name); b.type = "button";
-          b.addEventListener("click", pickIt);
-          o.mirror = b; o.col = col; col.append(b);
+          // Owner, Dec 28: "remove the button": the card itself picks.
+          o.mirror = top; o.col = col;
           var ui = window.REVIEW_UI && window.REVIEW_UI[short + letter];
           var sh2 = ui ? (function () { var u = el("div", "dk-ui"); u.innerHTML = ui(); return u; })() : shot(figureFor(sec, short + letter, o.name), short + letter, o.name);
           if (sh2) col.append(sh2);
@@ -180,8 +179,13 @@
       var nb = el("button", "dk-link", "Add a note"); nb.type = "button";
       var nf = el("div", "dk-fold"), ni = el("div"), ta = el("textarea"); ta.placeholder = "Your note on " + code; ni.append(ta); nf.append(ni);
       var orig = ask.querySelector("textarea"); if (orig) ta.value = orig.value;
-      ta.addEventListener("input", function () { var o2 = ask.querySelector("textarea"); if (o2) { o2.value = ta.value; o2.dispatchEvent(new Event("input", { bubbles: true })); } });
+      ta.addEventListener("input", function () { var o2 = ask.querySelector("textarea"); if (o2) { o2.value = ta.value; o2.dispatchEvent(new Event("input", { bubbles: true })); } if (box._sync) box._sync(); });
       nb.addEventListener("click", function () { nf.classList.toggle("open"); if (nf.classList.contains("open")) setTimeout(function () { ta.focus(); }, 200); });
+      // Owner, Dec 28: "there should be a submt button before auto advancng to the next decision".
+      var sub = el("button", "dk-submit", "Submit"); sub.type = "button"; sub.disabled = true; s._sub = sub;
+      sub.addEventListener("click", function () { submit(s); });
+      // Owner, Dec 28: "submit button should be above the cards to the right of the queston".
+      qrow.append(sub);
       fb.append(nb); s.append(fb); if (why) s.append(wf); s.append(nf);
       s._opts = opts;
       stage.append(s);
@@ -189,8 +193,28 @@
     });
 
     var i = 0, n = slides.length;
+    function answered(s) { return s._opts.some(function (o) { return o.btn.getAttribute("aria-pressed") === "true"; }) || !!(s.querySelector(".dk-fold textarea") || {}).value; }
+    function submit(s) {
+      var send = document.querySelector(".sendbar .send-btn");
+      s._sub.disabled = true; s._sub.textContent = "Sending…";
+      if (send && !send.disabled) send.click();
+      var tries = 0;
+      (function wait() {
+        var txt = send ? send.textContent : "Sent";
+        if (txt === "Sent" || txt === "Send all" && !send.disabled && tries > 0 || tries > 40) {
+          var ok = txt === "Sent";
+          s._sub.textContent = ok ? "Sent ✓" : "Kept · press Send all";
+          s.classList.add("dk-sent");
+          setTimeout(function () { s._sub.textContent = ok ? "Sent ✓" : "Submit"; s._sub.disabled = !ok ? false : true; if (ok) advance(); }, ok ? 650 : 1600);
+          return;
+        }
+        tries++; setTimeout(wait, 120);
+      })();
+    }
+    box._sync = function () { sync(); };
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { document.body.classList.toggle("dk-on", es[0].isIntersecting); }, { rootMargin: "-30% 0px -30% 0px" }).observe(box);
     function sync() {
-      slides.forEach(function (s) { s._opts.forEach(function (o) { var on = o.btn.getAttribute("aria-pressed") === "true"; o.mirror.setAttribute("aria-pressed", on ? "true" : "false"); if (o.col) o.col.classList.toggle("dk-chosen", on); }); });
+      slides.forEach(function (s) { s._opts.forEach(function (o) { var on = o.btn.getAttribute("aria-pressed") === "true"; o.mirror.setAttribute("aria-pressed", on ? "true" : "false"); if (o.col) o.col.classList.toggle("dk-chosen", on); }); if (s._sub && s._sub.textContent !== "Sending…") { var a = answered(s); s._sub.disabled = !a; if (a && s._sub.textContent === "Sent ✓" && !s._isSent) s._sub.textContent = "Submit"; } });
     }
     function show(k) {
       if (!n) { count.textContent = "Nothing needs you"; prev.disabled = next.disabled = true; return; }

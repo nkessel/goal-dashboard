@@ -4,6 +4,7 @@
 
 - **Last updated:** 2026-12-28. What shipped is in `docs/SHIPPED.md`; run notes are in `docs/WAITING.md`. Date only here, no run log. `main` @ see `git log`.
 - **Account move done (Dec 2):** development runs on the new account. Its scheduled tasks: Run B (hourly at :25), Dev loop 2 (hourly at :55) and Build app feedback (toucan, :37 and Build now); the old account's loops were switched off Dec 2, but its Run B and Dev loop 2 are on again (edited Dec 7, found Dec 9) and can't open the review page: see the top of `docs/WAITING.md`. **Everything waiting on the owner, reviews and questions with their codes, is on one page:** https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa (the old account's review pages can't be opened: never link them). Full dev plan (Dec 7), with every open decision by code: https://claude.ai/artifact/3iAaH6EEUodDQswdBBJNPv (the older plan by wave and model: https://claude.ai/artifact/F1VzNarhCQrdcp5UMjtHQX). Details of the move: `docs/TRANSFER.md`.
+- **Switching accounts (Dec 28):** the paste-in prompt for the other account is `docs/HANDOFF-PROMPT-2026-12-28.md`.
 - **Live app:** https://goal-dashboard-kappa.vercel.app (the owner does NOT have tinyquest.win; never send links on it)
 - **Pending in-app feedback:** the database is the full list (query in section 3; by screen in `docs/FEEDBACK-BY-SCREEN.md`). 316 open on Nov 12; many are already built but were never marked: check the code and `docs/SHIPPED.md` before building one again, and mark it. If the Supabase connector is missing, ask the owner to connect it (claude.ai Settings › Connectors).
 
@@ -34,6 +35,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 
 **All of it is on the review page https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa, each decision with its code** (rebuilt Dec 2 from the branches; his questions are TK-1..TK-7 there). Details, wording he has chosen and branches are in `docs/WAITING.md`. Read the topic's entry there before touching it. When something new waits on him (a design review, a pick), add it there with its branch, review page link and date, and add its name to this list.
 
+- Dec 28: friends and repeating quests on the calendar, Friends 1–2 and Repeat 1–2 (mockups, my picks Friends 1A, 2A, Repeat 1C, 2A; fast-track: build on his picks): https://claude.ai/artifact/WNbkG6jkzHZauoksLzfSZa, `docs/design/calendar-friends-repeat/`.
 - Dec 28: quest editor round 1 from the backlog: Made 1, Links 1 still open; Tentative 1B and Colour 1B picked and built on `claude/project-thread-cmjw39` (UI check, then ship; see the plan's Hand-off) (`review/backlog-editor`): https://claude.ai/artifact/XK3kbjxyQvxbn85ZKvPTPa. Plan: `docs/plans/2026-12-28-backlog.md`.
 - Dec 25: calendar design round, one decision at a time (Calendar 1 asked): https://claude.ai/artifact/KmtQPu1SVcGtmwxHuXWWaG, `docs/design/calendar-round/README.md`.
 - Dec 24: the 21 designs he had picked went live (see `docs/SHIPPED.md`). Still waiting: Rocks mockups TP-1..3, ME-1, CO-1..3; the Insights leaf panel (`review/leaf-why`, must be rebuilt on the check-in rework before it can go live); Fanfare CS-2.
