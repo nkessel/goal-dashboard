@@ -113,8 +113,11 @@ export function OwlCage({ toucan = null, compact = false }: { toucan?: unknown; 
         // The tile opens his settings, so it says what matters there (owner, Nov 26, 2220252c):
         // just wisdom or a guide, and whether the check-in quiz still needs taking.
         <span className="min-w-0 text-[13px] leading-snug" style={{ color: "var(--t-ink)" }} title="Drag the toucan here to let him rest">
-          <span className="block font-semibold">{mode === "simple" ? "Wisdom only" : mode === "lite" ? "Light guide" : "Full guide"}</span>
-          {mode === "simple" ? "No check-ins" : style.done ? "Checks in your way" : "Check-in not set up"}
+          {/* Owner, Dec 28 (Toucan 1B): the tile stays, "but it should say \"tucan settings\" or somethng similar". */}
+          <span className="block font-semibold">Toucan settings</span>
+          {mode === "simple" ? "Wisdom only" : mode === "lite" ? "Light guide" : "Full guide"}
+          {" · "}
+          {mode === "simple" ? "no check‑ins" : style.done ? "checks in your way" : "check‑in not set up"}
         </span>
       ) : empty ? (
         <span className="min-w-0 text-[13px] leading-snug" style={{ color: "var(--t-ink)" }}>
