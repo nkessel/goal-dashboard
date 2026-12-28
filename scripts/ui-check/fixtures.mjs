@@ -206,6 +206,12 @@ export function makeFixtures() {
               { id: "bath", name: "Bathroom", mess: 2 },
             ],
           },
+          // Keep in touch (made-up names): bars like the cleaning list's, most due first.
+          keepInTouch: [
+            { id: "f-sam", name: "Sam", need: 8, at: day(-1), fullDays: 14 },
+            { id: "f-ava", name: "Ava", need: 6, at: day(-1), fullDays: 30 },
+            { id: "f-leo", name: "Leo", need: 3, at: day(-1), fullDays: 30 },
+          ],
           rituals: [{ id: "r1", name: "Couples covenant", done: [day(-12), day(-40)] }],
           // The check-in's one-tap row (owner, Dec 6 CK-1..3).
           trackedEvents: ["Ejaculation", "Late medication"],

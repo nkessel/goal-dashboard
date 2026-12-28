@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar: friends and repeating quests</title>
+<meta name="claude:search" content="A design review sheet for a quest calendar app: four decisions about booking time with friends and making quests repeat. Each decision shows phone and tablet screenshots of the options side by side, with a recommended pick and buttons to choose and send answers.">
+<style>
+  :root {
+    --ink: #2f2a1f; --ink-soft: #6b5a3c; --gold: #d9b45f; --gold-deep: #8a6116; --cream: #fbf3dc; --cream-soft: #e9dcb6;
+    --sheet: #f3e7cb; --sheet-2: #fbf4e2; --good: #3f6a2a; --orange: #e8792b;
+    --ui: system-ui, -apple-system, 'Segoe UI', sans-serif; --body: Georgia, 'Times New Roman', serif; --display: Georgia, 'Times New Roman', serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #2b3a24 radial-gradient(circle at 50% 0%, #3d5233, #1f2b19 70%) fixed; color: var(--ink); font: 17px/1.45 var(--body); }
+  .page { max-width: 1280px; margin: 0 auto; padding: 20px 14px 140px; }
+  .sheet { background: linear-gradient(180deg, var(--sheet-2), var(--sheet)); border: 1.5px solid #bda06d; border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(255,249,232,.5), 0 10px 28px rgba(0,0,0,.35); padding: 18px 18px 22px; margin-bottom: 18px; }
+  h1 { font: 600 22px/1.2 var(--display); letter-spacing: .04em; margin: 0 0 4px; color: #3a2a14; }
+  .sub { font: 500 14px/1.4 var(--ui); color: var(--ink-soft); margin: 0; }
+  /* Summary up top: what needs him, one OK (owner, Dec 14, idea 7). */
+  .summary { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  .summary .what { flex: 1 1 280px; font: 600 16px/1.35 var(--ui); }
+  .summary .what small { display: block; font-weight: 500; font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; }
+  .btn-ok { min-height: 46px; padding: 0 22px; border-radius: 999px; border: 1.5px solid #a88a3f; background: linear-gradient(180deg, #f6e3a8, #dcb763); font: 700 15px/1 var(--ui); color: #3a2a14; cursor: pointer; box-shadow: 0 2px 6px rgba(60,40,10,.3); transition: transform .15s ease, box-shadow .15s ease; }
+  .btn-ok:active { transform: translateY(1px); }
+  .btn-ok[aria-pressed="true"] { background: linear-gradient(180deg, #dfe8c6, #b9cc8f); border-color: #6f8c4f; }
+  /* One decision per screen, with a counter (owner, Dec 14, idea 5). */
+  .counter { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; font: 700 13px/1 var(--ui); color: var(--cream); }
+  .counter .nav { display: flex; gap: 8px; }
+  .counter button { min-width: 44px; min-height: 40px; border-radius: 999px; border: 1.5px solid rgba(233,220,182,.6); background: rgba(36,25,11,.55); color: var(--cream); font: 700 14px/1 var(--ui); cursor: pointer; }
+  .counter button:disabled { opacity: .35; cursor: default; }
+  section.review { display: none; }
+  section.review.on { display: block; animation: rise .32s cubic-bezier(.2,.9,.3,1.1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { section.review.on { animation: none; } html { scroll-behavior: auto; } }
+  .ask { position: relative; border-left: 4px solid transparent; padding-left: 12px; }
+  .ask .code { position: absolute; top: 0; right: 0; font: 700 11px/1 var(--ui); letter-spacing: .05em; color: #fff; background: var(--orange); border-radius: 999px; padding: 4px 8px; }
+  /* Question first, in big type (idea 1); plain name, code small in the corner (idea 9). */
+  .q { font: 600 clamp(22px, 4.4vw, 30px)/1.2 var(--display); color: #2f2210; margin: 2px 70px 6px 0; letter-spacing: .01em; }
+  .lede { font: 500 15px/1.45 var(--ui); color: var(--ink-soft); margin: 0 0 14px; max-width: 62ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: flex-start; }
+  .opt { flex: 0 1 406px; text-align: center; }
+  .opt .lab { font: 700 17px/1.25 var(--ui); color: #2f2210; margin: 0 0 2px; }
+  .opt .lab .c { display: block; font: 700 11px/1 var(--ui); letter-spacing: .06em; color: var(--orange); margin-bottom: 5px; }
+  .opt .one { font: 500 14px/1.4 var(--ui); color: var(--ink-soft); margin: 8px auto 0; max-width: 34ch; }
+  .opt .frame { display: block; position: relative; width: 406px; max-width: 100%; margin: 0 auto; border-radius: 22px; padding: 0; background: transparent; }
+  .opt.mine .frame { box-shadow: 0 0 0 3px rgba(63,106,42,.55); }
+  iframe { display: block; width: 406px; max-width: 100%; border: 0; background: transparent; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font: 700 12px/1 var(--ui); color: #fff; background: var(--good); border-radius: 999px; padding: 5px 10px; }
+  details.why { display: inline-block; margin-left: 6px; font: 500 13.5px/1.45 var(--ui); color: var(--ink-soft); text-align: left; }
+  details.why summary { cursor: pointer; font-weight: 700; color: var(--gold-deep); list-style: none; display: inline; }
+  details.why summary::-webkit-details-marker { display: none; }
+  details.why[open] { display: block; max-width: 40ch; margin: 8px auto 0; }
+  .pairhead { font: 700 12px/1 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 18px 0 10px; text-align: center; }
+  .also { font: 500 14px/1.45 var(--ui); color: var(--ink); margin: 18px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,250,238,.55); border: 1px solid rgba(168,138,63,.35); }
+  .also b { font-weight: 700; }
+  details.notes { margin-top: 12px; font: 500 13.5px/1.45 var(--ui); color: var(--ink-soft); }
+  details.notes summary { cursor: pointer; font-weight: 700; color: var(--gold-deep); }
+  details.notes q { font-style: italic; }
+  .ask-body > p.opts-line { font: 500 14px/1.6 var(--ui); margin: 16px 0 6px; }
+  .rv-state { font: 700 13px/1 var(--ui); display: inline-block; padding: 5px 10px; border-radius: 999px; margin: 0 0 10px; background: rgba(226,112,26,.14); color: #a24c0c; }
+  .rv-state[data-s="picked"], .rv-state[data-s="done"] { background: rgba(63,106,42,.14); color: var(--good); }
+  ul.plain { margin: 6px 0 0; padding-left: 18px; }
+  ul.plain li { margin: 3px 0; }
+  @media (max-width: 520px) { .sheet { padding: 14px 12px 18px; } .q { margin-right: 64px; } }
+  .opt img.shot { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 6px 18px rgba(0,0,0,.28); }
+  .opt .frame { width: 300px; }
+  .opt { flex: 0 1 300px; }
+  .opt.duo { flex: 0 1 420px; }
+  .opt.duo .frame { width: 420px; max-width: 100%; display: flex; gap: 8px; }
+  .opt.duo .frame img { width: 50%; }
+  .opt.tab { flex: 0 1 420px; }
+  .opt.tab .frame { width: 420px; max-width: 100%; }
+  .opt .frame { max-width: 100%; }
+  .opt { min-width: 0; max-width: 100%; }
+  .sec-title { font: 600 15px/1 var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--gold-deep); margin: 0 0 6px; }
+</style>
+
+<link rel="stylesheet" href="review-panel.css">
+</head>
+<body>
+<div class="page">
+
+  <div class="sheet card summary" id="top">
+    <div class="what">Friends and repeating quests on the calendar: 4 decisions, my picks are ready
+      <small>Real app screens (phone and tablet, test data), with the new parts drawn in the app's own pieces and outlined. Once you pick, they get built and go live.</small>
+    </div>
+    <button type="button" class="btn-ok" id="okAll" aria-pressed="false">OK my picks</button>
+  </div>
+
+  <div class="counter" aria-live="polite"><span id="count">1 of 4</span><span class="nav"><button type="button" id="prev" aria-label="Previous decision">‹</button><button type="button" id="next" aria-label="Next decision">›</button></span></div>
+
+  <section class="review sheet" id="friends" data-word="Friends">
+    <p class="sec-title">Friends on the calendar</p>
+    <div class="ask" id="fr-1">
+      <span class="code">FR-1</span>
+      <h2 class="q">Where do you put a friend on the calendar?</h2>
+      <div class="ask-body">
+        <p class="lede">Right now Keep in touch only shows who is due. None of these change the meter itself. They add a way to book the time.</p>
+        <div class="row"><div class="opt"><p class="lab"><span class="c">Now</span>Keep in touch, no way to book</p><span class="frame"><img class="shot" src="img/friends-now-phone.jpg" alt="Now: Keep in touch, no way to book" loading="lazy"></span><p class="one">Next to the calendar, each friend's meter rises at their pace.</p></div></div>
+        <div class="pairhead">Three ways · phone · the new part outlined</div>
+        <div class="row">
+          <div class="opt mine " id="fr-1a"><p class="lab"><span class="c">FR-1A</span>A Friends list in the Auto-scheduler</p><span class="frame"><img class="shot" src="img/friends-1a-phone.jpg" alt="A Friends list in the Auto-scheduler" loading="lazy"></span><p class="one">Your friends sit with Today's quests and Habits, most due first. Tap the calendar button and then a time, drag one onto the calendar, or press ✨ All 3.</p><span class="badge">✓ My pick</span></div>
+          <div class="opt  " id="fr-1b"><p class="lab"><span class="c">FR-1B</span>A calendar button on each friend</p><span class="frame"><img class="shot" src="img/friends-1b-phone.jpg" alt="A calendar button on each friend" loading="lazy"></span><p class="one">Same button as in the Auto-scheduler, on each row in Keep in touch. Tap it and then a time, or drag it onto the calendar.</p></div>
+          <div class="opt  " id="fr-1c"><p class="lab"><span class="c">FR-1C</span>Book it within a time</p><span class="frame"><img class="shot" src="img/friends-1c-phone.jpg" alt="Book it within a time" loading="lazy"></span><p class="one">The calendar button opens choices under the row (A day, 3 days, A week…) and the app finds a time. This is the friend meters idea from Nov 28 (FM-6).</p></div>
+        </div>
+        <div class="pairhead">My pick on a tablet</div>
+        <div class="row"><div class="opt  tab"><p class="lab"><span class="c">Tablet</span></p><span class="frame"><img class="shot" src="img/friends-1a-tablet.jpg" alt="FR-1A" loading="lazy"></span></div></div>
+        <p class="opts-line"><b>FR-1A</b> A Friends list in the Auto-scheduler, <b>FR-1B</b> A calendar button on each friend, or <b>FR-1C</b> Book it within a time. My pick is <b>FR-1A</b>. You can also pick two, like "Friends 1A+B".</p>
+        <details class="why"><summary>Why?</summary> You asked for one way to schedule everything important. With 1A, quests, habits and friends are all placed from one list, and ✨ fits friends in with the rest (big rocks still go first).</details>
+        <details class="notes"><summary>What was already planned</summary>
+          <ul class="plain">
+            <li>Nov 28, friend meters (FM-6): a plan button on the row that makes a "See (name)" quest on Friendships. That page was on the old account and can't be opened, so it's redrawn here as FR-1C.</li>
+            <li>Dec 14, kinds of touch (calls, texts, in person): still waiting on your pick at <a href="https://claude.ai/artifact/TjXHY1M7CfVbRTpDCdb8Ys#tp-1">Touch 1–4</a>. Each option here works with any of those picks.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+    <div class="ask" id="fr-2">
+      <span class="code">FR-2</span>
+      <h2 class="q">What lands on the calendar when you book a friend?</h2>
+      <div class="ask-body">
+        <p class="lede">You booked Sam for 10 am.</p>
+        <div class="row">
+          <div class="opt mine " id="fr-2a"><p class="lab"><span class="c">FR-2A</span>A quest with XP</p><span class="frame"><img class="shot" src="img/friends-2a-phone.jpg" alt="A quest with XP" loading="lazy"></span><p class="one">"See Sam", a quest card on your Friendships board, 1 hour, with XP. Completing it slides Sam's meter back to calm, the same as dragging it.</p><span class="badge">✓ My pick</span></div>
+          <div class="opt  " id="fr-2b"><p class="lab"><span class="c">FR-2B</span>A plain event</p><span class="frame"><img class="shot" src="img/friends-2b-phone.jpg" alt="A plain event" loading="lazy"></span><p class="one">A quieter event card with no XP and no portrait. Sam's meter goes back once the time has passed.</p></div>
+        </div>
+        <div class="pairhead">My pick on a tablet</div>
+        <div class="row"><div class="opt  tab"><p class="lab"><span class="c">Tablet</span></p><span class="frame"><img class="shot" src="img/friends-2a-tablet.jpg" alt="FR-2A" loading="lazy"></span></div></div>
+        <p class="opts-line"><b>FR-2A</b> A quest with XP, or <b>FR-2B</b> A plain event. My pick is <b>FR-2A</b>.</p>
+        <details class="why"><summary>Why?</summary> Seeing friends earns XP like any other quest, and the meter updates by itself when you complete it. You can rename it ("Call Sam") or change the XP like any quest.</details>
+      </div>
+    </div>
+  </section>
+
+  <section class="review sheet" id="repeat" data-word="Repeat">
+    <p class="sec-title">Repeating quests</p>
+    <div class="ask" id="rp-1">
+      <span class="code">RP-1</span>
+      <h2 class="q">Where do you make a quest repeat?</h2>
+      <div class="ask-body">
+        <p class="lede">Every option uses the habit editor's Repeats choices (Daily, Certain days, Every week, Every month, Custom…), so habits and quests repeat the same way.</p>
+        <div class="row"><div class="opt"><p class="lab"><span class="c">Now</span>Habits already have it</p><span class="frame"><img class="shot" src="img/habit-repeats-phone.jpg" alt="Now: Habits already have it" loading="lazy"></span><p class="one">The habit editor's Repeats pill. Quests have no repeat yet.</p></div></div>
+        <div class="pairhead">Two places, or both · phone · the new part outlined</div>
+        <div class="row">
+          <div class="opt  " id="rp-1a"><p class="lab"><span class="c">RP-1A</span>A Repeats pill in the quest editor</p><span class="frame"><img class="shot" src="img/repeat-1a-phone.jpg" alt="A Repeats pill in the quest editor" loading="lazy"></span><p class="one">Next to the date pill. Its drawer opens right under it, the same as in the habit editor.</p></div>
+          <div class="opt  " id="rp-1b"><p class="lab"><span class="c">RP-1B</span>Repeat in the calendar card's menu</p><span class="frame"><img class="shot" src="img/repeat-1b-phone.jpg" alt="Repeat in the calendar card's menu" loading="lazy"></span><p class="one">Right-click or long-press a card on the calendar. Repeat opens its choices in the menu, the same way Add location does.</p></div>
+          <div class="opt mine duo" id="rp-1c"><p class="lab"><span class="c">RP-1C</span>Both</p><span class="frame"><img class="shot" src="img/repeat-1a-phone.jpg" alt="Both" loading="lazy"><img class="shot" src="img/repeat-1b-phone.jpg" alt="Both" loading="lazy"></span><p class="one">The same choices in both places: the menu when you're on the calendar, and the pill when you're making or editing a quest.</p><span class="badge">✓ My pick</span></div>
+        </div>
+        <div class="pairhead">My pick on a tablet</div>
+        <div class="row"><div class="opt  duo"><p class="lab"><span class="c">Tablet</span></p><span class="frame"><img class="shot" src="img/repeat-1a-tablet.jpg" alt="RP-1C" loading="lazy"><img class="shot" src="img/repeat-1b-tablet.jpg" alt="RP-1C" loading="lazy"></span></div></div>
+        <p class="opts-line"><b>RP-1A</b> A Repeats pill in the quest editor, <b>RP-1B</b> Repeat in the calendar card's menu, or <b>RP-1C</b> Both. My pick is <b>RP-1C</b>.</p>
+        <details class="why"><summary>Why?</summary> You asked to make repeating quests from the calendar view, and the menu is the fastest way to do that there. New quests start in the editor, so it needs the pill too. Both use the same choices, so it's still one control.</details>
+        <p class="also"><b>Comes with it, from your Nov 16 answers:</b> each day is a fresh quest with its own XP, on Today on its day. A repeating quest you send to Google becomes one real repeating event there. The card shows a small ↻ beside its time.</p>
+        <details class="notes"><summary>Your note on this</summary>
+          <ul class="plain"><li>Nov 5: <q>there should definitely be the ability to have a calendar event be repeating, quest or not. there should be a good user interface for this … this can be accessed through the context menu of a quest or calendar event in the calendar, and it can be accessible through the event and quest editors</q></li></ul>
+        </details>
+      </div>
+    </div>
+    <div class="ask" id="rp-2">
+      <span class="code">RP-2</span>
+      <h2 class="q">When you move one day of a repeating quest, what moves?</h2>
+      <div class="ask-body">
+        <p class="lede">You dragged this Monday's "Gym with Sam" from 6 pm to 9 am.</p>
+        <div class="row">
+          <div class="opt mine " id="rp-2a"><p class="lab"><span class="c">RP-2A</span>It asks: This one, This and later, or All</p><span class="frame"><img class="shot" src="img/repeat-2a-phone.jpg" alt="It asks: This one, This and later, or All" loading="lazy"></span><p class="one">Three choices open right under the card. This one is already picked, so you can just carry on.</p><span class="badge">✓ My pick</span></div>
+          <div class="opt  " id="rp-2b"><p class="lab"><span class="c">RP-2B</span>Only this one, with All Mondays for the rest</p><span class="frame"><img class="shot" src="img/repeat-2b-phone.jpg" alt="Only this one, with All Mondays for the rest" loading="lazy"></span><p class="one">It moves only this Monday. The note at the bottom offers Undo and All Mondays.</p></div>
+        </div>
+        <div class="pairhead">My pick on a tablet</div>
+        <div class="row"><div class="opt  tab"><p class="lab"><span class="c">Tablet</span></p><span class="frame"><img class="shot" src="img/repeat-2a-tablet.jpg" alt="RP-2A" loading="lazy"></span></div></div>
+        <p class="opts-line"><b>RP-2A</b> It asks: This one, This and later, or All, or <b>RP-2B</b> Only this one, with All Mondays for the rest. My pick is <b>RP-2A</b>.</p>
+        <details class="why"><summary>Why?</summary> It's the plan from Nov 16 and works like Google Calendar, so moving one day never changes the others by surprise. The same three choices come up when you edit or delete one day.</details>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="sendbar" role="region" aria-label="Send your answers" hidden>
+  <span class="sum"><span class="count">Nothing picked yet</span><span class="saved" aria-live="polite">Saved</span></span>
+  <button type="button" class="send-btn">Send all</button>
+</div>
+<script>
+// One decision per screen; #fr-N and #rp-N links open that decision.
+(function () {
+  var asks = [].slice.call(document.querySelectorAll("section.review .ask[id]"));
+  var i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(asks.length - 1, n));
+    document.querySelectorAll("section.review").forEach(function (s) { s.classList.remove("on"); });
+    asks.forEach(function (a, k) { a.style.display = k === i ? "" : "none"; });
+    asks[i].closest("section").classList.add("on");
+    document.getElementById("count").textContent = (i + 1) + " of " + asks.length;
+    document.getElementById("prev").disabled = i === 0;
+    document.getElementById("next").disabled = i === asks.length - 1;
+  }
+  function fromHash() {
+    var h = (location.hash || "").slice(1).toLowerCase();
+    var k = asks.findIndex(function (a) { return h === a.id || h.indexOf(a.id) === 0; });
+    show(k < 0 ? i : k);
+    var el = h && document.getElementById(h);
+    if (el && k >= 0 && el !== asks[k]) setTimeout(function () { el.scrollIntoView({ block: "center" }); }, 60);
+  }
+  document.getElementById("prev").onclick = function () { show(i - 1); };
+  document.getElementById("next").onclick = function () { show(i + 1); };
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+  // One OK for all my picks: presses each decision's "my pick" button in the pick-and-send panel.
+  document.getElementById("okAll").onclick = function () {
+    var b = this, on = b.getAttribute("aria-pressed") !== "true";
+    document.querySelectorAll(".pick-opt").forEach(function (o) {
+      var mine = !!o.querySelector(".mine"), pressed = o.getAttribute("aria-pressed") === "true";
+      if (mine && pressed !== on) o.click();
+    });
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.textContent = on ? "My pick is set · Send all below" : "OK my pick";
+  };
+})();
+</script>
+<script src="review-panel.js"></script>
+</body>
+</html>
