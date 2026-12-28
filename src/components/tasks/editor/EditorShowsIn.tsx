@@ -20,14 +20,14 @@ export function EditorShowsIn({ doingNow, isCompleted, fixedSchedule, isAdventur
         <span className={`${labelCls} shrink-0`}>Priority</span>
         <div
           role="radiogroup"
-          aria-label="Priority: primary objective (Today's Quests), secondary objective (Additional Quests) or backlog (only on its board)"
+          aria-label="Priority: Today's Quest, Additional Quest (side-quest) or backlog (only on its board)"
           className="grid min-h-9 min-w-0 flex-1 grid-cols-3 gap-0.5 rounded-[18px] p-[3px]"
           style={{ background: "rgba(70,50,20,.09)", boxShadow: "inset 0 1px 2px rgba(70,50,20,.14)" }}
         >
           {(
             [
-              { v: "today" as const, label: `Primary objective: shows in Today's ${isAdventure ? "Quests" : "Tasks"}`, short: "Primary objective" },
-              { v: "additional" as const, label: `Secondary objective: shows in Additional ${isAdventure ? "Quests" : "Tasks"}`, short: "Secondary objective" },
+              { v: "today" as const, label: `Today's ${isAdventure ? "Quest" : "Task"}: shows in Today's ${isAdventure ? "Quests" : "Tasks"}`, short: "Today" },
+              { v: "additional" as const, label: `Additional ${isAdventure ? "Quest" : "Task"}: shows in Additional ${isAdventure ? "Quests" : "Tasks"}`, short: "Side-quest" },
               { v: "none" as const, label: "Backlog: only on its board", short: "Backlog" },
             ]
           ).map((o) => {
