@@ -17,7 +17,12 @@
 @container (min-width: 640px) { .dk-side { grid-auto-columns: minmax(310px, 1fr); } }
 .dk-peek[hidden] { display: none; }
 .dk-opt { display: flex; flex-direction: column; gap: 8px; background: rgba(255,250,238,.45); border: 1.5px solid rgba(139,112,64,.35); border-radius: 14px; padding: 8px; }
-.dk-otop { display: flex; flex-direction: column; gap: 3px; }
+.dk-otop { display: flex; flex-direction: column; gap: 3px; cursor: pointer; border-radius: 10px; padding: 4px; margin: -4px; transition: background .18s; }
+.dk-otop:hover { background: rgba(217,180,95,.16); }
+.dk-otop:focus-visible { outline: 2px solid #a88a3f; outline-offset: 2px; }
+.dk-opt { transition: border-color .2s, box-shadow .2s; }
+.dk-opt.dk-chosen { border-color: #a88a3f; box-shadow: 0 0 0 2px rgba(217,180,95,.55); }
+.dk-opt .dk-pick { margin-top: 0; }
 .dk-ocode { font: 700 11.5px/1 var(--ui); color: var(--ink-soft); display: flex; gap: 6px; align-items: center; }
 .dk-mine { font: 700 10.5px/1 var(--ui); color: var(--gold-deep); border: 1px solid rgba(168,138,63,.6); border-radius: 999px; padding: 3px 6px; background: var(--sheet-2); }
 .dk-olabel { font: 700 16.5px/1.25 var(--ui); }

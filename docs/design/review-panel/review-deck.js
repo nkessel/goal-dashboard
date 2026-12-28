@@ -12,7 +12,7 @@
   function split(s) {
     s = clean(s.replace(PIC, "").replace(/\s+([,.;])/g, "$1").replace(/,?\s*or\s*$/i, "").replace(/\s*\(my pick\)/i, ""));
     var cut = s.search(/[:;.]\s|,\s|\s\(|\s—\s/), label, rest;
-    if (cut >= 6 && cut <= 72) { label = s.slice(0, cut); rest = s.slice(cut + 1); }
+    if (cut >= 3 && cut <= 72) { label = s.slice(0, cut); rest = s.slice(cut + 1); }
     else if (s.length <= 72) { label = s; rest = ""; }
     else { var sp = s.lastIndexOf(" ", 64); label = s.slice(0, sp); rest = s.slice(sp); }
     rest = clean(rest).replace(/^\(|\)$/g, "");
@@ -146,12 +146,19 @@
           if (info.label) top.append(el("b", "dk-olabel", info.label));
           if (info.line && info.line !== "undefined") top.append(el("span", "dk-oline", info.line));
           col.append(top);
+          // Owner, Dec 28: "allow me to choose by pressing the card at the top (do not force me to scroll all the way to the bottom)".
+          // The option's top card picks it, and the Pick button sits right under it, above the picture.
+          top.setAttribute("role", "button"); top.tabIndex = 0; top.title = "Pick " + o.name;
+          var pickIt = function () { o.btn.click(); sync(); advance(); };
+          top.addEventListener("click", pickIt);
+          top.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickIt(); } });
+          var b = el("button", "dk-pick", "Pick " + o.name); b.type = "button";
+          b.addEventListener("click", pickIt);
+          o.mirror = b; o.col = col; col.append(b);
           var ui = window.REVIEW_UI && window.REVIEW_UI[short + letter];
           var sh2 = ui ? (function () { var u = el("div", "dk-ui"); u.innerHTML = ui(); return u; })() : shot(figureFor(sec, short + letter, o.name), short + letter, o.name);
           if (sh2) col.append(sh2);
-          var b = el("button", "dk-pick", "Pick " + o.name); b.type = "button";
-          b.addEventListener("click", function () { o.btn.click(); sync(); advance(); });
-          o.mirror = b; col.append(b); side.append(col);
+          side.append(col);
         });
         if (!side.querySelector(".dk-shot, .dk-ui")) {
           // No picture per option: show the decision's own picture once, above the options.
@@ -183,7 +190,7 @@
 
     var i = 0, n = slides.length;
     function sync() {
-      slides.forEach(function (s) { s._opts.forEach(function (o) { o.mirror.setAttribute("aria-pressed", o.btn.getAttribute("aria-pressed") === "true" ? "true" : "false"); }); });
+      slides.forEach(function (s) { s._opts.forEach(function (o) { var on = o.btn.getAttribute("aria-pressed") === "true"; o.mirror.setAttribute("aria-pressed", on ? "true" : "false"); if (o.col) o.col.classList.toggle("dk-chosen", on); }); });
     }
     function show(k) {
       if (!n) { count.textContent = "Nothing needs you"; prev.disabled = next.disabled = true; return; }

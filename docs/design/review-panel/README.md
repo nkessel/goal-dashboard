@@ -48,3 +48,8 @@ His words: "the decsons are really confusng the way they are layed out", "forces
 - `review-ui.js` / `.css`: real-UI rebuilds by option code (`window.REVIEW_UI["TS-1A"]`), used instead of a screenshot. Add one for any new decision drawn on a screenshot.
 - Each section's notes (`.meta`, `ul.changes`, tablet `.pair.wide` without a question) fold behind "More about this".
 - Write each option so its first words say how it differs, then one short sentence: the deck shows exactly that beside the option.
+
+### Dec 28, later: Pills and Rename in real UI
+- `review-ui-editor.js/.css` draw the quest editor for every Pills option (codes PR-*, CB-*), the board header for Rename 1–2, and Marks 1's four looks as whole cards (images in `img-ui/`, served as `img/ui/` on the page).
+- Either/or questions (Marks 4, Walkthrough 4, Rename 1–2, Language 2, Streaks 1) are written with plain letter options, so the panel gives them real options instead of Yes/No.
+- Another session added tap-the-card-to-pick to `review-deck.js` the same evening; these copies include it.
