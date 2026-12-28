@@ -38,3 +38,18 @@ The panel builds a "Needs your pick" box at the top (it replaces `nav.index` if 
 ## Yes/no questions (owner, Dec 24)
 
 His words: "can you update the rules so yes/no decisions don't get the same notations as different design options?" An ask with no lettered options is a yes/no question: the panel hides its orange code, gives it Yes / No buttons and a plain "Yes or no?" line, and lists it in the top box by its own words under "Yes or no". Lettered codes are only for choices between different designs. Never ask yes/no about a design he has already picked ("OK to go live?", "Good as built?"): build it and ship it.
+
+## One decision at a time (owner, Dec 28)
+
+His words: "the decsons are really confusng the way they are layed out", "forces me to scroll a ton", "Can you do with actual ui instead?", "Why not full screens next to one another?", "Let's have more clear info about the options using concise text by the option with the most relevant info for me". He picked Review 1A, 2B and 3 yes on https://claude.ai/artifact/6khW1XyRUPrL52vh43Rjwy. Built on the main review page Dec 28:
+
+- `review-deck.js` / `.css` (load after `review-panel.js`): a deck at the top with every decision that needs him, one at a time (Back, Next, "1 of N need you"; picking moves on). Each option is a column with its code, a short bold label and one line (cut from the option's own words in the ask), its whole screen, and "Pick …". Columns sit side by side where each gets 310px or more; on a phone the next one peeks in and you swipe. Picks and notes press the section's own buttons, so drafts and Send all are unchanged.
+- An option's picture: a `.mark[data-code]` for that option, or a mark tag / `.sub` heading with its word code. HTML mockups are borrowed into the deck while their decision shows and put back after (their section's CSS is copied for the deck; a resize event lets them re-fit). No picture per option: the decision's own picture shows once above.
+- `review-ui.js` / `.css`: real-UI rebuilds by option code (`window.REVIEW_UI["TS-1A"]`), used instead of a screenshot. Add one for any new decision drawn on a screenshot.
+- Each section's notes (`.meta`, `ul.changes`, tablet `.pair.wide` without a question) fold behind "More about this".
+- Write each option so its first words say how it differs, then one short sentence: the deck shows exactly that beside the option.
+
+### Dec 28, later: Pills and Rename in real UI
+- `review-ui-editor.js/.css` draw the quest editor for every Pills option (codes PR-*, CB-*), the board header for Rename 1–2, and Marks 1's four looks as whole cards (images in `img-ui/`, served as `img/ui/` on the page).
+- Either/or questions (Marks 4, Walkthrough 4, Rename 1–2, Language 2, Streaks 1) are written with plain letter options, so the panel gives them real options instead of Yes/No.
+- Another session added tap-the-card-to-pick to `review-deck.js` the same evening; these copies include it.

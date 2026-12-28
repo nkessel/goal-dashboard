@@ -1216,6 +1216,15 @@ export const FLOWS = [
           }
         }
       }
+      // Snooze… in a habit's menu: 1 hour, Tomorrow, Other… beside the card (owner, Nov 16, 2a2e4926).
+      if (await h.tap((p) => walk(p).getByRole("button", { name: /more for walk chester/i }), "habit menu for snooze", { optional: true, expectMove: true })) {
+        if (await h.tap((p) => p.getByRole("button", { name: /^snooze…$/i }).first(), "habit: snooze…", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.check("habit snooze choices");
+          await h.page.keyboard.press("Escape").catch(() => {});
+          await h.settle(400);
+        }
+      }
       // The habit editor (repeat ask 15): sub-habits in view, dragged to reorder, a dot opens XP/coins/Remove.
       if (await h.tap("text=Gym 🏋️", "habit editor", { optional: true, expectMove: true })) {
         await h.settle(500);
@@ -3018,7 +3027,7 @@ export const FLOWS = [
       await h.tap((p) => p.getByRole("button", { name: /^offline/i }).first(), "offline pill: why", { optional: true, expectMove: true });
       await h.check("offline pill: open");
       await h.tap((p) => p.getByRole("button", { name: /^offline/i }).first(), "offline pill: close", { optional: true, expectMove: true });
-      await h.tap((p) => p.getByRole("button", { name: /^add a slot to the utility pocket$/i }).first(), "offline: add slots", { optional: true, expectMove: true });
+      await h.tap((p) => p.getByRole("separator", { name: /^tap to add a slot to the utility pocket/i }).first(), "offline: add slots", { optional: true, expectMove: true });
       if (await h.tap((p) => p.getByRole("button", { name: /^backpack menu$/i }).first(), "offline: backpack menu", { optional: true, expectMove: true })) {
         if (await h.tap((p) => p.getByRole("menuitem", { name: /packing lists/i }).first(), "offline: packing window", { optional: true, expectMove: true })) {
           await h.settle(900);
@@ -3092,7 +3101,7 @@ export const FLOWS = [
   },
   {
     // Inventory (owner, Nov 6): settings gear beside the title/×, ☰ on the pack opens packing lists (pills, copy, rename),
-    // pockets fold from their title, − / + 4 slots by the title, the bottom seam drags the pocket's height.
+    // pockets fold from their title, a tap on the gold clasp at the bottom adds a slot, the clasp's seam drags the pocket's height.
     name: "inventory",
     async run(h) {
       await h.goto("/settings/inventory", { name: "inventory" });
@@ -3144,7 +3153,7 @@ export const FLOWS = [
       }
       // Add an item (owner's recording, Nov 8): the sheet sits above the keyboard, the picture choice is in view, a note folds.
       await h.goto("/settings/inventory", { name: "inventory" });
-      if (await h.tap((p) => p.getByRole("button", { name: /^empty slot: add an item$/i }).first(), "empty slot: add an item", { optional: true, expectMove: true })) {
+      if (await h.tap((p) => p.getByRole("button", { name: /^empty slot: add an item/i }).first(), "empty slot: add an item", { optional: true, expectMove: true })) {
         await h.settle(700);
         await h.check("add item sheet");
         await h.typeIn((p) => p.getByLabel("Item name").first(), "add item: name", "Thai spoon");
@@ -3156,7 +3165,21 @@ export const FLOWS = [
         await h.check("add item sheet: note");
         await h.tap((p) => p.getByRole("button", { name: /^close$/i }).last(), "add item: close", { optional: true, expectMove: true });
       }
-      await h.tap((p) => p.getByRole("button", { name: /^add a slot to the utility pocket$/i }).first(), "add slots", { optional: true, expectMove: true });
+      await h.tap((p) => p.getByRole("separator", { name: /^tap to add a slot to the utility pocket/i }).first(), "add slots", { optional: true, expectMove: true });
+      // Bring from home's gear: packed things to the bottom, new items at the top (owner, Dec 20, e6af32c5).
+      if (await h.tap((p) => p.getByRole("button", { name: /^bring from home$/i }).first(), "bring from home", { optional: true, expectMove: true })) {
+        await h.settle(600);
+        if (await h.tap((p) => p.getByRole("button", { name: /^bring from home settings$/i }).first(), "bring: gear", { optional: true, expectMove: true })) {
+          await h.settle(400);
+          await h.check("bring: settings open");
+        }
+        await h.tap((p) => p.getByRole("dialog", { name: "Bring from home" }).getByRole("button", { name: /^close$/i }).first(), "bring: close", { optional: true, expectMove: true });
+      }
+      // Right-click (long-press on a phone) an empty slot takes it away, with Undo (owner, Dec 6, ed846739).
+      if (await h.page.getByRole("button", { name: /^empty slot: add an item/i }).last().click({ button: "right", timeout: 3000 }).then(() => true).catch(() => false)) {
+        await h.settle(500);
+        await h.check("slot taken away");
+      }
       await h.tap((p) => p.getByRole("button", { name: /^utility pocket/i }).first(), "fold utility pocket", { optional: true, expectMove: true });
       await h.check("pocket folded");
     },

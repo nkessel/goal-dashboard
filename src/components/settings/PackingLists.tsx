@@ -180,6 +180,9 @@ function Header({ onMin, onClose, gear }: { onMin: () => void; onClose: () => vo
 
 type PackedMode = "sink" | "stay" | "hide";
 const PACKED_KEY = "inv-pack-packed";
+/** Where a new item comes in (owner, Dec 20: "new items come in at the top or bottom of the list (top by default)"). */
+export type NewAt = "top" | "bottom";
+const NEW_AT_KEY = "inv-pack-new-at";
 
 /** Every item name used in any list, most used first: the quick-add suggestions. */
 function knownItems(lists: PackingList[]): string[] {
@@ -209,6 +212,7 @@ function Lists({ lists, onChange, onMin, onClose, error }: { lists: PackingList[
     const v = read<string>(PACKED_KEY, "sink");
     return v === "stay" || v === "hide" ? v : "sink";
   });
+  const [newAt, setNewAt] = useState<NewAt>(() => (read<string>(NEW_AT_KEY, "top") === "bottom" ? "bottom" : "top"));
   const [settings, setSettings] = useState(false);
   const [naming, setNaming] = useState(false);
   const [more, setMore] = useState(false);
@@ -319,6 +323,16 @@ function Lists({ lists, onChange, onMin, onClose, error }: { lists: PackingList[
               {(["sink", "stay", "hide"] as const).map((m) => (
                 <button key={m} type="button" role="radio" aria-checked={packed === m} onClick={() => (setPacked(m), write(PACKED_KEY, m))} className="h-7 rounded-full px-3 text-[12.5px] font-semibold" style={seg(packed === m)}>
                   {m === "sink" ? "Go to the bottom" : m === "stay" ? "Stay put" : "Fold away"}
+                </button>
+              ))}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            New items come in at
+            <span role="radiogroup" aria-label="New items come in at" className="ml-auto flex rounded-full p-0.5" style={{ background: "rgba(120,90,40,.12)" }}>
+              {(["top", "bottom"] as const).map((m) => (
+                <button key={m} type="button" role="radio" aria-checked={newAt === m} onClick={() => (setNewAt(m), write(NEW_AT_KEY, m))} className="h-7 rounded-full px-3 text-[12.5px] font-semibold" style={seg(newAt === m)}>
+                  {m === "top" ? "Top" : "Bottom"}
                 </button>
               ))}
             </span>
@@ -436,6 +450,7 @@ function Lists({ lists, onChange, onMin, onClose, error }: { lists: PackingList[
                 folded={!!folded[s.id]}
                 onFold={() => fold(s.id)}
                 packed={packed}
+                newAt={newAt}
                 openItem={openItem}
                 setOpenItem={setOpenItem}
                 focusName={focusSec === s.id}
@@ -612,6 +627,7 @@ function Section({
   folded,
   onFold,
   packed,
+  newAt,
   openItem,
   setOpenItem,
   focusName,
@@ -627,6 +643,7 @@ function Section({
   folded: boolean;
   onFold: () => void;
   packed: PackedMode;
+  newAt: NewAt;
   openItem: string | null;
   setOpenItem: (id: string | null) => void;
   focusName: boolean;
@@ -747,7 +764,10 @@ function Section({
             {showPacked ? "Fold packed things away" : `✓ ${done.length} packed · show`}
           </button>
         )}
-        <AddField placeholder="+ Add item" suggest={known.filter((n) => !here.has(n.toLowerCase()))} onAdd={(names) => setItems([...section.items, ...names.map((name) => ({ id: newId("b"), name, done: false, subs: [] }))])} />
+        <AddField placeholder="+ Add item" suggest={known.filter((n) => !here.has(n.toLowerCase()))} onAdd={(names) => {
+          const fresh = names.map((name) => ({ id: newId("b"), name, done: false, subs: [] }));
+          setItems(newAt === "top" ? [...fresh, ...section.items] : [...section.items, ...fresh]);
+        }} />
       </Fold>
     </section>
   );

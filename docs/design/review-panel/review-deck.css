@@ -1,0 +1,73 @@
+/* One decision at a time (owner, Dec 28: Review 1A, 2B, 3 yes). */
+.dk { background: linear-gradient(180deg, var(--sheet-2), var(--sheet)); color: var(--ink); border: 1.5px solid var(--rule); border-radius: 18px; padding: 12px clamp(8px, 3vw, 24px) 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 26px rgba(0,0,0,.4); scroll-margin-top: 10px; container-type: inline-size; }
+.dk-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dk-bar button { min-height: 44px; min-width: 88px; border-radius: 999px; border: 1.5px solid #8a6c2c; background: linear-gradient(#3a2a14, #24190b); color: var(--cream); font: 700 14px/1 var(--ui); cursor: pointer; }
+.dk-bar .dk-next { background: linear-gradient(180deg, #f6e3a8, #dcb763); color: var(--ink); border-color: #a88a3f; }
+.dk-bar button:disabled { opacity: .35; cursor: default; }
+.dk-count { font: 700 13.5px/1.2 var(--ui); color: var(--ink-soft); text-align: center; }
+.dk-slide { display: flex; flex-direction: column; gap: 12px; }
+.dk-slide.in { animation: dk-in .26s cubic-bezier(.2,.8,.2,1); }
+@keyframes dk-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.dk-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dk-code { font: 700 12px/1 var(--ui); color: #fff; background: var(--mark); border-radius: 999px; padding: 5px 9px; }
+.dk-where { font: 600 13.5px/1.3 var(--ui); color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid rgba(139,112,64,.4); }
+.dk-q { font: 600 22px/1.25 var(--body); }
+.dk-side { display: grid; grid-auto-flow: column; grid-auto-columns: 91%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 8px; -webkit-overflow-scrolling: touch; }
+.dk-side > * { scroll-snap-align: start; min-width: 0; }
+@container (min-width: 640px) { .dk-side { grid-auto-columns: minmax(310px, 1fr); } }
+.dk-peek[hidden] { display: none; }
+.dk-opt { display: flex; flex-direction: column; gap: 8px; background: rgba(255,250,238,.45); border: 1.5px solid rgba(139,112,64,.35); border-radius: 14px; padding: 8px; }
+.dk-otop { display: flex; flex-direction: column; gap: 3px; cursor: pointer; border-radius: 10px; padding: 4px; margin: -4px; transition: background .18s; }
+.dk-otop:hover { background: rgba(217,180,95,.16); }
+.dk-otop:focus-visible { outline: 2px solid #a88a3f; outline-offset: 2px; }
+.dk-opt { transition: border-color .2s, box-shadow .2s; }
+.dk-opt.dk-chosen { border-color: #a88a3f; box-shadow: 0 0 0 2px rgba(217,180,95,.55); }
+.dk-opt.dk-chosen .dk-otop { background: rgba(217,180,95,.22); }
+.dk-opt.dk-chosen .dk-ocode::after { content: " \2713"; }
+.dk-ocode { font: 700 11.5px/1 var(--ui); color: var(--ink-soft); display: flex; gap: 6px; align-items: center; }
+.dk-mine { font: 700 10.5px/1 var(--ui); color: var(--gold-deep); border: 1px solid rgba(168,138,63,.6); border-radius: 999px; padding: 3px 6px; background: var(--sheet-2); }
+.dk-olabel { font: 700 16.5px/1.25 var(--ui); }
+.dk-oline { font: 16px/1.35 var(--body); color: var(--ink-soft); }
+.dk-shot { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(139,112,64,.4); background: #1d241b; }
+.dk-shot img { display: block; width: 100%; height: auto; }
+.dk-mark { position: absolute; border: 2.5px solid var(--mark); border-radius: 8px; box-shadow: 0 0 0 3px rgba(226,112,26,.25); pointer-events: none; }
+.dk-one { max-width: 420px; margin: 0 auto; width: 100%; }
+.dk-pick { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #a88a3f; background: rgba(255,250,238,.7); font: 700 14.5px/1 var(--ui); color: var(--ink); cursor: pointer; margin-top: auto; transition: background .18s, box-shadow .18s; }
+.dk-pick[aria-pressed="true"] { background: linear-gradient(180deg, #f6e3a8, #dcb763); box-shadow: 0 1px 3px rgba(60,40,10,.3); }
+.dk-pick[aria-pressed="true"]::before { content: "✓ "; }
+.dk-yn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; width: 100%; margin: 0 auto; }
+.dk-peek { font: 600 12.5px/1.2 var(--ui); color: var(--ink-soft); text-align: right; margin-top: -6px; transition: opacity .2s; }
+.dk-fb { display: flex; justify-content: space-between; gap: 8px; }
+.dk-link { min-height: 40px; background: none; border: 0; padding: 0 4px; font: 600 13.5px/1 var(--ui); color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dk-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+.dk-fold.open { grid-template-rows: 1fr; }
+.dk-fold > div { overflow: hidden; font: 16px/1.4 var(--body); }
+.dk-fold textarea { width: 100%; min-height: 64px; border: 0; border-bottom: 1.5px solid rgba(168,138,63,.6); background: transparent; font: 17px/1.4 var(--body); color: var(--ink); padding: 6px 2px; outline: none; }
+.dk-foot { font: 600 13px/1.3 var(--ui); color: var(--ink-soft); text-align: center; }
+.more-about { border-top: 1px solid rgba(139,112,64,.3); padding-top: 6px; }
+.more-about > summary { list-style: none; cursor: pointer; font: 600 13.5px/1 var(--ui); color: var(--ink-soft); min-height: 36px; display: flex; align-items: center; gap: 6px; }
+.more-about > summary::-webkit-details-marker { display: none; }
+.more-about > summary::after { content: "›"; transition: rotate .2s; }
+.more-about[open] > summary::after { rotate: 90deg; }
+.more-about[open] > :not(summary) { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .dk-slide.in { animation: none; } .dk-fold { transition: none; } }
+.dk-shot.is-live { background: none; border: 0; overflow: visible; }
+.dk-live { pointer-events: none; }
+.dk-live .frame { margin: 0 auto; }
+.dk .dk-live.review { background: none; border: 0; padding: 0; box-shadow: none; display: block; border-radius: 0; color: inherit; }
+.dk .dk-hide { display: none !important; }
+/* Submit, then the next decision (owner, Dec 28: "there should be a submt button before auto advancng to the next decision") */
+.dk-subrow { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5; display: flex; justify-content: center; margin: 14px 0 4px; pointer-events: none; }
+.dk-subrow .dk-submit { pointer-events: auto; }
+/* While the deck is on screen, its Submit is the one main action: the Send all bar steps aside. */
+body.dk-on .sendbar { transform: translateY(140%); opacity: 0; pointer-events: none; transition: transform .25s, opacity .25s; }
+.dk-submit { min-width: 200px; min-height: 46px; padding: 0 28px; border-radius: 999px; border: 1.5px solid #8a6116; background: linear-gradient(180deg, #f6e3a8, #dcb763); color: #2a1c10; font: 700 16px/1 var(--ui); cursor: pointer; box-shadow: 0 2px 6px rgba(60,40,10,.25); transition: opacity .2s, transform .15s, box-shadow .2s; }
+.dk-submit:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 2px rgba(60,40,10,.25); }
+.dk-submit:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.dk-sent .dk-submit:disabled { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .dk-submit { transition: none; } }
+
+/* Submit sits above the cards, to the right of the question (owner, Dec 28). */
+.dk-qrow { display: flex; align-items: flex-start; gap: 12px; }
+.dk-qrow .dk-q { flex: 1; min-width: 0; }
+.dk-qrow .dk-submit { flex: none; min-width: 0; min-height: 44px; padding: 0 18px; margin-top: 2px; }

@@ -13,7 +13,8 @@ import { useAppRouter as useRouter } from "@/lib/use-app-router";
 import { saveOrQueue } from "@/lib/offline";
 import { useLocalDay } from "@/components/evening/evening-clock";
 import { nextOccurrence, repeatIsUp, repeatLabel } from "@/lib/habit-repeat";
-import { RiteEditorDialog, FocusMode } from "@/components/layout/LazyParts";
+import { RiteEditorDialog, FocusMode, SnoozePicker } from "@/components/layout/LazyParts";
+import type { SnoozeChoice } from "@/components/tasks/SnoozePicker";
 import type { RiteView } from "@/components/evening/EveningRites";
 import { habitAsTask } from "@/components/one-thing/habit-as-task";
 import { CoinIcon } from "@/components/ui/Icons";
@@ -244,7 +245,17 @@ export function DailyHabits({
       setSnoozed(JSON.parse(localStorage.getItem(SNOOZE_KEY) || "{}"));
     } catch {}
   }, []);
-  const isSnoozed = (id: string) => !!day && snoozed[id] === day;
+  // A snooze is either "for today" (the day) or until a time ("t:" and the time, owner Nov 16: "1hr, until tomorrow, or custom").
+  const [clockNow, setClockNow] = useState(0);
+  useEffect(() => {
+    const tick = () => setClockNow(Date.now());
+    tick();
+    const t = setInterval(tick, 60_000);
+    return () => clearInterval(t);
+  }, []);
+  const snoozeEnd = (v: string | undefined) => (v?.startsWith("t:") ? Date.parse(v.slice(2)) : NaN);
+  const isSnoozed = (id: string) => !!day && (snoozed[id] === day || snoozeEnd(snoozed[id]) > clockNow);
+  const [snoozeFor, setSnoozeFor] = useState<{ h: RiteView; anchor: { top: number; bottom: number; left: number; right: number } | null } | null>(null);
   /** A tap on a habit's card: its sub-habits, the mess check-in, the phrase tool, or else its editor (⋯ and right-click edit any habit). */
   function cardTap(h: RiteView) {
     if (h.id === cleanId && cleaning) return setCleanOpen((v) => !v);
@@ -260,11 +271,11 @@ export function DailyHabits({
     setEditing(h);
   }
 
-  function snooze(h: RiteView, on: boolean) {
+  function snooze(h: RiteView, on: boolean, until?: Date) {
     if (!day) return;
     setMenuFor(null);
-    const next = { ...Object.fromEntries(Object.entries(snoozed).filter(([, d]) => d === day)) };
-    if (on) next[h.id] = day;
+    const next = { ...Object.fromEntries(Object.entries(snoozed).filter(([, d]) => d === day || snoozeEnd(d) > Date.now())) };
+    if (on) next[h.id] = until ? `t:${until.toISOString()}` : day;
     else delete next[h.id];
     setSnoozed(next);
     try {
@@ -932,11 +943,15 @@ export function DailyHabits({
                       {/* No "Skip today": Snooze does the same (owner, Nov 2). */}
                       <button
                         type="button"
-                        onClick={() => snooze(h, true)}
+                        onClick={(e) => {
+                          const r = e.currentTarget.closest("li")?.getBoundingClientRect();
+                          setMenuFor(null);
+                          setSnoozeFor({ h, anchor: r ? { top: r.top, bottom: r.bottom, left: r.left, right: r.right } : null });
+                        }}
                         className="relative z-[1] min-h-11 px-4 text-left text-[15px] hover:bg-black/5"
                         style={{ borderTop: "1px solid rgba(139,112,64,.2)" }}
                       >
-                        <span className="flex items-center gap-2"><SnoozeIcon /> Snooze until tomorrow</span>
+                        <span className="flex items-center gap-2"><SnoozeIcon /> Snooze…</span>
                       </button>
                     </div>
                   )}
@@ -1061,7 +1076,7 @@ export function DailyHabits({
               {snoozedToday.map((h, i) => (
                 <span key={h.id}>
                   {i > 0 && " · "}
-                  {h.title} snoozed until tomorrow{" "}
+                  {h.title} snoozed {snoozeEnd(snoozed[h.id]) > clockNow ? `until ${snoozeUntilLabel(snoozeEnd(snoozed[h.id]), clockNow)}` : "until tomorrow"}{" "}
                   <button type="button" onClick={() => snooze(h, false)} className="underline">
                     undo
                   </button>
@@ -1120,6 +1135,18 @@ export function DailyHabits({
         />
       )}
       {focusTask && <FocusMode task={focusTask} theme={theme} onClose={() => setFocusing(null)} />}
+      {snoozeFor && (
+        <SnoozePicker
+          title={snoozeFor.h.title}
+          anchor={snoozeFor.anchor}
+          tomorrowHint="back tomorrow"
+          onClose={() => setSnoozeFor(null)}
+          onPick={(c: SnoozeChoice) => {
+            snooze(snoozeFor.h, true, "until" in c ? c.until : undefined);
+            setSnoozeFor(null);
+          }}
+        />
+      )}
     </section>
     )
   );
@@ -1179,6 +1206,12 @@ function FocusGlyph() {
 type HabitMark = "seedling" | "check" | "sun" | "leaf" | "plus";
 const MARK_KEY = "habits-header-mark";
 const SNOOZE_KEY = "habit-snooze";
+/** "3:40 PM" today, or "Thu 6 AM" on another day. */
+function snoozeUntilLabel(at: number, now: number) {
+  const d = new Date(at);
+  const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: d.getMinutes() ? "2-digit" : undefined });
+  return new Date(now).toDateString() === d.toDateString() ? time : `${d.toLocaleDateString(undefined, { weekday: "short" })} ${time}`;
+}
 
 /** When a habit not up today comes next: "Every year · next Mar 3" or "Mondays, Thursdays". */
 function nextLabel(h: RiteView, day: string | null) {
