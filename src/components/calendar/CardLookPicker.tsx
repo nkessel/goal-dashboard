@@ -157,7 +157,7 @@ function ColourPart({ look, set, save }: { look: CalCardLook | null; set: (l: { 
             <div className="flex min-w-0 flex-1 flex-col gap-2.5">
               <label className="flex flex-col gap-1.5">
                 <span className="flex justify-between">
-                  Transparency<span>{alpha}%</span>
+                  Transparency<span>{alpha ? `${alpha}%` : "Solid"}</span>
                 </span>
                 <input
                   type="range"
@@ -213,8 +213,10 @@ function ColourPart({ look, set, save }: { look: CalCardLook | null; set: (l: { 
                   );
                 })}
               </span>
+              {/* Room kept for the two colours, so the choices don't jump when a gradient is picked. */}
+              {!(look?.color2 && look.dir) && <span aria-hidden className="w-[52px]" />}
               {look?.color2 && look.dir && (
-                <span className="flex items-center gap-1" role="radiogroup" aria-label="The wheel changes">
+                <span className="fade-in flex items-center gap-1" role="radiogroup" aria-label="The wheel changes">
                   <button type="button" role="radio" aria-checked={!second} aria-label="First colour" onClick={() => setSecond(false)} className="h-6 w-6 rounded-full border" style={{ background: colour ?? undefined, ...ring(!second) }} />
                   <button type="button" role="radio" aria-checked={second} aria-label="Second colour" onClick={() => setSecond(true)} className="h-6 w-6 rounded-full border" style={{ background: look.color2, ...ring(second) }} />
                 </span>
