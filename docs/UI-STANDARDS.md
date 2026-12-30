@@ -82,6 +82,7 @@ How to use it:
 
 ## 6. Layout and placement
 
+- **A screen's title line: title, its count, its switch, gear top right** (owner, Dec 30, on the sort screen: "the number can be in parenthesis after the title. then the switch, with the cog in the top right like it always is across the app"). A count goes in parentheses after the title, "Sort your imports (9)".
 - **Larger screens: the opened item before the lists it sorts into** (owner, Dec 7, Rocks 8: "the rocks/pebbles etc be below the quest editor, in 3 columns"). On the sort screen's List view: To sort as one row on top, the opened card under it, Rocks, Pebbles and Sand in three columns below.
 - **One surface, not nested cards.** A popup (the quest editor, the habit editor) is the card; what's inside sits flat on it. Never more than one framed box inside a popup, never a frame inside a frame (owner, Nov 22: "four nested cards here which is terrible UI/UX"). Pass `bare` to parts that draw their own frame (`WhenPicker bare`).
 - **Controls sit right next to what they affect.** ✎ and buttons stay close to their text; a tray opens by the button that opened it (owner, Nov 19: "weird to have a button that reveals a section so far away from the button").
