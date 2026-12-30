@@ -500,29 +500,31 @@ export function ImportTriage({ waiting, setAside, boards: boardsIn, theme, toSch
   return (
     <BoardsCtx.Provider value={{ boards, add: (b) => setBoards((x) => [...x, b]), resteps, adventure: isAdventure }}>
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <h1 className="m-0 whitespace-nowrap font-display text-[24px]" style={{ color: isAdventure ? "#f2d27e" : INK }}>
-          Sort your imports
-        </h1>
-        <button type="button" onClick={() => setGear((v) => !v)} aria-expanded={gear} aria-label="Import settings: which quest details show" title="Which quest details show on each card" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-white/10" style={{ color: isAdventure ? "#f2d27e" : SOFT, background: gear ? "rgba(217,180,95,.3)" : undefined }}>
+      {/* Title with its count in brackets, then the switch, and the gear top right as everywhere in the app (owner, Dec 30). */}
+      <div className="flex items-start gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h1 className="m-0 whitespace-nowrap font-display text-[24px]" style={{ color: isAdventure ? "#f2d27e" : INK }}>
+            Sort your imports
+            {visible.length > 0 && (
+              <span className="ml-1.5 font-sans text-[16px] tabular-nums" style={{ color: isAdventure ? "rgba(242,226,180,.8)" : SOFT }}>
+                ({visible.length})
+              </span>
+            )}
+          </h1>
+          {visible.length > 1 && mode === "card" && (
+            // One by one, or all of them in a list: one switch.
+            <span className="flex shrink-0 rounded-full p-0.5" role="group" aria-label="How to see them" style={{ background: "rgba(255,250,238,.18)", border: "1px solid rgba(217,180,95,.45)" }}>
+              {(["one", "list"] as const).map((v) => (
+                <button key={v} type="button" aria-pressed={view === v} onClick={() => (setView(v), setFocusId(null))} className="h-7 rounded-full px-3 text-[12.5px] font-semibold transition-colors" style={view === v ? { background: "radial-gradient(circle at 35% 25%, #fff0bd, #e2bb5c 70%, #c9a04a)", color: "#2a1c10" } : { color: isAdventure ? "#f2e2b4" : SOFT }}>
+                  {v === "one" ? "One by one" : "List"}
+                </button>
+              ))}
+            </span>
+          )}
+        </div>
+        <button type="button" onClick={() => setGear((v) => !v)} aria-expanded={gear} aria-label="Import settings: which quest details show" title="Which quest details show on each card" className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-white/10" style={{ color: isAdventure ? "#f2d27e" : SOFT, background: gear ? "rgba(217,180,95,.3)" : undefined }}>
           <GearIcon size={18} />
         </button>
-        {visible.length > 0 && (
-          <span className="text-[13.5px]" style={{ color: isAdventure ? "rgba(242,226,180,.8)" : SOFT }}>
-            {visible.length === 1 ? "the last one" : `${visible.length} to sort`}
-          </span>
-        )}
-        <span className="flex-1" />
-        {visible.length > 1 && mode === "card" && (
-          // One by one, or all of them in a list: one switch.
-          <span className="flex shrink-0 rounded-full p-0.5" role="group" aria-label="How to see them" style={{ background: "rgba(255,250,238,.18)", border: "1px solid rgba(217,180,95,.45)" }}>
-            {(["one", "list"] as const).map((v) => (
-              <button key={v} type="button" aria-pressed={view === v} onClick={() => (setView(v), setFocusId(null))} className="h-7 rounded-full px-3 text-[12.5px] font-semibold transition-colors" style={view === v ? { background: "radial-gradient(circle at 35% 25%, #fff0bd, #e2bb5c 70%, #c9a04a)", color: "#2a1c10" } : { color: isAdventure ? "#f2e2b4" : SOFT }}>
-                {v === "one" ? "One by one" : "List"}
-              </button>
-            ))}
-          </span>
-        )}
       </div>
       <AttrLayout open={gear} shown={shownAttrs} onChange={setShown} />
       {new Set(queue.map((c) => c.kind)).size > 1 && (
