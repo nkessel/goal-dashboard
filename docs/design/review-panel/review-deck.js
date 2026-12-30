@@ -130,7 +130,7 @@
         var row = el("div", "dk-yn");
         opts.forEach(function (o) {
           var b = el("button", "dk-pick", o.name + (o.mine ? " · my pick" : "")); b.type = "button";
-          b.addEventListener("click", function () { if (!on(o)) live(o).click(); sync(); });
+          b.addEventListener("click", function () { s._chosen = o; if (!on(o)) live(o).click(); sync(); });
           o.mirror = b; row.append(b);
         });
         s.append(row);
@@ -151,7 +151,7 @@
           // Owner, Dec 28: "allow me to choose by pressing the card at the top (do not force me to scroll all the way to the bottom)".
           // The option's top card picks it, and the Pick button sits right under it, above the picture.
           top.setAttribute("role", "button"); top.tabIndex = 0; top.title = "Pick " + o.name;
-          var pickIt = function () { if (!on(o)) live(o).click(); sync(); }; // a tap on the chosen card keeps it chosen (Dec 30 fix)
+          var pickIt = function () { s._chosen = o; if (!on(o)) live(o).click(); sync(); }; // a tap on the chosen card keeps it chosen (Dec 30 fix)
           // Fix Dec 28: the whole option card picks (a tap on its picture used to do nothing).
           col.addEventListener("click", function (e) { if (e.target.closest("a, textarea, input, select")) return; pickIt(); });
           top.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickIt(); } });
@@ -196,8 +196,9 @@
     });
 
     var i = 0, n = slides.length;
-    function answered(s) { return s._opts.some(on) || !!(s.querySelector(".dk-fold textarea") || {}).value; }
+    function answered(s) { return !!s._chosen || s._opts.some(on) || !!(s.querySelector(".dk-fold textarea") || {}).value; }
     function submit(s) {
+      if (s._chosen && !on(s._chosen)) live(s._chosen).click(); // the card he tapped is the pick, whatever the panel shows (Dec 30 fix)
       var send = document.querySelector(".sendbar .send-btn");
       s._sub.disabled = true; s._sub.textContent = "Sending…";
       if (send && !send.disabled) send.click();
