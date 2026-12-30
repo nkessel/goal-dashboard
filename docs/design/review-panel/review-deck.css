@@ -71,3 +71,14 @@ body.dk-on .sendbar { transform: translateY(140%); opacity: 0; pointer-events: n
 .dk-qrow { display: flex; align-items: flex-start; gap: 12px; }
 .dk-qrow .dk-q { flex: 1; min-width: 0; }
 .dk-qrow .dk-submit { flex: none; min-width: 0; min-height: 44px; padding: 0 18px; margin-top: 2px; }
+
+/* Fix Dec 28: the whole option card picks, and Submit sits above any drawn mockup. */
+.dk-opt { cursor: pointer; }
+.dk-qrow { position: relative; z-index: 6; }
+.dk-qrow .dk-submit { position: relative; z-index: 1; pointer-events: auto; touch-action: manipulation; }
+/* Back, Next and Submit sit nearer the middle (owner, Dec 30: "lets make the back, next, and submit buttons more centered"). */
+.dk-bar { justify-content: center; gap: 18px; }
+.dk-qrow { justify-content: center; align-items: center; }
+.dk-qrow .dk-q { flex: 0 1 auto; }
+/* The whole option card picks it, not just its top label (owner, Dec 30). */
+.dk-opt { cursor: pointer; }

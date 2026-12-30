@@ -5,6 +5,8 @@
 // relevant info for me". This script reads the decisions review-panel.js has marked and draws them that way at the top.
 // Picks and notes made here press the same buttons in the sections below, so drafts and Send all work as before.
 (function () {
+  function live(o) { var a = o.ask; if (a) { var bs = a.querySelectorAll(".pick-opt"); for (var k = 0; k < bs.length; k++) if (bs[k].firstChild && bs[k].firstChild.nodeValue === o.name) return bs[k]; } return o.btn; }
+  function on(o) { return live(o).getAttribute("aria-pressed") === "true"; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function clean(s) { return s.replace(/\s+/g, " ").replace(/^[\s:·,;.—-]+|[\s,;·—-]+$/g, "").trim(); }
   // "The first line inside Toucan Spirit, one quiet line, no tray (here; ...)" -> label + one short line.
@@ -108,7 +110,7 @@
       var sec = ask.closest("section"), code = ask._code || ask.id, short = ask.id.toUpperCase();
       var p = ask.querySelector(".ask-body p"), txt = p ? p.textContent : "";
       var btns = [].slice.call(ask.querySelectorAll(".pick-opt"));
-      var opts = btns.map(function (b) { return { name: b.firstChild.nodeValue, btn: b, mine: !!b.querySelector(".mine") }; });
+      var opts = btns.map(function (b) { return { name: b.firstChild.nodeValue, btn: b, ask: ask, mine: !!b.querySelector(".mine") }; });
       var yn = opts.length === 2 && opts[0].name === "Yes";
       var why = (txt.match(/My pick is\s+[A-Z][a-z]+ \d+[A-Z]?\s*[:,.]\s*(.+)$/) || [])[1] || "";
       var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
@@ -128,7 +130,7 @@
         var row = el("div", "dk-yn");
         opts.forEach(function (o) {
           var b = el("button", "dk-pick", o.name + (o.mine ? " · my pick" : "")); b.type = "button";
-          b.addEventListener("click", function () { o.btn.click(); sync(); });
+          b.addEventListener("click", function () { if (!on(o)) live(o).click(); sync(); });
           o.mirror = b; row.append(b);
         });
         s.append(row);
@@ -149,8 +151,9 @@
           // Owner, Dec 28: "allow me to choose by pressing the card at the top (do not force me to scroll all the way to the bottom)".
           // The option's top card picks it, and the Pick button sits right under it, above the picture.
           top.setAttribute("role", "button"); top.tabIndex = 0; top.title = "Pick " + o.name;
-          var pickIt = function () { o.btn.click(); sync(); };
-          top.addEventListener("click", pickIt);
+          var pickIt = function () { if (!on(o)) live(o).click(); sync(); }; // a tap on the chosen card keeps it chosen (Dec 30 fix)
+          // Fix Dec 28: the whole option card picks (a tap on its picture used to do nothing).
+          col.addEventListener("click", function (e) { if (e.target.closest("a, textarea, input, select")) return; pickIt(); });
           top.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickIt(); } });
           // Owner, Dec 28: "remove the button": the card itself picks.
           o.mirror = top; o.col = col;
@@ -193,7 +196,7 @@
     });
 
     var i = 0, n = slides.length;
-    function answered(s) { return s._opts.some(function (o) { return o.btn.getAttribute("aria-pressed") === "true"; }) || !!(s.querySelector(".dk-fold textarea") || {}).value; }
+    function answered(s) { return s._opts.some(on) || !!(s.querySelector(".dk-fold textarea") || {}).value; }
     function submit(s) {
       var send = document.querySelector(".sendbar .send-btn");
       s._sub.disabled = true; s._sub.textContent = "Sending…";
@@ -214,7 +217,7 @@
     box._sync = function () { sync(); };
     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { document.body.classList.toggle("dk-on", es[0].isIntersecting); }, { rootMargin: "-30% 0px -30% 0px" }).observe(box);
     function sync() {
-      slides.forEach(function (s) { s._opts.forEach(function (o) { var on = o.btn.getAttribute("aria-pressed") === "true"; o.mirror.setAttribute("aria-pressed", on ? "true" : "false"); if (o.col) o.col.classList.toggle("dk-chosen", on); }); if (s._sub && s._sub.textContent !== "Sending…") { var a = answered(s); s._sub.disabled = !a; if (a && s._sub.textContent === "Sent ✓" && !s._isSent) s._sub.textContent = "Submit"; } });
+      slides.forEach(function (s) { s._opts.forEach(function (o) { var p = on(o); o.mirror.setAttribute("aria-pressed", p ? "true" : "false"); if (o.col) o.col.classList.toggle("dk-chosen", p); }); if (s._sub && s._sub.textContent !== "Sending…") { var a = answered(s); s._sub.disabled = !a; if (a && s._sub.textContent === "Sent ✓" && !s._isSent) s._sub.textContent = "Submit"; } });
     }
     function show(k) {
       if (!n) { count.textContent = "Nothing needs you"; prev.disabled = next.disabled = true; return; }
@@ -237,8 +240,8 @@
   // Review 3: each section's notes (what changed, where it's built, the tablet picture) fold behind "More about this".
   function foldNotes() {
     document.querySelectorAll("section.review").forEach(function (sec) {
-      var parts = [].slice.call(sec.querySelectorAll(":scope > header .meta, :scope > ul.changes, :scope > .pair.wide"))
-        .filter(function (x) { return !x.querySelector(".ask"); });
+      var parts = [].slice.call(sec.querySelectorAll(":scope > header .meta, :scope > ul.changes"))
+        .filter(function (x) { return !x.querySelector(".ask, figure"); }); // pictures never fold away (owner, Dec 30: "I don't want to have to click down into the abyss to be able to make an informed decision")
       if (!parts.length) return;
       var d = el("details", "more-about"), sm = el("summary", null, "More about this"); d.append(sm);
       var head = sec.querySelector(":scope > header"); (head || sec.firstChild).after(d);
