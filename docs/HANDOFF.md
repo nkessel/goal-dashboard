@@ -35,6 +35,7 @@ The owner's Claude project also keeps a priorities list by model (Nov 16) in its
 
 **All of it is on the review page https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa, each decision with its code** (rebuilt Dec 2 from the branches; his questions are TK-1..TK-7 there). Details, wording he has chosen and branches are in `docs/WAITING.md`. Read the topic's entry there before touching it. When something new waits on him (a design review, a pick), add it there with its branch, review page link and date, and add its name to this list.
 
+- Dec 30: the app menu easier to read, Contrast 1-2 (mockups, my picks 1A, 2B; build on his picks): https://claude.ai/artifact/7AcXR4TVfbLpan6hbmiAxa#menu-contrast, `docs/design/menu-contrast/`.
 - Dec 28: friends and repeating quests on the calendar, Friends 1–2 and Repeat 1–2 (mockups, my picks Friends 1A, 2A, Repeat 1C, 2A; fast-track: build on his picks): https://claude.ai/artifact/WNbkG6jkzHZauoksLzfSZa, `docs/design/calendar-friends-repeat/`.
 - Dec 28: quest editor round 1 from the backlog: Made 1, Links 1 still open; Tentative 1B and Colour 1B picked and built on `claude/project-thread-cmjw39` (UI check, then ship; see the plan's Hand-off) (`review/backlog-editor`): https://claude.ai/artifact/XK3kbjxyQvxbn85ZKvPTPa. Plan: `docs/plans/2026-12-28-backlog.md`.
 - Dec 25: calendar design round, one decision at a time (Calendar 1 asked): https://claude.ai/artifact/KmtQPu1SVcGtmwxHuXWWaG, `docs/design/calendar-round/README.md`.
