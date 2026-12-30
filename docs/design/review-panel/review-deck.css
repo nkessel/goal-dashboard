@@ -82,3 +82,6 @@ body.dk-on .sendbar { transform: translateY(140%); opacity: 0; pointer-events: n
 .dk-qrow .dk-q { flex: 0 1 auto; }
 /* The whole option card picks it, not just its top label (owner, Dec 30). */
 .dk-opt { cursor: pointer; }
+
+/* Small option pictures borrowed into an option card: the card already names the code. */
+.dk-live .ty-opt > .c { display: none; }

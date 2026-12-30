@@ -34,6 +34,11 @@
       var h = fig.querySelector(".sub, .ty-h, figcaption > span");
       if (!f && h && h.textContent.trim().indexOf(word) === 0) f = fig;
     });
+    // A small option picture labelled by its code (".c", e.g. Top 1B and 1C drawn inside the question; Dec 30 fix).
+    if (!f) figs.forEach(function (fig) {
+      var c = fig.querySelector(":scope > .c"), t = c && c.textContent.trim();
+      if (!f && t && ((word && t.indexOf(word) === 0) || t.indexOf(short) === 0)) f = fig;
+    });
     return f;
   }
   // Mockups drawn in HTML carry CSS scoped to their section's id: copy those rules for the deck's copy.
