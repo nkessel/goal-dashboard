@@ -209,3 +209,5 @@ How to use it:
 - **Quality:** the owner should never be the one who finds a layout bug. Test at real phone size with the UI check, and audit every screen it touches before calling something fixed.
 - **Reports are brief, bulleted and grouped by topic.**
 - **Personal content stays out of git** (the repo is public): private files go in the `attachments` table.
+
+- Review deck, Dec 30: "after hitting submit, the transition between cards is very jumpy". Changing decisions keeps the deck's height, the old card slides out as the new one slides in (~240 ms), then the height eases to the new card; no scroll unless the deck's top is off screen.

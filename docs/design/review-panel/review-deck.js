@@ -225,17 +225,31 @@
     function sync() {
       slides.forEach(function (s) { s._opts.forEach(function (o) { var p = on(o); o.mirror.setAttribute("aria-pressed", p ? "true" : "false"); if (o.col) o.col.classList.toggle("dk-chosen", p); }); if (s._sub && s._sub.textContent !== "Sending…") { var a = answered(s); s._sub.disabled = !a; if (a && s._sub.textContent === "Sent ✓" && !s._isSent) s._sub.textContent = "Submit"; } });
     }
+    // Changing decisions glides (owner, Dec 30: "after hitting submit, the transition between cards is very jumpy"):
+    // the deck keeps its height, the old card slides out under a still copy (its live mockups go back to their section at once),
+    // the new one slides in, then the height eases to the new card's.
+    var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, glideT = null, ghost = null;
+    function glide(oldS, newS, dir, h0) {
+      clearTimeout(glideT); if (ghost) { ghost.remove(); ghost = null; }
+      if (calm || !oldS || oldS === newS || !h0) { newS.classList.remove("in", "in-back"); void newS.offsetWidth; newS.classList.add(dir < 0 ? "in-back" : "in"); return; }
+      ghost = oldS.cloneNode(true); ghost.hidden = false; ghost.removeAttribute("id"); ghost.classList.remove("in", "in-back"); ghost.classList.add("dk-ghost", dir < 0 ? "out-back" : "out"); ghost.setAttribute("aria-hidden", "true"); ghost.inert = true;
+      stage.style.height = h0 + "px"; stage.classList.add("dk-gliding"); stage.appendChild(ghost);
+      newS.classList.remove("in", "in-back"); void newS.offsetWidth; newS.classList.add(dir < 0 ? "in-back" : "in");
+      requestAnimationFrame(function () { requestAnimationFrame(function () { stage.style.height = newS.offsetHeight + "px"; }); });
+      glideT = setTimeout(function () { if (ghost) { ghost.remove(); ghost = null; } stage.style.height = ""; stage.classList.remove("dk-gliding"); }, 320);
+    }
     function show(k) {
       if (!n) { count.textContent = "Nothing needs you"; prev.disabled = next.disabled = true; return; }
+      var oldS = slides[i], from = i, h0 = stage.offsetHeight;
       slides[i].hidden = true; i = Math.max(0, Math.min(n - 1, k)); slides[i].hidden = false;
-      slides[i].classList.remove("in"); void slides[i].offsetWidth; slides[i].classList.add("in");
+      glide(oldS, slides[i], i < from ? -1 : 1, h0);
       prev.disabled = i === 0; next.disabled = i === n - 1; fit(slides[i]);
       var sd = slides[i].querySelector(".dk-side"), pk = slides[i].querySelector(".dk-peek");
       if (sd && pk) pk.hidden = sd.scrollWidth <= sd.clientWidth + 4;
       count.textContent = (i + 1) + " of " + n + " need you";
     }
     var t = null;
-    function advance() { clearTimeout(t); t = setTimeout(function () { if (i < n - 1) { show(i + 1); box.scrollIntoView({ block: "start", behavior: "smooth" }); } }, 450); }
+    function advance() { clearTimeout(t); t = setTimeout(function () { if (i < n - 1) { show(i + 1); if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); } }, 300); }
     prev.addEventListener("click", function () { show(i - 1); });
     next.addEventListener("click", function () { show(i + 1); });
     box.addEventListener("keydown", function (e) { if (e.target.tagName === "TEXTAREA") return; if (e.key === "ArrowRight") show(i + 1); if (e.key === "ArrowLeft") show(i - 1); });
