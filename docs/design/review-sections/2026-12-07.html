@@ -1,16 +1,17 @@
-<section class="review" id="sort-top" data-word="Top"><header><p class="eyebrow">New design · mockup, nothing built</p><h2>The top of the sort screen on less room</h2><p class="meta">Live mockups in the import screen&#x27;s own look · phone 390px and tablet 820px · tap the chips, the magnifier and the pill</p></header>
+<section class="review" id="sort-top" data-word="Top"><header><p class="eyebrow">New design · mockup, nothing built</p><h2>The top of the sort screen on less room</h2><p class="meta">Live mockups in the import screen&#x27;s own look · phone 390px and tablet 820px · tap the chips and the magnifier</p></header>
 <ul class=changes>
 <li>Your words (Dec 7): “Pills Above the search bar are not displaying efficiently-- pls keep them on one line / propose efficient layout”, for larger screens, and “But do see if we can make the type selector at the top take less vertical space on mobile as well”.</li>
 <li>And (Dec 7): “The upper part of the sort screen on mobile should be more efficiently layed out”.</li>
 <li>Today on a phone the top takes five lines before the first card: the title, the One by one · List switch on its own line, the type chips on two lines, then search (screenshot below).</li>
-<li>All three mockups put the title, gear and switch on one line (Top 1). They differ in how the chips and search fit (Top 2). Each shows the phone, then the tablet.</li>
+<li>Your Dec 30 notes: “the search should just be the icon. mock other ways to communicate the number of items to sort. perhaps in the list toggle text or something”, then “in parenthesis by “List” toggle name.” and “then the toggle could have more space for it to breathe”.</li>
+<li>So both mockups have the title, the roomier One by one · List (9) switch and the gear on one line, and search is only the magnifier (tap it to type). Top 1 is where the count shows, Top 2 is where the magnifier sits. Each question now has small pictures of its options right beside it.</li>
 </ul>
 <style>
 #sort-top .ty-scr{padding-top:30px!important;background:radial-gradient(120% 80% at 50% 0%,#3d4a36,#1f281d 70%);color:#f2e2b4;font-family:"EB Garamond",Georgia,serif;line-height:1.25;padding:16px 14px 0;display:flex;flex-direction:column;gap:10px;overflow:hidden;border-radius:20px}
 #sort-top .ty-scr.tab{padding:22px 26px 0}
 #sort-top .ty-top{display:flex;align-items:center;gap:5px;white-space:nowrap}#sort-top .ty-top .n{margin-left:-1px}
 #sort-top .ty-top h3{margin:0;font:500 21px "EB Garamond",Georgia,serif;color:#e8c66a;white-space:nowrap}
-#sort-top .ty-top .n{font-size:13.5px;color:rgba(242,226,180,.8)}
+#sort-top .ty-top .n{font-size:inherit;color:rgba(242,226,180,.75);margin-left:0}#sort-top .ty-top h3{margin-right:4px}
 #sort-top .ty-top .sp{flex:1}
 #sort-top .ty-seg{display:inline-flex;padding:2px;border-radius:999px;background:rgba(255,250,238,.18);border:1px solid rgba(217,180,95,.45)}
 #sort-top .ty-seg b{font:600 12.5px "EB Garamond",Georgia,serif;padding:4px 9px;white-space:nowrap;border-radius:999px;color:#f2e2b4}
@@ -56,22 +57,46 @@
 <symbol id="ty-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
 </defs></svg>
 
+<style>
+#sort-top .ty-seg{padding:3px}
+#sort-top .ty-seg b{font-size:14px;padding:5px 14px;letter-spacing:.01em}
+#sort-top .ty-seg b em{font-style:normal;font-weight:400;opacity:.75;margin-left:3px}
+#sort-top .ty-seg b .bd{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:5px;padding:0 4px;border-radius:999px;background:#e2bb5c;color:#2a1c10;font:700 11px system-ui,sans-serif}
+#sort-top .ty-tsrch{position:relative}
+#sort-top .ty-tsrch .ty-field{position:absolute;inset:-2px 0;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;border-radius:999px;background:rgba(255,250,238,.95);border:1.5px solid #c9a04a;color:#7a6440;font-size:16px;clip-path:inset(0 0 0 100% round 999px);transition:clip-path .26s cubic-bezier(.2,.8,.2,1);z-index:2}
+#sort-top .ty-tsrch.srch .ty-field{clip-path:inset(0 0 0 0 round 999px)}
+#sort-top .ty-tsrch .ty-field span{flex:1}
+#sort-top .ty-top .ty-mag{width:32px;height:30px;background:none;border-color:rgba(217,180,95,.45);color:#e8c66a}
+#sort-top .ty-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0 4px}
+#sort-top .ty-opt{margin:0;min-width:0}
+#sort-top .ty-opt .c{display:block;font:700 12px system-ui,sans-serif;color:#b5561b;margin:0 0 4px}
+#sort-top .ty-opt .ty-pwrap{border-radius:12px;overflow:hidden}
+#sort-top .ty-opt .ty-scr{border-radius:12px;padding-bottom:12px!important}
+#sort-top .ty-opt .ty-card{display:none}
+#sort-top .ty-opt .ds{font:500 13px system-ui,sans-serif;color:var(--ink-soft);margin-top:4px}
+#sort-top .ty-chip .em{font-size:14px;line-height:1}
+#sort-top .ty-opt figcaption.c span{font:inherit;color:inherit}
+#sort-top .ty-opt .ds{margin:4px 0 0}
+#sort-top .ty-opt3{margin:0}
+</style>
 <div class="pair rs-two"><figure class="shot"><div class="frame"><img class="img-after" src="img/ty-before-phone.webp" alt="Today: the type chips wrap onto two lines on a phone, the search bar under them" width="780" height="700" loading="lazy"></div><figcaption><span>Today on a phone: chips on two lines, search on a third</span></figcaption></figure><figure class="shot"><div class="frame"><img class="img-after" src="img/ty-before-tablet.webp" alt="Today on a tablet" width="820" height="420" loading="lazy"></div><figcaption><span>Today on a tablet</span></figcaption></figure></div>
 
-<div class="pair wide" style="--w:100%"><figure class="shot"><p class="ty-h">TP-2A · phone <span class="ty-measure">3 lines (was 5)</span></p><div class="frame" style="border-radius:20px;background:#1f281d;max-width:390px;width:100%;position:relative" data-ty="a"><div class="ty-pwrap"><div class="ty-phone"></div></div><a class="mark br" href="#tp-2" style="pointer-events:none" data-tyat=".ty-a"><span class="tag" style="pointer-events:auto">TP-2A</span></a><a class="mark" href="#tp-1" style="pointer-events:none" data-tyat=".ty-top"><span class="tag" style="pointer-events:auto">TP-1</span></a></div>
-<p class="ty-h" style="margin-top:10px">TP-2A · tablet</p><div class="frame" style="border-radius:14px;background:#1f281d" data-ty-tab="a"><div class="ty-tabwrap"><div class="ty-tab"></div></div></div><figcaption><span>One row of chips that scrolls sideways, cut off at the right; search under it</span></figcaption></figure></div>
-<div class="pair wide" style="--w:100%"><figure class="shot"><p class="ty-h">TP-2B · phone <span class="ty-measure">2 lines (was 5) · my pick</span></p><div class="frame" style="border-radius:20px;background:#1f281d;max-width:390px;width:100%;position:relative" data-ty="b"><div class="ty-pwrap"><div class="ty-phone"></div></div><a class="mark br" href="#tp-2" style="pointer-events:none" data-tyat=".ty-b"><span class="tag" style="pointer-events:auto">TP-2B</span></a></div>
-<p class="ty-h" style="margin-top:10px">TP-2B · tablet</p><div class="frame" style="border-radius:14px;background:#1f281d" data-ty-tab="b"><div class="ty-tabwrap"><div class="ty-tab"></div></div></div><figcaption><span>Search and chips on one line: a magnifier on a phone (tap it), the field beside the chips on a tablet</span></figcaption></figure></div>
-<div class="pair wide" style="--w:100%"><figure class="shot"><p class="ty-h">TP-2C · phone <span class="ty-measure">2 lines, chips one tap away</span></p><div class="frame" style="border-radius:20px;background:#1f281d;max-width:390px;width:100%;position:relative" data-ty="c"><div class="ty-pwrap"><div class="ty-phone"></div></div><a class="mark br" href="#tp-2" style="pointer-events:none" data-tyat=".ty-c"><span class="tag" style="pointer-events:auto">TP-2C</span></a></div>
-<p class="ty-h" style="margin-top:10px">TP-2C · tablet</p><div class="frame" style="border-radius:14px;background:#1f281d" data-ty-tab="c"><div class="ty-tabwrap"><div class="ty-tab"></div></div></div><figcaption><span>The chips behind one pill in the search bar (tap All types)</span></figcaption></figure></div>
-
+<div class="pair wide" style="--w:100%"><figure class="shot"><p class="ty-h">TP-2A · phone <span class="ty-measure">2 lines (was 5) · my pick</span></p><div class="frame" style="border-radius:20px;background:#1f281d;max-width:390px;width:100%;position:relative" data-ty="1a2a"><div class="ty-pwrap"><div class="ty-phone"></div></div><a class="mark br" href="#tp-2" style="pointer-events:none" data-tyat=".ty-row .ty-mag"><span class="tag" style="pointer-events:auto">TP-2A</span></a></div>
+<p class="ty-h" style="margin-top:10px">TP-2A · tablet</p><div class="frame" style="border-radius:14px;background:#1f281d" data-ty-tab="1a2a"><div class="ty-tabwrap"><div class="ty-tab"></div></div></div><figcaption><span>The magnifier starts the chip row; the count is in “List (9)”</span></figcaption></figure></div>
+<div class="pair wide" style="--w:100%"><figure class="shot"><p class="ty-h">TP-2B · phone <span class="ty-measure">2 lines (was 5)</span></p><div class="frame" style="border-radius:20px;background:#1f281d;max-width:390px;width:100%;position:relative" data-ty="1a2b"><div class="ty-pwrap"><div class="ty-phone"></div></div><a class="mark br" href="#tp-2" style="pointer-events:none" data-tyat=".ty-top .ty-mag"><span class="tag" style="pointer-events:auto">TP-2B</span></a></div>
+<p class="ty-h" style="margin-top:10px">TP-2B · tablet</p><div class="frame" style="border-radius:14px;background:#1f281d" data-ty-tab="1a2b"><div class="ty-tabwrap"><div class="ty-tab"></div></div></div><figcaption><span>The magnifier sits in the title line beside the gear, so the chips get the whole row</span></figcaption></figure></div>
 
 <div class="loose-list">
-<div class="ask" id="tp-1"><a class="code" href="#tp-1">TP-1</a><div class="ask-body"><p>One line for the title, its gear and the One by one · List switch on a phone: the count moves beside the title as a small “9” (the search still says “Find one of 9…”), and the switch sits at the right end, as it does on a tablet. Drawn in all three mockups. OK?</p><span class="st st-q">Question</span></div></div>
-<div class="ask" id="tp-2"><a class="code" href="#tp-2">TP-2</a><div class="ask-body"><p>The type chips and search: <b>TP-2A</b> one row of chips that scrolls sideways, cut off at the right edge so you can tell there&#x27;s more; search stays under it (first mockup). <b>TP-2B</b> search and the chips share one line: on a phone the search is a magnifier at the start of the row that opens into the field across it (× closes it); on larger screens the search field sits left and every chip beside it (second mockup). <b>TP-2C</b> the chips fold behind one pill at the end of the search bar, showing what&#x27;s chosen (“All types”, or “Quests”); tap it and the chips slide open under it as one row (third mockup). My pick is <b>TP-2B</b>: with Top 1, five lines become two on a phone, and on larger screens everything sits on one line with nothing hidden.</p><span class="st st-q">Question</span></div></div>
-<div class="ask" id="tp-3"><a class="code" href="#tp-3">TP-3</a><div class="ask-body"><p>The chips use colour emoji today (⚔ 🌱 🛒 💞 🎁). The mockups draw them as flat line icons in ink, per your Nov 14 rule, which also makes each chip a little narrower. OK?</p><span class="st st-q">Question</span></div></div>
+<div class="ask" id="tp-1"><a class="code" href="#tp-1">TP-1</a><div class="ask-body"><p>Where the number to sort shows: <b>TP-1A</b> in parentheses by the List toggle name, “List (9)”, with a roomier switch (your Dec 30 notes). <b>TP-1B</b> after the title, “Sort your imports (9)”, as before. <b>TP-1C</b> a small gold count on List. My pick is <b>TP-1A</b>: it uses your words, and it frees the title line so the switch has room to breathe.</p>
+<div class="ty-opts"><figure class="ty-opt"><figcaption class="c"><span>TP-1A · my pick</span></figcaption><div class="ty-pwrap"><div class="ty-phone" data-ty-mini="1a2a"></div></div><p class="ds">List (9)</p></figure><figure class="ty-opt"><figcaption class="c"><span>TP-1B</span></figcaption><div class="ty-pwrap"><div class="ty-phone" data-ty-mini="1b2a"></div></div><p class="ds">Sort your imports (9)</p></figure><figure class="ty-opt"><figcaption class="c"><span>TP-1C</span></figcaption><div class="ty-pwrap"><div class="ty-phone" data-ty-mini="1c2a"></div></div><p class="ds">A gold count on List</p></figure></div>
+<span class="st st-q">Question</span></div></div>
+<div class="ask" id="tp-2"><a class="code" href="#tp-2">TP-2</a><div class="ask-body"><p>Search is just the magnifier (your Dec 30 note). Tap it and the field slides open across that line; × closes it. Where it sits: <b>TP-2A</b> at the start of the chip row, next to what it searches (first mockup). <b>TP-2B</b> in the title line, left of the gear, so the chips get the whole row (second mockup). My pick is <b>TP-2A</b>: it keeps the title line roomy for the switch.</p>
+<div class="ty-opts"><figure class="ty-opt"><figcaption class="c"><span>TP-2A · my pick</span></figcaption><div class="ty-pwrap"><div class="ty-phone" data-ty-mini="1a2a"></div></div><p class="ds">Magnifier starts the chip row</p></figure><figure class="ty-opt"><figcaption class="c"><span>TP-2B</span></figcaption><div class="ty-pwrap"><div class="ty-phone" data-ty-mini="1a2b"></div></div><p class="ds">Magnifier beside the gear</p></figure></div>
+<span class="st st-q">Question</span></div></div>
+<div class="ask" id="tp-3"><a class="code" href="#tp-3">TP-3</a><div class="ask-body"><p>The chips use colour emoji today (⚔ 🌱 🛒 💞 🎁). The mockups draw them as flat line icons in ink, per your Nov 14 rule, which also makes each chip a little narrower. OK?</p>
+<figure class="ty-opt3"><figcaption style="display:none"><span>TP-3</span></figcaption><div class="ty-opts"><div class="ty-opt"><b class="c">Today: colour emoji</b><div class="ty-pwrap"><div class="ty-phone" data-ty-mini="1a2ae"></div></div><p class="ds">⚔ 🌱 🛒 💞 🎁 on the chips</p></div><div class="ty-opt"><b class="c">Mockup: line icons</b><div class="ty-pwrap"><div class="ty-phone" data-ty-mini="1a2a"></div></div><p class="ds">Flat icons in ink</p></div></div></figure><span class="st st-q">Question</span></div></div>
 </div>
-<p class="accept">To take my picks, answer <b>Top: OK</b> (Top 1, Top 2B and Top 3). Nothing is built until you say.</p>
+<p class="accept">To take my picks, answer <b>Top: OK</b> (Top 1A, Top 2A and Top 3). Nothing is built until you say.</p>
 <script>
 (function(){
   var root=document.getElementById('sort-top');if(!root)return;
@@ -81,16 +106,16 @@
     ritual:'<path d="M12 19s-7-4.3-7-9.2A3.8 3.8 0 0 1 12 7.6a3.8 3.8 0 0 1 7 2.2C19 14.7 12 19 12 19Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
     reward:'<path d="M4 10h16v10H4ZM3 7h18v3H3ZM12 7v13M12 7c-2-4-6-3-5-1 .6 1 3 1 5 1Zm0 0c2-4 6-3 5-1-.6 1-3 1-5 1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'};
   var K=[['quest','Quests',5],['habit','Habits',1],['shopping','To buy',1],['ritual','Ritual of connection',1],['reward','Rewards',1]];
-  function chips(){return K.map(function(k){return '<button type="button" class="ty-chip" data-k="'+k[0]+'"><svg viewBox="0 0 24 24">'+IC[k[0]]+'</svg>'+k[1]+' <i>'+k[2]+'</i></button>';}).join('');}
-  function top(tab){return '<div class="ty-top"><h3>Sort your imports</h3><span class="n">'+(tab?'9 to sort':'9')+'</span><svg class="ty-gear"><use href="#ty-gear"/></svg><span class="sp"></span><span class="ty-seg"><b class="on">One by one</b><b>List</b></span></div>';}
+  var EM={quest:'⚔️',habit:'🌱',shopping:'🛒',ritual:'💞',reward:'🎁'};
+  function chips(e){return K.map(function(k){return '<button type="button" class="ty-chip" data-k="'+k[0]+'">'+(e?'<span class="em">'+EM[k[0]]+'</span>':'<svg viewBox="0 0 24 24">'+IC[k[0]]+'</svg>')+k[1]+' <i>'+k[2]+'</i></button>';}).join('');}
   var S='<svg><use href="#ty-mag"/></svg>';
-  var BODY={
-    a:function(tab){return '<div class="ty-a" style="display:flex;flex-direction:column;gap:10px"><div class="ty-row"><div class="ty-scroll">'+chips()+'</div></div><div class="ty-search">'+S+'<span>Find one of 9…</span></div></div>';},
-    b:function(tab){return tab?'<div class="ty-row"><div class="ty-search" style="flex:0 1 300px">'+S+'<span>Find one of 9…</span></div><div class="ty-scroll">'+chips()+'</div></div>'
-      :'<div class="ty-row ty-b"><button type="button" class="ty-mag" aria-label="Find a card">'+S+'</button><div class="ty-scroll">'+chips()+'</div><div class="ty-field">'+S+'<span>Find one of 9…</span><button type="button" class="ty-x" aria-label="Close search">✕</button></div></div>';},
-    c:function(tab){return '<div class="ty-c"><div class="ty-search">'+S+'<span>Find one of 9…</span><button type="button" class="ty-pill">All types <span class="car">▾</span></button></div><div class="ty-fold"><div><div class="ty-row" style="padding-top:8px"><div class="ty-scroll">'+chips()+'</div></div></div></div></div>';}
-  };
-  function screen(o,tab){return '<div class="ty-scr'+(tab?' tab':'')+'">'+top(tab)+BODY[o](tab)+'<div class="ty-card"><span class="pt">C</span>Claim unclaimed money…</div></div>';}
+  function field(){return '<div class="ty-field">'+S+'<span>Find one of 9…</span><button type="button" class="ty-x" aria-label="Close search">✕</button></div>';}
+  function top(v,tab){var c=v[1],m=v[3];
+    var list=c==='a'?'List<em>(9)</em>':c==='c'?'List<span class="bd">9</span>':'List';
+    return '<div class="ty-top'+(m==='b'?' ty-tsrch':'')+'"><h3>Sort your imports'+(c==='b'?' <span class="n">(9)</span>':'')+'</h3><span class="ty-seg"><b class="on">One by one</b><b>'+list+'</b></span><span class="sp"></span>'+(m==='b'?'<button type="button" class="ty-mag" aria-label="Find a card">'+S+'</button>'+field():'')+'<svg class="ty-gear"><use href="#ty-gear"/></svg></div>';}
+  function row(v){var e=v[4]==='e';return v[3]==='a'?'<div class="ty-row ty-b"><button type="button" class="ty-mag" aria-label="Find a card">'+S+'</button><div class="ty-scroll">'+chips(e)+'</div>'+field()+'</div>'
+      :'<div class="ty-row"><div class="ty-scroll">'+chips(e)+'</div></div>';}
+  function screen(o,tab){return '<div class="ty-scr'+(tab?' tab':'')+'">'+top(o,tab)+row(o)+'<div class="ty-card"><span class="pt">C</span>Claim unclaimed money…</div></div>';}
   root.querySelectorAll('[data-ty]').forEach(function(m){
     var o=m.getAttribute('data-ty');
     var ph=m.querySelector('.ty-phone');ph.innerHTML=screen(o,false);
@@ -99,6 +124,9 @@
     function place(){m.querySelectorAll('[data-tyat]').forEach(function(a){var t=m.querySelector(a.getAttribute('data-tyat'));if(!t)return;var fr=m.getBoundingClientRect(),r=t.getBoundingClientRect();a.style.left=(r.left-fr.left-4)+'px';a.style.top=(r.top-fr.top-4)+'px';a.style.width=(r.width+8)+'px';a.style.height=(r.height+8)+'px';});}
     place();window.addEventListener('resize',place);m.addEventListener('transitionend',place);
   });
+  root.querySelectorAll('[data-ty-mini]').forEach(function(ph){ph.innerHTML=screen(ph.getAttribute('data-ty-mini'),false);
+    function fm(){var w=ph.parentNode.clientWidth;if(!w)return;var k=Math.min(1,w/390);ph.style.transform='scale('+k+')';ph.parentNode.style.height=(ph.offsetHeight*k)+'px';}
+    fm();window.addEventListener('resize',fm);if(window.ResizeObserver)new ResizeObserver(fm).observe(ph.parentNode);});
   root.querySelectorAll('[data-ty-tab]').forEach(function(m){
     var o=m.getAttribute('data-ty-tab');var tw=m.querySelector('.ty-tab');tw.innerHTML=screen(o,true);
     function fit(){var w=tw.parentNode.clientWidth;var s=Math.min(1,w/820);tw.style.transform='scale('+s+')';tw.parentNode.style.height=(tw.offsetHeight*s)+'px';}
@@ -112,8 +140,8 @@
       else{c.classList.add('on');c.classList.remove('off');}
       var cc=c.closest('.ty-c');if(cc){var ons=[].map.call(row.querySelectorAll('.ty-chip.on'),function(x){return x.textContent.replace(/\s*\d+$/,'').trim();});var p=cc.querySelector('.ty-pill');p.firstChild.nodeValue=(ons.length?(ons.length>1?ons.length+' types':ons[0]):'All types')+' ';p.classList.toggle('on',ons.length>0);}
       return;}
-    var mg=e.target.closest('.ty-mag');if(mg){mg.closest('.ty-b').classList.add('srch');return;}
-    var x=e.target.closest('.ty-x');if(x){x.closest('.ty-b').classList.remove('srch');return;}
+    var mg=e.target.closest('.ty-mag');if(mg){mg.closest('.ty-b,.ty-tsrch').classList.add('srch');return;}
+    var x=e.target.closest('.ty-x');if(x){x.closest('.ty-b,.ty-tsrch').classList.remove('srch');return;}
     var p=e.target.closest('.ty-pill');if(p){p.closest('.ty-c').classList.toggle('open');return;}
   });
 })();
@@ -122,6 +150,7 @@
 <section class="review" id="rock-meters" data-word="Meters"><header><p class="eyebrow">New design · mockup, nothing built</p><h2>Importance, Effort and Energy gained as filled bars</h2><p class="meta">Live mockups on the one-by-one sort card · phone, 390px · drag along a bar or tap it</p></header>
 <ul class=changes>
 <li>Your words (Dec 7): “And give 3 redesigns for the horizontal importance/etc bar - more of a filled in bar instead of a line of icons”.</li>
+<li>Your Dec 30 note: “let&#x27;s keep iterating on meters 1B + 1C.  I like the titles of the meters being separate from the meter like in 1B.   I like the gradual slider for 1C, but dislike the words put to each level (no description needed).  pls iterate 3 more designs based on this feedback.  3 levels of creativity/conservativeness”. Meters 2A, 2B and 2C (first, below) go from most conservative to most creative; Meters 1 is kept underneath for comparison.</li>
 <li>These are the meters that + Importance, + Effort and + Energy gained add under Rock · Pebble · Sand (built for Rocks 8, screenshot below). Each keeps its 1 to 5 level and its × to take it off.</li>
 </ul>
 <style>
@@ -154,17 +183,40 @@
 #rock-meters .mc .fl{position:absolute;inset:0 auto 0 0;background:radial-gradient(circle at 30% 20%,#fff0bd,#e2bb5c 70%,#c9a04a);box-shadow:inset -1px 0 0 #8a6116;transition:width .22s cubic-bezier(.2,.8,.2,1)}
 #rock-meters .mc .tx{position:absolute;inset:0;display:flex;align-items:center;gap:6px;padding:0 12px;font:600 15px "EB Garamond",Georgia,serif;pointer-events:none}
 #rock-meters .mc .tx .me-word{margin-left:auto;color:#5a4526}
+/* Meters 2: name on the left (as 1B), a smooth gold bar (as 1C), no words */
+#rock-meters .m2{display:grid;grid-template-columns:auto 1fr 28px;align-items:center;gap:8px;font-size:15px}
+#rock-meters .m2 .lb{display:flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap}
+#rock-meters .m2 .br{position:relative;height:26px;border-radius:999px;border:1.5px solid #b39a6a;background:rgba(255,250,238,.6);overflow:hidden}
+#rock-meters .m2 .fl{position:absolute;inset:0 auto 0 0;background:radial-gradient(circle at 30% 20%,#fff0bd,#e2bb5c 70%,#c9a04a);box-shadow:inset -1px 0 0 #8a6116;transition:width .22s cubic-bezier(.2,.8,.2,1)}
+#rock-meters .m2.dragging .fl,#rock-meters .m2.dragging .kn{transition:none}
+/* 2B: level notches and a gold knob riding the end */
+#rock-meters .mB .br{overflow:visible;height:16px;background:rgba(139,112,64,.14);border-color:rgba(179,154,106,.8)}
+#rock-meters .mB .fl{border-radius:999px}
+#rock-meters .mB .nt{position:absolute;top:3px;bottom:3px;width:1.5px;background:rgba(122,100,64,.35);border-radius:1px}
+#rock-meters .mB .kn{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fff7dc,#e2bb5c);border:1.5px solid #8a6116;box-shadow:0 1px 4px rgba(60,40,10,.4);display:grid;place-items:center;color:#5a3d0c;transition:left .22s cubic-bezier(.2,.8,.2,1)}
+#rock-meters .mB .kn svg{width:13px;height:13px}
+/* 2C: a carved groove of molten gold that settles with weight, a shimmer when it lands */
+#rock-meters .mC .br{height:24px;border:0;background:linear-gradient(180deg,rgba(90,64,24,.28),rgba(139,112,64,.12));box-shadow:inset 0 2px 3px rgba(60,40,10,.35),0 1px 0 rgba(255,250,238,.8)}
+#rock-meters .mC .fl{border-radius:999px;background:linear-gradient(180deg,#fff0bd 0%,#f0cf78 35%,#d4a94e 70%,#a87f2e 100%);box-shadow:0 0 10px rgba(242,210,126,.6),inset 0 1px 0 rgba(255,255,255,.6);transition:width .5s cubic-bezier(.34,1.45,.5,1)}
+#rock-meters .mC .fl::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);background-size:250% 100%;background-position:120% 0;opacity:0}
+#rock-meters .mC .fl.shine::after{animation:me-shine .7s ease-out}
+#rock-meters .mC .gm{position:absolute;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:999px;background:rgba(90,64,24,.3)}
+@keyframes me-shine{0%{opacity:1;background-position:120% 0}100%{opacity:0;background-position:-30% 0}}
 @media (prefers-reduced-motion:reduce){#rock-meters *{transition:none!important}}
 </style>
 <div class="pair rs-two"><figure class="shot"><div class="frame"><img class="img-after" src="img/me-before.webp" alt="Today: the meters as a row of five icons" width="780" height="420" loading="lazy"></div><figcaption><span>Built for Rocks 8: a row of five icons</span></figcaption></figure></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><div class="frame" style="border-radius:24px;background:#1f281d;padding:10px;position:relative" data-me="d"><div class="me-card"></div><a class="mark" href="#me-2" style="pointer-events:none;left:14px;right:14px;top:72px;bottom:14px"><span class="tag" style="pointer-events:auto">ME-2A</span></a></div><figcaption><span>Most conservative: the name on the left, one smooth gold bar, no words</span></figcaption></figure><div class="asks"></div></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><div class="frame" style="border-radius:24px;background:#1f281d;padding:10px;position:relative" data-me="e"><div class="me-card"></div><a class="mark" href="#me-2" style="pointer-events:none;left:14px;right:14px;top:72px;bottom:14px"><span class="tag" style="pointer-events:auto">ME-2B</span></a></div><figcaption><span>In between: a slimmer bar with faint level notches and a gold knob carrying the meter&#x27;s icon · my pick</span></figcaption></figure><div class="asks"></div></div>
+<div class="pair wide" style="--w:410px"><figure class="shot"><div class="frame" style="border-radius:24px;background:#1f281d;padding:10px;position:relative" data-me="f"><div class="me-card"></div><a class="mark" href="#me-2" style="pointer-events:none;left:14px;right:14px;top:72px;bottom:14px"><span class="tag" style="pointer-events:auto">ME-2C</span></a></div><figcaption><span>Most creative: a carved groove of molten gold that follows your finger, settles with a little weight and shimmers when it lands</span></figcaption></figure><div class="asks"></div></div>
 <div class="pair wide" style="--w:410px"><figure class="shot"><div class="frame" style="border-radius:24px;background:#1f281d;padding:10px;position:relative" data-me="a"><div class="me-card"></div><a class="mark" href="#me-1" style="pointer-events:none;left:14px;right:14px;top:72px;bottom:14px"><span class="tag" style="pointer-events:auto">ME-1A</span></a></div><figcaption><span>A slim gold track under each name, with a knob</span></figcaption></figure><div class="asks"></div></div>
 <div class="pair wide" style="--w:410px"><figure class="shot"><div class="frame" style="border-radius:24px;background:#1f281d;padding:10px;position:relative" data-me="b"><div class="me-card"></div><a class="mark" href="#me-1" style="pointer-events:none;left:14px;right:14px;top:72px;bottom:14px"><span class="tag" style="pointer-events:auto">ME-1B</span></a></div><figcaption><span>Five segments that light up, like a health bar</span></figcaption></figure><div class="asks"></div></div>
 <div class="pair wide" style="--w:410px"><figure class="shot"><div class="frame" style="border-radius:24px;background:#1f281d;padding:10px;position:relative" data-me="c"><div class="me-card"></div><a class="mark" href="#me-1" style="pointer-events:none;left:14px;right:14px;top:72px;bottom:14px"><span class="tag" style="pointer-events:auto">ME-1C</span></a></div><figcaption><span>One bar per meter, its name inside, filled to its level · my pick</span></figcaption></figure><div class="asks"></div></div>
 
 <div class="loose-list">
+<div class="ask" id="me-2"><a class="code" href="#me-2">ME-2</a><div class="ask-body"><p>From your Dec 30 note, each keeps the meter&#x27;s name on the left (as 1B) and a smooth gold bar (as 1C), with no words for the levels. <b>ME-2A</b> the most conservative: a plain bar that fills gold to its level (first mockup). <b>ME-2B</b> in between: a slimmer bar with faint notches at the five levels and a gold knob carrying the meter&#x27;s icon (second mockup). <b>ME-2C</b> the most creative: a carved groove of molten gold that follows your finger, settles on the nearest level with a little bounce and shimmers when it lands (third mockup). My pick is <b>ME-2B</b>: the knob shows it can be dragged, and the notches show the five steps without any words.</p><span class="st st-q">Question</span></div></div>
 <div class="ask" id="me-1"><a class="code" href="#me-1">ME-1</a><div class="ask-body"><p>The meters as filled bars: <b>ME-1A</b> a slim gold track under each name that fills to the level, with a knob you drag and the level&#x27;s word above its end (“Quite a bit”) (first mockup). <b>ME-1B</b> five segments that light gold up to the level, like a health bar; tap or drag across them (second mockup). <b>ME-1C</b> one wide bar per meter with its name inside, filled gold from the left to its level and the word at the right end; drag or tap along it (third mockup). My pick is <b>ME-1C</b>: the bar and its name are one control, so each meter takes one line with nothing beside it but ×, and the fill reads at a glance.</p><span class="st st-q">Question</span></div></div>
 </div>
-<p class="accept">To take my pick, answer <b>Meters: OK</b> (Meters 1C). Nothing is built until you say.</p>
+<p class="accept">To take my pick, answer <b>Meters: OK</b> (Meters 2B; Meters 1 then falls away). Nothing is built until you say.</p>
 <script>
 (function(){
   var root=document.getElementById('rock-meters');if(!root)return;
@@ -177,6 +229,11 @@
   function row(o,m){var k=m[0],n=m[1],v=m[2];
     if(o==='a')return '<div class="ma"><span class="lb">'+ic(k)+n+'</span><span class="tr" data-lv="'+v+'"><span class="fl" style="width:'+(v*20)+'%"></span><span class="kn" style="left:'+(v*20)+'%"></span></span><span class="me-word">'+W[v]+'</span><button class="me-x" type="button" aria-label="Take off">✕</button></div>';
     if(o==='b'){var g='';for(var i=1;i<=5;i++)g+='<i'+(i<=v?' class="on"':'')+'></i>';return '<div class="mb"><span class="lb">'+ic(k)+n+'</span><span class="sg" data-lv="'+v+'">'+g+'</span><button class="me-x" type="button" aria-label="Take off">✕</button></div>';}
+    if(o==='d'||o==='e'||o==='f'){var cls=o==='d'?'':o==='e'?' mB':' mC',p=v*20,ex='';
+      if(o==='e'){for(var j=1;j<5;j++)ex+='<i class="nt" style="left:'+(j*20)+'%"></i>';ex+='<span class="fl" style="width:'+p+'%"></span><span class="kn" style="left:'+p+'%">'+ic(k)+'</span>';}
+      else if(o==='f'){for(var j2=1;j2<5;j2++)ex+='<i class="gm" style="left:'+(j2*20)+'%"></i>';ex=ex+'<span class="fl" style="width:'+p+'%"></span>';}
+      else ex='<span class="fl" style="width:'+p+'%"></span>';
+      return '<div class="m2'+cls+'"><span class="lb">'+ic(k)+n+'</span><span class="br" data-lv="'+v+'"'+(o!=='d'?' data-smooth':'')+'>'+ex+'</span><button class="me-x" type="button" aria-label="Take off">✕</button></div>';}
     return '<div class="mc"><span class="br" data-lv="'+v+'"><span class="fl" style="width:'+(v*20)+'%"></span><span class="tx">'+ic(k)+n+'<span class="me-word">'+W[v]+'</span></span></span><button class="me-x" type="button" aria-label="Take off">✕</button></div>';}
   var TIER='<div class="me-tier"><b class="on"><svg viewBox="0 0 24 24"><path d="M3.5 17.5 6 9.5l5-4 6.5 2 3.5 6-2 4.5Z M6 9.5l5 3 6.5-5 M11 12.5l-2 5.5 M11 12.5l6.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Rock</b><b>Pebble</b><b>Sand</b></div>';
   root.querySelectorAll('[data-me]').forEach(function(f){var o=f.getAttribute('data-me');
@@ -186,10 +243,15 @@
     el.querySelectorAll('i').forEach(function(x,i){x.classList.toggle('on',i<v);});
     var w=(el.closest('.ma')||el).querySelector('.me-word');if(w)w.textContent=W[v];}
   function at(el,x){var r=el.getBoundingClientRect();return Math.ceil(((x-r.left)/r.width)*5);}
+  function raw(el,x){var r=el.getBoundingClientRect();return Math.max(4,Math.min(100,(x-r.left)/r.width*100));}
+  function glide(el,x){var p=raw(el,x)+'%';var fl=el.querySelector('.fl');if(fl)fl.style.width=p;var kn=el.querySelector('.kn');if(kn)kn.style.left=p;}
   var drag=null;
-  root.addEventListener('pointerdown',function(e){var el=e.target.closest('[data-lv]');if(!el)return;drag=el;el.setPointerCapture&&el.setPointerCapture(e.pointerId);set(el,at(el,e.clientX));});
-  root.addEventListener('pointermove',function(e){if(drag)set(drag,at(drag,e.clientX));});
-  window.addEventListener('pointerup',function(){drag=null;});
+  root.addEventListener('pointerdown',function(e){var el=e.target.closest('[data-lv]');if(!el)return;drag=el;el.setPointerCapture&&el.setPointerCapture(e.pointerId);
+    if(el.hasAttribute('data-smooth')){el.parentNode.classList.add('dragging');glide(el,e.clientX);}else set(el,at(el,e.clientX));});
+  root.addEventListener('pointermove',function(e){if(!drag)return;if(drag.hasAttribute('data-smooth'))glide(drag,e.clientX);else set(drag,at(drag,e.clientX));});
+  window.addEventListener('pointerup',function(e){if(!drag)return;var el=drag;drag=null;if(!el.hasAttribute('data-smooth'))return;
+    el.parentNode.classList.remove('dragging');set(el,at(el,e.clientX));var fl=el.querySelector('.fl');
+    if(fl&&el.parentNode.classList.contains('mC')){fl.classList.remove('shine');void fl.offsetWidth;fl.classList.add('shine');}});
   root.addEventListener('click',function(e){var x=e.target.closest('.me-x');if(!x)return;var r=x.parentNode;r.style.transition='opacity .2s';r.style.opacity='0';setTimeout(function(){r.style.opacity='1';},700);});
 })();
 </script>
